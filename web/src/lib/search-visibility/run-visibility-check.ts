@@ -3,6 +3,7 @@ import { fetchDataForSeoVisibility } from "./dataforseo-provider";
 import { buildVisibilityInsight, formatLeadAppendix } from "./visibility-insight";
 import { mockScenario } from "./mock-provider";
 import { visibilityProviderMode } from "./provider-mode";
+import { visibilityDemoAllowed } from "../business-visibility/visibility-demo-env";
 import type { SearchVisibilityLocale, SearchVisibilityReport } from "./types";
 
 export { visibilityProviderMode } from "./provider-mode";
@@ -68,6 +69,8 @@ export async function runVisibilityCheck(input: {
     };
     report.leadAppendix = formatLeadAppendix({ locale: input.locale, report });
     return report;
+  } else if (!visibilityDemoAllowed()) {
+    return null;
   } else {
     provider = "mock";
     isDemoData = true;
