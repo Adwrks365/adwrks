@@ -564,62 +564,6 @@ export function SiteCheckTool({
               </>
               )}
 
-              <details className="site-check-what-checked">
-                <summary>
-                  {copy.whatWeCheckedHeading} ({report.pagesScanned} {copy.pagesScannedUnit})
-                </summary>
-                {visibilityReport && (
-                  <section className="site-check-site-health-secondary">
-                    <h3>{copy.auditScoreTitle}</h3>
-                    {report.auditScore ? (
-                      <p className="site-check-score-value" dir="ltr">
-                        <strong>{report.auditScore.score}</strong>
-                        <span> / 100</span>
-                      </p>
-                    ) : null}
-                    <p className="site-check-score-note">{visibilityReport.technicalPagesLine}</p>
-                    <ul className="site-check-plain-health">
-                      {plainHealthLines(report, locale).map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-                <AuditMetrics metrics={extraMetrics} labels={copy.auditMetricLabels} />
-                {report.imageProbeStats.imagesProbed > 0 && !extraMetrics.some(({ id }) => id === "images") && (
-                  <p className="site-check-limit">{copy.unverifiedImages}</p>
-                )}
-                {report.partialNote && <p className="site-check-partial">{report.partialNote}</p>}
-                <p className="site-check-limit">{report.limitNote}</p>
-                {(okPages.length > 0 || failedPages.length > 0) && (
-                  <>
-                    <p className="site-check-subhead">{copy.checkedHeading}</p>
-                    {okPages.length > 0 && (
-                      <ul className="site-check-pages">
-                        {okPages.map((page) => (
-                          <li key={`${page.status}-${page.url}`}>
-                            <span>{page.label}</span>
-                            <span dir="ltr">{page.url}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {failedPages.length > 0 && (
-                      <>
-                        <p className="site-check-subhead site-check-subhead--muted">{copy.pagesFailedLabel}</p>
-                        <ul className="site-check-pages site-check-pages--failed">
-                          {failedPages.map((page) => (
-                            <li key={page.url}>
-                              <span dir="ltr">{page.url}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </>
-                )}
-              </details>
-
               <div className="site-check-speed-card">
                 <div className="site-check-speed-card-head">
                   <h3 className="site-check-speed-card-title">{copy.speedCardTitle}</h3>
@@ -722,7 +666,61 @@ export function SiteCheckTool({
               )}
 
 
-
+              <details className="site-check-what-checked">
+                <summary>
+                  {copy.whatWeCheckedHeading} ({report.pagesScanned} {copy.pagesScannedUnit})
+                </summary>
+                {visibilityReport && (
+                  <section className="site-check-site-health-secondary">
+                    <h3>{copy.auditScoreTitle}</h3>
+                    {report.auditScore ? (
+                      <p className="site-check-score-value" dir="ltr">
+                        <strong>{report.auditScore.score}</strong>
+                        <span> / 100</span>
+                      </p>
+                    ) : null}
+                    <p className="site-check-score-note">{visibilityReport.technicalPagesLine}</p>
+                    <ul className="site-check-plain-health">
+                      {plainHealthLines(report, locale).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                <AuditMetrics metrics={extraMetrics} labels={copy.auditMetricLabels} />
+                {report.imageProbeStats.imagesProbed > 0 && !extraMetrics.some(({ id }) => id === "images") && (
+                  <p className="site-check-limit">{copy.unverifiedImages}</p>
+                )}
+                {report.partialNote && <p className="site-check-partial">{report.partialNote}</p>}
+                <p className="site-check-limit">{report.limitNote}</p>
+                {(okPages.length > 0 || failedPages.length > 0) && (
+                  <>
+                    <p className="site-check-subhead">{copy.checkedHeading}</p>
+                    {okPages.length > 0 && (
+                      <ul className="site-check-pages">
+                        {okPages.map((page) => (
+                          <li key={`${page.status}-${page.url}`}>
+                            <span>{page.label}</span>
+                            <span dir="ltr">{page.url}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {failedPages.length > 0 && (
+                      <>
+                        <p className="site-check-subhead site-check-subhead--muted">{copy.pagesFailedLabel}</p>
+                        <ul className="site-check-pages site-check-pages--failed">
+                          {failedPages.map((page) => (
+                            <li key={page.url}>
+                              <span dir="ltr">{page.url}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </>
+                )}
+              </details>
             </div>
           )}
         </div>

@@ -104,6 +104,8 @@ export function BusinessVisibilityResults({
 
   const aiUnavailable = aiAnswersUnavailable(visibility.aiQueries);
   const googleUnavailable = !visibility.googleSearch;
+  const shownProfiles = visibility.profiles.filter((profile) => profile.status !== "not_found");
+  const [firstRecommendation, ...otherRecommendations] = visibility.recommendations;
 
   return (
     <div className="site-check-visibility-stack">
@@ -122,63 +124,70 @@ export function BusinessVisibilityResults({
           {visibility.primaryInsight.headline}
         </h2>
         <p className="site-check-insight-detail">{visibility.primaryInsight.detail}</p>
+        {firstRecommendation && (
+          <p className="site-check-recommended-step">{firstRecommendation.where}</p>
+        )}
       </section>
 
-      <section className="site-check-visibility-ai" aria-labelledby="site-check-ai-title">
-        <h3 id="site-check-ai-title">{locale === "en" ? "AI & web visibility" : "נראות ב־AI וברשת"}</h3>
-        <p className="site-check-ai-discovery">{visibility.aiDiscovery.headline}</p>
-        <p className="site-check-ai-discovery-note">{visibility.aiDiscovery.detail}</p>
-        <p className="site-check-ai-brand-headline">{visibility.aiBrand.headline}</p>
-        <p className="site-check-ai-brand-detail">{visibility.aiBrand.detail}</p>
-        {aiUnavailable ? (
-          <p className="site-check-visibility-unavailable" role="status">
-            {copy.visibilityAiUnavailable}
-          </p>
-        ) : null}
-        {visibility.isDemoData ? <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p> : null}
+      {visibility.isDemoData && <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p>}
 
-        <ul className="site-check-ai-query-list">
-          {visibility.aiQueries.map((row) => (
-            <li key={row.id} className="site-check-ai-query-item">
-              <details>
-                <summary>
-                  <span className="site-check-ai-query-kind">
-                    {row.kind === "brand_recognition"
-                      ? locale === "en"
-                        ? "Brand"
-                        : "זיהוי לפי שם"
-                      : locale === "en"
-                        ? "Discovery"
-                        : "גילוי"}
-                  </span>
-                  <span dir="auto">{row.query}</span>
-                </summary>
-                <p className="site-check-ai-query-meta" dir="ltr">
-                  {row.provider} · {new Date(row.checkedAt).toLocaleString(locale === "en" ? "en-GB" : "he-IL")}
-                </p>
-                <p>{row.summary}</p>
-                {row.citations.length > 0 ? (
-                  <ul className="site-check-ai-citations">
-                    {row.citations.map((c) => (
-                      <li key={c.url}>
-                        <a href={c.url} dir="ltr">
-                          {c.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </details>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {!aiUnavailable && (
+        <section className="site-check-visibility-ai" aria-labelledby="site-check-ai-title">
+          <h3 id="site-check-ai-title">{locale === "en" ? "AI & web visibility" : "נראות ב־AI וברשת"}</h3>
+          <p className="site-check-ai-discovery">{visibility.aiDiscovery.headline}</p>
+          <p className="site-check-ai-discovery-note">{visibility.aiDiscovery.detail}</p>
+          <p className="site-check-ai-brand-headline">{visibility.aiBrand.headline}</p>
+          <p className="site-check-ai-brand-detail">{visibility.aiBrand.detail}</p>
 
-      {googleUnavailable ? (
+          <ul className="site-check-ai-query-list">
+            {visibility.aiQueries.map((row) => (
+              <li key={row.id} className="site-check-ai-query-item">
+                <details>
+                  <summary>
+                    <span className="site-check-ai-query-kind">
+                      {row.kind === "brand_recognition"
+                        ? locale === "en"
+                          ? "Brand"
+                          : "זיהוי לפי שם"
+                        : locale === "en"
+                          ? "Discovery"
+                          : "גילוי"}
+                    </span>
+                    <span dir="auto">{row.query}</span>
+                  </summary>
+                  <p className="site-check-ai-query-meta" dir="ltr">
+                    {row.provider} · {new Date(row.checkedAt).toLocaleString(locale === "en" ? "en-GB" : "he-IL")}
+                  </p>
+                  <p>{row.summary}</p>
+                  {row.citations.length > 0 ? (
+                    <ul className="site-check-ai-citations">
+                      {row.citations.map((c) => (
+                        <li key={c.url}>
+                          <a href={c.url} dir="ltr">
+                            {c.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(aiUnavailable || googleUnavailable) && (
         <p className="site-check-visibility-unavailable" role="status">
-          {copy.visibilityGoogleUnavailable}
+          {aiUnavailable && googleUnavailable
+            ? locale === "en"
+              ? "AI answers and Google rankings were not checked."
+              : "תשובות AI ודירוגים בחיפוש Google לא נבדקו."
+            : aiUnavailable
+              ? copy.visibilityAiUnavailable
+              : copy.visibilityGoogleUnavailable}
         </p>
-      ) : null}
+      )}
 
       {visibility.googleSearch ? (
         <section className="site-check-google-visibility" aria-labelledby="site-check-google-title">
@@ -214,9 +223,11 @@ export function BusinessVisibilityResults({
       <section className="site-check-profiles" aria-labelledby="site-check-profiles-title">
         <h3 id="site-check-profiles-title">{locale === "en" ? "Public profiles" : "פרופילים ציבוריים"}</h3>
         <ul>
-          {visibility.profiles.map((p) => (
+          {shownProfiles.map((p) => (
             <li key={p.platform}>
-              <strong>{p.platform}</strong> — {p.evidence}
+              <strong>{p.platform}</strong> — {p.status === "needs_verification"
+                ? locale === "en" ? "Possible match · needs verification" : "התאמה אפשרית, נדרש אימות"
+                : p.evidence}
               {p.url ? (
                 <>
                   {" "}
@@ -228,36 +239,17 @@ export function BusinessVisibilityResults({
             </li>
           ))}
         </ul>
+        {shownProfiles.length === 0 && (
+          <p>{locale === "en" ? "No profile links were found in this check." : "לא נמצאו קישורים לפרופילים בבדיקה הזו."}</p>
+        )}
+        <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
       </section>
 
-      {visibility.opportunities.length > 0 ? (
-        <section className="site-check-opportunities" aria-labelledby="site-check-opportunities-title">
-          <h3 id="site-check-opportunities-title">
-            {locale === "en" ? "Search opportunities" : "הזדמנויות חיפוש"}
-          </h3>
-          <ul>
-            {visibility.opportunities.map((opp) => (
-              <li key={opp.headline}>
-                <p className="site-check-opp-headline">{opp.headline}</p>
-                <p>{opp.customerIntent}</p>
-                {opp.pageUrl ? (
-                  <a href={opp.pageUrl} className="site-check-finding-example">
-                    {opp.pageOrGap}
-                  </a>
-                ) : (
-                  <p>{opp.pageOrGap}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {visibility.recommendations.length > 0 ? (
+      {otherRecommendations.length > 0 ? (
         <section className="site-check-recs" aria-labelledby="site-check-recs-title">
           <h3 id="site-check-recs-title">{locale === "en" ? "Recommended next steps" : "צעדים מומלצים"}</h3>
           <ol className="site-check-rec-steps">
-            {visibility.recommendations.map((rec) => (
+            {otherRecommendations.map((rec) => (
               <li key={rec.title}>
                 <p className="site-check-finding-headline">{rec.title}</p>
                 <p>
@@ -280,7 +272,6 @@ export function BusinessVisibilityResults({
           {visibility.nameConfusionNote}
         </p>
       ) : null}
-      <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
     </div>
   );
 }

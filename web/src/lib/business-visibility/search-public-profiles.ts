@@ -1,3 +1,4 @@
+import { isGoogleMapsProfileUrl } from "../site-check/google-maps-profile";
 import type { BusinessProfile, PublicProfileFinding } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 
@@ -23,7 +24,13 @@ function domainInUrl(url: string, domain: string): boolean {
 }
 
 function classifyUrl(url: string): string | null {
-  if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/i.test(url)) return "Google Maps";
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (isGoogleMapsProfileUrl(parsed)) return "Google Maps";
+  } catch {
+    return null;
+  }
   if (/linkedin\.com\/(company|showcase)\//i.test(url)) return "LinkedIn";
   if (/facebook\.com\//i.test(url)) return "Facebook";
   if (/instagram\.com\//i.test(url)) return "Instagram";
@@ -62,6 +69,7 @@ export async function searchPublicProfiles(input: {
   const possible: PublicProfileFinding[] = [];
   const seenPlatforms = new Set<string>();
 
+  let answeredQueries = 0;
   for (const query of queries) {
     try {
       const res = await fetch(API_URL, {
@@ -85,7 +93,10 @@ export async function searchPublicProfiles(input: {
       const json = (await res.json()) as {
         tasks?: { result?: { items?: SerpItem[] }[] }[];
       };
-      const items = json.tasks?.[0]?.result?.[0]?.items ?? [];
+      const result = json.tasks?.[0]?.result?.[0];
+      if (!result) continue;
+      answeredQueries += 1;
+      const items = result.items ?? [];
       for (const item of items) {
         if (!item.url) continue;
         const platform = classifyUrl(item.url);
@@ -109,6 +120,8 @@ export async function searchPublicProfiles(input: {
     }
   }
 
+  if (answeredQueries === 0) return { enabled: false, note: offline, findings: [], possibleMatches: [] };
+
   const note =
     input.locale === "en"
       ? "Public profile search ran in addition to links found on the site."
@@ -121,25 +134,13 @@ export function mergeProfileFindings(
   fromSite: PublicProfileFinding[],
   fromSearch: PublicProfileSearchResult,
 ): { profiles: PublicProfileFinding[]; note: string } {
-  const merged = [...fromSite];
-  const byPlatform = new Set(fromSite.map((p) => p.platform));
-
-  for (const row of fromSearch.findings) {
-    const existing = merged.find((p) => p.platform === row.platform);
-    if (existing?.status === "verified") continue;
-    if (!existing) merged.push(row);
-    else if (row.status === "verified") Object.assign(existing, row);
-    byPlatform.add(row.platform);
+  const merged = new Map(fromSite.map((row) => [row.platform, row]));
+  for (const row of [...fromSearch.findings, ...fromSearch.possibleMatches]) {
+    const existing = merged.get(row.platform);
+    if (!existing || existing.status === "not_found" || row.status === "verified") {
+      if (existing?.status !== "verified") merged.set(row.platform, row);
+    }
   }
 
-  for (const row of fromSearch.possibleMatches) {
-    if (byPlatform.has(row.platform)) continue;
-    merged.push(row);
-    byPlatform.add(row.platform);
-  }
-
-  return {
-    profiles: merged,
-    note: fromSearch.enabled ? fromSearch.note : fromSearch.note,
-  };
+  return { profiles: [...merged.values()], note: fromSearch.note };
 }
