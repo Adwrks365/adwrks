@@ -111,16 +111,9 @@ export async function runBusinessVisibilitySuite(input: {
     ai: aiDiscovery,
     google: googleSearch,
     rich: richResults,
-    profiles,
   });
   const recommendations = buildRecommendations(opportunities, input.locale);
-  let insight = primaryInsight({ locale: input.locale, profile, ai: aiDiscovery, opportunities });
-  if (recommendations[0]) {
-    insight = {
-      headline: recommendations[0].title,
-      detail: `${insight.detail} ${recommendations[0].saw} ${recommendations[0].action}`.trim(),
-    };
-  }
+  const insight = primaryInsight({ locale: input.locale, ai: aiDiscovery, opportunities, profiles });
 
   const technicalPagesLine =
     input.locale === "en"

@@ -108,11 +108,10 @@ export function summarizeAiBrand(
 
 export function buildOpportunities(input: {
   locale: BusinessVisibilityLocale;
-  profile: BusinessProfile;
+  profile: Pick<BusinessProfile, "offerings">;
   ai: AiDiscoverySummary;
   google: SearchVisibilityReport | null;
   rich: import("./types").RichResultsFinding[];
-  profiles: import("./types").PublicProfileFinding[];
 }): SearchOpportunity[] {
   const opportunities: SearchOpportunity[] = [];
   const locale = input.locale;
@@ -156,19 +155,6 @@ export function buildOpportunities(input: {
     });
   }
 
-  const missingProfile = input.profiles.find((p) => p.status === "not_found");
-  if (missingProfile && opportunities.length < 3) {
-    opportunities.push({
-      headline:
-        locale === "en"
-          ? `Missing ${missingProfile.platform} profile`
-          : `פרופיל ${missingProfile.platform} לא אותר`,
-      customerIntent: locale === "en" ? "Off-site discovery" : "גילוי מחוץ לאתר",
-      pageOrGap: locale === "en" ? "Link a verified profile from the website" : "לקשר פרופיל מאומת מהאתר",
-      evidence: missingProfile.evidence,
-    });
-  }
-
   return opportunities.slice(0, 3);
 }
 
@@ -189,9 +175,9 @@ export function buildRecommendations(
 
 export function primaryInsight(input: {
   locale: BusinessVisibilityLocale;
-  profile: BusinessProfile;
   ai: AiDiscoverySummary;
   opportunities: SearchOpportunity[];
+  profiles: import("./types").PublicProfileFinding[];
 }): { headline: string; detail: string } {
   if (input.opportunities[0]) {
     return { headline: input.opportunities[0].headline, detail: input.opportunities[0].evidence };
@@ -205,14 +191,18 @@ export function primaryInsight(input: {
       detail: input.ai.headline,
     };
   }
+  const platforms = input.profiles.filter((profile) => profile.status === "verified").map((profile) => profile.platform);
+  if (platforms.length > 0) {
+    return {
+      headline: input.locale === "en" ? "We found profiles for your business" : "מצאנו פרופילים של העסק",
+      detail: platforms.join(" · "),
+    };
+  }
+
   return {
-    headline:
-      input.locale === "en"
-        ? "Next step: strengthen visibility for your core offer"
-        : "הצעד הבא: לחזק נראות עבור ההיצע המרכזי",
-    detail:
-      input.locale === "en"
-        ? `Market checked: ${input.profile.targetMarket.label}`
-        : `שוק שנבדק: ${input.profile.targetMarket.label}`,
+    headline: input.locale === "en" ? "Your website check is ready" : "בדיקת האתר הושלמה",
+    detail: input.locale === "en"
+      ? "See what we checked and choose a service or product to focus on next."
+      : "אפשר לראות מה נבדק ולבחור שירות או מוצר שתרצו לקדם.",
   };
 }

@@ -1,11 +1,12 @@
+import { isGoogleMapsProfileUrl } from "../site-check/google-maps-profile";
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import type { BusinessModel, PublicProfileFinding } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 
-type LinkHit = { platform: string; url: string; sourceUrl: string };
+type LinkHit = { platform: string; url: string };
 
 const PLATFORM_RULES: { platform: string; test: (href: string) => boolean }[] = [
-  { platform: "Google Maps", test: (h) => /google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(h) },
+  { platform: "Google Maps", test: (href) => isGoogleMapsProfileUrl(new URL(href)) },
   { platform: "Facebook", test: (h) => /facebook\.com\//i.test(h) },
   { platform: "Instagram", test: (h) => /instagram\.com\//i.test(h) },
   { platform: "LinkedIn", test: (h) => /linkedin\.com\/(company|showcase)\//i.test(h) },
@@ -35,7 +36,7 @@ export function discoverPublicProfiles(input: {
     for (const link of [...page.parsed.navLinks, ...page.parsed.links]) {
       for (const rule of PLATFORM_RULES) {
         if (rule.test(link.href)) {
-          hits.push({ platform: rule.platform, url: link.href, sourceUrl: page.url });
+          hits.push({ platform: rule.platform, url: link.href });
         }
       }
     }
@@ -51,7 +52,7 @@ export function discoverPublicProfiles(input: {
           : ["Google Maps", "LinkedIn", "Facebook"];
 
   const findings: PublicProfileFinding[] = [];
-  for (const platform of expected) {
+  for (const platform of new Set([...expected, ...hits.map((hit) => hit.platform)])) {
     const match = hits.find((h) => h.platform === platform);
     if (!match) {
       findings.push({
@@ -60,20 +61,20 @@ export function discoverPublicProfiles(input: {
         status: "not_found",
         evidence:
           input.locale === "en"
-            ? "No verified profile link on scanned pages."
-            : "לא איתרנו פרופיל מאומת בבדיקה הזו.",
+            ? "No link to this profile was found on the pages checked."
+            : "לא נמצא קישור לפרופיל בעמודים שנבדקו.",
       });
       continue;
     }
-    const verified = domainMatchesProfile(match.url, input.domain);
+    const verified = platform === "Google Maps" || domainMatchesProfile(match.url, input.domain);
     findings.push({
       platform,
       url: match.url,
       status: verified ? "verified" : "needs_verification",
       evidence:
         input.locale === "en"
-          ? `Link from ${match.sourceUrl}`
-          : `קישור מ־${match.sourceUrl}`,
+          ? "Linked from the business website."
+          : "מקושר מהאתר של העסק.",
     });
   }
 

@@ -1,3 +1,4 @@
+import { isGoogleMapsProfileUrl } from "./google-maps-profile";
 import { isPlaceholderPhone, phoneLooksLikeContact } from "./contact-signals";
 import type { ParsedLink, ParsedPage } from "./types";
 
@@ -72,7 +73,11 @@ export function resolveHttpUrl(raw: string, baseUrl: string): string | null {
     const url = new URL(href, baseUrl);
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     url.hash = "";
-    url.search = "";
+    const isFacebookProfile =
+      /^(?:(?:www|m)\.)?facebook\.com$/.test(url.hostname) &&
+      url.pathname === "/profile.php" &&
+      /^\d+$/.test(url.searchParams.get("id") ?? "");
+    if (!isGoogleMapsProfileUrl(url) && !isFacebookProfile) url.search = "";
     return url.toString();
   } catch {
     return null;
