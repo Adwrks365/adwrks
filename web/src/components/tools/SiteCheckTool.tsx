@@ -621,51 +621,6 @@ export function SiteCheckTool({
                 )}
               </div>
 
-              {embedLeadInReport && (
-                <section className="site-check-offer site-check-offer--in-report" aria-labelledby="site-check-offer-title">
-                  <h2 id="site-check-offer-title">{formTitle}</h2>
-                  {formBodyText ? <p className="site-check-offer-lead">{formBodyText}</p> : null}
-                  <form onSubmit={onLead} noValidate>
-                    <div className="site-check-form-grid">
-                      <div>
-                        <label htmlFor="site-check-name-in">{copy.nameLabel}</label>
-                        <input id="site-check-name-in" name="name" type="text" required autoComplete="name" />
-                      </div>
-                      <div>
-                        <label htmlFor="site-check-phone-in">{copy.phoneLabel}</label>
-                        <input id="site-check-phone-in" name="phone" type="tel" required autoComplete="tel" dir="ltr" />
-                      </div>
-                    </div>
-                    <input type="hidden" name="message" value={leadNote} />
-                    <PrivacyConsent id="site-check-privacy-in" locale={locale} />
-                    <div className="hidden" aria-hidden="true">
-                      <label htmlFor="site-check-website-in">Website</label>
-                      <input id="site-check-website-in" name="website" type="text" tabIndex={-1} autoComplete="off" />
-                    </div>
-                    {formStatus === "error" && (
-                      <p className="site-check-alert site-check-alert--error" role="alert">
-                        {formError}
-                      </p>
-                    )}
-                    <button
-                      type="submit"
-                      className="btn btn-primary btn-lg site-check-offer-submit"
-                      disabled={formStatus === "submitting"}
-                    >
-                      {formStatus === "submitting" ? "…" : copy.formSubmit}
-                    </button>
-                    <p className="site-check-hint">{copy.formNote}</p>
-                    <p className="site-check-call">
-                      <span>{copy.callLabel} </span>
-                      <a href={phoneTel} dir="ltr">
-                        {phoneDisplay}
-                      </a>
-                    </p>
-                  </form>
-                </section>
-              )}
-
-
               <details className="site-check-what-checked">
                 <summary>
                   {copy.whatWeCheckedHeading} ({report.pagesScanned} {copy.pagesScannedUnit})
@@ -721,6 +676,50 @@ export function SiteCheckTool({
                   </>
                 )}
               </details>
+
+              {embedLeadInReport && (
+                <section className="site-check-offer site-check-offer--in-report" aria-labelledby="site-check-offer-title">
+                  <h2 id="site-check-offer-title">{formTitle}</h2>
+                  {formBodyText ? <p className="site-check-offer-lead">{formBodyText}</p> : null}
+                  <form onSubmit={onLead} noValidate>
+                    <div className="site-check-form-grid">
+                      <div>
+                        <label htmlFor="site-check-name-in">{copy.nameLabel}</label>
+                        <input id="site-check-name-in" name="name" type="text" required autoComplete="name" />
+                      </div>
+                      <div>
+                        <label htmlFor="site-check-phone-in">{copy.phoneLabel}</label>
+                        <input id="site-check-phone-in" name="phone" type="tel" required autoComplete="tel" dir="ltr" />
+                      </div>
+                    </div>
+                    <input type="hidden" name="message" value={leadNote} />
+                    <PrivacyConsent id="site-check-privacy-in" locale={locale} />
+                    <div className="hidden" aria-hidden="true">
+                      <label htmlFor="site-check-website-in">Website</label>
+                      <input id="site-check-website-in" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                    </div>
+                    {formStatus === "error" && (
+                      <p className="site-check-alert site-check-alert--error" role="alert">
+                        {formError}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-lg site-check-offer-submit"
+                      disabled={formStatus === "submitting"}
+                    >
+                      {formStatus === "submitting" ? "…" : copy.formSubmit}
+                    </button>
+                    <p className="site-check-hint">{copy.formNote}</p>
+                    <p className="site-check-call">
+                      <span>{copy.callLabel} </span>
+                      <a href={phoneTel} dir="ltr">
+                        {phoneDisplay}
+                      </a>
+                    </p>
+                  </form>
+                </section>
+              )}
             </div>
           )}
         </div>
