@@ -80,6 +80,8 @@ export type SiteCheckCopy = {
   visibilityButton: string;
   visibilityRunning: string;
   visibilityDemoNote: string;
+  visibilityAiUnavailable: string;
+  visibilityGoogleUnavailable: string;
   visibilityUnavailable: string;
   visibilityLimit: string;
   visibilityError: string;
@@ -210,6 +212,8 @@ const HE: SiteCheckCopy = {
   visibilityButton: "בדקו את הנראות בגוגל",
   visibilityRunning: "בודקים נראות…",
   visibilityDemoNote: "נתוני דוגמה לבדיקה — לא דירוג חי בגוגל",
+  visibilityAiUnavailable: "בדיקת תשובות AI אינה זמינה כרגע. שאר הדוח ממשיך לעבוד כרגיל.",
+  visibilityGoogleUnavailable: "בדיקת גוגל (אורגני וסקירת AI) אינה זמינה כרגע. שאר הדוח ממשיך לעבוד כרגיל.",
   visibilityUnavailable: "בדיקת הנראות לא זמינה כרגע.",
   visibilityLimit: "הגעתם למכסה היומית של בדיקות נראות. נסו שוב מחר.",
   visibilityError: "בדיקת הנראות לא הושלמה. נסו שוב מאוחר יותר.",
@@ -379,6 +383,8 @@ const EN: SiteCheckCopy = {
   visibilityButton: "Check visibility in Google",
   visibilityRunning: "Checking visibility…",
   visibilityDemoNote: "Sample data for testing — not live Google rankings",
+  visibilityAiUnavailable: "AI answer checks are not available right now. The rest of the report still applies.",
+  visibilityGoogleUnavailable: "Google search (organic + AI overview) is not available right now. The rest of the report still applies.",
   visibilityUnavailable: "Visibility check is not available right now.",
   visibilityLimit: "You reached today’s visibility check limit. Try again tomorrow.",
   visibilityError: "Visibility check did not finish. Try again later.",

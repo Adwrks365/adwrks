@@ -15135,6 +15135,16 @@ body.contextual-popup-open {
   margin-bottom: 1rem;
 }
 
+.site-check-visibility-unavailable {
+  margin: 0.5rem 0 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
 .site-check-primary-insight {
   padding: 1rem 1.1rem;
   border-radius: 0.9rem;

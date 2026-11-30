@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
+import { aiAnswersUnavailable } from "@/lib/business-visibility/availability";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
 
@@ -101,6 +102,9 @@ export function BusinessVisibilityResults({
 
   if (!visibility) return null;
 
+  const aiUnavailable = aiAnswersUnavailable(visibility.aiQueries);
+  const googleUnavailable = !visibility.googleSearch;
+
   return (
     <div className="site-check-visibility-stack">
       <header className="site-check-visibility-header">
@@ -126,6 +130,11 @@ export function BusinessVisibilityResults({
         <p className="site-check-ai-discovery-note">{visibility.aiDiscovery.detail}</p>
         <p className="site-check-ai-brand-headline">{visibility.aiBrand.headline}</p>
         <p className="site-check-ai-brand-detail">{visibility.aiBrand.detail}</p>
+        {aiUnavailable ? (
+          <p className="site-check-visibility-unavailable" role="status">
+            {copy.visibilityAiUnavailable}
+          </p>
+        ) : null}
         {visibility.isDemoData ? <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p> : null}
 
         <ul className="site-check-ai-query-list">
@@ -164,6 +173,12 @@ export function BusinessVisibilityResults({
           ))}
         </ul>
       </section>
+
+      {googleUnavailable ? (
+        <p className="site-check-visibility-unavailable" role="status">
+          {copy.visibilityGoogleUnavailable}
+        </p>
+      ) : null}
 
       {visibility.googleSearch ? (
         <section className="site-check-google-visibility" aria-labelledby="site-check-google-title">

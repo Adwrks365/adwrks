@@ -19,6 +19,7 @@ import {
 } from "./summarize";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
 import { signVisibilityLeadContext } from "./lead-context-token";
+import { visibilityDemoAllowed } from "./visibility-demo-env";
 import type { BusinessProfile, BusinessVisibilityLocale, BusinessVisibilityReport } from "./types";
 import { applyMarketOverride } from "./infer-profile";
 
@@ -40,7 +41,7 @@ export async function runBusinessVisibilitySuite(input: {
   let aiQueries = [];
   let isDemoData = false;
 
-  if (aiMode === "mock") {
+  if (aiMode === "mock" && visibilityDemoAllowed()) {
     isDemoData = true;
     aiQueries = mockAiAnswers(profile.domain, queries);
   } else if (aiMode === "live") {
@@ -147,6 +148,8 @@ export async function runBusinessVisibilitySuite(input: {
     leadContextToken: null,
     technicalPagesLine,
   };
+  if (!visibilityDemoAllowed()) report.isDemoData = false;
+
   report.leadAppendix = formatBusinessVisibilityLead(report);
   report.leadContextToken = signVisibilityLeadContext(report);
   return report;
