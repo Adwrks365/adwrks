@@ -4,7 +4,6 @@ import { FormEvent, useState } from "react";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
-import { plainHealthLines } from "@/lib/site-check/plain-health-lines";
 
 type Props = {
   locale: "he" | "en";
@@ -261,21 +260,12 @@ export function BusinessVisibilityResults({
         </section>
       ) : null}
 
-      <section className="site-check-site-health-secondary" aria-labelledby="site-check-health-title">
-        <h3 id="site-check-health-title">{copy.auditScoreTitle}</h3>
-        {siteReport.auditScore ? (
-          <p className="site-check-score-value" dir="ltr">
-            <strong>{siteReport.auditScore.score}</strong>
-            <span> / 100</span>
-          </p>
-        ) : null}
-        <p className="site-check-score-note">{visibility.technicalPagesLine}</p>
-        <ul className="site-check-plain-health">
-          {plainHealthLines(siteReport, locale).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </section>
+      {visibility.nameConfusionNote ? (
+        <p className="site-check-name-confusion" role="status">
+          {visibility.nameConfusionNote}
+        </p>
+      ) : null}
+      <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
     </div>
   );
 }

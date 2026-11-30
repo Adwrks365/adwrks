@@ -124,7 +124,11 @@ export type BusinessVisibilityReport = {
   aiQueries: AiQueryResult[];
   googleSearch: SearchVisibilityReport | null;
   profiles: PublicProfileFinding[];
+  profilesCoverageNote: string;
+  nameConfusionNote: string | null;
   richResults: RichResultsFinding[];
+  /** Signed token for server-side lead binding. */
+  leadContextToken: string | null;
   opportunities: SearchOpportunity[];
   primaryInsight: {
     headline: string;

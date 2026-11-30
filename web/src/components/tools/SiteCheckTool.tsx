@@ -14,6 +14,7 @@ import { displayHostReadable } from "@/lib/site-check/display-url";
 import type { BusinessInsight, SiteCheckAuditMetric, SiteCheckReport } from "@/lib/site-check/types";
 import { BusinessVisibilityResults } from "@/components/tools/BusinessVisibilityResults";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
+import { plainHealthLines } from "@/lib/site-check/plain-health-lines";
 
 export function SiteCheckTitle({
   defaultTitle,
@@ -177,6 +178,7 @@ export function SiteCheckTool({
   const [visibilityReport, setVisibilityReport] = useState<BusinessVisibilityReport | null>(null);
   const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "running" | "ready" | "error">("idle");
   const [visibilityError, setVisibilityError] = useState("");
+  const [visibilityLeadToken, setVisibilityLeadToken] = useState("");
 
   function appendLeadNote(extra: string) {
     setLeadNote((prev) => (prev ? `${prev}\n${extra}` : extra));
@@ -204,6 +206,7 @@ export function SiteCheckTool({
       }
       setVisibilityReport(data);
       setVisibilityStatus("ready");
+      if (data.leadContextToken) setVisibilityLeadToken(data.leadContextToken);
       setLeadNote((prev) => `${prev}\n\n${data.leadAppendix}`.trim());
       setVisibilityDone(true);
     } catch {
@@ -245,6 +248,7 @@ export function SiteCheckTool({
     setVisibilityReport(null);
     setVisibilityStatus("idle");
     setVisibilityError("");
+    setVisibilityLeadToken("");
     scrollToLiveArea();
 
     try {
@@ -296,6 +300,7 @@ export function SiteCheckTool({
       const result = await submitContactForm({
         ...data,
         message: leadNote,
+        visibilityLeadToken: visibilityLeadToken || undefined,
         formId: "site-check",
         pageTitle: copy.title,
         pagePath: copy.path,
@@ -563,6 +568,23 @@ export function SiteCheckTool({
                 <summary>
                   {copy.whatWeCheckedHeading} ({report.pagesScanned} {copy.pagesScannedUnit})
                 </summary>
+                {visibilityReport && (
+                  <section className="site-check-site-health-secondary">
+                    <h3>{copy.auditScoreTitle}</h3>
+                    {report.auditScore ? (
+                      <p className="site-check-score-value" dir="ltr">
+                        <strong>{report.auditScore.score}</strong>
+                        <span> / 100</span>
+                      </p>
+                    ) : null}
+                    <p className="site-check-score-note">{visibilityReport.technicalPagesLine}</p>
+                    <ul className="site-check-plain-health">
+                      {plainHealthLines(report, locale).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 <AuditMetrics metrics={extraMetrics} labels={copy.auditMetricLabels} />
                 {report.imageProbeStats.imagesProbed > 0 && !extraMetrics.some(({ id }) => id === "images") && (
                   <p className="site-check-limit">{copy.unverifiedImages}</p>

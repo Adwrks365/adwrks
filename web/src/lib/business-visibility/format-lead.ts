@@ -28,6 +28,16 @@ export function formatBusinessVisibilityLead(report: BusinessVisibilityReport): 
     }
   }
 
+  lines.push("", `כיסוי פרופילים: ${report.profilesCoverageNote}`);
+  if (report.nameConfusionNote) lines.push(`בלבול שמות: ${report.nameConfusionNote}`);
+
+  for (const row of report.aiQueries) {
+    if (row.citations.length) {
+      lines.push("", `מקורות ${row.id}:`);
+      for (const c of row.citations.slice(0, 4)) lines.push(`- ${c.url}`);
+    }
+  }
+
   if (report.isDemoData) lines.push("", "[נתוני דמו — לא נבדק מול ספק חי]");
 
   return lines.join("\n");

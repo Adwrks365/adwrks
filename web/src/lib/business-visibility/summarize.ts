@@ -15,22 +15,23 @@ export function summarizeAiDiscovery(
 ): AiDiscoverySummary {
   const discovery = rows.filter((r) => r.kind !== "brand_recognition");
   const answered = discovery.filter((r) => r.businessMentioned !== null);
-  const mentionCount = discovery.filter((r) => r.businessMentioned === true).length;
-  const siteCitedCount = discovery.filter((r) => r.officialSiteCited === true).length;
-  const total = answered.length || discovery.length;
+  const mentionCount = answered.filter((r) => r.businessMentioned === true).length;
+  const siteCitedCount = answered.filter((r) => r.officialSiteCited === true).length;
+  const total = answered.length;
+  const unverifiedCount = discovery.length - answered.length;
 
   const headline =
     locale === "en"
-      ? mentionCount > 0
-        ? `The business appeared in ${mentionCount} of ${total} discovery answers`
-        : total > 0
-          ? `The business did not appear in ${total} discovery answers we could verify`
-          : "Discovery answers could not be verified"
-      : mentionCount > 0
-        ? `העסק הוזכר ב־${mentionCount} מתוך ${total} תשובות גילוי`
-        : total > 0
-          ? `העסק לא הוזכר ב־${total} תשובות גילוי שאומתו`
-          : "לא אומתו תשובות גילוי";
+      ? total === 0
+        ? "Discovery answers could not be verified in this check"
+        : mentionCount > 0
+          ? `The business appeared in ${mentionCount} of ${total} discovery answers`
+          : `The business did not appear in ${total} discovery answers we could verify`
+      : total === 0
+        ? "לא אומתו תשובות גילוי בבדיקה הזו"
+        : mentionCount > 0
+          ? `העסק הוזכר ב־${mentionCount} מתוך ${total} תשובות גילוי`
+          : `העסק לא הוזכר ב־${total} תשובות גילוי שאומתו`;
 
   const detail =
     locale === "en"
@@ -41,13 +42,38 @@ export function summarizeAiDiscovery(
         ? `האתר הרשמי צוטט ב־${siteCitedCount} תשובות גילוי.`
         : "אחרי שהשם כבר הופיע בשאלה — זה לא נספר במדד הגילוי.";
 
+  const detailExtra =
+    unverifiedCount > 0
+      ? locale === "en"
+        ? ` ${unverifiedCount} answer(s) could not be verified — not counted as “missing”.`
+        : ` ${unverifiedCount} תשובות לא אומתו — לא נספרו כ«לא הופיע».`
+      : "";
+
   return {
     answersReceived: total,
     mentionCount,
     siteCitedCount,
     headline,
-    detail,
+    detail: detail + detailExtra,
   };
+}
+
+export function detectNameConfusion(input: {
+  locale: BusinessVisibilityLocale;
+  domain: string;
+  aiQueries: AiQueryResult[];
+}): string | null {
+  const discovery = input.aiQueries.filter((r) => r.kind !== "brand_recognition");
+  for (const row of discovery) {
+    if (row.verdict !== "competitor_cited" || row.businessMentioned) continue;
+    const foreign = row.citations.find((c) => !c.url.includes(input.domain));
+    if (foreign) {
+      return input.locale === "en"
+        ? `Another business appeared in a discovery answer for this market (${foreign.title}). We only flag this when it showed up in the checked query.`
+        : `בתשובת גילוי בשוק שנבדק הופיע עסק אחר (${foreign.title}). מוצג רק כי הוא הופיע בפועל בבדיקה.`;
+    }
+  }
+  return null;
 }
 
 export function summarizeAiBrand(

@@ -12,10 +12,13 @@ import { runModelAnswers } from "./run-model-answer";
 import {
   buildOpportunities,
   buildRecommendations,
+  detectNameConfusion,
   primaryInsight,
   summarizeAiBrand,
   summarizeAiDiscovery,
 } from "./summarize";
+import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
+import { signVisibilityLeadContext } from "./lead-context-token";
 import type { BusinessProfile, BusinessVisibilityLocale, BusinessVisibilityReport } from "./types";
 import { applyMarketOverride } from "./infer-profile";
 
@@ -78,11 +81,18 @@ export async function runBusinessVisibilitySuite(input: {
     if (googleSearch?.isDemoData) isDemoData = true;
   }
 
-  const profiles = discoverPublicProfiles({
+  const fromSite = discoverPublicProfiles({
     locale: input.locale,
     domain: profile.domain,
     businessModel: profile.businessModel,
     pages: input.pages,
+  });
+  const publicSearch = await searchPublicProfiles({ locale: input.locale, profile });
+  const { profiles, note: profilesCoverageNote } = mergeProfileFindings(fromSite, publicSearch);
+  const nameConfusionNote = detectNameConfusion({
+    locale: input.locale,
+    domain: profile.domain,
+    aiQueries,
   });
 
   const richResults = analyzeRichResults({
@@ -103,7 +113,13 @@ export async function runBusinessVisibilitySuite(input: {
     profiles,
   });
   const recommendations = buildRecommendations(opportunities, input.locale);
-  const insight = primaryInsight({ locale: input.locale, profile, ai: aiDiscovery, opportunities });
+  let insight = primaryInsight({ locale: input.locale, profile, ai: aiDiscovery, opportunities });
+  if (recommendations[0]) {
+    insight = {
+      headline: recommendations[0].title,
+      detail: `${insight.detail} ${recommendations[0].saw} ${recommendations[0].action}`.trim(),
+    };
+  }
 
   const technicalPagesLine =
     input.locale === "en"
@@ -121,13 +137,17 @@ export async function runBusinessVisibilitySuite(input: {
     aiQueries,
     googleSearch,
     profiles,
+    profilesCoverageNote,
+    nameConfusionNote,
     richResults,
     opportunities,
     primaryInsight: insight,
     recommendations,
     leadAppendix: "",
+    leadContextToken: null,
     technicalPagesLine,
   };
   report.leadAppendix = formatBusinessVisibilityLead(report);
+  report.leadContextToken = signVisibilityLeadContext(report);
   return report;
 }
