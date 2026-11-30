@@ -209,6 +209,7 @@ export function buildSiteCheckReport(input: {
   businessInsights: import("./types").BusinessInsight[];
   storeSnapshot: import("./types").StoreSnapshot | null;
   suggestedSearchPhrases: import("./types").SuggestedSearchPhrase[];
+  businessProfile?: import("../business-visibility/types").BusinessProfile;
 }): SiteCheckReport {
   const findings = input.findings.slice(0, 3);
   const isClear = !input.nothingReadable && findings.length === 0;
@@ -285,6 +286,7 @@ export function buildSiteCheckReport(input: {
     positiveObservations,
     clearNote,
     limitNote: LIMIT_NOTE[input.locale],
+    businessProfile: input.businessProfile,
   };
   return {
     ...reportBase,

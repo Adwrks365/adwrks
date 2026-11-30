@@ -16,6 +16,7 @@ import {
 import { suggestSearchPhrases } from "./search-phrase-suggest";
 import { attachCommerceKind, extractItemProductUrls } from "./store-page-classify";
 import { buildSiteCheckReport } from "./report";
+import { inferBusinessProfile } from "../business-visibility/infer-profile";
 import { pageIntent, pickLinksToProbe, planScanUrls, samePage } from "./select-pages";
 import type { ScannedPage, SiteCheckLocale, SiteCheckReport } from "./types";
 import { canonicalScanUrl, siteOrigin } from "./url-canonical";
@@ -364,6 +365,25 @@ export async function runSiteCheck(
   const durationMs = Date.now() - started;
   const homeForSpeed = analyzable.find((page) => page.role === "home")?.url ?? homeUrl;
 
+  const pageHtml = new Map<string, string>();
+  for (const page of loaded) pageHtml.set(displayUrl(page.url), page.html);
+
+  let domainHost = inputUrl;
+  try {
+    domainHost = new URL(homeForSpeed).hostname.replace(/^www\./, "");
+  } catch {
+    /* keep input */
+  }
+
+  const businessProfile = inferBusinessProfile({
+    locale,
+    siteKind,
+    domain: domainHost,
+    homeUrl: homeForSpeed,
+    pages: analyzable,
+    pageHtml,
+  });
+
   return buildSiteCheckReport({
     locale,
     inputUrl: entryCanonical,
@@ -390,5 +410,6 @@ export async function runSiteCheck(
     brokenImagesCount: brokenImages.length,
     imageProbeStats: imageStats,
     durationMs,
+    businessProfile,
   });
 }

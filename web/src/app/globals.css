@@ -15128,6 +15128,68 @@ body.contextual-popup-open {
   font-size: 0.87rem;
 }
 
+.site-check-visibility-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.site-check-primary-insight {
+  padding: 1rem 1.1rem;
+  border-radius: 0.9rem;
+  border: 1px solid #dbeafe;
+  background: #f0f9ff;
+}
+
+.site-check-insight-headline {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.site-check-visibility-ai,
+.site-check-google-visibility,
+.site-check-profiles,
+.site-check-opportunities,
+.site-check-recs,
+.site-check-site-health-secondary {
+  padding: 0.85rem 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.site-check-ai-query-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-check-ai-query-item details {
+  padding: 0.5rem 0;
+}
+
+.site-check-plain-health {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.1rem;
+  color: #334155;
+}
+
+.site-check-market-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.site-check-market-select,
+.site-check-market-input {
+  width: 100%;
+  max-width: 22rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5e1;
+}
+
 .site-check-audit-metrics {
   display: grid;
   gap: 0.35rem;

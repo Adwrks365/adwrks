@@ -12,7 +12,9 @@ import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
 import type { FetchFailureReason } from "@/lib/site-check/fetch-page";
 import { displayHostReadable } from "@/lib/site-check/display-url";
 import type { BusinessInsight, SiteCheckAuditMetric, SiteCheckReport } from "@/lib/site-check/types";
-import { SiteCheckVisibilitySection } from "@/components/tools/SiteCheckVisibilitySection";
+import { BusinessVisibilityResults } from "@/components/tools/BusinessVisibilityResults";
+import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
+import { plainHealthLines } from "@/lib/site-check/plain-health-lines";
 
 export function SiteCheckTitle({
   defaultTitle,
@@ -173,10 +175,44 @@ export function SiteCheckTool({
   const [speedScore, setSpeedScore] = useState<number | null>(null);
   const [speedPageLabel, setSpeedPageLabel] = useState("");
   const [visibilityDone, setVisibilityDone] = useState(false);
+  const [visibilityReport, setVisibilityReport] = useState<BusinessVisibilityReport | null>(null);
+  const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "running" | "ready" | "error">("idle");
+  const [visibilityError, setVisibilityError] = useState("");
+  const [visibilityLeadToken, setVisibilityLeadToken] = useState("");
 
   function appendLeadNote(extra: string) {
     setLeadNote((prev) => (prev ? `${prev}\n${extra}` : extra));
     setVisibilityDone(true);
+  }
+
+  async function runVisibilityCheck(
+    siteReport: SiteCheckReport,
+    profile: BusinessProfile,
+    market?: { countryCode: string; countryLabel: string },
+  ) {
+    setVisibilityStatus("running");
+    setVisibilityError("");
+    try {
+      const res = await fetch("/api/business-visibility/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale, siteReport, profile, market }),
+      });
+      const data = (await res.json()) as BusinessVisibilityReport | { ok: false; message?: string };
+      if (!res.ok || !("checkId" in data)) {
+        setVisibilityError(copy.errorGeneric);
+        setVisibilityStatus("error");
+        return;
+      }
+      setVisibilityReport(data);
+      setVisibilityStatus("ready");
+      if (data.leadContextToken) setVisibilityLeadToken(data.leadContextToken);
+      setLeadNote((prev) => `${prev}\n\n${data.leadAppendix}`.trim());
+      setVisibilityDone(true);
+    } catch {
+      setVisibilityError(copy.errorGeneric);
+      setVisibilityStatus("error");
+    }
   }
 
   const activeHost = useMemo(() => displayHost(url), [url]);
@@ -209,6 +245,10 @@ export function SiteCheckTool({
     setSpeedScore(null);
     setSpeedPageLabel("");
     setVisibilityDone(false);
+    setVisibilityReport(null);
+    setVisibilityStatus("idle");
+    setVisibilityError("");
+    setVisibilityLeadToken("");
     scrollToLiveArea();
 
     try {
@@ -236,6 +276,9 @@ export function SiteCheckTool({
       setLeadNote(data.leadNote);
       setScanIncomplete(false);
       setStatus("ready");
+      if (data.businessProfile && !data.businessProfile.needsMarketConfirmation) {
+        void runVisibilityCheck(data, data.businessProfile);
+      }
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: "site_check_complete", page_locale: locale });
       window.gtag?.("event", "site_check_complete", { page_locale: locale });
@@ -257,6 +300,7 @@ export function SiteCheckTool({
       const result = await submitContactForm({
         ...data,
         message: leadNote,
+        visibilityLeadToken: visibilityLeadToken || undefined,
         formId: "site-check",
         pageTitle: copy.title,
         pagePath: copy.path,
@@ -432,8 +476,22 @@ export function SiteCheckTool({
 
           {report && status === "ready" && (
             <div className="site-check-report-body site-check-fade-in">
-              <p className="site-check-results-kicker">{copy.resultsNowTitle}</p>
-              {(report.partialScan || report.partialHeadline) && (
+              {report.businessProfile ? (
+                <BusinessVisibilityResults
+                  locale={locale}
+                  copy={copy}
+                  siteReport={report}
+                  profile={report.businessProfile}
+                  visibility={visibilityReport}
+                  visibilityStatus={visibilityStatus}
+                  visibilityError={visibilityError}
+                  onConfirmMarket={(market) => runVisibilityCheck(report, report.businessProfile!, market)}
+                  onRetry={() => report.businessProfile && runVisibilityCheck(report, report.businessProfile)}
+                />
+              ) : (
+                <p className="site-check-results-kicker">{copy.resultsNowTitle}</p>
+              )}
+              {!visibilityReport && (report.partialScan || report.partialHeadline) && (
                 <>
                   {report.partialHeadline && (
                     <p className="site-check-partial-headline" role="status">
@@ -443,7 +501,7 @@ export function SiteCheckTool({
                   <p className="site-check-scope">{report.scopeLine}</p>
                 </>
               )}
-              {!report.partialScan && !report.partialHeadline && report.inputLabel && (
+              {!visibilityReport && !report.partialScan && !report.partialHeadline && report.inputLabel && (
                 <p className="site-check-domain">
                   <a href={report.inputUrl} dir="ltr" className="site-check-domain-link">
                     {report.inputLabel}
@@ -451,7 +509,7 @@ export function SiteCheckTool({
                 </p>
               )}
 
-              {auditScore && (
+              {!visibilityReport && auditScore && (
                 <section className="site-check-score" aria-labelledby="site-check-score-title">
                   <h3 id="site-check-score-title">{copy.auditScoreTitle}</h3>
                   <p className="site-check-score-value" dir="ltr">
@@ -465,6 +523,8 @@ export function SiteCheckTool({
                 </section>
               )}
 
+              {!visibilityReport && (
+              <>
               <div
                 className={`site-check-now-answer${hasFindings ? " site-check-now-answer--findings" : " site-check-now-answer--clear"}`}
               >
@@ -501,11 +561,30 @@ export function SiteCheckTool({
                   </ul>
                 </section>
               )}
+              </>
+              )}
 
               <details className="site-check-what-checked">
                 <summary>
                   {copy.whatWeCheckedHeading} ({report.pagesScanned} {copy.pagesScannedUnit})
                 </summary>
+                {visibilityReport && (
+                  <section className="site-check-site-health-secondary">
+                    <h3>{copy.auditScoreTitle}</h3>
+                    {report.auditScore ? (
+                      <p className="site-check-score-value" dir="ltr">
+                        <strong>{report.auditScore.score}</strong>
+                        <span> / 100</span>
+                      </p>
+                    ) : null}
+                    <p className="site-check-score-note">{visibilityReport.technicalPagesLine}</p>
+                    <ul className="site-check-plain-health">
+                      {plainHealthLines(report, locale).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 <AuditMetrics metrics={extraMetrics} labels={copy.auditMetricLabels} />
                 {report.imageProbeStats.imagesProbed > 0 && !extraMetrics.some(({ id }) => id === "images") && (
                   <p className="site-check-limit">{copy.unverifiedImages}</p>
@@ -597,13 +676,6 @@ export function SiteCheckTool({
                   </div>
                 )}
               </div>
-
-              <SiteCheckVisibilitySection
-                locale={locale}
-                copy={copy}
-                report={report}
-                onLeadNoteAppend={appendLeadNote}
-              />
 
               {embedLeadInReport && (
                 <section className="site-check-offer site-check-offer--in-report" aria-labelledby="site-check-offer-title">

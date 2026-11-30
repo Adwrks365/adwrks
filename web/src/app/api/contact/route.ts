@@ -5,6 +5,7 @@ import {
   sendContactFormEmail,
 } from "@/lib/email/send-contact-form-email";
 import { isAllowedPopupContext } from "@/lib/popups/context-labels";
+import { verifyVisibilityLeadContext } from "@/lib/business-visibility/lead-context-token";
 
 const FIELD_LIMITS = {
   name: 200,
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
       pageTitle?: string;
       pagePath?: string;
       pageUrl?: string;
+      visibilityLeadToken?: string;
     };
 
     if (body.website?.trim()) {
@@ -59,7 +61,14 @@ export async function POST(request: Request) {
     const name = clamp(body.name, FIELD_LIMITS.name);
     const phone = clamp(body.phone, FIELD_LIMITS.phone);
     const email = clamp(body.email, FIELD_LIMITS.email);
-    const message = clamp(body.message, FIELD_LIMITS.message);
+    let message = clamp(body.message, FIELD_LIMITS.message);
+    if (isSiteCheckForm && body.visibilityLeadToken?.trim()) {
+      const ctx = verifyVisibilityLeadContext(body.visibilityLeadToken.trim());
+      if (ctx) {
+        const scanPart = message.split("=== בדיקת נראות לעסק ===")[0]?.trim() ?? message;
+        message = `${scanPart}\n\n${ctx.leadAppendix}`.slice(0, FIELD_LIMITS.message);
+      }
+    }
     const consented =
       body.privacyConsent === true ||
       body.privacyConsent === "on" ||

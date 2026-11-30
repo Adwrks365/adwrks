@@ -1,0 +1,145 @@
+import type { BusinessProfile, PublicProfileFinding } from "./types";
+import type { BusinessVisibilityLocale } from "./types";
+
+const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
+
+const LOCATION_CODES: Record<string, number> = {
+  IL: 2376,
+  US: 2840,
+  GB: 2826,
+  DE: 2276,
+};
+
+type SerpItem = { type?: string; url?: string; title?: string };
+
+function domainInUrl(url: string, domain: string): boolean {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+    const target = domain.replace(/^www\./i, "").toLowerCase();
+    return host === target || host.endsWith(`.${target}`);
+  } catch {
+    return false;
+  }
+}
+
+function classifyUrl(url: string): string | null {
+  if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/i.test(url)) return "Google Maps";
+  if (/linkedin\.com\/(company|showcase)\//i.test(url)) return "LinkedIn";
+  if (/facebook\.com\//i.test(url)) return "Facebook";
+  if (/instagram\.com\//i.test(url)) return "Instagram";
+  if (/g2\.com\//i.test(url)) return "G2";
+  if (/youtube\.com\//i.test(url)) return "YouTube";
+  return null;
+}
+
+export type PublicProfileSearchResult = {
+  enabled: boolean;
+  note: string;
+  findings: PublicProfileFinding[];
+  possibleMatches: PublicProfileFinding[];
+};
+
+export async function searchPublicProfiles(input: {
+  locale: BusinessVisibilityLocale;
+  profile: BusinessProfile;
+}): Promise<PublicProfileSearchResult> {
+  const login = process.env.DATAFORSEO_LOGIN?.trim();
+  const password = process.env.DATAFORSEO_PASSWORD?.trim();
+  const offline =
+    input.locale === "en"
+      ? "This check covered only profiles linked from the website. Public profile search was not available."
+      : "הבדיקה כיסתה רק פרופילים שקושרו מהאתר. חיפוש פרופילים ציבורי לא היה זמין.";
+
+  if (!login || !password) {
+    return { enabled: false, note: offline, findings: [], possibleMatches: [] };
+  }
+
+  const location = LOCATION_CODES[input.profile.targetMarket.countryCode] ?? LOCATION_CODES.IL!;
+  const name = input.profile.businessName ?? input.profile.domain;
+  const queries = [`${name} ${input.profile.targetMarket.countryLabel}`, `${input.profile.domain}`];
+
+  const verified: PublicProfileFinding[] = [];
+  const possible: PublicProfileFinding[] = [];
+  const seenPlatforms = new Set<string>();
+
+  for (const query of queries) {
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([
+          {
+            keyword: query,
+            location_code: location,
+            language_code: input.profile.targetMarket.searchLanguage === "en" ? "en" : "he",
+            device: "mobile",
+            depth: 10,
+          },
+        ]),
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (!res.ok) continue;
+      const json = (await res.json()) as {
+        tasks?: { result?: { items?: SerpItem[] }[] }[];
+      };
+      const items = json.tasks?.[0]?.result?.[0]?.items ?? [];
+      for (const item of items) {
+        if (!item.url) continue;
+        const platform = classifyUrl(item.url);
+        if (!platform || seenPlatforms.has(platform)) continue;
+        seenPlatforms.add(platform);
+        const domainMatch = domainInUrl(item.url, input.profile.domain);
+        const finding: PublicProfileFinding = {
+          platform,
+          url: item.url,
+          status: domainMatch ? "verified" : "needs_verification",
+          evidence:
+            input.locale === "en"
+              ? `Public search (“${query}”) — ${domainMatch ? "domain match" : "name/field match only"}`
+              : `חיפוש ציבורי («${query}») — ${domainMatch ? "התאמת דומיין" : "התאמת שם/תחום בלבד"}`,
+        };
+        if (domainMatch) verified.push(finding);
+        else possible.push(finding);
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  const note =
+    input.locale === "en"
+      ? "Public profile search ran in addition to links found on the site."
+      : "בוצע גם חיפוש ציבורי, בנוסף לקישורים מהאתר.";
+
+  return { enabled: true, note, findings: verified, possibleMatches: possible };
+}
+
+export function mergeProfileFindings(
+  fromSite: PublicProfileFinding[],
+  fromSearch: PublicProfileSearchResult,
+): { profiles: PublicProfileFinding[]; note: string } {
+  const merged = [...fromSite];
+  const byPlatform = new Set(fromSite.map((p) => p.platform));
+
+  for (const row of fromSearch.findings) {
+    const existing = merged.find((p) => p.platform === row.platform);
+    if (existing?.status === "verified") continue;
+    if (!existing) merged.push(row);
+    else if (row.status === "verified") Object.assign(existing, row);
+    byPlatform.add(row.platform);
+  }
+
+  for (const row of fromSearch.possibleMatches) {
+    if (byPlatform.has(row.platform)) continue;
+    merged.push(row);
+    byPlatform.add(row.platform);
+  }
+
+  return {
+    profiles: merged,
+    note: fromSearch.enabled ? fromSearch.note : fromSearch.note,
+  };
+}
