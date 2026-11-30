@@ -1,0 +1,141 @@
+import type { SiteKind } from "@/lib/site-check/site-kind";
+import type { SearchVisibilityReport } from "@/lib/search-visibility/types";
+
+export type BusinessVisibilityLocale = "he" | "en";
+
+export type BusinessModel = "local" | "store" | "saas" | "services" | "mixed";
+
+export type EvidenceRef = {
+  label: string;
+  pageUrl: string;
+};
+
+export type BusinessProfile = {
+  businessName: string | null;
+  domain: string;
+  homeUrl: string;
+  businessModel: BusinessModel;
+  offerings: string[];
+  audience: string | null;
+  siteLanguages: string[];
+  /** Where the business appears to serve customers (inferred). */
+  serviceAreas: string[];
+  /** Market chosen for visibility checks (ISO country or region label). */
+  targetMarket: {
+    countryCode: string;
+    countryLabel: string;
+    searchLanguage: string;
+    label: string;
+  };
+  alternateMarkets: { countryCode: string; countryLabel: string; reason: string }[];
+  needsMarketConfirmation: boolean;
+  marketQuestion: string | null;
+  confidence: "high" | "medium" | "low";
+  evidence: EvidenceRef[];
+};
+
+export type AiQueryKind = "discovery_problem" | "discovery_commercial" | "brand_recognition";
+
+export type AiModelProvider = "openai" | "gemini";
+
+export type AiCitation = {
+  title: string;
+  url: string;
+};
+
+export type AiAnswerVerdict =
+  | "mentioned"
+  | "site_cited"
+  | "competitor_cited"
+  | "contradiction"
+  | "unverified"
+  | "provider_error";
+
+export type AiQueryResult = {
+  id: string;
+  kind: AiQueryKind;
+  query: string;
+  provider: AiModelProvider;
+  checkedAt: string;
+  verdict: AiAnswerVerdict;
+  businessMentioned: boolean | null;
+  officialSiteCited: boolean | null;
+  summary: string;
+  citations: AiCitation[];
+  rawError?: string;
+};
+
+export type AiDiscoverySummary = {
+  answersReceived: number;
+  mentionCount: number;
+  siteCitedCount: number;
+  headline: string;
+  detail: string;
+};
+
+export type AiBrandSummary = {
+  checked: boolean;
+  recognized: boolean | null;
+  accurateDescription: boolean | null;
+  headline: string;
+  detail: string;
+};
+
+export type PublicProfileStatus = "verified" | "needs_verification" | "not_found" | "blocked";
+
+export type PublicProfileFinding = {
+  platform: string;
+  url: string | null;
+  status: PublicProfileStatus;
+  evidence: string;
+};
+
+export type RichResultsFinding = {
+  schemaType: string;
+  pageUrl: string;
+  status: "ok" | "opportunity" | "unverified";
+  detail: string;
+};
+
+export type SearchOpportunity = {
+  headline: string;
+  customerIntent: string;
+  pageOrGap: string;
+  evidence: string;
+  pageUrl?: string;
+  volumeNote?: string;
+};
+
+export type VisibilityRecommendation = {
+  title: string;
+  saw: string;
+  where: string;
+  action: string;
+};
+
+export type BusinessVisibilityReport = {
+  ok: true;
+  checkId: string;
+  partial: boolean;
+  isDemoData: boolean;
+  profile: BusinessProfile;
+  aiDiscovery: AiDiscoverySummary;
+  aiBrand: AiBrandSummary;
+  aiQueries: AiQueryResult[];
+  googleSearch: SearchVisibilityReport | null;
+  profiles: PublicProfileFinding[];
+  richResults: RichResultsFinding[];
+  opportunities: SearchOpportunity[];
+  primaryInsight: {
+    headline: string;
+    detail: string;
+  };
+  recommendations: VisibilityRecommendation[];
+  leadAppendix: string;
+  technicalPagesLine: string;
+};
+
+export type BusinessVisibilityError = {
+  ok: false;
+  message: "invalid_body" | "unavailable" | "daily_limit";
+};

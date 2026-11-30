@@ -119,6 +119,8 @@ export type SiteCheckAuditScore = {
 
 export type SiteCheckReport = {
   ok: true;
+  /** Inferred business context for visibility checks (same scan). */
+  businessProfile?: import("../business-visibility/types").BusinessProfile;
   inputUrl: string;
   /** Readable host/path label (IDN decoded). */
   inputLabel: string;
