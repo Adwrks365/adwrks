@@ -1,9 +1,15 @@
 /**
- * PR #32 acceptance — mock providers only. Requires dev on SITE_CHECK_BASE (default :3055):
- *   BUSINESS_VISIBILITY_AI_PROVIDER=mock SEARCH_VISIBILITY_PROVIDER=mock
- * Partial Google mock: SEARCH_VISIBILITY_DEMO_SCENARIO=partial (restart dev before --flow=he-mobile-partial)
+ * PR #32 acceptance — mock providers only. Requires dev on SITE_CHECK_BASE (default :3055).
  *
- * Usage: node scripts/qa-pr32-acceptance.mjs [--flow=all|he-mobile-full|he-mobile-partial|en-desktop-full|express-phrases]
+ * Express (full, same run → confirm + report screenshots):
+ *   SITE_CHECK_DEMO_SCENARIO=express_hovalot
+ *   SEARCH_VISIBILITY_DEMO_SCENARIO=express_hovalot
+ *   BUSINESS_VISIBILITY_AI_PROVIDER=mock SEARCH_VISIBILITY_PROVIDER=mock
+ *   node scripts/qa-pr32-acceptance.mjs --flow=express-phrases
+ *
+ * Express partial (restart dev with partial scenario):
+ *   SEARCH_VISIBILITY_DEMO_SCENARIO=express_hovalot_partial (+ same SITE_CHECK_DEMO + mock providers)
+ *   node scripts/qa-pr32-acceptance.mjs --flow=he-mobile-partial
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -20,10 +26,18 @@ const FLOWS =
     ? ["he-mobile-full", "he-mobile-partial", "en-desktop-full", "express-phrases"]
     : [flowArg];
 
+const EXPRESS_HOST = "https://express-hovalot.co.il/";
+const EXPRESS_NAME = "אקספרס הובלות";
 const EXPRESS_PHRASES = [
   "הובלות בירושלים",
   "חברות הובלות מומלצות בירושלים",
   "הובלות קטנות בירושלים",
+];
+
+const FOREIGN_CHECKS = [
+  { re: /חסדאי/, id: "hasdai_he" },
+  { re: /hasdai/i, id: "hasdai_en" },
+  { re: /menofeyhasdai/i, id: "menofey_domain" },
 ];
 
 const { chromium, devices } = await import("playwright");
@@ -31,8 +45,35 @@ const browser = await chromium.launch();
 const report = { base: BASE, at: new Date().toISOString(), flows: [], notes: [] };
 
 async function acceptCookies(page) {
-  const btn = page.getByRole("button", { name: /מאשר|מסכים|Accept|agree/i });
+  const btn = page.getByRole("button", { name: "מאשר/ת" });
   if (await btn.isVisible().catch(() => false)) await btn.click();
+}
+
+async function assertNoForeignBusiness(page, selector = "#site-check-results") {
+  const text = await page.locator(selector).innerText();
+  for (const { re, id } of FOREIGN_CHECKS) {
+    if (re.test(text)) throw new Error(`foreign_business_in_ui: ${id}`);
+  }
+  const badLinks = await page
+    .locator(`${selector} a[href*="menofeyhasdai"], ${selector} a[href*="hasdai"]`)
+    .count();
+  if (badLinks > 0) throw new Error("foreign_business_link_in_ui");
+}
+
+async function assertExpressOrganicLinks(page) {
+  const n = await page
+    .locator('.site-check-google-organic-list a[href*="express-hovalot.co.il"]')
+    .count();
+  if (n < 2) throw new Error(`express_organic_links: expected >=2, got ${n}`);
+}
+
+async function assertPartialGlance(page) {
+  const glance = page.locator(".site-check-partial-glance");
+  await glance.waitFor({ state: "visible", timeout: 8000 });
+  const t = (await glance.textContent())?.trim() ?? "";
+  if (!/נמצא ב־?2/.test(t) || !/ביטוי אחד/.test(t)) {
+    throw new Error(`partial_glance_unreadable: ${t}`);
+  }
 }
 
 async function waitScanDone(page) {
@@ -41,19 +82,25 @@ async function waitScanDone(page) {
     .locator("#site-check-results .site-check-running")
     .waitFor({ state: "hidden", timeout: 240_000 })
     .catch(() => undefined);
+  const scanErr = page.locator("#site-check-results .site-check-error-block .site-check-alert--error");
   const phrase = page.locator(".site-check-phrase-confirm");
-  const err = page.locator("#site-check-results .site-check-alert--error");
-  await Promise.race([
-    phrase.waitFor({ state: "visible", timeout: 240_000 }),
-    err.waitFor({ state: "visible", timeout: 240_000 }).then(async () => {
-      const msg = await err.textContent();
+  const stack = page.locator(".site-check-visibility-stack");
+  try {
+    await Promise.race([
+      phrase.waitFor({ state: "visible", timeout: 120_000 }),
+      stack.waitFor({ state: "visible", timeout: 120_000 }),
+    ]);
+  } catch {
+    if (await scanErr.isVisible().catch(() => false)) {
+      const msg = await scanErr.textContent();
       throw new Error(`scan_error: ${msg?.trim() ?? "unknown"}`);
-    }),
-  ]);
+    }
+    throw new Error("scan_timeout: phrase confirm did not appear");
+  }
 }
 
-async function runVisibilityFromPhrases(page, locale, editPhrases) {
-  const inputs = page.locator(".site-check-phrase-confirm input[type='text']");
+async function fillPhraseInputs(page, editPhrases) {
+  const inputs = page.locator(".site-check-visibility-queries input[type='text']");
   const count = await inputs.count();
   const edited = [];
   for (let i = 0; i < Math.min(3, count); i++) {
@@ -63,9 +110,12 @@ async function runVisibilityFromPhrases(page, locale, editPhrases) {
       edited.push(val);
     }
   }
+  return { edited, phraseInputs: count };
+}
+
+async function confirmVisibilityRun(page) {
   await page.getByRole("button", { name: /בדקו את הביטויים|Check these phrases/i }).click();
   await page.locator(".site-check-visibility-stack").waitFor({ timeout: 120_000 });
-  return { edited, phraseInputs: count };
 }
 
 async function assertReportBeforeForm(page) {
@@ -90,8 +140,7 @@ async function mockLeadAndSubmit(page) {
   await page.locator("#site-check-phone-in, #site-check-phone").first().fill("0500000000");
   await page.locator(".site-check-offer-submit").first().click();
   await page.waitForTimeout(1500);
-  const leadSubmitCount = await page.evaluate(() => window.__leadSubmitEvents?.length ?? 0);
-  return leadSubmitCount;
+  return await page.evaluate(() => window.__leadSubmitEvents?.length ?? 0);
 }
 
 async function runFlow(spec) {
@@ -118,19 +167,62 @@ async function runFlow(spec) {
   try {
     await page.goto(`${BASE}${spec.path}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
     await acceptCookies(page);
+    await page.locator("#site-check-url").click();
     await page.locator("#site-check-url").fill(spec.url);
-    await page.locator(".site-check-url-btn").click();
+    row.urlFieldValue = await page.inputValue("#site-check-url");
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().includes("/api/site-check") && r.status() === 200,
+        { timeout: 120_000 },
+      ),
+      page.locator(".site-check-url-btn").click(),
+    ]);
     await waitScanDone(page);
+    if (spec.assertExpress) {
+      await page
+        .waitForFunction(
+          () => {
+            const el = document.querySelector(".site-check-phrase-confirm .site-check-profile-grid input");
+            return el instanceof HTMLInputElement && el.value.includes("אקספרס");
+          },
+          { timeout: 60_000 },
+        )
+        .catch(() => undefined);
+    }
+
+    let edited = [];
+    let phraseInputs = 0;
 
     if (spec.phrases?.length) {
+      const fill = await fillPhraseInputs(page, spec.phrases);
+      edited = fill.edited;
+      phraseInputs = fill.phraseInputs;
+      if (spec.assertExpress) {
+        await assertNoForeignBusiness(page, ".site-check-phrase-confirm");
+      }
       const shotConfirm = join(OUT, "PR32_express_phrases_confirm_he_mobile.png");
       await page.locator(".site-check-phrase-confirm").screenshot({ path: shotConfirm });
       row.confirmScreenshot = shotConfirm;
+      await confirmVisibilityRun(page);
+    } else {
+      const fill = await fillPhraseInputs(page, null);
+      phraseInputs = fill.phraseInputs;
+      await confirmVisibilityRun(page);
     }
 
-    const { edited, phraseInputs } = await runVisibilityFromPhrases(page, spec.locale, spec.phrases);
     row.phrasesEditable = phraseInputs >= 3;
     row.phrasesUsed = edited.length ? edited : "default";
+
+    if (spec.assertExpress) {
+      await assertNoForeignBusiness(page);
+      await assertExpressOrganicLinks(page);
+      row.expressConsistency = "ok";
+    }
+
+    if (spec.assertPartialGlance) {
+      await assertPartialGlance(page);
+      row.partialGlance = "ok";
+    }
 
     row.hasScoreCards = await page.locator(".site-check-visibility-score-cards").isVisible();
     row.partialBanner = await page.locator(".site-check-partial-headline").isVisible().catch(() => false);
@@ -173,8 +265,10 @@ for (const id of FLOWS) {
       device: "mobile",
       locale: "he",
       path: "/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/",
-      url: "menofeyhasdai.co.il",
+      url: EXPRESS_HOST,
       captureLead: false,
+      assertExpress: true,
+      assertPartialGlance: true,
     });
   } else if (id === "en-desktop-full") {
     await runFlow({
@@ -191,9 +285,10 @@ for (const id of FLOWS) {
       device: "mobile",
       locale: "he",
       path: "/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/",
-      url: "menofeyhasdai.co.il",
+      url: EXPRESS_HOST,
       phrases: EXPRESS_PHRASES,
       captureLead: false,
+      assertExpress: true,
     });
   }
 }
@@ -202,3 +297,9 @@ await browser.close();
 const jsonPath = join(OUT, "PR32_ACCEPTANCE.json");
 writeFileSync(jsonPath, JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
+
+const failed = report.flows.some((f) => f.error);
+if (failed) {
+  console.error("QA acceptance failed — see flows[].error");
+  process.exit(1);
+}

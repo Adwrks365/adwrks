@@ -1,4 +1,5 @@
 import type { AiOverviewStatus, VisibilityRow } from "./types";
+import { mockExpressHovalotSerp } from "./mock-express-hovalot";
 
 function hash(s: string): number {
   let h = 0;
@@ -76,6 +77,12 @@ export function mockScenario(input: {
   serviceUrl?: string | null;
 }): { rows: VisibilityRow[]; partial: boolean } {
   const scenario = input.scenario ?? "success";
+  if (scenario === "express_hovalot" || scenario === "express_hovalot_partial") {
+    return mockExpressHovalotSerp({
+      queries: input.queries,
+      partialIndex: scenario === "express_hovalot_partial" ? 1 : undefined,
+    });
+  }
   if (scenario === "failure") {
     return {
       partial: true,

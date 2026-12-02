@@ -145,6 +145,13 @@ export function BusinessVisibilityResults({
           <p className="site-check-partial-headline" role="status">
             {copy.visibilityPartialNote}
           </p>
+          {organicScore && missingGoogle.length > 0 ? (
+            <p className="site-check-partial-glance" role="status">
+              {locale === "en"
+                ? `Site found in ${organicScore.found} phrase${organicScore.found === 1 ? "" : "s"}; no result for ${missingGoogle.length} phrase${missingGoogle.length === 1 ? "" : "s"}.`
+                : `האתר נמצא ב־${organicScore.found} ביטויים; עבור ${missingGoogle.length === 1 ? "ביטוי אחד" : `${missingGoogle.length} ביטויים`} לא התקבלה תוצאה.`}
+            </p>
+          ) : null}
           {missingGoogle.length > 0 || missingAi.length > 0 ? (
             <div className="site-check-partial-missing" role="status">
               <p>
