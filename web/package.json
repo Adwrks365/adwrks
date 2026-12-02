@@ -15,6 +15,8 @@
     "sanitize-en-posts": "node scripts/sanitize-en-posts-html.mjs",
     "qa-i18n-seo": "node scripts/qa-i18n-seo.mjs",
     "qa-en-multilingual-seo": "node scripts/audit-en-multilingual-seo.mjs",
+    "qa-location-copy-leaks": "npx tsx scripts/audit-internal-copy-leaks.mjs",
+    "qa-location-rendered-copy": "npx tsx scripts/qa-rendered-location-copy.mjs",
     "sync-en-seo": "node scripts/sync-en-seo-metadata.mjs"
   },
   "dependencies": {

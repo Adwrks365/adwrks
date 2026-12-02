@@ -65,7 +65,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
       title: "עסק בצפון — מקומי, אזורי וארצי",
       paragraphs: [
         "בצפון עסקים רבים משרתים יישוב אחד, כמה ערים בגליל או לקוחות בפריסה ארצית. אנחנו מתאימים מסרים, רדיוסים בקמפיינים ותוכן לפי אזורי השירות האמיתיים.",
-        "ניתן לשלב דוגמאות מעשיות מחיפה, כרמיאל, עכו ועפולה — לפי השיוך הקיים — בלי ליצור עמודים חדשים ליישובים שאינם באתר.",
+        "אנחנו משלבים דוגמאות מעשיות מחיפה, כרמיאל, עכו ועפולה — לפי אזורי השירות שלכם — עם מסרים שמתאימים לכל קהל.",
       ],
       examples: [
         { title: "פעילות בכמה יישובים", text: "מודעות ומילות מפתח נפרדות כשמסר השירות שונה בין ערים." },
@@ -77,8 +77,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
     faq: [...WAVE2_PILOT_FAQ.north],
     schema: { serviceName: "שיווק דיגיטלי בצפון", areaServedRegion: "צפון", includeCountry: true },
     geography: { primaryRegionId: "north" },
-    regionCitiesIntro:
-      "עמודי ערים קיימים בצפון — לניווט ישיר לשיווק בעיר ספציפית. עמוד זה מתאים למי שפועל במספר יישובים באזור.",
+    regionCitiesIntro: "ערים בצפון שבהן אנו מלווים עסקים — פרטים מותאמים לפי יישוב:",
   },
   krayot: {
     id: "krayot",
@@ -109,7 +108,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
       title: "פילוח מקומי מול גוש חיפה",
       paragraphs: [
         "הקריות מהוות תת-אזור בצפון — עם תחרות צמודה מול חיפה. אנחנו מתאימים גיאוגרפיה, מסרים וערוצים לפי היישוב שבו אתם פועלים ובמרחק ההגעה האמיתי.",
-        "ניתן לתאר אזורי שירות כמו אתא, מוצקין, ביאליק, ים וחיים (כשכונה בחיפה) בטקסט — בלי עמודים או קישורים ליישובים שטרם פורסמו.",
+        "אנחנו מתאימים מסרים ופילוח גיאוגרפי גם ליישובי הקריות — אתא, מוצקין, ביאליק, ים וחיים — לפי רדיוס השירות האמיתי שלכם.",
       ],
       examples: [
         { title: "מודעות לפי קריה", text: "הפרדה כשמחיר הקליק או המסר שונים בין יישובים." },
@@ -121,7 +120,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
     faq: [...WAVE2_PILOT_FAQ.krayot],
     schema: { serviceName: "שיווק דיגיטלי בקריות", areaServedRegion: "אזור הקריות", includeCountry: true },
     geography: { primaryRegionId: "north", subRegionId: "krayot" },
-    regionCitiesIntro: "קישורים לעמודי ערים רלוונטיים באזור. תת-אזור הקריות מחובר גם לעמוד הצפון.",
+    regionCitiesIntro: "ערים בצפון ואזור הקריות — מידע לשיווק דיגיטלי בכל יישוב:",
   },
   sharon: {
     id: "sharon",
@@ -164,7 +163,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
     faq: [...WAVE2_PILOT_FAQ.sharon],
     schema: { serviceName: "שיווק דיגיטלי בשרון", areaServedRegion: "שרון", includeCountry: true },
     geography: { primaryRegionId: "sharon" },
-    regionCitiesIntro: "עמודי ערים בשרון עם תבנית שיווק מאושרת — לבחירת מסלול ממוקד לעיר.",
+    regionCitiesIntro: "ערים בשרון — ליווי שיווק דיגיטלי מותאם לכל יישוב:",
   },
   center: {
     id: "center",
@@ -207,7 +206,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
     faq: [...WAVE2_PILOT_FAQ.center],
     schema: { serviceName: "שיווק דיגיטלי במרכז", areaServedRegion: "מרכז", includeCountry: true },
     geography: { primaryRegionId: "center" },
-    regionCitiesIntro: "עמודי ערים בגוש דן — כולל תל אביב ורמת גן בתבנית המאושרת.",
+    regionCitiesIntro: "ערים במרכז וגוש דן — תל אביב, רמת גן ועוד:",
   },
   south: {
     id: "south",
@@ -250,7 +249,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
     faq: [...WAVE2_PILOT_FAQ.south],
     schema: { serviceName: "שיווק דיגיטלי בדרום", areaServedRegion: "דרום", includeCountry: true },
     geography: { primaryRegionId: "south" },
-    regionCitiesIntro: "עמודי ערים בדרום עם תוכן ייעודי — לעומת עמוד אזור זה לכיסוי רב-עירוני.",
+    regionCitiesIntro: "ערים בדרום — פתרונות שיווק מקומיים לכל יישוב:",
   },
   "jerusalem-area": {
     id: "jerusalem-area",
@@ -264,7 +263,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
       badge: "ירושלים והסביבה",
       h1: "שיווק דיגיטלי באזור ירושלים והסביבה – פתרונות פרסום וקידום לעסקים",
       lead:
-        "ADWRKS 365 מלווה עסקים בירושלים ובאזורי שירות רחבים יותר — עם התאמת קהלים, מסרים וערוצי פרסום, בלי לשכפל את עמוד העיר ירושלים.",
+        "ADWRKS 365 מעניקה שירותי שיווק דיגיטלי לעסקים בירושלים והסביבה, באמצעות פרסום ממומן, קידום אורגני, שיווק ברשתות החברתיות ובניית אתרים. אנו מתאימים את הפעילות השיווקית לקהל היעד, לאזורי השירות ולתקציב העסק, עם ליווי אישי ומקצועי.",
       ...PILOT_HERO_SHARED,
     },
     breadcrumbCurrent: "שיווק דיגיטלי באזור ירושלים והסביבה",
@@ -272,7 +271,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
       label: "שירותים",
       title: "שירותי פרסום וקידום באזור ירושלים והסביבה",
       intro:
-        "שיווק לעסקים באזור ירושלים דורש הבחנה בין פעילות בעיר לבין שירות ביישובים נוספים — עם תמיכה עתידית מתוכננת ליישובים שעדיין ללא עמוד.",
+        "בין אם העסק שלכם פועל בירושלים או מספק שירותים ביישובים נוספים באזור, אנו בונים עבורכם פתרונות שיווק ממוקדים שנועדו להגדיל את החשיפה, להגיע ללקוחות רלוונטיים ולייצר הזדמנויות עסקיות חדשות.",
       cards: [...LOCATION_PILOT_SERVICE_CARDS],
     },
     businessTypes: { title: "פתרונות לפי סוגי עסקים", items: [...WAVE2_PILOT_BUSINESS["jerusalem-area"]] },
@@ -280,12 +279,12 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
       label: "ירושלים והסביבה",
       title: "עיר מרכזית — ואזור שירות רחב",
       paragraphs: [
-        "עמוד זה מיועד לעסק שמשרת את ירושלים יחד עם יישובים נוספים באזור — לא רק שיווק לעיר עצמה. עמוד ירושלים הקיים נשאר למסר ממוקד לעיר.",
-        "ניתן לתכנן שיווק עבור בית שמש, מעלה אדומים, מבשרת ציון, ביתר עילית וגבעת זאב — בלי קישורים לעמודים שטרם הוקמו.",
+        "אנחנו מלווים עסקים שפועלים בירושלים וגם ביישובים נוספים באזור — עם מסרים, קמפיינים ומדידה שמתאימים לכל קהל יעד.",
+        "ניתן לבנות שיווק ממוקד לבית שמש, מעלה אדומים, מבשרת ציון, ביתר עילית, גבעת זאב ויישובים נוספים לפי אזורי השירות שלכם.",
       ],
       examples: [
-        { title: "פעילות בירושלים", text: "קישור לעמוד העיר לכוונה ממוקדת." },
-        { title: "אזור רחב יותר", text: "פילוח קמפיינים לפי יישובים בפעילות." },
+        { title: "שיווק בירושלים", text: "מסרים וערוצים לקהל העירוני ולעסקים שפונים לירושלים." },
+        { title: "אזור רחב יותר", text: "פילוח קמפיינים לפי יישובים שבפועל נמצאים באזור השירות." },
       ],
       editorialImageAlt: "שיווק דיגיטלי באזור ירושלים והסביבה",
     },
@@ -297,8 +296,7 @@ const WAVE2: Record<Wave2PilotRegionId, Wave2Local> = {
       includeCountry: true,
     },
     geography: { primaryRegionId: "jerusalem-area" },
-    regionCitiesIntro:
-      "עמוד ירושלים לשיווק ממוקד בעיר. עמוד אזור זה לעסקים הפועלים במספר יישובים באזור.",
+    regionCitiesIntro: "ירושלים והסביבה — שיווק ממוקד בעיר וברדיוס שירות רחב יותר:",
   },
 };
 

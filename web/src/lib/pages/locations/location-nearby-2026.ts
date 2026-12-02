@@ -44,7 +44,7 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
   karmiel: {
     ids: ["haifa", "afula"],
     titleKind: "more_cities",
-    titleHe: "עמודי שירות בערים נוספות",
+    titleHe: "שיווק דיגיטלי בערים נוספות",
     titleEn: "More city service pages",
     introHe: "פועלים מהגליל ורוצים להרחיב את השיווק? הכירו את עמודי השירות בחיפה ובעפולה.",
     introEn: "Based in the Galilee and growing your marketing? Explore service pages for Haifa and Afula.",
@@ -52,7 +52,7 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
   north: {
     ids: ["karmiel", "haifa", "afula"],
     titleKind: "more_cities",
-    titleHe: "עמודי שירות בערים נוספות בצפון",
+    titleHe: "שיווק דיגיטלי בערים נוספות בצפון",
     titleEn: "More city pages in the north",
     introHe: "בחרו את העיר הרלוונטית לכם — קהל, אתגרים וערוצי שיווק מותאמים לכל מיקום בצפון.",
     introEn: "Choose the city that fits your business — audience, challenges, and channels for each northern location.",
@@ -68,15 +68,15 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
   center: {
     ids: ["tel-aviv", "ramat-gan", "petah-tikva"],
     titleKind: "more_cities",
-    titleHe: "עמודי שירות בערים נוספות במרכז",
+    titleHe: "שיווק דיגיטלי בערים נוספות במרכז",
     titleEn: "More city pages in the center",
-    introHe: "פועלים בגוש דן? עברו לעמוד העיר שבה אתם מתמקדים — תל אביב, רמת גן או פתח תקווה.",
-    introEn: "Active in Gush Dan? Open the city page you focus on — Tel Aviv, Ramat Gan, or Petah Tikva.",
+    introHe: "פועלים בגוש דן? הכירו ליווי שיווק דיגיטלי בתל אביב, רמת גן או פתח תקווה — לפי העיר שבה אתם מתמקדים.",
+    introEn: "Active in Gush Dan? Explore digital marketing for Tel Aviv, Ramat Gan, or Petah Tikva — whichever city you focus on.",
   },
   sharon: {
     ids: ["netanya", "herzliya", "kfar-saba"],
     titleKind: "more_cities",
-    titleHe: "עמודי שירות בערים נוספות בשרון",
+    titleHe: "שיווק דיגיטלי בערים נוספות בשרון",
     titleEn: "More city pages in the Sharon",
     introHe: "עסק בשרון? בחרו עמוד לפי העיר שבה אתם פועלים — נתניה, הרצליה או כפר סבא.",
     introEn: "Running a business in the Sharon? Pick the page for your town — Netanya, Herzliya, or Kfar Saba.",
@@ -84,9 +84,9 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
   south: {
     ids: ["beer-sheva", "ashdod", "ashkelon"],
     titleKind: "more_cities",
-    titleHe: "עמודי שירות בערים נוספות בדרום",
+    titleHe: "שיווק דיגיטלי בערים נוספות בדרום",
     titleEn: "More city pages in the south",
-    introHe: "משרתים לקוחות בדרום? עמודי שירות נפרדים לבאר שבע, אשדוד ואשקלון.",
+    introHe: "משרתים לקוחות בדרום? שיווק דיגיטלי נפרדים לבאר שבע, אשדוד ואשקלון.",
     introEn: "Serving clients in the south? Dedicated service pages for Beer Sheva, Ashdod, and Ashkelon.",
   },
   haifa: {
@@ -152,7 +152,7 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
     titleKind: "areas",
     titleHe: "אזורי שירות נוספים",
     titleEn: "More service areas",
-    introHe: "פועלים בעכו או משרתים את אזור חיפה והקריות? עמודי שירות מותאמים לאזורים האלה.",
+    introHe: "פועלים בעכו או משרתים את אזור חיפה והקריות? שיווק דיגיטלי מותאמים לאזורים האלה.",
     introEn: "Based in Akko or serving Haifa and the Krayot? Service pages tailored to those areas.",
   },
   hadera: {
@@ -209,16 +209,17 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
     titleHe: "אזורי שירות נוספים",
     titleEn: "More service areas",
     introHe:
-      "פעילות בעיר מול אזור רחב יותר? עמוד אזור ירושלים והסביבה — לצד מרכז, שרון ודרום לפי אזורי הפעילות שלכם.",
-    introEn: "City vs wider service area? Jerusalem-area page plus central, Sharon, and south where you operate.",
+      "פעילות בעיר מול אזור רחב יותר? ליווי שיווק באזור ירושלים והסביבה — לצד מרכז, שרון ודרום לפי אזורי הפעילות שלכם.",
+    introEn:
+      "City focus or a wider service map? Digital marketing in the Jerusalem area — plus central, Sharon, and south where you operate.",
   },
   "beer-sheva": {
     ids: ["south", "ashkelon"],
     titleKind: "areas",
     titleHe: "אזורי שירות נוספים",
     titleEn: "More service areas",
-    introHe: "פועלים בנגב או על החוף? עמוד אזור הדרום ועמוד אשקלון עם תוכן מותאם.",
-    introEn: "Working in the Negev or on the coast? The south region page and Ashkelon page with tailored content.",
+    introHe: "פועלים בנגב או על החוף? שיווק דיגיטלי בדרום ובאשקלון — מותאם לאזור הפעילות שלכם.",
+    introEn: "Working in the Negev or on the coast? Digital marketing in the south and in Ashkelon — tailored to where you operate.",
   },
   ashdod: {
     ids: ["ashkelon", "south"],
@@ -233,8 +234,8 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
     titleKind: "areas",
     titleHe: "אזורי שירות נוספים",
     titleEn: "More service areas",
-    introHe: "פעילים באשקלון או בשאר הדרום? עמוד אשדוד ועמוד אזור הדרום לפי הצורך.",
-    introEn: "Active in Ashkelon or wider southern markets? The Ashdod page and south region page as needed.",
+    introHe: "פעילים באשקלון או בשאר הדרום? שיווק דיגיטלי באשדוד ובמעטפת הדרום לפי הצורך.",
+    introEn: "Active in Ashkelon or wider southern markets? Digital marketing in Ashdod and across the south as needed.",
   },
 };
 

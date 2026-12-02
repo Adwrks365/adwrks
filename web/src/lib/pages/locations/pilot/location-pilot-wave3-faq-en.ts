@@ -31,8 +31,8 @@ function wave3Faq(city: string, region: string): Wave3FaqItem[] {
       a: "Forms, calls, and CRM hooks tied to source and campaign — monthly review of cost per quality lead.",
     },
     {
-      q: `How is this page different from a region page?`,
-      a: `This page is city-focused for ${city}. Region pages fit operators across multiple towns in ${region}.`,
+      q: `How is marketing in ${city} different from a wider regional strategy?`,
+      a: `We focus this plan on customers and competition in ${city}. If you serve several towns in ${region}, we build separate tracks with geo targeting and measurement.`,
     },
   ];
 }

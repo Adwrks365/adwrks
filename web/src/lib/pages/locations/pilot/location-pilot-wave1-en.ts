@@ -160,7 +160,7 @@ const WAVE1_LOCALS: Record<Wave1PilotCityIdEn, PilotLocalEn> = {
       title: "Jerusalem — local marketing with nationwide option",
       paragraphs: [
         "A Jerusalem business may serve the city, nearby towns, or the whole country. Strategy follows your service map — we do not imply physical branches.",
-        "Structure allows broader service areas later, alongside this dedicated city page and stable URL.",
+        "We build separate tracks for broader service areas when needed — always with clear messaging and measurement.",
       ],
       examples: [
         { title: "City-focused marketing", text: "Content, SEO, and ads for local search intent." },
