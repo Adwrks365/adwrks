@@ -14,6 +14,7 @@ import {
   formatPageTypeSummary,
 } from "./page-type-summary";
 import { suggestSearchPhrases } from "./search-phrase-suggest";
+import { buildVisibilityPhrases } from "./build-visibility-phrases";
 import { attachCommerceKind, extractItemProductUrls } from "./store-page-classify";
 import { buildSiteCheckReport } from "./report";
 import { inferBusinessProfile } from "../business-visibility/infer-profile";
@@ -23,6 +24,7 @@ import { canonicalScanUrl, siteOrigin } from "./url-canonical";
 import type { FetchFailureReason } from "./fetch-page";
 import { fetchPublicHtml } from "./fetch-page";
 import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
+import { buildExpressHovalotDemoReport, expressHovalotDemoEnabledForUrl } from "./demo-express-hovalot";
 
 const READABLE_MIN = 120;
 const MAX_PAGES = 20;
@@ -80,6 +82,14 @@ export async function runSiteCheck(
   const origin = siteOrigin(inputUrl);
   if (!entryCanonical || !origin) return { ok: false, reason: "invalid_url" };
   const homeUrl = origin;
+
+  if (expressHovalotDemoEnabledForUrl(inputUrl)) {
+    return buildExpressHovalotDemoReport({
+      locale,
+      inputUrl: entryCanonical,
+      homeUrl: `${origin.replace(/\/$/, "")}/`,
+    });
+  }
 
   let discoveryHtml = "";
   let discoveryLinks: ReturnType<typeof parsePageHtml>["links"] = [];
@@ -352,7 +362,6 @@ export async function runSiteCheck(
   const findings = presentFindings(ranked, locale);
   const pageTypeCounts = countPageTypes(analyzable);
   const pageTypeSummary = formatPageTypeSummary(locale, siteKind, pageTypeCounts);
-  const suggestedSearchPhrases = suggestSearchPhrases(analyzable, siteKind, locale);
   const storeAudit = siteKind === "store" ? auditStorePages(analyzable, locale) : null;
   const businessInsights = buildBusinessInsights({
     locale,
@@ -383,6 +392,10 @@ export async function runSiteCheck(
     pages: analyzable,
     pageHtml,
   });
+
+  const suggestedSearchPhrases = businessProfile
+    ? buildVisibilityPhrases({ pages: analyzable, siteKind, locale, profile: businessProfile })
+    : suggestSearchPhrases(analyzable, siteKind, locale);
 
   return buildSiteCheckReport({
     locale,

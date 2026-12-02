@@ -25,13 +25,13 @@ export function summarizeAiDiscovery(
       ? total === 0
         ? "Discovery answers could not be verified in this check"
         : mentionCount > 0
-          ? `The business appeared in ${mentionCount} of ${total} discovery answers`
-          : `The business did not appear in ${total} discovery answers we could verify`
+          ? `The business appeared in ${mentionCount} of ${total} OpenAI answers checked`
+          : `The business did not appear in ${total} OpenAI answers we could verify`
       : total === 0
         ? "לא אומתו תשובות גילוי בבדיקה הזו"
         : mentionCount > 0
-          ? `העסק הוזכר ב־${mentionCount} מתוך ${total} תשובות גילוי`
-          : `העסק לא הוזכר ב־${total} תשובות גילוי שאומתו`;
+          ? `העסק הוזכר ב־${mentionCount} מתוך ${total} תשובות OpenAI שנבדקו`
+          : `העסק לא הוזכר ב־${total} תשובות OpenAI שנבדקו`;
 
   const detail =
     locale === "en"
@@ -58,6 +58,17 @@ export function summarizeAiDiscovery(
   };
 }
 
+function ignorableCitationUrl(url: string, domain: string): boolean {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+    if (/^(google|googleusercontent)\.com$/i.test(host)) return true;
+    const bare = domain.replace(/^www\./i, "").toLowerCase();
+    return host === bare || host.endsWith(`.${bare}`);
+  } catch {
+    return false;
+  }
+}
+
 export function detectNameConfusion(input: {
   locale: BusinessVisibilityLocale;
   domain: string;
@@ -66,7 +77,7 @@ export function detectNameConfusion(input: {
   const discovery = input.aiQueries.filter((r) => r.kind !== "brand_recognition");
   for (const row of discovery) {
     if (row.verdict !== "competitor_cited" || row.businessMentioned) continue;
-    const foreign = row.citations.find((c) => !c.url.includes(input.domain));
+    const foreign = row.citations.find((c) => !ignorableCitationUrl(c.url, input.domain));
     if (foreign) {
       return input.locale === "en"
         ? `Another business appeared in a discovery answer for this market (${foreign.title}). We only flag this when it showed up in the checked query.`

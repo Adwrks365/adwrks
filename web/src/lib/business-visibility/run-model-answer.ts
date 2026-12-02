@@ -43,17 +43,31 @@ function extractCitationsFromResponse(data: {
   return citations;
 }
 
+function brandRecognitionMention(
+  text: string,
+  domain: string,
+  businessName: string | null,
+  officialSiteCited: boolean,
+): boolean {
+  if (officialSiteCited || domainInText(text, domain)) return true;
+  if (!businessName?.trim()) return false;
+  const stripped = text.replace(new RegExp(businessName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "").trim();
+  if (stripped.length < 40) return false;
+  return /שירות|מחיר|אזור|תחום|service|pricing|located|specializ/i.test(stripped);
+}
+
 function parseAnswer(
   text: string,
   domain: string,
   businessName: string | null,
   apiCitations: AiCitation[],
+  kind?: PlannedAiQuery["kind"],
 ): {
   businessMentioned: boolean;
   officialSiteCited: boolean;
   citations: AiCitation[];
 } {
-  const businessMentioned = domainInText(text, domain) || nameInText(text, businessName);
+  let businessMentioned = domainInText(text, domain) || nameInText(text, businessName);
   const urlRe = /https?:\/\/[^\s)\]"']+/gi;
   const citations: AiCitation[] = [...apiCitations];
   const seen = new Set(citations.map((c) => c.url));
@@ -71,6 +85,9 @@ function parseAnswer(
     }
   }
   if (!officialSiteCited) officialSiteCited = domainInText(text, domain);
+  if (kind === "brand_recognition") {
+    businessMentioned = brandRecognitionMention(text, domain, businessName, officialSiteCited);
+  }
   return { businessMentioned, officialSiteCited, citations };
 }
 
@@ -166,7 +183,7 @@ export async function runModelAnswers(input: {
       };
     }
 
-    const parsed = parseAnswer(text, input.domain, input.businessName, apiCitations);
+    const parsed = parseAnswer(text, input.domain, input.businessName, apiCitations, q.kind);
     let verdict: AiQueryResult["verdict"] = "unverified";
     if (q.kind === "brand_recognition") {
       verdict = parsed.businessMentioned ? (parsed.officialSiteCited ? "site_cited" : "mentioned") : "competitor_cited";

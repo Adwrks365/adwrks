@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, Suspense, useMemo, useState } from "react";
+import { FormEvent, Suspense, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PrivacyConsent } from "@/components/forms/PrivacyConsent";
 import { pushLeadSubmitEvent } from "@/components/GoogleTags";
@@ -13,6 +13,7 @@ import type { FetchFailureReason } from "@/lib/site-check/fetch-page";
 import { displayHostReadable } from "@/lib/site-check/display-url";
 import type { BusinessInsight, SiteCheckAuditMetric, SiteCheckReport } from "@/lib/site-check/types";
 import { BusinessVisibilityResults } from "@/components/tools/BusinessVisibilityResults";
+import type { VisibilityRunInput } from "@/components/tools/VisibilityPhraseConfirm";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
 import { plainHealthLines } from "@/lib/site-check/plain-health-lines";
 
@@ -176,7 +177,8 @@ export function SiteCheckTool({
   const [speedPageLabel, setSpeedPageLabel] = useState("");
   const [visibilityDone, setVisibilityDone] = useState(false);
   const [visibilityReport, setVisibilityReport] = useState<BusinessVisibilityReport | null>(null);
-  const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "running" | "ready" | "error">("idle");
+  const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "confirm" | "running" | "ready" | "error">("idle");
+  const visibilityRunLock = useRef(false);
   const [visibilityError, setVisibilityError] = useState("");
   const [visibilityLeadToken, setVisibilityLeadToken] = useState("");
 
@@ -188,15 +190,30 @@ export function SiteCheckTool({
   async function runVisibilityCheck(
     siteReport: SiteCheckReport,
     profile: BusinessProfile,
-    market?: { countryCode: string; countryLabel: string },
+    opts?: VisibilityRunInput & { market?: { countryCode: string; countryLabel: string } },
   ) {
+    if (visibilityRunLock.current) return;
+    visibilityRunLock.current = true;
     setVisibilityStatus("running");
     setVisibilityError("");
+    const mergedProfile: BusinessProfile = opts?.profilePatch
+      ? {
+          ...profile,
+          ...opts.profilePatch,
+          targetMarket: opts.profilePatch.targetMarket ?? profile.targetMarket,
+        }
+      : profile;
     try {
       const res = await fetch("/api/business-visibility/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, siteReport, profile, market }),
+        body: JSON.stringify({
+          locale,
+          siteReport,
+          profile: mergedProfile,
+          market: opts?.market,
+          googleQueries: opts?.googleQueries,
+        }),
       });
       const data = (await res.json()) as BusinessVisibilityReport | { ok: false; message?: string };
       if (!res.ok || !("checkId" in data)) {
@@ -213,7 +230,27 @@ export function SiteCheckTool({
     } catch {
       setVisibilityError(copy.errorGeneric);
       setVisibilityStatus("error");
+    } finally {
+      visibilityRunLock.current = false;
     }
+  }
+
+  function onConfirmMarket(market: { countryCode: string; countryLabel: string }) {
+    if (!report?.businessProfile) return;
+    setReport({
+      ...report,
+      businessProfile: {
+        ...report.businessProfile,
+        needsMarketConfirmation: false,
+        targetMarket: {
+          ...report.businessProfile.targetMarket,
+          countryCode: market.countryCode,
+          countryLabel: market.countryLabel,
+          label: market.countryLabel,
+        },
+      },
+    });
+    setVisibilityStatus("confirm");
   }
 
   const activeHost = useMemo(() => displayHost(url), [url]);
@@ -277,8 +314,8 @@ export function SiteCheckTool({
       setLeadNote(data.leadNote);
       setScanIncomplete(false);
       setStatus("ready");
-      if (data.businessProfile && !data.businessProfile.needsMarketConfirmation) {
-        void runVisibilityCheck(data, data.businessProfile);
+      if (data.businessProfile) {
+        setVisibilityStatus(data.businessProfile.needsMarketConfirmation ? "idle" : "confirm");
       }
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: "site_check_complete", page_locale: locale });
@@ -486,8 +523,19 @@ export function SiteCheckTool({
                   visibility={visibilityReport}
                   visibilityStatus={visibilityStatus}
                   visibilityError={visibilityError}
-                  onConfirmMarket={(market) => runVisibilityCheck(report, report.businessProfile!, market)}
-                  onRetry={() => report.businessProfile && runVisibilityCheck(report, report.businessProfile)}
+                  onRunVisibility={(input) =>
+                    report.businessProfile &&
+                    runVisibilityCheck(report, report.businessProfile, input)
+                  }
+                  onConfirmMarket={onConfirmMarket}
+                  onRetry={
+                    visibilityReport?.partial
+                      ? undefined
+                      : () => {
+                          setVisibilityStatus("confirm");
+                          setVisibilityReport(null);
+                        }
+                  }
                 />
               ) : (
                 <p className="site-check-results-kicker">{copy.resultsNowTitle}</p>

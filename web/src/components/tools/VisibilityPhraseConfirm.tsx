@@ -1,0 +1,216 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
+import type { BusinessProfile } from "@/lib/business-visibility/types";
+import type { SiteCheckReport } from "@/lib/site-check/types";
+
+export type VisibilityRunInput = {
+  googleQueries: string[];
+  profilePatch: {
+    businessName: string | null;
+    offerings: string[];
+    serviceAreas: string[];
+    targetMarket: BusinessProfile["targetMarket"];
+  };
+  market?: { countryCode: string; countryLabel: string };
+};
+
+type Props = {
+  locale: "he" | "en";
+  copy: SiteCheckCopy;
+  siteReport: SiteCheckReport;
+  profile: BusinessProfile;
+  onRun: (input: VisibilityRunInput) => void;
+  disabled?: boolean;
+  needsMarketPick?: boolean;
+  onConfirmMarket?: (market: { countryCode: string; countryLabel: string }) => void;
+};
+
+function businessTypeLabel(model: BusinessProfile["businessModel"], locale: "he" | "en"): string {
+  const map: Record<BusinessProfile["businessModel"], { he: string; en: string }> = {
+    local: { he: "עסק מקומי", en: "Local business" },
+    store: { he: "חנות / מסחר", en: "Store / ecommerce" },
+    saas: { he: "SaaS / תוכנה", en: "SaaS / software" },
+    services: { he: "שירותים", en: "Services" },
+    mixed: { he: "מעורב", en: "Mixed" },
+  };
+  return locale === "en" ? map[model].en : map[model].he;
+}
+
+export function VisibilityPhraseConfirm({
+  locale,
+  copy,
+  siteReport,
+  profile,
+  onRun,
+  disabled,
+  needsMarketPick,
+  onConfirmMarket,
+}: Props) {
+  const seeds = siteReport.suggestedSearchPhrases;
+  const [businessName, setBusinessName] = useState(profile.businessName ?? "");
+  const [offeringLine, setOfferingLine] = useState(profile.offerings.join(", "));
+  const [areaLine, setAreaLine] = useState(profile.serviceAreas.join(", "));
+  const [marketLabel, setMarketLabel] = useState(profile.targetMarket.label);
+  const [marketCode, setMarketCode] = useState(profile.targetMarket.countryCode);
+  const [phrases, setPhrases] = useState(["", "", ""]);
+
+  useEffect(() => {
+    setBusinessName(profile.businessName ?? "");
+    setOfferingLine(profile.offerings.join(", "));
+    setAreaLine(profile.serviceAreas.join(", "));
+    setMarketLabel(profile.targetMarket.label);
+    setMarketCode(profile.targetMarket.countryCode);
+    setPhrases([seeds[0]?.text ?? "", seeds[1]?.text ?? "", seeds[2]?.text ?? ""]);
+  }, [profile, siteReport.inputUrl, seeds]);
+
+  const phraseMeta = useMemo(
+    () =>
+      [0, 1, 2].map((index) => {
+        const seed = seeds[index] as { text: string; source: string; label?: string } | undefined;
+        const label =
+          seed?.label ??
+          (index === 0
+            ? copy.visibilityQueryLabel1
+            : index === 1
+              ? copy.visibilityQueryLabel2
+              : copy.visibilityQueryLabel3);
+        return { label, source: seed?.source };
+      }),
+    [copy, seeds],
+  );
+
+  function onMarketSubmit(event: FormEvent) {
+    event.preventDefault();
+    onConfirmMarket?.({ countryCode: marketCode, countryLabel: marketLabel });
+  }
+
+  function onPhraseSubmit(event: FormEvent) {
+    event.preventDefault();
+    const googleQueries = phrases.map((p) => p.trim()).filter(Boolean).slice(0, 3);
+    if (googleQueries.length === 0) {
+      return;
+    }
+    const offerings = offeringLine
+      .split(/[,،]/)
+      .map((o) => o.trim())
+      .filter(Boolean);
+    const serviceAreas = areaLine
+      .split(/[,،]/)
+      .map((a) => a.trim())
+      .filter(Boolean);
+    onRun({
+      googleQueries,
+      profilePatch: {
+        businessName: businessName.trim() || null,
+        offerings: offerings.length ? offerings : profile.offerings,
+        serviceAreas: serviceAreas.length ? serviceAreas : profile.serviceAreas,
+        targetMarket: {
+          ...profile.targetMarket,
+          label: marketLabel.trim() || profile.targetMarket.label,
+          countryLabel: marketLabel.trim() || profile.targetMarket.countryLabel,
+          countryCode: marketCode,
+        },
+      },
+    });
+  }
+
+  if (needsMarketPick) {
+    return (
+      <section className="site-check-visibility-primary" aria-labelledby="site-check-market-title">
+        <h2 id="site-check-market-title" className="site-check-report-title">
+          {profile.marketQuestion}
+        </h2>
+        <form className="site-check-market-form" onSubmit={onMarketSubmit}>
+          {profile.alternateMarkets.length > 0 ? (
+            <select
+              className="site-check-market-select"
+              value={marketCode}
+              onChange={(e) => {
+                const opt = profile.alternateMarkets.find((m) => m.countryCode === e.target.value);
+                setMarketCode(e.target.value);
+                setMarketLabel(opt?.countryLabel ?? profile.targetMarket.countryLabel);
+              }}
+            >
+              <option value={profile.targetMarket.countryCode}>{profile.targetMarket.countryLabel}</option>
+              {profile.alternateMarkets.map((m) => (
+                <option key={m.countryCode} value={m.countryCode}>
+                  {m.countryLabel}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              className="site-check-market-input"
+              value={marketLabel}
+              onChange={(e) => setMarketLabel(e.target.value)}
+              placeholder={locale === "en" ? "Region or country" : "אזור או מדינה"}
+            />
+          )}
+          <button type="submit" className="btn btn-primary">
+            {locale === "en" ? "Continue" : "המשך"}
+          </button>
+        </form>
+      </section>
+    );
+  }
+
+  return (
+    <section className="site-check-visibility-card site-check-phrase-confirm" aria-labelledby="site-check-phrase-title">
+      <div className="site-check-visibility-head">
+        <h2 id="site-check-phrase-title" className="site-check-report-title">
+          {copy.visibilityCardTitle}
+        </h2>
+        <p className="site-check-visibility-lead">{copy.visibilityCardLead}</p>
+      </div>
+      <form className="site-check-visibility-form" onSubmit={onPhraseSubmit}>
+        <div className="site-check-profile-grid">
+          <label>
+            <span>{locale === "en" ? "Business name" : "שם העסק"}</span>
+            <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} />
+          </label>
+          <label>
+            <span>{locale === "en" ? "Business type" : "סוג העסק"}</span>
+            <input value={businessTypeLabel(profile.businessModel, locale)} readOnly />
+          </label>
+          <label>
+            <span>{locale === "en" ? "Market" : "שוק"}</span>
+            <input value={marketLabel} onChange={(e) => setMarketLabel(e.target.value)} />
+          </label>
+          <label>
+            <span>{locale === "en" ? "Service area" : "אזור שירות"}</span>
+            <input value={areaLine} onChange={(e) => setAreaLine(e.target.value)} placeholder={locale === "en" ? "City, region…" : "עיר, אזור…"} />
+          </label>
+          <label className="site-check-profile-grid-wide">
+            <span>{locale === "en" ? "Main offerings" : "מה העסק מציע"}</span>
+            <input value={offeringLine} onChange={(e) => setOfferingLine(e.target.value)} />
+          </label>
+        </div>
+        <div className="site-check-visibility-queries">
+          {phraseMeta.map((meta, index) => (
+            <label key={meta.label} className="site-check-visibility-field">
+              <span>{meta.label}</span>
+              <input
+                type="text"
+                value={phrases[index] ?? ""}
+                onChange={(e) => {
+                  const next = [...phrases];
+                  next[index] = e.target.value;
+                  setPhrases(next);
+                }}
+                required={index < 2}
+                maxLength={80}
+                dir="auto"
+              />
+              {meta.source ? <span className="site-check-visibility-source">{meta.source}</span> : null}
+            </label>
+          ))}
+        </div>
+        <button type="submit" className="btn btn-primary site-check-visibility-btn" disabled={disabled}>
+          {copy.visibilityButton}
+        </button>
+      </form>
+    </section>
+  );
+}

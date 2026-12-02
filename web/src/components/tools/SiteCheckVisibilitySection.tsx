@@ -207,7 +207,7 @@ export function SiteCheckVisibilitySection({ locale, copy, report, onLeadNoteApp
         <div className="site-check-visibility-results">
           <p className="site-check-visibility-meta-line">
             {copy.visibilityCheckedAt}: {new Date(visibility.checkedAt).toLocaleString(locale === "en" ? "en-IL" : "he-IL")} ·{" "}
-            {visibility.country} · {visibility.language} · {visibility.device}
+            {visibility.locationLabel ?? visibility.country} · {visibility.language} · {visibility.device}
             {visibility.isDemoData ? ` · ${copy.visibilityDemoNote}` : ""}
             {visibility.partial ? ` · ${copy.visibilityPartialNote}` : ""}
             {visibility.provider === "dataforseo" && visibility.providerCostUsd != null

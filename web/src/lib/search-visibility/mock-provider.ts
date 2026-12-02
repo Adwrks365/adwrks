@@ -1,4 +1,5 @@
 import type { AiOverviewStatus, VisibilityRow } from "./types";
+import { mockExpressHovalotSerp } from "./mock-express-hovalot";
 
 function hash(s: string): number {
   let h = 0;
@@ -28,8 +29,10 @@ export function mockVisibilityRows(input: {
         organicPosition: null,
         organicUrl: null,
         organicPageLabel: null,
+        organicPageNumber: null,
         aiStatus: "unverified",
         organicDepthChecked: DEPTH,
+        aiCitationUrl: null,
         partialError: "demo_partial",
       });
       return;
@@ -55,8 +58,11 @@ export function mockVisibilityRows(input: {
       organicPosition: position,
       organicUrl: position ? url : null,
       organicPageLabel: position ? (useService ? "service" : "home") : null,
+      organicPageNumber: position ? Math.max(1, Math.ceil(position / 10)) : null,
       aiStatus: ai,
       organicDepthChecked: DEPTH,
+      aiCitationUrl:
+        ai === "shown_site_cited" && url ? url : null,
     });
   });
 
@@ -71,6 +77,12 @@ export function mockScenario(input: {
   serviceUrl?: string | null;
 }): { rows: VisibilityRow[]; partial: boolean } {
   const scenario = input.scenario ?? "success";
+  if (scenario === "express_hovalot" || scenario === "express_hovalot_partial") {
+    return mockExpressHovalotSerp({
+      queries: input.queries,
+      partialIndex: scenario === "express_hovalot_partial" ? 1 : undefined,
+    });
+  }
   if (scenario === "failure") {
     return {
       partial: true,
@@ -79,8 +91,10 @@ export function mockScenario(input: {
         organicPosition: null,
         organicUrl: null,
         organicPageLabel: null,
+        organicPageNumber: null,
         aiStatus: "unverified",
         organicDepthChecked: DEPTH,
+        aiCitationUrl: null,
         partialError: "demo_failure",
       })),
     };

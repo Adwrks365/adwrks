@@ -17,18 +17,24 @@ export function formatOrganicRowDisplay(
     return {
       text:
         locale === "en"
-          ? "No result received"
-          : "לא התקבלה תוצאה",
+          ? "No result from provider"
+          : "לא התקבלה תוצאה מהספק",
       url: null,
       unusable: true,
     };
   }
   if (row.organicPosition != null && row.organicUrl) {
+    const pageBit =
+      row.organicPageNumber != null
+        ? locale === "en"
+          ? ` (page ${row.organicPageNumber})`
+          : ` (עמוד ${row.organicPageNumber})`
+        : "";
     return {
       text:
         locale === "en"
-          ? `Found at position ${row.organicPosition}`
-          : `נמצא במקום ${row.organicPosition}`,
+          ? `Found at position ${row.organicPosition}${pageBit}`
+          : `נמצא במקום ${row.organicPosition}${pageBit}`,
       url: row.organicUrl,
       unusable: false,
     };

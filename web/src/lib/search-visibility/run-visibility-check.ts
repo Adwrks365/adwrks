@@ -1,5 +1,6 @@
 import type { SiteKind } from "../site-check/site-kind";
 import { fetchDataForSeoVisibility } from "./dataforseo-provider";
+import { searchLocationLabel } from "./location-label";
 import { buildVisibilityInsight, formatLeadAppendix } from "./visibility-insight";
 import { mockScenario } from "./mock-provider";
 import { visibilityProviderMode } from "./provider-mode";
@@ -54,6 +55,7 @@ export async function runVisibilityCheck(input: {
       isDemoData,
       checkedAt: new Date().toISOString(),
       country: input.country,
+      locationLabel: searchLocationLabel(input.country, input.locale),
       language: input.language,
       device: input.device,
       rows,
@@ -100,6 +102,7 @@ export async function runVisibilityCheck(input: {
     isDemoData,
     checkedAt: new Date().toISOString(),
     country: input.country,
+    locationLabel: searchLocationLabel(input.country, input.locale),
     language: input.language,
     device: input.device,
     rows,
