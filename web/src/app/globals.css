@@ -9532,6 +9532,23 @@ body.contextual-popup-open {
   padding: 0.45rem 0.65rem;
 }
 
+.site-nav-areas-cities .site-nav-dropdown-item--region-page {
+  color: var(--brand-primary-dark, #0369a1);
+  font-weight: 600;
+}
+
+.site-nav-dropdown--areas .site-nav-dropdown-item:focus-visible,
+.site-nav-areas-region-trigger:focus-visible,
+.site-nav-mobile-region-page:focus-visible {
+  outline: 2px solid var(--brand-primary, #0ea5e9);
+  outline-offset: 2px;
+}
+
+.site-footer-areas-link--region-page {
+  font-weight: 600;
+  color: var(--brand-primary-dark, #0369a1);
+}
+
 .site-footer-areas .site-footer-heading {
   margin-bottom: 0.65rem;
 }

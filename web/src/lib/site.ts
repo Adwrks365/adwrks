@@ -73,6 +73,8 @@ export type NavAreaGroup = {
   id: string;
   label: string;
   regionHref?: string;
+  /** Region page link label (first item in group). */
+  regionPageLabel?: string;
   items: { label: string; href: string }[];
 };
 

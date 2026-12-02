@@ -42,12 +42,51 @@ export const LOCATION_PILOT_WAVE2_REGION_HE = new Set([
   "jerusalem-area",
 ]);
 
+/** Wave 4 — English pilot (all 19 cities + 6 regions, URLs unchanged). */
+export const LOCATION_PILOT_WAVE4_EN_CITIES = new Set([
+  "tel-aviv",
+  "karmiel",
+  "haifa",
+  "netanya",
+  "herzliya",
+  "jerusalem",
+  "ramat-gan",
+  "akko",
+  "afula",
+  "hadera",
+  "petah-tikva",
+  "rishon-lezion",
+  "holon",
+  "bat-yam",
+  "kfar-saba",
+  "raanana",
+  "beer-sheva",
+  "ashdod",
+  "ashkelon",
+]);
+
+export const LOCATION_PILOT_WAVE4_EN_REGIONS = new Set([
+  "north",
+  "krayot",
+  "center",
+  "sharon",
+  "south",
+  "jerusalem-area",
+]);
+
 export function isLocationPilotPage(pathKey: string, locale: Locale): boolean {
-  if (locale !== "he") return false;
   const route = locationRouteByPath(normalizePath(pathKey));
   if (!route) return false;
-  if (route.kind === "city") return LOCATION_PILOT_ALL_CITIES_HE.has(route.id);
-  if (route.kind === "region") return LOCATION_PILOT_WAVE2_REGION_HE.has(route.id);
+  if (locale === "he") {
+    if (route.kind === "city") return LOCATION_PILOT_ALL_CITIES_HE.has(route.id);
+    if (route.kind === "region") return LOCATION_PILOT_WAVE2_REGION_HE.has(route.id);
+    return false;
+  }
+  if (locale === "en") {
+    if (route.kind === "city") return LOCATION_PILOT_WAVE4_EN_CITIES.has(route.id);
+    if (route.kind === "region") return LOCATION_PILOT_WAVE4_EN_REGIONS.has(route.id);
+    return false;
+  }
   return false;
 }
 

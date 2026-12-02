@@ -2,21 +2,24 @@ import Link from "next/link";
 import { ServicePhoneLink } from "@/components/services/shared/ServiceCtas";
 import { ServicePrimaryCta } from "@/components/services/shared/ServiceCtas";
 import { Container } from "@/components/ui/Container";
+import type { Locale } from "@/i18n/routing";
 import { geographyBreadcrumbItems } from "@/lib/pages/locations/location-geography";
-import { HUB_HE_PATH } from "@/lib/pages/locations/paths";
+import { HUB_EN_PATH, HUB_HE_PATH } from "@/lib/pages/locations/paths";
 import type { LocationPilotPageContent } from "@/lib/pages/locations/pilot/location-pilot-types";
 
 type LocationPilotHeroProps = {
   content: LocationPilotPageContent;
   entityId?: string;
   pagePath?: string;
+  locale?: Locale;
 };
 
-export function LocationPilotHero({ content, entityId, pagePath }: LocationPilotHeroProps) {
+export function LocationPilotHero({ content, entityId, pagePath, locale = "he" }: LocationPilotHeroProps) {
   const hero = content.hero;
+  const isEn = locale === "en";
   const regionTrail =
     content.pageKind === "region" && entityId && pagePath
-      ? geographyBreadcrumbItems(entityId, "he", content.breadcrumbCurrent, pagePath)
+      ? geographyBreadcrumbItems(entityId, locale, content.breadcrumbCurrent, pagePath)
       : null;
 
   return (
@@ -43,11 +46,11 @@ export function LocationPilotHero({ content, entityId, pagePath }: LocationPilot
 
       <div className="loc-pilot-breadcrumb-bar">
         <Container>
-          <nav className="article-breadcrumbs loc-pilot-breadcrumbs" aria-label="מיקום בעמוד">
+          <nav className="article-breadcrumbs loc-pilot-breadcrumbs" aria-label={isEn ? "Breadcrumb" : "מיקום בעמוד"}>
             <ol className="article-breadcrumbs-list">
               {(regionTrail ?? [
-                { name: "דף הבית", item: "/" },
-                { name: "אזורי פעילות", item: HUB_HE_PATH },
+                { name: isEn ? "Home" : "דף הבית", item: isEn ? "/en/" : "/" },
+                { name: isEn ? "Service areas" : "אזורי פעילות", item: isEn ? HUB_EN_PATH : HUB_HE_PATH },
                 { name: content.breadcrumbCurrent, item: pagePath },
               ]).flatMap((crumb, index, list) => {
                 const isLast = index === list.length - 1;

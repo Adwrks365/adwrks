@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const locationView = getLocationView(pathKey, validLocale);
   if (locationView) {
     if (isLocationPilotPage(pathKey, validLocale)) {
-      const pilotSeo = getLocationPilotSeo(locationView.id);
+      const pilotSeo = getLocationPilotSeo(locationView.id, validLocale);
       if (pilotSeo) {
         return buildAreaMetadata(locationView.path, pilotSeo.title, pilotSeo.description, validLocale);
       }
@@ -173,13 +173,13 @@ export default async function CatchAllPage({ params }: PageProps) {
   const locationView = getLocationView(pathKey, validLocale);
   if (locationView) {
     if (isLocationPilotPage(pathKey, validLocale)) {
-      const pilotContent = getLocationPilotPageContent(locationView.id);
+      const pilotContent = getLocationPilotPageContent(locationView.id, validLocale);
       if (pilotContent) {
         const page =
-          locationView.id === "tel-aviv" ? (
+          locationView.id === "tel-aviv" && validLocale === "he" ? (
             <TelAvivPilotLandingPage view={locationView} />
           ) : (
-            <LocationPilotLandingPage view={locationView} content={pilotContent} />
+            <LocationPilotLandingPage view={locationView} content={pilotContent} locale={validLocale} />
           );
         return (
           <>

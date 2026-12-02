@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { Section } from "@/components/ui/Section";
+import type { Locale } from "@/i18n/routing";
 import type { LocationView } from "@/lib/pages/locations/registry";
 import { locationPilotPopupConfig } from "@/lib/pages/locations/pilot/location-pilot-popup";
 import type { LocationPilotPageContent } from "@/lib/pages/locations/pilot/location-pilot-types";
@@ -18,7 +19,15 @@ import {
   TEL_AVIV_PILOT_TESTIMONIALS,
   TEL_AVIV_PILOT_TRUST,
 } from "@/lib/pages/locations/pilot/tel-aviv-pilot-he";
+import {
+  TEL_AVIV_PILOT_SITE_CHECK as TEL_AVIV_PILOT_SITE_CHECK_EN,
+  TEL_AVIV_PILOT_TESTIMONIALS as TEL_AVIV_PILOT_TESTIMONIALS_EN,
+  TEL_AVIV_PILOT_TRUST as TEL_AVIV_PILOT_TRUST_EN,
+} from "@/lib/pages/locations/pilot/tel-aviv-pilot-en";
 import { CONTACT_TESTIMONIALS } from "@/lib/pages/contact-content";
+import { CONTACT_TESTIMONIALS as CONTACT_TESTIMONIALS_EN } from "@/lib/pages/contact-content.en";
+import { ABOUT_PATH } from "@/lib/pages/about-content";
+import { ABOUT_PATH as ABOUT_PATH_EN } from "@/lib/pages/about-content.en";
 import { LocationPageContactForm } from "../LocationPageContactForm";
 import { LocationPilotHero } from "./LocationPilotHero";
 import { PilotIcon } from "./PilotIcon";
@@ -33,11 +42,25 @@ const LOCAL_EDITORIAL = {
 type LocationPilotLandingPageProps = {
   view: LocationView;
   content: LocationPilotPageContent;
+  locale?: Locale;
 };
 
-export function LocationPilotLandingPage({ view, content }: LocationPilotLandingPageProps) {
+export function LocationPilotLandingPage({ view, content, locale = "he" }: LocationPilotLandingPageProps) {
   const c = view.copy;
-  const popupConfig = locationPilotPopupConfig(view, "he");
+  const isEn = locale === "en";
+  const pilotTrust = isEn ? TEL_AVIV_PILOT_TRUST_EN : TEL_AVIV_PILOT_TRUST;
+  const pilotTestimonials = isEn ? TEL_AVIV_PILOT_TESTIMONIALS_EN : TEL_AVIV_PILOT_TESTIMONIALS;
+  const pilotSiteCheck = isEn ? TEL_AVIV_PILOT_SITE_CHECK_EN : TEL_AVIV_PILOT_SITE_CHECK;
+  const testimonials = isEn ? CONTACT_TESTIMONIALS_EN : CONTACT_TESTIMONIALS;
+  const serviceLearnMore = isEn ? "Learn more" : "למידע נוסף";
+  const trustAria = isEn ? "Trust and partnerships" : "אמינות ושותפויות";
+  const trustSince = isEn ? "Since" : "מאז";
+  const trustClients = isEn ? "Active clients" : "לקוחות פעילים";
+  const aboutLabel = isEn ? "About us" : "אודות החברה";
+  const aboutHref = isEn ? ABOUT_PATH_EN : ABOUT_PATH;
+  const hubAreasLabel = isEn ? "All service areas" : "לכל אזורי השירות";
+  const finalEyebrow = isEn ? "Marketing consultation" : "ייעוץ שיווקי";
+  const popupConfig = locationPilotPopupConfig(view, locale);
   const pageClass =
     content.pageClassSuffix === "tel-aviv-pilot"
       ? "sp-page--tel-aviv-pilot"
@@ -47,9 +70,9 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
 
   return (
     <article className={`sp-page structured-page service-page sp-page--location ${pageClass}`}>
-      <LocationPilotHero content={content} entityId={view.id} pagePath={view.path} />
+      <LocationPilotHero content={content} entityId={view.id} pagePath={view.path} locale={locale} />
 
-      <section className="loc-pilot-trust" aria-label="אמינות ושותפויות">
+      <section className="loc-pilot-trust" aria-label={trustAria}>
         <Container>
           <div className="loc-pilot-trust-shell">
             <div className="loc-pilot-trust-partners">
@@ -58,15 +81,15 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
             <ul className="loc-pilot-trust-stats">
               <li>
                 <span className="loc-pilot-trust-stat-value">2018</span>
-                <span className="loc-pilot-trust-stat-label">מאז</span>
+                <span className="loc-pilot-trust-stat-label">{trustSince}</span>
               </li>
               <li>
                 <span className="loc-pilot-trust-stat-value">185+</span>
-                <span className="loc-pilot-trust-stat-label">לקוחות פעילים</span>
+                <span className="loc-pilot-trust-stat-label">{trustClients}</span>
               </li>
               <li>
                 <span className="loc-pilot-trust-stat-label loc-pilot-trust-stat-label--solo">
-                  {TEL_AVIV_PILOT_TRUST.nationwide}
+                  {pilotTrust.nationwide}
                 </span>
               </li>
             </ul>
@@ -87,7 +110,7 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
               </h3>
               <p className="loc-pilot-service-card-text">{card.text}</p>
               <Link href={card.href} className="loc-pilot-service-card-link">
-                למידע נוסף
+                {serviceLearnMore}
                 <LineIcon name="arrow-left" className="loc-pilot-link-arrow" />
               </Link>
             </li>
@@ -175,9 +198,9 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
         <TelAvivPilotProcess steps={content.process.steps} />
       </Section>
 
-      <Section tone="muted" align="center" title={TEL_AVIV_PILOT_TESTIMONIALS.title} className="loc-pilot-section-testimonials">
+      <Section tone="muted" align="center" title={pilotTestimonials.title} className="loc-pilot-section-testimonials">
         <div className="loc-pilot-testimonials">
-          {CONTACT_TESTIMONIALS.items.map((item) => (
+          {testimonials.items.map((item) => (
             <figure key={item.name} className="loc-pilot-testimonial">
               <blockquote>{item.content}</blockquote>
               <figcaption>
@@ -188,12 +211,12 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
           ))}
         </div>
         <p className="loc-pilot-testimonials-more">
-          <Link href={TEL_AVIV_PILOT_TESTIMONIALS.moreHref} className="loc-pilot-text-link">
-            {TEL_AVIV_PILOT_TESTIMONIALS.moreLabel}
+          <Link href={pilotTestimonials.moreHref} className="loc-pilot-text-link">
+            {pilotTestimonials.moreLabel}
           </Link>
           {" · "}
-          <Link href="/about-us/" className="loc-pilot-text-link">
-            אודות החברה
+          <Link href={aboutHref} className="loc-pilot-text-link">
+            {aboutLabel}
           </Link>
         </p>
       </Section>
@@ -201,10 +224,10 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
       <Section tone="white" align="center" className="loc-pilot-section-site-check">
         <div className="loc-pilot-site-check-banner">
           <div className="loc-pilot-site-check-copy">
-            <h2 className="loc-pilot-site-check-title">{TEL_AVIV_PILOT_SITE_CHECK.title}</h2>
-            <p className="loc-pilot-site-check-body">{TEL_AVIV_PILOT_SITE_CHECK.body}</p>
-            <Button href={TEL_AVIV_PILOT_SITE_CHECK.href} variant="primary" size="lg">
-              {TEL_AVIV_PILOT_SITE_CHECK.cta}
+            <h2 className="loc-pilot-site-check-title">{pilotSiteCheck.title}</h2>
+            <p className="loc-pilot-site-check-body">{pilotSiteCheck.body}</p>
+            <Button href={pilotSiteCheck.href} variant="primary" size="lg">
+              {pilotSiteCheck.cta}
             </Button>
           </div>
           <div className="loc-pilot-site-check-visual" aria-hidden="true">
@@ -220,7 +243,7 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
       <Section tone="white" title={content.contact.title} align="center" className="loc-pilot-section-contact sp-section-contact">
         <p className="loc-pilot-lead loc-pilot-lead--centered">{content.contact.intro}</p>
         <LocationPageContactForm
-          locale="he"
+          locale={locale}
           pageTitle={content.hero.h1}
           pagePath={view.path}
           submitLabel={content.contact.submitLabel}
@@ -246,23 +269,23 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
             ))}
           </ul>
           <p className="loc-pilot-areas-note">
-            <Link href={view.hubHref}>לכל אזורי השירות</Link>
+            <Link href={view.hubHref}>{hubAreasLabel}</Link>
           </p>
         </Section>
       ) : (
         <Section tone="muted" title={c.nearbyTitle} align="center" className="loc-pilot-section-nearby">
           <p className="loc-pilot-lead loc-pilot-lead--centered">{c.nearbyIntro}</p>
           <div className="loc-pilot-nearby-grid">
-            <ServiceRelatedServices services={view.nearby} locale="he" />
+            <ServiceRelatedServices services={view.nearby} locale={locale} />
           </div>
           <p className="loc-pilot-areas-note">
-            <Link href={view.hubHref}>לכל אזורי השירות</Link>
+            <Link href={view.hubHref}>{hubAreasLabel}</Link>
           </p>
         </Section>
       )}
 
       <CommercialFinalCta
-        eyebrow="ייעוץ שיווקי"
+        eyebrow={finalEyebrow}
         title={content.finalCta.title}
         body={content.finalCta.body}
         primaryLabel={content.hero.primaryCta}

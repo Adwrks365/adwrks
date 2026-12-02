@@ -8,18 +8,16 @@ type LocationsHubRegionsProps = {
 };
 
 function RegionPanel({ group, locale }: { group: ServiceAreaGroup; locale: Locale }) {
-  const allLabel = locale === "en" ? `All ${group.label}` : `כל ${group.label}`;
-
   return (
     <section className="loc-hub-region" aria-labelledby={`loc-hub-${group.id}`}>
       <h3 className="loc-hub-region-title" id={`loc-hub-${group.id}`}>
         {group.label}
       </h3>
       <ul className="loc-hub-region-links">
-        {group.regionHref ? (
+        {group.regionHref && group.regionPageLabel ? (
           <li className="loc-hub-region-links-item loc-hub-region-links-item--region">
             <Link href={group.regionHref} prefetch={false}>
-              {allLabel}
+              {group.regionPageLabel}
             </Link>
           </li>
         ) : null}

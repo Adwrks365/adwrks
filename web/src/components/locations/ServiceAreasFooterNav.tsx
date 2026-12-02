@@ -59,10 +59,14 @@ export function ServiceAreasFooterNav({ locale }: ServiceAreasFooterNavProps) {
               </button>
               {isOpen && (
                 <ul className="site-footer-areas-cities">
-                  {group.regionHref && (
+                  {group.regionHref && group.regionPageLabel && (
                     <li>
-                      <Link href={group.regionHref} prefetch={false} className="site-footer-areas-link">
-                        {locale === "en" ? `All ${group.label}` : `כל ${group.label}`}
+                      <Link
+                        href={group.regionHref}
+                        prefetch={false}
+                        className="site-footer-areas-link site-footer-areas-link--region-page"
+                      >
+                        {group.regionPageLabel}
                       </Link>
                     </li>
                   )}
