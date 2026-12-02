@@ -1,6 +1,7 @@
-import type { PilotIconName } from "@/components/locations/pilot/PilotIcon";
 import { LOCATION_HE } from "../copy-he";
 import type { LocationPilotPageContent } from "./location-pilot-types";
+import { WAVE1_PILOT_BUSINESS } from "./location-pilot-wave1-business-he";
+import { WAVE1_PILOT_FAQ } from "./location-pilot-wave1-faq-he";
 import {
   LOCATION_PILOT_SERVICE_CARDS,
   LOCATION_PILOT_VALUE_SHELL,
@@ -33,7 +34,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     hero: {
       badge: "כרמיאל • גליל",
-      h1: "שיווק דיגיטלי בכרמיאל — ליווי לעסקים בגליל ובפריסה ארצית",
+      h1: "שיווק דיגיטלי בכרמיאל – פתרונות שיווק לעסקים בגליל ובכל הארץ",
       lead:
         "ADWRKS 365 מלווה עסקים בכרמיאל, בגליל ובצפון בפרסום בגוגל, קידום אורגני, רשתות חברתיות ובניית אתרים — עם התאמה לקהל מקומי וללקוחות ארציים, מדידה ברורה ומחירים הוגנים.",
       ...PILOT_HERO_SHARED,
@@ -48,7 +49,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     businessTypes: {
       title: "פתרונות לפי סוגי עסקים",
-      items: businessItems("כרמיאל", "גליל"),
+      items: [...WAVE1_PILOT_BUSINESS.karmiel],
     },
     localNationwide: {
       label: "כרמיאל והגליל",
@@ -64,7 +65,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
       editorialImageAlt: "שיווק דיגיטלי לעסקים בכרמיאל והגליל",
     },
     faqTitle: "שאלות נפוצות — שיווק לעסקים בכרמיאל",
-    faq: faqFor(LOCATION_HE.karmiel.faq, "כרמיאל"),
+    faq: [...WAVE1_PILOT_FAQ.karmiel],
     schema: {
       serviceName: "שיווק דיגיטלי בכרמיאל",
       areaServedCity: "כרמיאל",
@@ -80,7 +81,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     hero: {
       badge: "חיפה • מטרופולין חיפה",
-      h1: "שיווק דיגיטלי בחיפה — פתרונות לעסקים מקומיים ולחברות ארציות",
+      h1: "שיווק דיגיטלי בחיפה – פתרונות פרסום וקידום לעסקים",
       lead:
         "ADWRKS 365 מלווה עסקים בחיפה, במטרופולין ובקריות בפרסום בגוגל, SEO, Meta ובניית אתרים — עם פילוח לקהלים שונים, ליווי אישי ומדידת פניות.",
       ...PILOT_HERO_SHARED,
@@ -95,7 +96,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     businessTypes: {
       title: "פתרונות לפי סוגי עסקים",
-      items: businessItems("חיפה", "מטרופולין חיפה והקריות"),
+      items: [...WAVE1_PILOT_BUSINESS.haifa],
     },
     localNationwide: {
       label: "חיפה וסביבה",
@@ -111,7 +112,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
       editorialImageAlt: "שיווק דיגיטלי לעסקים בחיפה",
     },
     faqTitle: "שאלות נפוצות — שיווק לעסקים בחיפה",
-    faq: faqFor(LOCATION_HE.haifa.faq, "חיפה"),
+    faq: [...WAVE1_PILOT_FAQ.haifa],
     schema: {
       serviceName: "שיווק דיגיטלי בחיפה",
       areaServedCity: "חיפה",
@@ -127,7 +128,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     hero: {
       badge: "נתניה • שרון",
-      h1: "שיווק דיגיטלי בנתניה — פתרונות לעסקים מקומיים, שירותים ומסחר",
+      h1: "שיווק דיגיטלי בנתניה – שיווק מקצועי לעסקים שרוצים לצמוח",
       lead:
         "ADWRKS 365 מלווה עסקים בנתניה ובשרון בפרסום בגוגל, קידום אורגני, רשתות חברתיות ובניית אתרים — עם התאמה לקהל מקומי, ללקוחות מהמרכז ולפריסה ארצית.",
       ...PILOT_HERO_SHARED,
@@ -142,7 +143,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     businessTypes: {
       title: "פתרונות לפי סוגי עסקים",
-      items: businessItems("נתניה", "שרון והמרכז"),
+      items: [...WAVE1_PILOT_BUSINESS.netanya],
     },
     localNationwide: {
       label: "נתניה והשרון",
@@ -158,7 +159,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
       editorialImageAlt: "שיווק דיגיטלי לעסקים בנתניה",
     },
     faqTitle: "שאלות נפוצות — שיווק לעסקים בנתניה",
-    faq: faqFor(LOCATION_HE.netanya.faq, "נתניה"),
+    faq: [...WAVE1_PILOT_FAQ.netanya],
     schema: {
       serviceName: "שיווק דיגיטלי בנתניה",
       areaServedCity: "נתניה",
@@ -174,7 +175,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     hero: {
       badge: "הרצליה • שרון",
-      h1: "שיווק דיגיטלי בהרצליה — שיפור איכות הפניות וניהול תקציבי פרסום",
+      h1: "שיווק דיגיטלי בהרצליה – מגיעים ללקוחות הנכונים",
       lead:
         "ADWRKS 365 מלווה חברות, עסקים ונותני שירותים בהרצליה בפרסום בגוגל, SEO, Meta ובניית אתרים — כדי לחזק איכות פניות, לנהל תקציב ביעילות ולצמוח עם מדידה ברורה.",
       ...PILOT_HERO_SHARED,
@@ -189,7 +190,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     businessTypes: {
       title: "פתרונות לפי סוגי עסקים",
-      items: businessItems("הרצליה", "שרון וגוש דן"),
+      items: [...WAVE1_PILOT_BUSINESS.herzliya],
     },
     localNationwide: {
       label: "הרצליה",
@@ -205,7 +206,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
       editorialImageAlt: "שיווק דיגיטלי לעסקים בהרצליה",
     },
     faqTitle: "שאלות נפוצות — שיווק לעסקים בהרצליה",
-    faq: faqFor(LOCATION_HE.herzliya.faq, "הרצליה"),
+    faq: [...WAVE1_PILOT_FAQ.herzliya],
     schema: {
       serviceName: "שיווק דיגיטלי בהרצליה",
       areaServedCity: "הרצליה",
@@ -221,7 +222,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     hero: {
       badge: "ירושלים",
-      h1: "שיווק דיגיטלי בירושלים — התאמת קהלים, ערוצים ומסרים",
+      h1: "שיווק דיגיטלי בירושלים – פתרונות שיווק וקידום עסקים",
       lead:
         "ADWRKS 365 מלווה עסקים בירושלים בפרסום בגוגל, קידום אורגני, רשתות חברתיות ובניית אתרים — עם התאמה לקהלי יעד, למחזורי החלטה וליעדים העסקיים, בליווי אונליין ומדידה שקופה.",
       ...PILOT_HERO_SHARED,
@@ -236,7 +237,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     businessTypes: {
       title: "פתרונות לפי סוגי עסקים",
-      items: businessItems("ירושלים", "ירושלים והסביבה"),
+      items: [...WAVE1_PILOT_BUSINESS.jerusalem],
     },
     localNationwide: {
       label: "ירושלים",
@@ -252,7 +253,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
       editorialImageAlt: "שיווק דיגיטלי לעסקים בירושלים",
     },
     faqTitle: "שאלות נפוצות — שיווק לעסקים בירושלים",
-    faq: faqFor(LOCATION_HE.jerusalem.faq, "ירושלים"),
+    faq: [...WAVE1_PILOT_FAQ.jerusalem],
     schema: {
       serviceName: "שיווק דיגיטלי בירושלים",
       areaServedCity: "ירושלים",
@@ -268,7 +269,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     hero: {
       badge: "רמת גן • גוש דן",
-      h1: "שיווק דיגיטלי ברמת גן — לעסקים בגוש דן ובפריסה ארצית",
+      h1: "שיווק דיגיטלי ברמת גן – מקדמים את העסק שלכם בגוש דן ובכל הארץ",
       lead:
         "ADWRKS 365 מלווה עסקים ברמת גן ובגוש דן בפרסום בגוגל, SEO, Meta ובניית אתרים — לצד חברות ונותני שירותים שרוצים להגיע לקהלים בכל הארץ, עם ליווי אישי ומחירים הוגנים.",
       ...PILOT_HERO_SHARED,
@@ -283,7 +284,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     },
     businessTypes: {
       title: "פתרונות לפי סוגי עסקים",
-      items: businessItems("רמת גן", "גוש דן"),
+      items: [...WAVE1_PILOT_BUSINESS["ramat-gan"]],
     },
     localNationwide: {
       label: "רמת גן וגוש דן",
@@ -299,7 +300,7 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
       editorialImageAlt: "שיווק דיגיטלי לעסקים ברמת גן",
     },
     faqTitle: "שאלות נפוצות — שיווק לעסקים ברמת גן",
-    faq: faqFor(LOCATION_HE["ramat-gan"].faq, "רמת גן"),
+    faq: [...WAVE1_PILOT_FAQ["ramat-gan"]],
     schema: {
       serviceName: "שיווק דיגיטלי ברמת גן",
       areaServedCity: "רמת גן",
@@ -308,72 +309,6 @@ const WAVE1: Record<Wave1PilotCityId, Wave1PilotLocal> = {
     geography: { primaryRegionId: "center" },
   },
 };
-
-function businessItems(
-  city: string,
-  area: string,
-): { title: string; text: string; icon: PilotIconName }[] {
-  return [
-    {
-      title: "עסקים מקומיים",
-      text: `פניות וחשיפה ב${city} וב${area} — עם פילוח נכון בקמפיינים.`,
-      icon: "local",
-    },
-    {
-      title: "חברות ונותני שירותים",
-      text: "גיוס לקוחות, B2B ונוכחות מקצועית בדיגיטל.",
-      icon: "company",
-    },
-    {
-      title: "חנויות אונליין",
-      text: "שיפור פרסום, המרות ומכירות באתר.",
-      icon: "store",
-    },
-    {
-      title: "בעלי מקצוע",
-      text: "הגעה ללקוחות בזמן חיפוש — ממומן ואורגני.",
-      icon: "pro",
-    },
-    {
-      title: "עסקים חדשים",
-      text: "תשתית דיגיטלית ראשונית ומדידה מהיום הראשון.",
-      icon: "new",
-    },
-    {
-      title: "עסקים קיימים",
-      text: "ייעול קמפיינים, קידום האתר ותקציב השיווק.",
-      icon: "growth",
-    },
-  ];
-}
-
-function faqFor(items: { q: string; a: string }[], city: string): { q: string; a: string }[] {
-  const extra: { q: string; a: string }[] = [
-    {
-      q: `האם אפשר לקבל שיווק דיגיטלי ללא פגישות במשרד?`,
-      a: "כן. אסטרטגיה, הפעלה, דוחות ושיחות — אונליין, לפי הצורך.",
-    },
-    {
-      q: `האם אתם מספקים שירות גם מחוץ ל${city}?`,
-      a: "כן — ליווי בפריסה ארצית. הקמפיינים והמסרים מותאמים לאזורי השירות של העסק.",
-    },
-    {
-      q: "מה ההבדל בין קידום אורגני לפרסום ממומן בגוגל?",
-      a: "ממומן מביא תנועה מהר יותר בתשלום. אורגני בונה נכס לטווח ארוך — הערוצים משלימים כשמודדים פניות.",
-    },
-  ];
-  const fromCopy = items.filter((item) => !item.q.includes("תקציב") || item.q.length < 80).slice(0, 7);
-  return dedupeFaq([...fromCopy, ...extra]).slice(0, 10);
-}
-
-function dedupeFaq(items: { q: string; a: string }[]): { q: string; a: string }[] {
-  const seen = new Set<string>();
-  return items.filter((item) => {
-    if (seen.has(item.q)) return false;
-    seen.add(item.q);
-    return true;
-  });
-}
 
 export function getWave1PilotPageContent(id: Wave1PilotCityId): LocationPilotPageContent {
   const local = WAVE1[id];
