@@ -5,8 +5,8 @@
 | **Branch** | `feat/location-content-quality-cleanup` |
 | **Base** | `main` @ `ad6ecae` |
 | **Scope** | 52 location pages (pilot) + hub copy + legacy `copy-he` mirrors; **no merge/deploy** without owner approval |
-| **Commit SHA** | _(filled after push)_ |
-| **PR** | _(filled after `gh pr create`)_ |
+| **Commit SHA** | `fcff668` |
+| **PR** | https://github.com/Adwrks365/adwrks/pull/37 |
 | **Vercel preview** | _(after PR CI)_ |
 
 ---
