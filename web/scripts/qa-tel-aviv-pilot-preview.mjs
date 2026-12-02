@@ -66,6 +66,23 @@ async function main() {
   await dPage.goto(`${BASE}${encodeURI(TA_PATH)}`, { waitUntil: "networkidle", timeout: 120000 });
   const pilot = await dPage.locator(".sp-page--tel-aviv-pilot").count();
   report.paths.telAvivPilot = { hasPilotClass: pilot > 0 };
+  await dPage.waitForSelector(".loc-pilot-hero-cta-primary", { timeout: 30000 });
+  const heroSiteCheck = await dPage.getByRole("link", { name: /בדקו את האתר/ }).count();
+  report.paths.telAvivHero = { siteCheckRemoved: heroSiteCheck === 0 };
+  const heroCta = dPage.locator(".loc-pilot-hero .loc-pilot-hero-cta-primary").first();
+  if ((await heroCta.count()) > 0) {
+    await heroCta.click();
+    const dialog = dPage.locator(".contextual-popup-dialog").first();
+    await dialog.waitFor({ state: "visible", timeout: 25000 });
+    const popupCopy = await dPage.evaluate(() => {
+      const headline = document.querySelector(".contextual-popup-dialog--tel-aviv-pilot .contextual-popup-title")?.textContent?.trim() ?? "";
+      const desc = document.querySelector(".contextual-popup-dialog--tel-aviv-pilot .contextual-popup-description")?.textContent?.trim() ?? "";
+      return { headline, desc };
+    });
+    report.paths.telAvivPopup = popupCopy;
+    await dialog.screenshot({ path: join(OUT, "tel-aviv-pilot-popup-desktop-1440.png") });
+    await dPage.locator(".contextual-popup-close").click();
+  }
   await dPage.screenshot({ path: join(OUT, "tel-aviv-pilot-desktop-1440.png"), fullPage: true });
   for (const sel of [
     { name: "hero", sel: ".loc-pilot-hero" },
@@ -112,6 +129,14 @@ async function main() {
   await mPage.goto(`${BASE}${encodeURI(TA_PATH)}`, { waitUntil: "networkidle", timeout: 120000 });
   await mPage.screenshot({ path: join(OUT, "tel-aviv-pilot-mobile-390.png"), fullPage: true });
   await mPage.locator(".loc-pilot-hero").screenshot({ path: join(OUT, "tel-aviv-pilot-focus-hero-390.png") });
+  const mHeroCta = mPage.locator(".loc-pilot-hero-cta-primary").first();
+  if ((await mHeroCta.count()) > 0) {
+    await mHeroCta.click();
+    const mDialog = mPage.locator(".contextual-popup-dialog--tel-aviv-pilot");
+    await mDialog.waitFor({ state: "visible", timeout: 15000 });
+    await mDialog.screenshot({ path: join(OUT, "tel-aviv-pilot-popup-mobile-390.png") });
+    await mPage.locator(".contextual-popup-close").click();
+  }
   await mCtx.close();
 
   // Regression cities — no pilot class

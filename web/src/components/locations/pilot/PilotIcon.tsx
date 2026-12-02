@@ -11,6 +11,12 @@ export type PilotIconName =
   | "transparency"
   | "suite"
   | "flex"
+  | "target"
+  | "headset"
+  | "wallet"
+  | "chart"
+  | "layers"
+  | "calendar"
   | "local"
   | "company"
   | "store"
@@ -124,6 +130,52 @@ export function PilotIcon({ name, className = "" }: PilotIconProps) {
       return (
         <svg {...common}>
           <path d="M7 7h10v10H7zM4 4h4M16 16h4" />
+        </svg>
+      );
+    case "target":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "headset":
+      return (
+        <svg {...common}>
+          <path d="M4 14v-2a8 8 0 0116 0v2" />
+          <path d="M4 14a2 2 0 004 0v-3H4v3zM20 14a2 2 0 01-4 0v-3h4v3z" />
+          <path d="M12 19v2" />
+        </svg>
+      );
+    case "wallet":
+      return (
+        <svg {...common}>
+          <path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7z" />
+          <path d="M16 12h4v2h-4a1.5 1.5 0 010-3z" />
+          <path d="M4 10h16" />
+        </svg>
+      );
+    case "chart":
+      return (
+        <svg {...common}>
+          <path d="M4 20V9M10 20V5M16 20v-6M22 20H2" />
+        </svg>
+      );
+    case "layers":
+      return (
+        <svg {...common}>
+          <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z" />
+          <path d="M4 12l8 4.5 8-4.5" />
+          <path d="M4 16.5l8 4.5 8-4.5" />
+        </svg>
+      );
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="4" y="5" width="16" height="16" rx="2" />
+          <path d="M8 3v4M16 3v4M4 10h16" />
+          <path d="M9 14h2M13 14h2" />
         </svg>
       );
     case "local":

@@ -11,7 +11,7 @@ import { Container } from "@/components/ui/Container";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { Section } from "@/components/ui/Section";
 import type { LocationView } from "@/lib/pages/locations/registry";
-import { locationPopupConfig } from "@/lib/pages/locations/popup";
+import { telAvivPilotPopupConfig } from "@/lib/pages/locations/pilot/tel-aviv-pilot-popup";
 import { CONTACT_TESTIMONIALS } from "@/lib/pages/contact-content";
 import {
   TEL_AVIV_PILOT_BUSINESS_TYPES,
@@ -46,7 +46,7 @@ type TelAvivPilotLandingPageProps = {
 
 export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) {
   const c = view.copy;
-  const popupConfig = locationPopupConfig(view, "he");
+  const popupConfig = telAvivPilotPopupConfig(view, "he");
 
   return (
     <article className="sp-page structured-page service-page sp-page--location sp-page--tel-aviv-pilot">
@@ -86,7 +86,7 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         <ul className="loc-pilot-service-grid">
           {TEL_AVIV_PILOT_SERVICES.cards.map((card) => (
             <li key={`${card.href}-${card.title}`} className="loc-pilot-service-card">
-              <span className="loc-pilot-service-icon" aria-hidden="true">
+              <span className="loc-pilot-service-icon loc-pilot-icon-shell" aria-hidden="true">
                 <PilotIcon name={card.icon} />
               </span>
               <h3 className="loc-pilot-service-card-title">
@@ -111,7 +111,7 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         <ul className="loc-pilot-value-grid">
           {TEL_AVIV_PILOT_VALUE.benefitCards.map((item) => (
             <li key={item.shortTitle} className="loc-pilot-value-card">
-              <span className="loc-pilot-value-icon" aria-hidden="true">
+              <span className="loc-pilot-value-icon loc-pilot-icon-shell" aria-hidden="true">
                 <PilotIcon name={item.icon} />
               </span>
               <h3 className="loc-pilot-value-card-title">{item.shortTitle}</h3>
@@ -136,7 +136,7 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         <ul className="loc-pilot-business-grid">
           {TEL_AVIV_PILOT_BUSINESS_TYPES.items.map((item) => (
             <li key={item.title} className="loc-pilot-business-card">
-              <span className="loc-pilot-business-icon" aria-hidden="true">
+              <span className="loc-pilot-business-icon loc-pilot-icon-shell" aria-hidden="true">
                 <PilotIcon name={item.icon} />
               </span>
               <h3 className="loc-pilot-business-title">{item.title}</h3>

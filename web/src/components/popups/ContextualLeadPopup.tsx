@@ -78,16 +78,35 @@ export function ContextualLeadPopup({
       />
       <div
         ref={dialogRef}
-        className={`contextual-popup-dialog${isWebsiteSpeed ? " contextual-popup-dialog--website-speed" : ""}`}
+        className={[
+          "contextual-popup-dialog",
+          isWebsiteSpeed ? "contextual-popup-dialog--website-speed" : "",
+          config.dialogClassName ?? "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
       >
-        <div className="contextual-popup-header">
-          <p className="contextual-popup-brand">
-            {isWebsiteSpeed ? (isEn ? "PageSpeed · Adwrks 365" : "PageSpeed · Adwrks 365") : "Adwrks 365"}
-          </p>
+        <div
+          className={`contextual-popup-header${config.brandLogo ? " contextual-popup-header--center-logo" : ""}`}
+        >
+          {config.brandLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- popup uses static brand asset from public/
+            <img
+              src="/wp-content/uploads/adwrks-logo.png"
+              alt="Adwrks 365"
+              width={132}
+              height={40}
+              className="contextual-popup-brand-logo"
+            />
+          ) : (
+            <p className="contextual-popup-brand">
+              {isWebsiteSpeed ? (isEn ? "PageSpeed · Adwrks 365" : "PageSpeed · Adwrks 365") : "Adwrks 365"}
+            </p>
+          )}
           <button
             ref={closeRef}
             type="button"

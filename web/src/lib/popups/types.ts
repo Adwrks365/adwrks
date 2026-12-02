@@ -26,4 +26,8 @@ export type PopupConfig = PopupMessaging & {
   pageTitle: string;
   pagePath: string;
   locale?: import("@/i18n/routing").Locale;
+  /** Extra dialog class — e.g. pilot-specific layout without affecting other pages */
+  dialogClassName?: string;
+  /** Show company logo instead of text brand in popup header */
+  brandLogo?: boolean;
 };

@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ServicePhoneLink } from "@/components/services/shared/ServiceCtas";
 import { ServicePrimaryCta } from "@/components/services/shared/ServiceCtas";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HUB_HE_PATH } from "@/lib/pages/locations/paths";
-import { TEL_AVIV_PILOT_HERO, TEL_AVIV_PILOT_SITE_CHECK } from "@/lib/pages/locations/pilot/tel-aviv-pilot-he";
+import { TEL_AVIV_PILOT_HERO } from "@/lib/pages/locations/pilot/tel-aviv-pilot-he";
 
 /** Short label for breadcrumb trail (current page). */
 const BREADCRUMB_CURRENT = "שיווק דיגיטלי בתל אביב";
@@ -25,14 +24,6 @@ export function TelAvivPilotHero() {
                 label={TEL_AVIV_PILOT_HERO.primaryCta}
                 className="btn btn-primary btn-lg sp-cta-primary loc-pilot-hero-cta-primary"
               />
-              <Button
-                href={TEL_AVIV_PILOT_SITE_CHECK.href}
-                variant="outline"
-                size="lg"
-                className="sp-cta-tertiary loc-pilot-hero-cta-secondary"
-              >
-                {TEL_AVIV_PILOT_HERO.siteCheckCta}
-              </Button>
               <ServicePhoneLink tone="light" />
             </div>
             <p className="loc-pilot-hero-perks">{TEL_AVIV_PILOT_HERO.perkLine}</p>

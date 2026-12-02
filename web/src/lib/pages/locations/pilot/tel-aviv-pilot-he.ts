@@ -86,15 +86,15 @@ export const TEL_AVIV_PILOT_VALUE = {
   ],
   tagline: "משקיעים בשיווק שלכם – לא בהוצאות מיותרות.",
   benefitCards: [
-    { shortTitle: "אסטרטגיה מותאמת לעסק", text: "אסטרטגיה המותאמת לעסק ולתקציב.", icon: "strategy" as PilotIconName },
-    { shortTitle: "ליווי אישי ומקצועי", text: "ליווי אישי ותקשורת ישירה.", icon: "support" as PilotIconName },
-    { shortTitle: "מחירים הוגנים ותחרותיים", text: "מחירים הוגנים ותחרותיים.", icon: "pricing" as PilotIconName },
-    { shortTitle: "שקיפות ומדידה", text: "שקיפות מלאה ומדידת ביצועים.", icon: "transparency" as PilotIconName },
-    { shortTitle: "מעטפת דיגיטלית מלאה", text: "מעטפת שיווק דיגיטלי מקיפה.", icon: "suite" as PilotIconName },
+    { shortTitle: "אסטרטגיה מותאמת לעסק", text: "אסטרטגיה המותאמת לעסק ולתקציב.", icon: "target" as PilotIconName },
+    { shortTitle: "ליווי אישי ומקצועי", text: "ליווי אישי ותקשורת ישירה.", icon: "headset" as PilotIconName },
+    { shortTitle: "מחירים הוגנים ותחרותיים", text: "מחירים הוגנים ותחרותיים.", icon: "wallet" as PilotIconName },
+    { shortTitle: "שקיפות ומדידה", text: "שקיפות מלאה ומדידת ביצועים.", icon: "chart" as PilotIconName },
+    { shortTitle: "מעטפת דיגיטלית מלאה", text: "מעטפת שיווק דיגיטלי מקיפה.", icon: "layers" as PilotIconName },
     {
       shortTitle: "גמישות ללא התחייבות ארוכה",
       text: "ללא התחייבות ארוכת טווח, בהתאם לתנאי השירות.",
-      icon: "flex" as PilotIconName,
+      icon: "calendar" as PilotIconName,
     },
   ],
   pricingHref: "/מחירון-שיווק-דיגיטלי/",
@@ -206,6 +206,13 @@ export const TEL_AVIV_PILOT_TESTIMONIALS = {
   title: "מה אומרים לקוחות שלנו",
   moreHref: "/כוחם-של-ביקורות-והמלצות/",
   moreLabel: "עוד המלצות ומקרי בוחן",
+} as const;
+
+export const TEL_AVIV_PILOT_POPUP = {
+  headline: "בואו נבנה תוכנית שיווק שמתאימה לעסק שלכם",
+  description:
+    "ספרו לנו קצת על העסק שלכם ונשמח להציע לכם פתרונות שיווק מקצועיים, בהתאמה למטרות ולתקציב שלכם.",
+  ctaLabel: "קבלו ייעוץ שיווקי",
 } as const;
 
 export const TEL_AVIV_PILOT_FINAL_CTA = {
