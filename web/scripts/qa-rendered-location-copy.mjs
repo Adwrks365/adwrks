@@ -1,23 +1,26 @@
 /**
- * Rendered copy QA — pilot strings + optional live HTML scrape.
- * Fails on internal rollout/SEO phrases in customer-visible text.
+ * Rendered copy QA — pilot source strings + HTML scan for all location URLs.
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LOCATION_ROUTES, JERUSALEM_AREA_HE_PATH } from "../src/lib/pages/locations/paths.ts";
+import { LOCATION_ROUTES, JERUSALEM_AREA_HE_PATH, JERUSALEM_AREA_EN_PATH } from "../src/lib/pages/locations/paths.ts";
 import { getLocationPilotPageContent } from "../src/lib/pages/locations/pilot/location-pilot-registry.ts";
 
 const BANNED = [
   /בלי לשכפל/i,
   /תמיכה עתידית/i,
   /שטרם הוקמו/i,
+  /שטרם פורסמו/i,
   /כפילות תוכן/i,
   /תכנון פנימי/i,
   /without duplicat/i,
+  /without creating pages/i,
   /unpublished URL/i,
   /future service zone/i,
   /internal planning/i,
+  /towns not on the site/i,
+  /keyword cannibal/i,
 ];
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "../../migration-audit/content-quality-qa");
@@ -49,37 +52,67 @@ if (!HERO?.hero.lead.includes(required)) {
   failures.push({ id: "jerusalem-area", locale: "he", pattern: "required-hero", excerpt: HERO?.hero.lead?.slice(0, 80) });
 }
 
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, "pilot-strings.json"), JSON.stringify({ failures, checked: LOCATION_ROUTES.length }, null, 2));
-
-async function liveSample() {
-  const base = process.env.QA_BASE_URL ?? "https://adwrks.co.il";
-  const url = `${base}${encodeURI(JERUSALEM_AREA_HE_PATH)}`;
-  const res = await fetch(url);
+async function scanHtml(base, path, locale, id) {
+  const url = `${base}${encodeURI(path)}`;
+  const res = await fetch(url, { redirect: "follow" });
   const html = await res.text();
-  const liveBanned = failures.filter((f) => false);
+  const hits = [];
   for (const re of BANNED) {
-    if (re.test(html)) liveBanned.push({ url, pattern: re.source });
+    if (re.test(html)) hits.push({ pattern: re.source });
   }
-  return { status: res.status, liveBanned };
+  return { url, status: res.status, hits, id, locale };
 }
 
-const live = await liveSample();
-writeFileSync(join(OUT, "live-jerusalem.json"), JSON.stringify(live, null, 2));
+const base = process.env.QA_BASE_URL ?? "https://adwrks.co.il";
+const rendered = [];
+for (const r of LOCATION_ROUTES) {
+  for (const locale of ["he", "en"]) {
+    const path = locale === "he" ? r.he : r.en;
+    rendered.push(await scanHtml(base, path, locale, r.id));
+  }
+}
+
+const liveBanned = rendered.filter((r) => r.hits.length > 0);
+const httpFailures = rendered.filter((r) => r.status !== 200);
+
+const jerusalemHe = rendered.find((r) => r.path === JERUSALEM_AREA_HE_PATH || r.url.includes(encodeURI(JERUSALEM_AREA_HE_PATH)));
+const jerusalemChecks = {
+  heHasApprovedHero: rendered.find(
+    (r) => r.id === "jerusalem-area" && r.locale === "he" && r.url.includes(encodeURI(JERUSALEM_AREA_HE_PATH))
+  ),
+};
+
+mkdirSync(OUT, { recursive: true });
+writeFileSync(
+  join(OUT, "pilot-strings.json"),
+  JSON.stringify({ failures, checked: LOCATION_ROUTES.length }, null, 2)
+);
+writeFileSync(
+  join(OUT, "rendered-all-locations.json"),
+  JSON.stringify({ base, rendered, liveBanned, httpFailures }, null, 2)
+);
+
 const failLive = process.env.QA_FAIL_ON_LIVE === "1";
+const failRendered = process.env.QA_RENDERED_HTML === "1" || failLive;
+
 console.log(
   JSON.stringify(
     {
       sourceFailures: failures.length,
-      liveProdHints: live.liveBanned.length,
-      liveHttp: live.status,
-      note:
-        live.liveBanned.length && !failLive
-          ? "Prod still on old copy until merge; source=0 is gate for this branch"
-          : undefined,
+      renderedUrls: rendered.length,
+      renderedBanned: liveBanned.length,
+      httpNot200: httpFailures.length,
+      failLive,
     },
     null,
     2
   )
 );
-process.exit(failures.length || (failLive && live.liveBanned.length) ? 1 : 0);
+
+const exitCode =
+  failures.length ||
+  (failRendered && (liveBanned.length || httpFailures.length)) ||
+  (failLive && liveBanned.length)
+    ? 1
+    : 0;
+process.exit(exitCode);

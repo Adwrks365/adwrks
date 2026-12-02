@@ -38,7 +38,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
       title: "A northern business — local, regional, and national",
       paragraphs: [
         "Many northern businesses serve one town, several Galilee cities, or clients nationwide. We align messages, geo radii, and content to real service areas.",
-        "Practical examples can reference Haifa, Karmiel, Akko, and Afula where relevant — without creating pages for towns not on the site.",
+        "Campaigns can reference Haifa, Karmiel, Akko, and Afula when those towns are in your service area — with messages and budgets matched to each audience.",
       ],
       examples: [
         { title: "Several towns", text: "Separate ads and keywords when the service message differs by city." },
