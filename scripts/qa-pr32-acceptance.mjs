@@ -49,6 +49,55 @@ async function acceptCookies(page) {
   if (await btn.isVisible().catch(() => false)) await btn.click();
 }
 
+async function ensureChromeClear(page) {
+  await acceptCookies(page);
+  if (await page.locator(".cookie-consent").isVisible().catch(() => false)) {
+    await acceptCookies(page);
+    await page.waitForTimeout(500);
+  }
+  if (await page.locator(".cookie-consent").isVisible().catch(() => false)) {
+    throw new Error("cookie_banner_still_visible");
+  }
+}
+
+async function scrollCaptureTarget(page, selector) {
+  await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+  }, selector);
+  await page.waitForTimeout(350);
+}
+
+async function screenshotInView(page, selector, path) {
+  await ensureChromeClear(page);
+  const loc = page.locator(selector).first();
+  await loc.scrollIntoViewIfNeeded();
+  await scrollCaptureTarget(page, selector);
+  await ensureChromeClear(page);
+  await loc.screenshot({ path });
+}
+
+async function assertExpressGoogleAiCard(page) {
+  const aiCard = page.locator(".site-check-visibility-score-cards article", {
+    has: page.locator("h3", { hasText: /סקירות AI של גוגל/ }),
+  });
+  const value = (await aiCard.locator(".site-check-score-card-value").textContent())?.trim();
+  const label = (await aiCard.locator("p").last().textContent())?.trim();
+  if (value !== "1/2" || !label?.includes("1 מתוך 2 סקירות שהוצגו")) {
+    throw new Error(`google_ai_card: value=${value} label=${label}`);
+  }
+  const thirdAi = await page
+    .locator(".site-check-google-organic-list .site-check-detail-card")
+    .nth(2)
+    .locator(".site-check-google-ai-overview")
+    .textContent();
+  if (!thirdAi?.includes("לא הוצגה")) {
+    throw new Error(`third_phrase_ai_detail: ${thirdAi}`);
+  }
+}
+
 async function assertNoForeignBusiness(page, selector = "#site-check-results") {
   const text = await page.locator(selector).innerText();
   for (const { re, id } of FOREIGN_CHECKS) {
@@ -166,7 +215,7 @@ async function runFlow(spec) {
   const row = { id: spec.id, path: spec.path, urlToCheck: spec.url };
   try {
     await page.goto(`${BASE}${spec.path}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-    await acceptCookies(page);
+    await ensureChromeClear(page);
     await page.locator("#site-check-url").click();
     await page.locator("#site-check-url").fill(spec.url);
     row.urlFieldValue = await page.inputValue("#site-check-url");
@@ -201,7 +250,7 @@ async function runFlow(spec) {
         await assertNoForeignBusiness(page, ".site-check-phrase-confirm");
       }
       const shotConfirm = join(OUT, "PR32_express_phrases_confirm_he_mobile.png");
-      await page.locator(".site-check-phrase-confirm").screenshot({ path: shotConfirm });
+      await screenshotInView(page, ".site-check-phrase-confirm", shotConfirm);
       row.confirmScreenshot = shotConfirm;
       await confirmVisibilityRun(page);
     } else {
@@ -216,6 +265,7 @@ async function runFlow(spec) {
     if (spec.assertExpress) {
       await assertNoForeignBusiness(page);
       await assertExpressOrganicLinks(page);
+      if (!spec.assertPartialGlance) await assertExpressGoogleAiCard(page);
       row.expressConsistency = "ok";
     }
 
@@ -240,6 +290,10 @@ async function runFlow(spec) {
     }
 
     const shot = join(OUT, `PR32_${spec.id}.png`);
+    await ensureChromeClear(page);
+    await page.locator(".site-check-visibility-stack").first().scrollIntoViewIfNeeded();
+    await scrollCaptureTarget(page, ".site-check-visibility-stack");
+    await ensureChromeClear(page);
     await page.locator("#site-check-results").screenshot({ path: shot, fullPage: true });
     row.screenshot = shot;
   } catch (e) {

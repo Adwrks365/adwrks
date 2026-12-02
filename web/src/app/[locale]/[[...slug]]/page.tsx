@@ -7,6 +7,7 @@ import { BlogPage } from "@/components/pages/BlogPage";
 import { HomePage } from "@/components/home/HomePage";
 import { JsonLd } from "@/components/JsonLd";
 import { LocationLandingPage } from "@/components/locations/LocationLandingPage";
+import { LocationPilotLandingPage } from "@/components/locations/pilot/LocationPilotLandingPage";
 import { TelAvivPilotLandingPage } from "@/components/locations/pilot/TelAvivPilotLandingPage";
 import { LocationsHubPage } from "@/components/locations/LocationsHubPage";
 import { SiteCheckPage } from "@/components/pages/SiteCheckPage";
@@ -33,9 +34,9 @@ import { skipHtmlJsonLdExtraction } from "@/lib/i18n/composer-html-jsonld";
 import { buildAreaMetadata } from "@/lib/pages/locations/metadata";
 import { getHubView, getLocationView, locationStaticParams } from "@/lib/pages/locations/registry";
 import { buildHubJsonLd, buildLocationJsonLd } from "@/lib/pages/locations/schema";
-import { isTelAvivPilotPage } from "@/lib/pages/locations/pilot/tel-aviv-pilot-gate";
-import { TEL_AVIV_PILOT_SEO } from "@/lib/pages/locations/pilot/tel-aviv-pilot-he";
-import { buildTelAvivPilotJsonLd } from "@/lib/pages/locations/pilot/tel-aviv-pilot-schema";
+import { isLocationPilotPage, isTelAvivPilotPage } from "@/lib/pages/locations/pilot/location-pilot-gate";
+import { getLocationPilotPageContent, getLocationPilotSeo } from "@/lib/pages/locations/pilot/location-pilot-registry";
+import { buildLocationPilotJsonLd } from "@/lib/pages/locations/pilot/location-pilot-schema";
 import { getSiteCheckView, siteCheckStaticParams } from "@/lib/pages/site-check/registry";
 import { buildSiteCheckJsonLd } from "@/lib/pages/site-check/schema";
 
@@ -82,13 +83,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const locationView = getLocationView(pathKey, validLocale);
   if (locationView) {
-    if (isTelAvivPilotPage(pathKey, validLocale)) {
-      return buildAreaMetadata(
-        locationView.path,
-        TEL_AVIV_PILOT_SEO.title,
-        TEL_AVIV_PILOT_SEO.description,
-        validLocale,
-      );
+    if (isLocationPilotPage(pathKey, validLocale)) {
+      const pilotSeo = getLocationPilotSeo(locationView.id);
+      if (pilotSeo) {
+        return buildAreaMetadata(locationView.path, pilotSeo.title, pilotSeo.description, validLocale);
+      }
     }
     return buildAreaMetadata(
       locationView.path,
@@ -173,13 +172,22 @@ export default async function CatchAllPage({ params }: PageProps) {
   const pathKey = pathKeyFromLocaleSegments(validLocale, slug);
   const locationView = getLocationView(pathKey, validLocale);
   if (locationView) {
-    if (isTelAvivPilotPage(pathKey, validLocale)) {
-      return (
-        <>
-          <JsonLd data={buildTelAvivPilotJsonLd(locationView, validLocale)} />
-          <TelAvivPilotLandingPage view={locationView} />
-        </>
-      );
+    if (isLocationPilotPage(pathKey, validLocale)) {
+      const pilotContent = getLocationPilotPageContent(locationView.id);
+      if (pilotContent) {
+        const page =
+          locationView.id === "tel-aviv" ? (
+            <TelAvivPilotLandingPage view={locationView} />
+          ) : (
+            <LocationPilotLandingPage view={locationView} content={pilotContent} />
+          );
+        return (
+          <>
+            <JsonLd data={buildLocationPilotJsonLd(locationView, pilotContent, validLocale)} />
+            {page}
+          </>
+        );
+      }
     }
     return (
       <>

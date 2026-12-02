@@ -24,20 +24,29 @@ export function scoreGoogleOrganic(rows: VisibilityRow[], locale: "he" | "en"): 
   };
 }
 
+function googleAiOverviewWasShown(status: VisibilityRow["aiStatus"]): boolean {
+  return status === "shown_site_cited" || status === "shown_site_not_cited";
+}
+
 export function scoreGoogleAi(rows: VisibilityRow[], locale: "he" | "en"): ChannelScore {
-  const usable = rows.filter((r) => !r.partialError);
-  const cited = usable.filter((r) => r.aiStatus === "shown_site_cited").length;
+  const answered = rows.filter((r) => !r.partialError);
+  const withOverview = answered.filter((r) => googleAiOverviewWasShown(r.aiStatus));
+  const cited = withOverview.filter((r) => r.aiStatus === "shown_site_cited").length;
   return {
     found: cited,
-    total: usable.length,
+    total: withOverview.length,
     label:
       locale === "en"
-        ? usable.length === 0
-          ? "No usable AI overview results"
-          : `Site cited in ${cited} of ${usable.length} AI overviews checked`
-        : usable.length === 0
-          ? "לא התקבלו סקירות AI שימושיות"
-          : `האתר צוטט ב־${cited} מתוך ${usable.length} סקירות AI שנבדקו`,
+        ? withOverview.length === 0
+          ? answered.length === 0
+            ? "No Google AI overview data in this check"
+            : "No AI overviews were shown for the phrases checked"
+          : `Site cited in ${cited} of ${withOverview.length} AI overviews that appeared`
+        : withOverview.length === 0
+          ? answered.length === 0
+            ? "לא התקבלו נתוני סקירת AI של גוגל בבדיקה"
+            : "לא הוצגה סקירת AI לביטויים שנבדקו"
+          : `האתר צוטט ב־${cited} מתוך ${withOverview.length} סקירות שהוצגו`,
   };
 }
 

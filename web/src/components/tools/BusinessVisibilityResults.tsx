@@ -268,10 +268,25 @@ export function BusinessVisibilityResults({
                       </>
                     ) : null}
                   </p>
-                  <p className="site-check-google-ai-overview">
-                    {locale === "en" ? "AI overview: " : "סקירת AI: "}
-                    {aiOverviewDetail(row, locale)}
-                    {row.aiCitationUrl ? (
+                  <p
+                    className={
+                      row.partialError
+                        ? "site-check-google-ai-overview site-check-row-missing"
+                        : "site-check-google-ai-overview"
+                    }
+                  >
+                    {row.partialError
+                      ? locale === "en"
+                        ? "AI overview: No result from provider"
+                        : "סקירת AI: לא התקבלה תוצאה מהספק"
+                      : null}
+                    {!row.partialError ? (
+                      <>
+                        {locale === "en" ? "AI overview: " : "סקירת AI: "}
+                        {aiOverviewDetail(row, locale)}
+                      </>
+                    ) : null}
+                    {!row.partialError && row.aiCitationUrl ? (
                       <>
                         {" "}
                         <a href={row.aiCitationUrl} className="site-check-finding-example" dir="ltr">

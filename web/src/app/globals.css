@@ -15810,6 +15810,7 @@ body.contextual-popup-open {
   flex-direction: column;
   gap: 1.25rem;
   margin-bottom: 1rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .site-check-insight-headline--compact {
