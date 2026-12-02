@@ -1,0 +1,1618 @@
+{
+  "baseUrl": "https://adwrks.co.il",
+  "pages": {
+    "he:/אזורי-פעילות/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בכל הארץ — בחרו אזור שירות"
+        ],
+        "title": "שירותי שיווק דיגיטלי בארץ | אזורי פעילות | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%90%D7%96%D7%95%D7%A8%D7%99-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%90%D7%96%D7%95%D7%A8%D7%99-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/service-areas/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%90%D7%96%D7%95%D7%A8%D7%99-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/service-areas/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing across Israel — pick your area"
+        ],
+        "title": "Digital marketing service areas in Israel | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/service-areas/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%90%D7%96%D7%95%D7%A8%D7%99-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/service-areas/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%90%D7%96%D7%95%D7%A8%D7%99-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-פרסום-שיווק-בכרמיאל/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בכרמיאל – פתרונות שיווק לעסקים בגליל ובכל הארץ"
+        ],
+        "title": "חברה לשיווק דיגיטלי בכרמיאל | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%91%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%91%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-agency-carmiel/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%91%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-agency-carmiel/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Karmiel — growth for businesses in the Galilee and nationwide"
+        ],
+        "title": "Digital marketing agency in Karmiel | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-agency-carmiel/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%91%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-agency-carmiel/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%91%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בצפון/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בצפון – ליווי לעסקים בגליל, בעמקים ובפריסה ארצית"
+        ],
+        "title": "שיווק דיגיטלי בצפון | גליל וצפון | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A6%D7%A4%D7%95%D7%9F/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A6%D7%A4%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-north/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A6%D7%A4%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-north/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Northern Israel — for Galilee, valleys, and national reach"
+        ],
+        "title": "Digital marketing agency in Northern Israel | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-north/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A6%D7%A4%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-north/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A6%D7%A4%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בקריות/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בקריות – פילוח גיאוגרפי סביב חיפה והמטרופולין"
+        ],
+        "title": "שיווק דיגיטלי בקריות | Google Ads & SEO מקומי | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A7%D7%A8%D7%99%D7%95%D7%AA/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A7%D7%A8%D7%99%D7%95%D7%AA/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-krayot/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A7%D7%A8%D7%99%D7%95%D7%AA/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-krayot/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in the Krayot — geo split around Haifa"
+        ],
+        "title": "Digital marketing agency in Krayot | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-krayot/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A7%D7%A8%D7%99%D7%95%D7%AA/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-krayot/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A7%D7%A8%D7%99%D7%95%D7%AA/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-במרכז/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי במרכז – קמפיינים לגוש דן ולכל הארץ"
+        ],
+        "title": "שיווק דיגיטלי במרכז | גוש דן | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9E%D7%A8%D7%9B%D7%96/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9E%D7%A8%D7%9B%D7%96/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-center/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9E%D7%A8%D7%9B%D7%96/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-center/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Central Israel — Gush Dan and nationwide"
+        ],
+        "title": "Digital marketing agency in Central Israel | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-center/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9E%D7%A8%D7%9B%D7%96/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-center/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9E%D7%A8%D7%9B%D7%96/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בשרון/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בשרון – הגעה ללקוחות במספר ערים ובפריסה ארצית"
+        ],
+        "title": "שיווק דיגיטלי בשרון | PPC, SEO, Meta | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A9%D7%A8%D7%95%D7%9F/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A9%D7%A8%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-sharon/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A9%D7%A8%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-sharon/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in the Sharon — multiple cities and national reach"
+        ],
+        "title": "Digital marketing agency in Sharon | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-sharon/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A9%D7%A8%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-sharon/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A9%D7%A8%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בדרום/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בדרום – פרסום ממוקד לפי אזורי השירות שלכם"
+        ],
+        "title": "שיווק דיגיטלי בדרום | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%93%D7%A8%D7%95%D7%9D/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%93%D7%A8%D7%95%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-south/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%93%D7%A8%D7%95%D7%9D/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-south/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Southern Israel — Negev and coastal south"
+        ],
+        "title": "Digital marketing agency in Southern Israel | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-south/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%93%D7%A8%D7%95%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-south/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%93%D7%A8%D7%95%D7%9D/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-באזור-ירושלים/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי באזור ירושלים והסביבה – פתרונות פרסום וקידום לעסקים"
+        ],
+        "title": "שיווק דיגיטלי באזור ירושלים והסביבה | ADWRKS 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%96%D7%95%D7%A8-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%96%D7%95%D7%A8-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-jerusalem-area/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%96%D7%95%D7%A8-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-jerusalem-area/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in the Jerusalem area — city and surrounding towns"
+        ],
+        "title": "Digital marketing in Jerusalem and area | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-jerusalem-area/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%96%D7%95%D7%A8-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-jerusalem-area/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%96%D7%95%D7%A8-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בחיפה/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בחיפה – פתרונות פרסום וקידום לעסקים"
+        ],
+        "title": "חברה לשיווק דיגיטלי בחיפה | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%99%D7%A4%D7%94/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%99%D7%A4%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-haifa/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%99%D7%A4%D7%94/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-haifa/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Haifa — advertising and SEO for growing businesses"
+        ],
+        "title": "Digital marketing agency in Haifa | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-haifa/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%99%D7%A4%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-haifa/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%99%D7%A4%D7%94/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בתל-אביב/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בתל אביב – פתרונות שיווק לעסקים שרוצים לצמוח"
+        ],
+        "title": "שיווק דיגיטלי בתל אביב | פרסום וקידום עסקים – ADWRKS 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%AA%D7%9C-%D7%90%D7%91%D7%99%D7%91/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%AA%D7%9C-%D7%90%D7%91%D7%99%D7%91/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-tel-aviv/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%AA%D7%9C-%D7%90%D7%91%D7%99%D7%91/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-tel-aviv/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Tel Aviv — growth for businesses that want to scale"
+        ],
+        "title": "Digital marketing in Tel Aviv | PPC, SEO & growth — ADWRKS…",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-tel-aviv/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%AA%D7%9C-%D7%90%D7%91%D7%99%D7%91/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-tel-aviv/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%AA%D7%9C-%D7%90%D7%91%D7%99%D7%91/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-ברמת-גן/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי ברמת גן – מקדמים את העסק שלכם בגוש דן ובכל הארץ"
+        ],
+        "title": "חברה לשיווק דיגיטלי ברמת גן | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%9E%D7%AA-%D7%92%D7%9F/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%9E%D7%AA-%D7%92%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-ramat-gan/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%9E%D7%AA-%D7%92%D7%9F/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-ramat-gan/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Ramat Gan — grow in Gush Dan and nationwide"
+        ],
+        "title": "Digital marketing agency in Ramat Gan | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-ramat-gan/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%9E%D7%AA-%D7%92%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-ramat-gan/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%9E%D7%AA-%D7%92%D7%9F/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בפתח-תקווה/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בפתח תקווה – פניות ממוקדות בעיר הגדולה"
+        ],
+        "title": "חברה לשיווק דיגיטלי בפתח תקווה | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A4%D7%AA%D7%97-%D7%AA%D7%A7%D7%95%D7%95%D7%94/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A4%D7%AA%D7%97-%D7%AA%D7%A7%D7%95%D7%95%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-petah-tikva/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A4%D7%AA%D7%97-%D7%AA%D7%A7%D7%95%D7%95%D7%94/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-petah-tikva/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Petah Tikva — Gush Dan competition"
+        ],
+        "title": "Digital marketing agency in Petah Tikva | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-petah-tikva/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A4%D7%AA%D7%97-%D7%AA%D7%A7%D7%95%D7%95%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-petah-tikva/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A4%D7%AA%D7%97-%D7%AA%D7%A7%D7%95%D7%95%D7%94/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בראשון-לציון/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בראשון לציון – נוכחות מקומית בלי תחרות מיותרת על תל אביב"
+        ],
+        "title": "משרד פרסום דיגיטלי בראשון לציון | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%90%D7%A9%D7%95%D7%9F-%D7%9C%D7%A6%D7%99%D7%95%D7%9F/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%90%D7%A9%D7%95%D7%9F-%D7%9C%D7%A6%D7%99%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-rishon-lezion/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%90%D7%A9%D7%95%D7%9F-%D7%9C%D7%A6%D7%99%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-rishon-lezion/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Rishon LeZion — large-city local and national"
+        ],
+        "title": "Digital marketing agency in Rishon LeZion | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-rishon-lezion/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%90%D7%A9%D7%95%D7%9F-%D7%9C%D7%A6%D7%99%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-rishon-lezion/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%90%D7%A9%D7%95%D7%9F-%D7%9C%D7%A6%D7%99%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בחולון/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בחולון – פניות מהעיר, לא מהמרכז הגנרי"
+        ],
+        "title": "חברה לשיווק דיגיטלי בחולון | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%95%D7%9C%D7%95%D7%9F/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%95%D7%9C%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-holon/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%95%D7%9C%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-holon/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Holon — Gush Dan services and retail"
+        ],
+        "title": "Digital marketing agency in Holon | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-holon/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%95%D7%9C%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-holon/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%95%D7%9C%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בבת-ים/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בבת ים – לידים מהעיר, מהחוף ומהקהל המקומי"
+        ],
+        "title": "חברה לשיווק דיגיטלי בבת ים | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%AA-%D7%99%D7%9D/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%AA-%D7%99%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-bat-yam/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%AA-%D7%99%D7%9D/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-bat-yam/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Bat Yam — coastal local marketing"
+        ],
+        "title": "Digital marketing agency in Bat Yam | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-bat-yam/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%AA-%D7%99%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-bat-yam/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%AA-%D7%99%D7%9D/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בעכו/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בעכו – לידים מתיירות, מסחר ושירות מקומי"
+        ],
+        "title": "חברה לשיווק דיגיטלי בעכו | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%9B%D7%95/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%9B%D7%95/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-akko/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%9B%D7%95/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-akko/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Akko — tourism, retail, and local services"
+        ],
+        "title": "Digital marketing agency in Akko (Acre) | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-akko/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%9B%D7%95/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-akko/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%9B%D7%95/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בחדרה/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בחדרה – פתרונות לקהל מקומי ולמכירה ארצית"
+        ],
+        "title": "סוכנות שיווק דיגיטלי בחדרה | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%93%D7%A8%D7%94/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%93%D7%A8%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-hadera/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%93%D7%A8%D7%94/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-hadera/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Hadera — Sharon corridor growth"
+        ],
+        "title": "Digital marketing agency in Hadera | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-hadera/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%93%D7%A8%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-hadera/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%97%D7%93%D7%A8%D7%94/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בעפולה/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בעפולה – לידים בעמק ומחוצה לו"
+        ],
+        "title": "חברה לשיווק דיגיטלי בעפולה | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%A4%D7%95%D7%9C%D7%94/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%A4%D7%95%D7%9C%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-afula/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%A4%D7%95%D7%9C%D7%94/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-afula/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Afula — valley businesses and national reach"
+        ],
+        "title": "Digital marketing agency in Afula | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-afula/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%A4%D7%95%D7%9C%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-afula/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%A4%D7%95%D7%9C%D7%94/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בהרצליה/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בהרצליה – מגיעים ללקוחות הנכונים"
+        ],
+        "title": "חברה לשיווק דיגיטלי בהרצליה | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%94%D7%A8%D7%A6%D7%9C%D7%99%D7%94/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%94%D7%A8%D7%A6%D7%9C%D7%99%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-herzliya/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%94%D7%A8%D7%A6%D7%9C%D7%99%D7%94/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-herzliya/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Herzliya — reach the right customers"
+        ],
+        "title": "Digital marketing agency in Herzliya | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-herzliya/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%94%D7%A8%D7%A6%D7%9C%D7%99%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-herzliya/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%94%D7%A8%D7%A6%D7%9C%D7%99%D7%94/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בכפר-סבא/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בכפר סבא – לידים מהקהילה המקומית בגוגל"
+        ],
+        "title": "חברה לשיווק דיגיטלי בכפר סבא | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9B%D7%A4%D7%A8-%D7%A1%D7%91%D7%90/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9B%D7%A4%D7%A8-%D7%A1%D7%91%D7%90/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-kfar-saba/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9B%D7%A4%D7%A8-%D7%A1%D7%91%D7%90/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-kfar-saba/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Kfar Saba — Sharon residential and B2B"
+        ],
+        "title": "Digital marketing agency in Kfar Saba | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-kfar-saba/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9B%D7%A4%D7%A8-%D7%A1%D7%91%D7%90/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-kfar-saba/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%9B%D7%A4%D7%A8-%D7%A1%D7%91%D7%90/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-ברעננה/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי ברעננה – לידים איכותיים מקהל תובעני"
+        ],
+        "title": "משרד פרסום דיגיטלי ברעננה | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%A2%D7%A0%D7%A0%D7%94/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%A2%D7%A0%D7%A0%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-raanana/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%A2%D7%A0%D7%A0%D7%94/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-raanana/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Ra'anana — tech and services"
+        ],
+        "title": "Digital marketing agency in Ra'anana | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-raanana/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%A2%D7%A0%D7%A0%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-raanana/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A8%D7%A2%D7%A0%D7%A0%D7%94/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בנתניה/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בנתניה – שיווק מקצועי לעסקים שרוצים לצמוח"
+        ],
+        "title": "חברה לשיווק דיגיטלי בנתניה | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A0%D7%AA%D7%A0%D7%99%D7%94/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A0%D7%AA%D7%A0%D7%99%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-netanya/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A0%D7%AA%D7%A0%D7%99%D7%94/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-netanya/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Netanya — professional marketing for businesses that want to grow"
+        ],
+        "title": "Digital marketing agency in Netanya | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-netanya/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A0%D7%AA%D7%A0%D7%99%D7%94/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-netanya/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A0%D7%AA%D7%A0%D7%99%D7%94/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בירושלים/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בירושלים – פתרונות שיווק וקידום עסקים"
+        ],
+        "title": "חברה לשיווק דיגיטלי בירושלים | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-jerusalem/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-jerusalem/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Jerusalem — advertising and SEO for businesses"
+        ],
+        "title": "Digital marketing agency in Jerusalem | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-jerusalem/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-jerusalem/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-בבאר-שבע/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי בבאר שבע – לידים מקומיים, הייטק ופריסה ארצית"
+        ],
+        "title": "חברה לשיווק דיגיטלי בבאר שבע | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%90%D7%A8-%D7%A9%D7%91%D7%A2/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%90%D7%A8-%D7%A9%D7%91%D7%A2/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-beer-sheva/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%90%D7%A8-%D7%A9%D7%91%D7%A2/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-beer-sheva/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Beer Sheva — Negev hub"
+        ],
+        "title": "Digital marketing agency in Beer Sheva | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-beer-sheva/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%90%D7%A8-%D7%A9%D7%91%D7%A2/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-beer-sheva/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%91%D7%90%D7%A8-%D7%A9%D7%91%D7%A2/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-באשדוד/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי באשדוד – פרסום וקידום לעסקים בעיר ובפריסה ארצית"
+        ],
+        "title": "סוכנות שיווק דיגיטלי באשדוד | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%93%D7%95%D7%93/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%93%D7%95%D7%93/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-ashdod/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%93%D7%95%D7%93/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-ashdod/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Ashdod — port city and regional south"
+        ],
+        "title": "Digital marketing agency in Ashdod | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-ashdod/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%93%D7%95%D7%93/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-ashdod/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%93%D7%95%D7%93/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "he:/סוכנות-שיווק-דיגיטלי-באשקלון/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "שיווק דיגיטלי באשקלון – לידים מהחוף, מהעיר ומהתעשייה"
+        ],
+        "title": "חברה לשיווק דיגיטלי באשקלון | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-ashkelon/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "he",
+        "dir": "rtl",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    },
+    "en:/en/digital-marketing-ashkelon/": {
+      "status": 200,
+      "failures": [],
+      "meta": {
+        "h1s": [
+          "Digital marketing in Ashkelon — southern coastal marketing"
+        ],
+        "title": "Digital marketing agency in Ashkelon | Adwrks 365",
+        "robots": "index, follow",
+        "canonical": "https://adwrks.co.il/en/digital-marketing-ashkelon/",
+        "hreflang": [
+          {
+            "lang": "he-IL",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F/"
+          },
+          {
+            "lang": "en",
+            "href": "https://adwrks.co.il/en/digital-marketing-ashkelon/"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F/"
+          }
+        ],
+        "htmlLang": "en",
+        "dir": "ltr",
+        "schemas": 4,
+        "faqSchema": true
+      },
+      "xRobots": null
+    }
+  },
+  "failures": []
+}
