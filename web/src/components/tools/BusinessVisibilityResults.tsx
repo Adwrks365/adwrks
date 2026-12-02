@@ -87,13 +87,21 @@ export function BusinessVisibilityResults({
     );
   }
 
-  if (visibilityStatus === "error") {
+  if (visibilityStatus === "error" && !visibility) {
     return (
-      <ButtonRetry locale={locale} message={visibilityError || copy.errorGeneric} onRetry={onRetry} />
+      <ButtonRetry
+        locale={locale}
+        message={visibilityError || copy.errorGeneric}
+        onRetry={onRetry}
+        showRetry
+      />
     );
   }
 
   if (!visibility) return null;
+
+  const visibilityErrorBanner =
+    visibilityStatus === "error" ? visibilityError || copy.errorGeneric : null;
 
   const aiUnavailable = aiAnswersUnavailable(visibility.aiQueries);
   const googleRows = visibility.googleSearch?.rows ?? [];
@@ -113,9 +121,16 @@ export function BusinessVisibilityResults({
   const recs = visibility.recommendations.slice(0, 2);
   const discoveryRows = visibility.aiQueries.filter((r) => r.kind !== "brand_recognition");
   const brandRow = visibility.aiQueries.find((r) => r.kind === "brand_recognition");
+  const missingGoogle = googleRows.filter((r) => r.partialError);
+  const missingAi = visibility.aiQueries.filter((r) => r.rawError);
 
   return (
     <div className="site-check-visibility-stack">
+      {visibilityErrorBanner ? (
+        <p className="site-check-alert site-check-alert--error" role="alert">
+          {visibilityErrorBanner}
+        </p>
+      ) : null}
       <header className="site-check-visibility-header">
         <h2 className="site-check-report-title">
           {locale === "en" ? `Visibility results for ${reportTitle}` : `תוצאות הבדיקה של ${reportTitle}`}
@@ -126,9 +141,43 @@ export function BusinessVisibilityResults({
 
       {visibility.isDemoData && <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p>}
       {visibility.partial && (
-        <p className="site-check-partial-headline" role="status">
-          {copy.visibilityPartialNote}
-        </p>
+        <>
+          <p className="site-check-partial-headline" role="status">
+            {copy.visibilityPartialNote}
+          </p>
+          {missingGoogle.length > 0 || missingAi.length > 0 ? (
+            <div className="site-check-partial-missing" role="status">
+              <p>
+                <strong>
+                  {locale === "en"
+                    ? "Missing results (excluded from scores):"
+                    : "תוצאות שלא התקבלו (מוחרגות מהמונים):"}
+                </strong>
+              </p>
+              <ul>
+                {missingGoogle.map((row) => (
+                  <li key={row.query} dir="auto">
+                    {locale === "en" ? `Google: «${row.query}»` : `גוגל: «${row.query}»`}
+                    {" — "}
+                    {locale === "en" ? "No result from provider" : "לא התקבלה תוצאה מהספק"}
+                  </li>
+                ))}
+                {missingAi.map((row) => (
+                  <li key={row.id} dir="auto">
+                    {locale === "en" ? `OpenAI: ${row.kind}` : `OpenAI: ${row.kind}`}
+                    {" — "}
+                    {locale === "en" ? "No answer received" : "לא התקבלה תשובה"}
+                  </li>
+                ))}
+              </ul>
+              <p className="site-check-partial-retry-note">
+                {locale === "en"
+                  ? "Retry is unavailable until we can re-run only the failed checks without charging quota again."
+                  : "נסיון חוזר יופיע רק כשנתמך בהרצה מחדש של החלק שנכשל בלי לצרוך מכסה שוב."}
+              </p>
+            </div>
+          ) : null}
+        </>
       )}
 
       <div className="site-check-visibility-score-cards" role="list">
@@ -201,7 +250,7 @@ export function BusinessVisibilityResults({
                   <p className="site-check-google-query" dir="auto">
                     <strong>{row.query}</strong>
                   </p>
-                  <p>
+                  <p className={organic.unusable ? "site-check-row-missing" : undefined}>
                     {organic.text}
                     {organic.url ? (
                       <>
@@ -406,17 +455,19 @@ function ButtonRetry({
   locale,
   message,
   onRetry,
+  showRetry = true,
 }: {
   locale: "he" | "en";
   message: string;
   onRetry?: () => void;
+  showRetry?: boolean;
 }) {
   return (
     <div className="site-check-error-block">
       <p className="site-check-alert site-check-alert--error" role="alert">
         {message}
       </p>
-      {onRetry ? (
+      {showRetry && onRetry ? (
         <button type="button" className="btn btn-secondary" onClick={onRetry}>
           {locale === "en" ? "Try again" : "נסו שוב"}
         </button>

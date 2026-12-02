@@ -528,10 +528,14 @@ export function SiteCheckTool({
                     runVisibilityCheck(report, report.businessProfile, input)
                   }
                   onConfirmMarket={onConfirmMarket}
-                  onRetry={() => {
-                    setVisibilityStatus("confirm");
-                    setVisibilityReport(null);
-                  }}
+                  onRetry={
+                    visibilityReport?.partial
+                      ? undefined
+                      : () => {
+                          setVisibilityStatus("confirm");
+                          setVisibilityReport(null);
+                        }
+                  }
                 />
               ) : (
                 <p className="site-check-results-kicker">{copy.resultsNowTitle}</p>

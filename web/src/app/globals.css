@@ -15898,6 +15898,30 @@ body.contextual-popup-open {
   margin: 0 0 0.5rem;
 }
 
+.site-check-partial-missing {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  font-size: 0.9rem;
+}
+
+.site-check-partial-missing ul {
+  margin: 0.35rem 0;
+  padding-inline-start: 1.1rem;
+}
+
+.site-check-partial-retry-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: #92400e;
+}
+
+.site-check-row-missing {
+  color: #b45309;
+  font-weight: 600;
+}
+
 .site-check-visibility-unavailable {
   margin: 0.5rem 0 0;
   padding: 0.65rem 0.85rem;

@@ -15,8 +15,12 @@ export function scoreGoogleOrganic(rows: VisibilityRow[], locale: "he" | "en"): 
     total: usable.length,
     label:
       locale === "en"
-        ? `Found in ${found} of ${usable.length || rows.length} phrases checked`
-        : `נמצא ב־${found} מתוך ${usable.length || rows.length} ביטויים שנבדקו`,
+        ? usable.length === 0
+          ? "No usable Google results in this check"
+          : `Found in ${found} of ${usable.length} phrases checked`
+        : usable.length === 0
+          ? "לא התקבלו תוצאות גוגל שימושיות בבדיקה"
+          : `נמצא ב־${found} מתוך ${usable.length} ביטויים שנבדקו`,
   };
 }
 
@@ -28,8 +32,12 @@ export function scoreGoogleAi(rows: VisibilityRow[], locale: "he" | "en"): Chann
     total: usable.length,
     label:
       locale === "en"
-        ? `Site cited in ${cited} of ${usable.length || rows.length} AI overviews checked`
-        : `האתר צוטט ב־${cited} מתוך ${usable.length || rows.length} סקירות AI שנבדקו`,
+        ? usable.length === 0
+          ? "No usable AI overview results"
+          : `Site cited in ${cited} of ${usable.length} AI overviews checked`
+        : usable.length === 0
+          ? "לא התקבלו סקירות AI שימושיות"
+          : `האתר צוטט ב־${cited} מתוך ${usable.length} סקירות AI שנבדקו`,
   };
 }
 
