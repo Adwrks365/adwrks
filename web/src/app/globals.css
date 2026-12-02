@@ -15285,6 +15285,69 @@ body.contextual-popup-open {
   width: 100%;
 }
 
+.site-check-visibility-btn {
+  min-height: 3.1rem;
+  white-space: normal;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.site-check-visibility-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.site-check-confirm-quota {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.site-check-confirm-quota .site-check-visibility-btn {
+  width: 100%;
+}
+
+.site-check-field-hint {
+  display: block;
+  font-size: 0.8125rem;
+  margin-top: 0.35rem;
+  color: #64748b;
+}
+
+.site-check-field-hint--warn {
+  color: #b45309;
+}
+
+.site-check-ai-query-item {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.site-check-ai-detail-body {
+  margin: 0.5rem 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.site-check-ai-citations {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.site-check-ai-source-btn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  justify-content: center;
+}
+
 .site-check-live {
   border-top: 1px solid #e2e8f0;
   margin-top: 1rem;
@@ -16453,6 +16516,12 @@ body.contextual-popup-open {
   .site-check-url-btn {
     min-width: 11.5rem;
     width: auto;
+  }
+
+  .site-check-visibility-btn {
+    min-width: 11.5rem;
+    width: auto;
+    max-width: 28rem;
   }
 
   .site-check-form-grid {

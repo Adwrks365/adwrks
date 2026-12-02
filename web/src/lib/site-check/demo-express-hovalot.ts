@@ -50,7 +50,12 @@ function buildProfile(homeUrl: string): BusinessProfile {
     needsMarketConfirmation: false,
     marketQuestion: null,
     confidence: "high",
-    evidence: [{ label: "דף הבית", pageUrl: homeUrl }],
+    verifyBusinessName: false,
+    verifyServiceAreas: false,
+    evidence: [
+      { label: "דף הבית", pageUrl: homeUrl },
+      { label: "כותרת: הובלות בירושלים – אקספרס הובלות", pageUrl: homeUrl },
+    ],
   };
 }
 

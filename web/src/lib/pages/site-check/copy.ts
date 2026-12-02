@@ -57,6 +57,9 @@ export type SiteCheckCopy = {
   formTitlePromote: string;
   formTitleClear: string;
   formTitleFailure: string;
+  formTitleManualVisibility: string;
+  formBodyManualVisibility: string;
+  formSubmitManualVisibility: string;
   formBody: string;
   formBodyPromote: string;
   formBodyFindings: string;
@@ -88,7 +91,9 @@ export type SiteCheckCopy = {
   visibilitySearchFromLabel: string;
   visibilitySearchCountryWide: string;
   visibilityUnsupportedSettlement: string;
+  visibilityFieldNeedsConfirmation: string;
   visibilitySettlementCustomPlaceholder: string;
+  visibilitySourceLinkLabel: string;
   visibilitySearchLocationLabel: string;
   visibilitySectionGoogle: string;
   visibilitySectionOpenAi: string;
@@ -208,6 +213,10 @@ const HE: SiteCheckCopy = {
   formTitlePromote: "רוצים לדעת מה כדאי לקדם קודם?",
   formTitleClear: "רוצים לדעת מה כדאי לקדם קודם?",
   formTitleFailure: "נחזור אליכם אחרי בדיקה ידנית",
+  formTitleManualVisibility: "רוצים שנבדוק את הנראות שלכם ידנית?",
+  formBodyManualVisibility:
+    "השאירו שם וטלפון. כתובת האתר והביטויים שבחרתם יצורפו לבקשה, ונחזור אליכם לגבי הבדיקה.",
+  formSubmitManualVisibility: "שלחו בקשה לבדיקה ידנית",
   formBody: "",
   formBodyPromote:
     "בשיחה נעבור על מה שמצאנו ונציע צעד ראשון לפי השירות או המוצר שהכי חשוב לכם לקדם.",
@@ -244,7 +253,9 @@ const HE: SiteCheckCopy = {
   visibilitySearchCountryWide: "כל הארץ",
   visibilityUnsupportedSettlement:
     "היישוב שהוזן אינו נתמך אצל ספק החיפוש. בחרו עיר מהרשימה או «כל הארץ».",
+  visibilityFieldNeedsConfirmation: "לא זוהה בוודאות — נא לאשר",
   visibilitySettlementCustomPlaceholder: "יישוב אחר (בדיקת התאמה…)",
+  visibilitySourceLinkLabel: "למקור",
   visibilitySearchLocationLabel: "מיקום החיפוש שנבדק",
   visibilitySectionGoogle: "תוצאות בגוגל",
   visibilitySectionOpenAi: "תשובות OpenAI",
@@ -404,6 +415,10 @@ const EN: SiteCheckCopy = {
   formTitlePromote: "Want to know what to prioritize first?",
   formTitleClear: "Want to know what to prioritize first?",
   formTitleFailure: "We'll get back after a manual check",
+  formTitleManualVisibility: "Want us to check your visibility manually?",
+  formBodyManualVisibility:
+    "Leave your name and phone. We'll attach the site URL and phrases you chose and get back to you about the check.",
+  formSubmitManualVisibility: "Send manual visibility request",
   formBody: "",
   formBodyPromote:
     "On a call we'll review what we found and suggest a first step for the service or product you care about most.",
@@ -440,7 +455,9 @@ const EN: SiteCheckCopy = {
   visibilitySearchCountryWide: "Countrywide",
   visibilityUnsupportedSettlement:
     "This settlement is not supported by our search provider. Pick a listed city or countrywide.",
+  visibilityFieldNeedsConfirmation: "Not identified with certainty — please confirm",
   visibilitySettlementCustomPlaceholder: "Other settlement (we will verify…)",
+  visibilitySourceLinkLabel: "Source",
   visibilitySearchLocationLabel: "Search location checked",
   visibilitySectionGoogle: "Google results",
   visibilitySectionOpenAi: "OpenAI answers",

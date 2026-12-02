@@ -31,6 +31,9 @@ export type BusinessProfile = {
   needsMarketConfirmation: boolean;
   marketQuestion: string | null;
   confidence: "high" | "medium" | "low";
+  /** When true, UI asks the user to confirm before running visibility. */
+  verifyBusinessName?: boolean;
+  verifyServiceAreas?: boolean;
   evidence: EvidenceRef[];
 };
 

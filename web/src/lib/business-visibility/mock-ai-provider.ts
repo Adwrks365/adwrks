@@ -80,11 +80,23 @@ export function mockAiAnswers(
       summary: missing
         ? ""
         : clarity
-          ? "> בתשובה הופיעו **חברות הובלות** אחרות בירושלים.\n\nללא אזכור לדומיין שנבדק."
+          ? index === 0
+            ? "חברות הובלות מקומיות בירושלים מציעות הובלות דירה ומשרדים. שירותים טובים כוללים בדרך כלל: 1."
+            : "> בתשובה הופיעו **חברות הובלות** אחרות בירושלים.\n\nללא אזכור לדומיין שנבדק."
           : mentioned
             ? "העסק הופיע בין האפשרויות בתשובת הגילוי."
             : "בתשובת הגילוי הופיעו בעיקר אפשרויות אחרות.",
-      citations: cited ? [{ title: domain, url: home }] : [],
+      citations:
+        clarity && index === 0
+          ? [
+              {
+                title: "הובלות בירושלים",
+                url: "https://adwrks.co.il/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/",
+              },
+            ]
+          : cited
+            ? [{ title: domain, url: home }]
+            : [],
       rawError: missing ? "provider_timeout" : undefined,
     };
   });
