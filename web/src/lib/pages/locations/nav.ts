@@ -36,6 +36,16 @@ function regionHref(id: string, locale: Locale): string | undefined {
   return locale === "en" ? route.en : route.he;
 }
 
+function regionAreaLink(id: string, locale: Locale, labelHe: string, labelEn: string): ServiceAreaCityLink {
+  const route = locationRouteById(id);
+  if (!route || route.kind !== "region") throw new Error(`Missing region route for nav: ${id}`);
+  return {
+    id,
+    href: locale === "en" ? route.en : route.he,
+    label: locale === "en" ? labelEn : labelHe,
+  };
+}
+
 export function serviceAreaHubHref(locale: Locale): string {
   return locale === "en" ? HUB_EN_PATH : HUB_HE_PATH;
 }
@@ -51,9 +61,9 @@ export function serviceAreaGroups(locale: Locale): ServiceAreaGroup[] {
       cities: [
         cityLink("karmiel", locale),
         cityLink("haifa", locale),
-        cityLink("krayot", locale),
         cityLink("akko", locale),
         cityLink("afula", locale),
+        regionAreaLink("krayot", locale, "אזור הקריות", "The Krayot"),
       ],
     },
     {
@@ -94,6 +104,7 @@ export function serviceAreaGroups(locale: Locale): ServiceAreaGroup[] {
     {
       id: "jerusalem",
       label: L("ירושלים והסביבה", "Jerusalem and area"),
+      regionHref: locale === "he" ? regionHref("jerusalem-area", locale) : undefined,
       cities: [cityLink("jerusalem", locale)],
     },
   ];

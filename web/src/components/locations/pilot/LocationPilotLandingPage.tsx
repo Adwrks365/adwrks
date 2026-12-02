@@ -41,11 +41,13 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
   const pageClass =
     content.pageClassSuffix === "tel-aviv-pilot"
       ? "sp-page--tel-aviv-pilot"
-      : "sp-page--tel-aviv-pilot sp-page--location-pilot-wave1";
+      : content.pageKind === "region"
+        ? "sp-page--tel-aviv-pilot sp-page--location-pilot-wave2"
+        : "sp-page--tel-aviv-pilot sp-page--location-pilot-wave1";
 
   return (
     <article className={`sp-page structured-page service-page sp-page--location ${pageClass}`}>
-      <LocationPilotHero content={content} />
+      <LocationPilotHero content={content} entityId={view.id} pagePath={view.path} />
 
       <section className="loc-pilot-trust" aria-label="אמינות ושותפויות">
         <Container>
@@ -225,15 +227,38 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
         />
       </Section>
 
-      <Section tone="muted" title={c.nearbyTitle} align="center" className="loc-pilot-section-nearby">
-        <p className="loc-pilot-lead loc-pilot-lead--centered">{c.nearbyIntro}</p>
-        <div className="loc-pilot-nearby-grid">
-          <ServiceRelatedServices services={view.nearby} locale="he" />
-        </div>
-        <p className="loc-pilot-areas-note">
-          <Link href={view.hubHref}>לכל אזורי השירות</Link>
-        </p>
-      </Section>
+      {content.regionCities ? (
+        <Section
+          tone="muted"
+          title={content.regionCities.title}
+          align="center"
+          className="loc-pilot-section-nearby loc-pilot-section-region-cities"
+        >
+          <p className="loc-pilot-lead loc-pilot-lead--centered">{content.regionCities.intro}</p>
+          <ul className="loc-pilot-nearby-grid loc-pilot-region-cities-grid">
+            {content.regionCities.cities.map((city) => (
+              <li key={city.href} className="loc-pilot-region-city-card">
+                <Link href={city.href} className="loc-pilot-text-link">
+                  {city.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="loc-pilot-areas-note">
+            <Link href={view.hubHref}>לכל אזורי השירות</Link>
+          </p>
+        </Section>
+      ) : (
+        <Section tone="muted" title={c.nearbyTitle} align="center" className="loc-pilot-section-nearby">
+          <p className="loc-pilot-lead loc-pilot-lead--centered">{c.nearbyIntro}</p>
+          <div className="loc-pilot-nearby-grid">
+            <ServiceRelatedServices services={view.nearby} locale="he" />
+          </div>
+          <p className="loc-pilot-areas-note">
+            <Link href={view.hubHref}>לכל אזורי השירות</Link>
+          </p>
+        </Section>
+      )}
 
       <CommercialFinalCta
         eyebrow="ייעוץ שיווקי"

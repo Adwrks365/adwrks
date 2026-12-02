@@ -113,6 +113,8 @@ function collectLocationPathsFromSource() {
     readPathConstant(src, "HUB_EN_PATH"),
     readPathConstant(src, "KARMIEL_HE_PATH"),
     readPathConstant(src, "KARMIEL_EN_PATH"),
+    readPathConstant(src, "JERUSALEM_AREA_HE_PATH"),
+    readPathConstant(src, "JERUSALEM_AREA_EN_PATH"),
   ]) {
     if (!value) continue;
     if (value.startsWith("/en/")) en.push(value);

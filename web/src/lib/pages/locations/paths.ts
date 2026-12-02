@@ -9,6 +9,9 @@ export const KARMIEL_EN_PATH = "/en/digital-marketing-agency-carmiel/" as const;
 export const HUB_HE_PATH = "/אזורי-פעילות/" as const;
 export const HUB_EN_PATH = "/en/service-areas/" as const;
 
+export const JERUSALEM_AREA_HE_PATH = "/סוכנות-שיווק-דיגיטלי-באזור-ירושלים/" as const;
+export const JERUSALEM_AREA_EN_PATH = "/en/digital-marketing-jerusalem-area/" as const;
+
 export type LocationRouteKind = "hub" | "region" | "city";
 
 export type LocationRoute = {
@@ -26,6 +29,12 @@ export const LOCATION_ROUTES: readonly LocationRoute[] = [
   { id: "center", kind: "region", he: "/סוכנות-שיווק-דיגיטלי-במרכז/", en: "/en/digital-marketing-center/" },
   { id: "sharon", kind: "region", he: "/סוכנות-שיווק-דיגיטלי-בשרון/", en: "/en/digital-marketing-sharon/" },
   { id: "south", kind: "region", he: "/סוכנות-שיווק-דיגיטלי-בדרום/", en: "/en/digital-marketing-south/" },
+  {
+    id: "jerusalem-area",
+    kind: "region",
+    he: JERUSALEM_AREA_HE_PATH,
+    en: JERUSALEM_AREA_EN_PATH,
+  },
   { id: "haifa", kind: "city", he: "/סוכנות-שיווק-דיגיטלי-בחיפה/", en: "/en/digital-marketing-haifa/" },
   { id: "tel-aviv", kind: "city", he: "/סוכנות-שיווק-דיגיטלי-בתל-אביב/", en: "/en/digital-marketing-tel-aviv/" },
   { id: "ramat-gan", kind: "city", he: "/סוכנות-שיווק-דיגיטלי-ברמת-גן/", en: "/en/digital-marketing-ramat-gan/" },

@@ -19,6 +19,7 @@ const AREA_TYPE: Record<string, "City" | "AdministrativeArea"> = {
   center: "AdministrativeArea",
   sharon: "AdministrativeArea",
   south: "AdministrativeArea",
+  "jerusalem-area": "AdministrativeArea",
 };
 
 export type LocationView = {

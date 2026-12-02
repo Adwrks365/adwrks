@@ -2,15 +2,22 @@ import Link from "next/link";
 import { ServicePhoneLink } from "@/components/services/shared/ServiceCtas";
 import { ServicePrimaryCta } from "@/components/services/shared/ServiceCtas";
 import { Container } from "@/components/ui/Container";
+import { geographyBreadcrumbItems } from "@/lib/pages/locations/location-geography";
 import { HUB_HE_PATH } from "@/lib/pages/locations/paths";
 import type { LocationPilotPageContent } from "@/lib/pages/locations/pilot/location-pilot-types";
 
 type LocationPilotHeroProps = {
   content: LocationPilotPageContent;
+  entityId?: string;
+  pagePath?: string;
 };
 
-export function LocationPilotHero({ content }: LocationPilotHeroProps) {
+export function LocationPilotHero({ content, entityId, pagePath }: LocationPilotHeroProps) {
   const hero = content.hero;
+  const regionTrail =
+    content.pageKind === "region" && entityId && pagePath
+      ? geographyBreadcrumbItems(entityId, "he", content.breadcrumbCurrent, pagePath)
+      : null;
 
   return (
     <>
@@ -38,27 +45,37 @@ export function LocationPilotHero({ content }: LocationPilotHeroProps) {
         <Container>
           <nav className="article-breadcrumbs loc-pilot-breadcrumbs" aria-label="מיקום בעמוד">
             <ol className="article-breadcrumbs-list">
-              <li className="article-breadcrumbs-item">
-                <Link href="/" className="article-breadcrumbs-link">
-                  דף הבית
-                </Link>
-              </li>
-              <li className="article-breadcrumbs-item" aria-hidden="true">
-                <span className="article-breadcrumbs-sep">›</span>
-              </li>
-              <li className="article-breadcrumbs-item">
-                <Link href={HUB_HE_PATH} className="article-breadcrumbs-link">
-                  אזורי פעילות
-                </Link>
-              </li>
-              <li className="article-breadcrumbs-item" aria-hidden="true">
-                <span className="article-breadcrumbs-sep">›</span>
-              </li>
-              <li className="article-breadcrumbs-item article-breadcrumbs-item--current">
-                <span className="article-breadcrumbs-current loc-pilot-breadcrumb-current" aria-current="page">
-                  {content.breadcrumbCurrent}
-                </span>
-              </li>
+              {(regionTrail ?? [
+                { name: "דף הבית", item: "/" },
+                { name: "אזורי פעילות", item: HUB_HE_PATH },
+                { name: content.breadcrumbCurrent, item: pagePath },
+              ]).flatMap((crumb, index, list) => {
+                const isLast = index === list.length - 1;
+                const nodes = [
+                  <li key={`crumb-${index}`} className="article-breadcrumbs-item">
+                    {!isLast && crumb.item ? (
+                      <Link href={crumb.item} className="article-breadcrumbs-link">
+                        {crumb.name}
+                      </Link>
+                    ) : (
+                      <span
+                        className="article-breadcrumbs-current loc-pilot-breadcrumb-current"
+                        aria-current={isLast ? "page" : undefined}
+                      >
+                        {crumb.name}
+                      </span>
+                    )}
+                  </li>,
+                ];
+                if (!isLast) {
+                  nodes.push(
+                    <li key={`sep-${index}`} className="article-breadcrumbs-item" aria-hidden="true">
+                      <span className="article-breadcrumbs-sep">›</span>
+                    </li>,
+                  );
+                }
+                return nodes;
+              })}
             </ol>
           </nav>
         </Container>
