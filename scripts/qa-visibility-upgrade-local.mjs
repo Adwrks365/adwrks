@@ -33,9 +33,18 @@ async function runFlow(id, path, urlToCheck) {
     await acceptCookies(page);
     await page.locator("#site-check-url").fill(urlToCheck);
     await page.locator(".site-check-url-btn").click();
-    await page.locator(".site-check-phrase-confirm, .site-check-visibility-card").first().waitFor({
-      timeout: 180_000,
-    });
+    await page
+      .locator(".site-check-live--running .site-check-running")
+      .waitFor({ state: "hidden", timeout: 240_000 })
+      .catch(() => undefined);
+    const phraseStep = page.locator(".site-check-phrase-confirm");
+    const scanError = page.locator(".site-check-live--error .site-check-alert--error");
+    await Promise.race([
+      phraseStep.waitFor({ state: "visible", timeout: 120_000 }),
+      scanError.waitFor({ state: "visible", timeout: 120_000 }).then(() => {
+        throw new Error("scan_failed");
+      }),
+    ]);
     await page.getByRole("button", { name: /בדקו את הביטויים|Check these phrases/i }).click();
     await page.locator(".site-check-visibility-stack", { hasText: /.+/ }).waitFor({ timeout: 180_000 });
     const shot = join(OUT, `${id}.png`);
