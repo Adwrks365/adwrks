@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { visibilityCostEstimate } from "@/lib/search-visibility/cost-estimate";
 import { runVisibilityCheck, visibilityProviderMode } from "@/lib/search-visibility/run-visibility-check";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
+import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 import type { SearchVisibilityLocale } from "@/lib/search-visibility/types";
 import type { SiteKind } from "@/lib/site-check/site-kind";
 
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
     device?: string;
     partialScan?: boolean;
     demoScenario?: string;
+    searchLocation?: SearchLocationSelection;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -91,6 +93,7 @@ export async function POST(request: Request) {
     device: body.device === "desktop" ? "desktop" : "mobile",
     partialScan: Boolean(body.partialScan),
     demoScenario: body.demoScenario,
+    searchLocation: body.searchLocation ?? { granularity: "country" },
   });
 
   if (!report) {

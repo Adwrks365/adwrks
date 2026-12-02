@@ -113,9 +113,12 @@ async function fillJerusalemPhrases(page) {
 }
 
 async function fillJerusalemArea(page) {
-  const grid = page.locator('.site-check-profile-grid label:has(span:text("אזור שירות")) input');
+  const grid = page.locator('.site-check-profile-grid label:has(span:text("אזור פעילות העסק")) input');
   await grid.waitFor({ state: "visible" });
   await grid.fill("ירושלים");
+  const searchSelect = page.locator(".site-check-search-location-select");
+  await searchSelect.waitFor({ state: "visible" });
+  await searchSelect.selectOption({ label: "ירושלים" });
 }
 
 async function runFullReportFlow() {
@@ -149,9 +152,14 @@ async function runFullReportFlow() {
     const stack = page.locator(".site-check-visibility-stack");
     const text = await stack.innerText();
 
+    assertHas(await page.locator(".site-check-confirm-recap").innerText(), "מאיפה לבדוק את החיפוש בגוגל", "search_from_recap");
     assertHas(text, "אזור פעילות העסק", "business_activity");
     assertHas(text, "ירושלים", "jerusalem_area");
     assertHas(text, "מיקום החיפוש שנבדק: ירושלים, ישראל", "search_location_jerusalem");
+    if (visBody.googleSearch?.providerLocationCode !== 1007978) {
+      throw new Error(`provider_code_mismatch: ${visBody.googleSearch?.providerLocationCode}`);
+    }
+    report.asserts.push("provider_code_1007978");
     assertHas(text, "עברית", "language_he");
     assertHas(text, "מה ה־AI מציע ללקוחות", "discovery_title");
     assertHas(text, "מה ה־AI יודע על העסק", "brand_section");

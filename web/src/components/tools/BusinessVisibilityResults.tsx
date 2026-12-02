@@ -249,11 +249,9 @@ export function BusinessVisibilityResults({
             {copy.visibilityCheckedAt}:{" "}
             {new Date(visibility.googleSearch.checkedAt).toLocaleString(locale === "en" ? "en-IL" : "he-IL")}
           </p>
-          {profile.serviceAreas[0] &&
-          (visibility.googleSearch.searchGranularity === "country" ||
-            visibility.googleSearch.searchGranularity === "city") ? (
+          {profile.serviceAreas.length > 0 ? (
             <p className="site-check-visibility-meta-line">
-              {copy.visibilityBusinessActivityLabel}: {profile.serviceAreas[0]}
+              {copy.visibilityBusinessActivityLabel}: {profile.serviceAreas.join(", ")}
             </p>
           ) : null}
           <p className="site-check-visibility-meta-line">

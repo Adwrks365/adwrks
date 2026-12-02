@@ -85,6 +85,10 @@ export type SiteCheckCopy = {
   visibilityConfirmRecapTitle: string;
   visibilityGenericNameWarning: string;
   visibilityBusinessActivityLabel: string;
+  visibilitySearchFromLabel: string;
+  visibilitySearchCountryWide: string;
+  visibilityUnsupportedSettlement: string;
+  visibilitySettlementCustomPlaceholder: string;
   visibilitySearchLocationLabel: string;
   visibilitySectionGoogle: string;
   visibilitySectionOpenAi: string;
@@ -236,6 +240,11 @@ const HE: SiteCheckCopy = {
   visibilityGenericNameWarning:
     "נראה ששם העסק זהה לביטוי חיפוש כללי. לפני בדיקת זיהוי ב־AI, אשרו את שם העסק האמיתי.",
   visibilityBusinessActivityLabel: "אזור פעילות העסק",
+  visibilitySearchFromLabel: "מאיפה לבדוק את החיפוש בגוגל?",
+  visibilitySearchCountryWide: "כל הארץ",
+  visibilityUnsupportedSettlement:
+    "היישוב שהוזן אינו נתמך אצל ספק החיפוש. בחרו עיר מהרשימה או «כל הארץ».",
+  visibilitySettlementCustomPlaceholder: "יישוב אחר (בדיקת התאמה…)",
   visibilitySearchLocationLabel: "מיקום החיפוש שנבדק",
   visibilitySectionGoogle: "תוצאות בגוגל",
   visibilitySectionOpenAi: "תשובות OpenAI",
@@ -427,6 +436,11 @@ const EN: SiteCheckCopy = {
   visibilityGenericNameWarning:
     "The business name looks like a generic search phrase. Confirm the real business name before we run the brand AI check.",
   visibilityBusinessActivityLabel: "Business activity area",
+  visibilitySearchFromLabel: "Where should we check Google search from?",
+  visibilitySearchCountryWide: "Countrywide",
+  visibilityUnsupportedSettlement:
+    "This settlement is not supported by our search provider. Pick a listed city or countrywide.",
+  visibilitySettlementCustomPlaceholder: "Other settlement (we will verify…)",
   visibilitySearchLocationLabel: "Search location checked",
   visibilitySectionGoogle: "Google results",
   visibilitySectionOpenAi: "OpenAI answers",

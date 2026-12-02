@@ -1,6 +1,6 @@
 import type { SiteKind } from "../site-check/site-kind";
 import { fetchDataForSeoVisibility } from "./dataforseo-provider";
-import { resolveProviderSearchLocation } from "./provider-search-location";
+import { resolveProviderSearchLocation, type SearchLocationSelection } from "./provider-search-location";
 import { searchLanguageLabel } from "./search-language-label";
 import { buildVisibilityInsight, formatLeadAppendix } from "./visibility-insight";
 import { mockScenario } from "./mock-provider";
@@ -22,8 +22,7 @@ export async function runVisibilityCheck(input: {
   device: "mobile" | "desktop";
   partialScan: boolean;
   demoScenario?: string;
-  /** Approved service area (city) — used for mock city SERP when available. */
-  serviceArea?: string | null;
+  searchLocation: SearchLocationSelection;
 }): Promise<SearchVisibilityReport | null> {
   const mode = visibilityProviderMode();
   if (mode === "off") return null;
@@ -33,8 +32,8 @@ export async function runVisibilityCheck(input: {
 
   const providerLocation = resolveProviderSearchLocation({
     countryCode: input.country,
-    serviceArea: input.serviceArea,
     locale: input.locale,
+    searchLocation: input.searchLocation,
   });
   const languageLabel = searchLanguageLabel(input.language, input.locale);
 

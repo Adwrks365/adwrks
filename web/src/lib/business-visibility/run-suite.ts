@@ -24,6 +24,7 @@ import type { BusinessProfile, BusinessVisibilityLocale, BusinessVisibilityRepor
 import { applyMarketOverride } from "./infer-profile";
 import { buildGoogleVisibilityQueries } from "./build-google-queries";
 import type { VisibilityUsageSummary } from "./types";
+import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
 export async function runBusinessVisibilitySuite(input: {
   locale: BusinessVisibilityLocale;
@@ -33,6 +34,7 @@ export async function runBusinessVisibilitySuite(input: {
   pageHtml: Map<string, string>;
   marketOverride?: { countryCode: string; countryLabel: string };
   googleQueries?: string[];
+  searchLocation?: SearchLocationSelection;
   visibilityUsage?: VisibilityUsageSummary | null;
 }): Promise<BusinessVisibilityReport> {
   const profile = input.marketOverride
@@ -97,7 +99,7 @@ export async function runBusinessVisibilitySuite(input: {
         device: "mobile",
         partialScan: partial,
         demoScenario: process.env.SEARCH_VISIBILITY_DEMO_SCENARIO,
-        serviceArea: profile.serviceAreas[0] ?? null,
+        searchLocation: input.searchLocation ?? { granularity: "country" },
       });
     } catch {
       partial = true;

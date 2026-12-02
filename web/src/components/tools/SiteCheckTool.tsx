@@ -237,6 +237,7 @@ export function SiteCheckTool({
           profile: mergedProfile,
           market: opts?.market,
           googleQueries: opts?.googleQueries,
+          searchLocation: opts?.searchLocation,
         }),
       });
       const data = (await res.json()) as BusinessVisibilityReport | { ok: false; message?: string };

@@ -5,9 +5,18 @@ import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessProfile } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
 import { isGenericBusinessName } from "@/lib/business-visibility/business-name-quality";
+import {
+  defaultPickerValue,
+  matchIsraelSearchCity,
+  pickerOptions,
+  searchLocationDisplayLabel,
+  selectionFromPickerValue,
+  type SearchLocationSelection,
+} from "@/lib/search-visibility/provider-search-location";
 
 export type VisibilityRunInput = {
   googleQueries: string[];
+  searchLocation: SearchLocationSelection;
   profilePatch: {
     businessName: string | null;
     offerings: string[];
@@ -56,6 +65,11 @@ export function VisibilityPhraseConfirm({
   const [marketLabel, setMarketLabel] = useState(profile.targetMarket.label);
   const [marketCode, setMarketCode] = useState(profile.targetMarket.countryCode);
   const [phrases, setPhrases] = useState(["", "", ""]);
+  const [searchPick, setSearchPick] = useState("country");
+  const [customSettlement, setCustomSettlement] = useState("");
+
+  const ilPicker = useMemo(() => pickerOptions(locale), [locale]);
+  const showIlSearchPicker = marketCode.toUpperCase() === "IL";
 
   useEffect(() => {
     setBusinessName(profile.businessName ?? "");
@@ -64,12 +78,36 @@ export function VisibilityPhraseConfirm({
     setMarketLabel(profile.targetMarket.label);
     setMarketCode(profile.targetMarket.countryCode);
     setPhrases([seeds[0]?.text ?? "", seeds[1]?.text ?? "", seeds[2]?.text ?? ""]);
+    const areas = profile.serviceAreas;
+    setSearchPick(defaultPickerValue(areas, profile.targetMarket.countryCode));
+    setCustomSettlement("");
   }, [profile, siteReport.inputUrl, seeds]);
 
   const activePhrases = useMemo(() => phrases.map((p) => p.trim()).filter(Boolean), [phrases]);
   const genericName = useMemo(
     () => isGenericBusinessName(businessName, activePhrases),
     [businessName, activePhrases],
+  );
+
+  const customMatch = useMemo(() => {
+    const t = customSettlement.trim();
+    if (!t) return null;
+    return matchIsraelSearchCity(t);
+  }, [customSettlement]);
+
+  const unsupportedCustom = Boolean(customSettlement.trim()) && !customMatch;
+
+  const effectiveSelection = useMemo((): SearchLocationSelection => {
+    if (customMatch) {
+      const cityLabel = locale === "en" ? customMatch.nameEn : customMatch.nameHe;
+      return { granularity: "city", locationCode: customMatch.code, cityLabel };
+    }
+    return selectionFromPickerValue(searchPick, locale);
+  }, [customMatch, searchPick, locale]);
+
+  const searchRecapLabel = useMemo(
+    () => searchLocationDisplayLabel(effectiveSelection, marketCode, locale),
+    [effectiveSelection, marketCode, locale],
   );
 
   const phraseMeta = useMemo(
@@ -88,6 +126,9 @@ export function VisibilityPhraseConfirm({
     [copy, seeds],
   );
 
+  const submitBlocked =
+    disabled || unsupportedCustom || Boolean(customSettlement.trim() && !customMatch && showIlSearchPicker);
+
   function onMarketSubmit(event: FormEvent) {
     event.preventDefault();
     onConfirmMarket?.({ countryCode: marketCode, countryLabel: marketLabel });
@@ -95,10 +136,9 @@ export function VisibilityPhraseConfirm({
 
   function onPhraseSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitBlocked) return;
     const googleQueries = phrases.map((p) => p.trim()).filter(Boolean).slice(0, 3);
-    if (googleQueries.length === 0) {
-      return;
-    }
+    if (googleQueries.length === 0) return;
     const offerings = offeringLine
       .split(/[,،]/)
       .map((o) => o.trim())
@@ -109,6 +149,7 @@ export function VisibilityPhraseConfirm({
       .filter(Boolean);
     onRun({
       googleQueries,
+      searchLocation: effectiveSelection,
       profilePatch: {
         businessName: businessName.trim() || null,
         offerings: offerings.length ? offerings : profile.offerings,
@@ -184,6 +225,10 @@ export function VisibilityPhraseConfirm({
               <span dir="auto">{areaLine.trim() || "—"}</span>
             </li>
             <li>
+              <strong>{copy.visibilitySearchFromLabel}: </strong>
+              <span dir="auto">{searchRecapLabel}</span>
+            </li>
+            <li>
               <strong>{locale === "en" ? "Phrases" : "ביטויים"}: </strong>
               <span dir="auto">{activePhrases.join(" · ") || "—"}</span>
             </li>
@@ -191,6 +236,11 @@ export function VisibilityPhraseConfirm({
           {genericName ? (
             <p className="site-check-alert" role="alert">
               {copy.visibilityGenericNameWarning}
+            </p>
+          ) : null}
+          {unsupportedCustom ? (
+            <p className="site-check-alert" role="alert">
+              {copy.visibilityUnsupportedSettlement}
             </p>
           ) : null}
         </div>
@@ -207,10 +257,45 @@ export function VisibilityPhraseConfirm({
             <span>{locale === "en" ? "Market" : "שוק"}</span>
             <input value={marketLabel} onChange={(e) => setMarketLabel(e.target.value)} />
           </label>
-          <label>
-            <span>{locale === "en" ? "Service area" : "אזור שירות"}</span>
-            <input value={areaLine} onChange={(e) => setAreaLine(e.target.value)} placeholder={locale === "en" ? "City, region…" : "עיר, אזור…"} />
+          <label className="site-check-profile-grid-wide">
+            <span>{copy.visibilityBusinessActivityLabel}</span>
+            <input
+              value={areaLine}
+              onChange={(e) => setAreaLine(e.target.value)}
+              placeholder={locale === "en" ? "Cities, regions you serve…" : "ערים, אזורים — איפה העסק פועל"}
+            />
           </label>
+          {showIlSearchPicker ? (
+            <>
+              <label className="site-check-profile-grid-wide">
+                <span>{copy.visibilitySearchFromLabel}</span>
+                <select
+                  className="site-check-search-location-select"
+                  value={customMatch ? `city:${customMatch.code}` : searchPick}
+                  onChange={(e) => {
+                    setCustomSettlement("");
+                    setSearchPick(e.target.value);
+                  }}
+                >
+                  <option value="country">{ilPicker.countryLabel}</option>
+                  {ilPicker.cities.map((c) => (
+                    <option key={c.code} value={`city:${c.code}`}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="site-check-profile-grid-wide">
+                <span>{locale === "en" ? "Other settlement" : "יישוב אחר"}</span>
+                <input
+                  value={customSettlement}
+                  onChange={(e) => setCustomSettlement(e.target.value)}
+                  placeholder={copy.visibilitySettlementCustomPlaceholder}
+                  dir="auto"
+                />
+              </label>
+            </>
+          ) : null}
           <label className="site-check-profile-grid-wide">
             <span>{locale === "en" ? "Main offerings" : "מה העסק מציע"}</span>
             <input value={offeringLine} onChange={(e) => setOfferingLine(e.target.value)} />
@@ -236,7 +321,11 @@ export function VisibilityPhraseConfirm({
             </label>
           ))}
         </div>
-        <button type="submit" className="btn btn-primary site-check-visibility-btn" disabled={disabled}>
+        <button
+          type="submit"
+          className="btn btn-primary site-check-visibility-btn"
+          disabled={submitBlocked}
+        >
           {copy.visibilityButton}
         </button>
       </form>
