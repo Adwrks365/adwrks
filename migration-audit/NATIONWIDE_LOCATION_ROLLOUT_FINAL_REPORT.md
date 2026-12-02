@@ -1,9 +1,8 @@
 # Nationwide location rollout — Waves 3–5 (final consolidated report)
 
-**Branch:** `feat/nationwide-location-rollout-final`  
-**Status:** Ready for review — **no merge / no production deploy** until explicit owner approval.  
-**Production baseline (pre-merge):** `cbf0da0ffe5252752aabff39d6f304c39ae33213`  
-**HEAD (update after push):** _see git rev-parse below_
+**Status:** **Released** — merge `37873db7ff5a512640d362a6ed3348ead245e0e8`  
+**Production report:** `PR36_NATIONWIDE_PRODUCTION_RELEASE_REPORT.md`  
+**Pre-merge review SHA:** `ef45649c0eef1912465e3310a2a8c37bb12238b5`
 
 ## Scope delivered
 
@@ -50,8 +49,8 @@ Full 52×2 Lighthouse matrix not run in CI here (preview SSO / API limits). **Re
 
 ## Pull request
 
-- **PR:** _(created after push — see below)_  
-- **Preview:** Vercel preview on PR head (standard workflow).
+- **PR:** https://github.com/Adwrks365/adwrks/pull/36 (merged)  
+- **Production merge:** `37873db7ff5a512640d362a6ed3348ead245e0e8`
 
 ## Test plan (post-merge / pre-prod)
 
