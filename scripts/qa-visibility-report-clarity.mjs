@@ -151,7 +151,7 @@ async function runFullReportFlow() {
 
     assertHas(text, "אזור פעילות העסק", "business_activity");
     assertHas(text, "ירושלים", "jerusalem_area");
-    assertHas(text, "מיקום החיפוש שנבדק", "search_location_label");
+    assertHas(text, "מיקום החיפוש שנבדק: ירושלים, ישראל", "search_location_jerusalem");
     assertHas(text, "עברית", "language_he");
     assertHas(text, "מה ה־AI מציע ללקוחות", "discovery_title");
     assertHas(text, "מה ה־AI יודע על העסק", "brand_section");
@@ -194,9 +194,12 @@ async function runQuotaManualFlow() {
 
     await page.getByRole("button", { name: "בדקו את הביטויים האלה" }).click();
     await page.getByText("הבדיקה היומית כבר נוצלה").waitFor({ timeout: 30_000 });
-    assertHas(await page.locator(".site-check-error-block").innerText(), "בקשו בדיקה ידנית", "manual_btn");
+    const err = page.locator(".site-check-error-block").first();
+    await err.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    assertHas(await err.innerText(), "בקשו בדיקה ידנית", "manual_btn");
 
-    await page.screenshot({ path: join(OUT, "PR35_visibility_quota_he_mobile.png"), fullPage: true });
+    await err.screenshot({ path: join(OUT, "PR35_visibility_quota_he_mobile.png") });
 
     await page.getByRole("button", { name: "בקשו בדיקה ידנית" }).click();
     await page.locator(".site-check-offer--in-report, .site-check-offer").first().waitFor({ timeout: 15_000 });

@@ -249,14 +249,17 @@ export function BusinessVisibilityResults({
             {copy.visibilityCheckedAt}:{" "}
             {new Date(visibility.googleSearch.checkedAt).toLocaleString(locale === "en" ? "en-IL" : "he-IL")}
           </p>
-          {profile.serviceAreas[0] ? (
+          {profile.serviceAreas[0] &&
+          (visibility.googleSearch.searchGranularity === "country" ||
+            visibility.googleSearch.searchGranularity === "city") ? (
             <p className="site-check-visibility-meta-line">
               {copy.visibilityBusinessActivityLabel}: {profile.serviceAreas[0]}
             </p>
           ) : null}
           <p className="site-check-visibility-meta-line">
             {copy.visibilitySearchLocationLabel}: {visibility.googleSearch.locationLabel}
-            {" · "}
+          </p>
+          <p className="site-check-visibility-meta-line">
             {visibility.googleSearch.languageLabel}
             {" · "}
             {visibility.googleSearch.device === "mobile"
@@ -334,14 +337,25 @@ export function BusinessVisibilityResults({
       {brandRow && !aiUnavailable ? (
         <section className="site-check-visibility-ai-brand" aria-labelledby="site-check-ai-brand-title">
           <h3 id="site-check-ai-brand-title">{copy.visibilitySectionBrandTitle}</h3>
-          <p className="site-check-ai-brand-headline">{visibility.aiBrand.headline}</p>
           {!visibility.aiBrand.recognized ? (
             <p className="site-check-ai-brand-detail">{copy.visibilityBrandNotVerified}</p>
-          ) : visibility.aiBrand.detail ? (
-            <p className="site-check-ai-brand-detail">{firstPlainSentences(visibility.aiBrand.detail, 2)}</p>
-          ) : null}
+          ) : (
+            <>
+              <p className="site-check-ai-brand-headline">{visibility.aiBrand.headline}</p>
+              {visibility.aiBrand.detail ? (
+                <p className="site-check-ai-brand-detail">{firstPlainSentences(visibility.aiBrand.detail, 2)}</p>
+              ) : null}
+            </>
+          )}
           <ul className="site-check-ai-query-list site-check-detail-cards">
-            <AiQueryCard key={brandRow.id} row={brandRow} locale={locale} copy={copy} isDiscovery={false} />
+            <AiQueryCard
+              key={brandRow.id}
+              row={brandRow}
+              locale={locale}
+              copy={copy}
+              isDiscovery={false}
+              suppressTeaser={!visibility.aiBrand.recognized}
+            />
           </ul>
         </section>
       ) : null}
@@ -387,14 +401,13 @@ export function BusinessVisibilityResults({
             {recs.map((rec) => (
               <li key={rec.title}>
                 <p className="site-check-finding-headline">{rec.title}</p>
-                <p>
-                  <strong>{locale === "en" ? "Finding: " : "ממצא: "}</strong>
-                  {rec.saw}
-                </p>
-                <p>
-                  <strong>{locale === "en" ? "Why it matters: " : "משמעות: "}</strong>
-                  {rec.action}
-                </p>
+                {rec.saw.trim() !== rec.title.trim() ? (
+                  <p>
+                    <strong>{locale === "en" ? "Finding: " : "ממצא: "}</strong>
+                    {rec.saw}
+                  </p>
+                ) : null}
+                <p>{rec.action}</p>
                 {rec.pageUrl ? (
                   <p>
                     <a href={rec.pageUrl} className="site-check-finding-example">
@@ -438,14 +451,18 @@ function AiQueryCard({
   locale,
   copy,
   isDiscovery,
+  suppressTeaser,
 }: {
   row: BusinessVisibilityReport["aiQueries"][number];
   locale: "he" | "en";
   copy: SiteCheckCopy;
   isDiscovery: boolean;
+  suppressTeaser?: boolean;
 }) {
   const noAnswer = row.businessMentioned === null && row.rawError;
-  const teaser = firstPlainSentences(stripMarkdownForDisplay(row.summary || ""), 2);
+  const teaser = suppressTeaser
+    ? ""
+    : firstPlainSentences(stripMarkdownForDisplay(row.summary || ""), 2);
   return (
     <li className="site-check-detail-card site-check-ai-query-item">
       {isDiscovery ? (

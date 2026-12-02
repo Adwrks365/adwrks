@@ -1,6 +1,6 @@
 import type { SiteKind } from "../site-check/site-kind";
 import { fetchDataForSeoVisibility } from "./dataforseo-provider";
-import { resolveSearchLocationSent } from "./location-label";
+import { resolveProviderSearchLocation } from "./provider-search-location";
 import { searchLanguageLabel } from "./search-language-label";
 import { buildVisibilityInsight, formatLeadAppendix } from "./visibility-insight";
 import { mockScenario } from "./mock-provider";
@@ -31,7 +31,7 @@ export async function runVisibilityCheck(input: {
   const queries = input.queries.map((q) => q.trim()).filter(Boolean).slice(0, 3);
   if (queries.length === 0) return null;
 
-  const locationLabel = resolveSearchLocationSent({
+  const providerLocation = resolveProviderSearchLocation({
     countryCode: input.country,
     serviceArea: input.serviceArea,
     locale: input.locale,
@@ -48,7 +48,7 @@ export async function runVisibilityCheck(input: {
     isDemoData = false;
     const live = await fetchDataForSeoVisibility({
       queries,
-      country: input.country,
+      locationCode: providerLocation.locationCode,
       language: input.language,
       device: input.device,
       domain: input.domain,
@@ -65,7 +65,9 @@ export async function runVisibilityCheck(input: {
       isDemoData,
       checkedAt: new Date().toISOString(),
       country: input.country,
-      locationLabel,
+      locationLabel: providerLocation.reportSearchLabel,
+      providerLocationCode: providerLocation.locationCode,
+      searchGranularity: providerLocation.granularity,
       language: input.language,
       languageLabel,
       device: input.device,
@@ -113,7 +115,9 @@ export async function runVisibilityCheck(input: {
     isDemoData,
     checkedAt: new Date().toISOString(),
     country: input.country,
-    locationLabel,
+    locationLabel: providerLocation.reportSearchLabel,
+    providerLocationCode: providerLocation.locationCode,
+    searchGranularity: providerLocation.granularity,
     language: input.language,
     languageLabel,
     device: input.device,

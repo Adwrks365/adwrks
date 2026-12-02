@@ -11,17 +11,3 @@ export function searchLocationLabel(countryCode: string, locale: SearchVisibilit
   if (row) return locale === "en" ? row.en : row.he;
   return code;
 }
-
-/** City-level SERP when we have a service area (mock + live country stack). */
-export function resolveSearchLocationSent(input: {
-  countryCode: string;
-  serviceArea?: string | null;
-  locale: SearchVisibilityLocale;
-}): string {
-  const country = searchLocationLabel(input.countryCode, input.locale);
-  const area = input.serviceArea?.trim();
-  if (area && area !== country) {
-    return input.locale === "en" ? `${area}, ${country}` : `${area}, ${country}`;
-  }
-  return country;
-}

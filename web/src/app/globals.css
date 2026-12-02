@@ -15321,6 +15321,28 @@ body.contextual-popup-open {
   margin-top: 0.5rem;
 }
 
+@media (max-width: 767px) {
+  body:has(.site-check-page .site-check-error-block) .floating-contact-rail {
+    display: none;
+  }
+
+  .site-check-page .site-check-error-block {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    scroll-margin-bottom: 5rem;
+  }
+
+  .site-check-page .site-check-error-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .site-check-page .site-check-error-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .site-check-ai-subsection {
   font-size: 1.05rem;
   margin: 0.75rem 0 0.35rem;
