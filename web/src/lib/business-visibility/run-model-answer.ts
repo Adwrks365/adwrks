@@ -1,3 +1,5 @@
+import { dedupeCitations } from "./citation-label";
+import { businessMentionAliases, textMentionsBusiness } from "./mention-aliases";
 import type { PlannedAiQuery } from "./build-ai-queries";
 import type { AiCitation, AiQueryResult } from "./types";
 
@@ -6,10 +8,8 @@ function domainInText(text: string, domain: string): boolean {
   return new RegExp(bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(text);
 }
 
-function nameInText(text: string, businessName: string | null): boolean {
-  if (!businessName?.trim()) return false;
-  const escaped = businessName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(escaped, "i").test(text);
+function nameInText(text: string, businessName: string | null, domain: string): boolean {
+  return textMentionsBusiness(text, businessMentionAliases(businessName, domain));
 }
 
 function extractCitationsFromResponse(data: {
@@ -51,7 +51,12 @@ function brandRecognitionMention(
 ): boolean {
   if (officialSiteCited || domainInText(text, domain)) return true;
   if (!businessName?.trim()) return false;
-  const stripped = text.replace(new RegExp(businessName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "").trim();
+  const aliases = businessMentionAliases(businessName, domain);
+  let stripped = text;
+  for (const alias of aliases) {
+    stripped = stripped.replace(new RegExp(alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "");
+  }
+  stripped = stripped.trim();
   if (stripped.length < 40) return false;
   return /שירות|מחיר|אזור|תחום|service|pricing|located|specializ/i.test(stripped);
 }
@@ -67,7 +72,7 @@ function parseAnswer(
   officialSiteCited: boolean;
   citations: AiCitation[];
 } {
-  let businessMentioned = domainInText(text, domain) || nameInText(text, businessName);
+  let businessMentioned = domainInText(text, domain) || nameInText(text, businessName, domain);
   const urlRe = /https?:\/\/[^\s)\]"']+/gi;
   const citations: AiCitation[] = [...apiCitations];
   const seen = new Set(citations.map((c) => c.url));
@@ -84,11 +89,10 @@ function parseAnswer(
       /* skip */
     }
   }
-  if (!officialSiteCited) officialSiteCited = domainInText(text, domain);
   if (kind === "brand_recognition") {
     businessMentioned = brandRecognitionMention(text, domain, businessName, officialSiteCited);
   }
-  return { businessMentioned, officialSiteCited, citations };
+  return { businessMentioned, officialSiteCited, citations: dedupeCitations(citations) };
 }
 
 async function askOpenAi(input: {
@@ -200,7 +204,7 @@ export async function runModelAnswers(input: {
       verdict,
       businessMentioned: parsed.businessMentioned,
       officialSiteCited: parsed.officialSiteCited,
-      summary: text.slice(0, 480),
+      summary: text,
       citations: parsed.citations.slice(0, 8),
     };
   }));

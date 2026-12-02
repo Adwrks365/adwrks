@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { scoreGoogleAi } from "./visibility-summary-scores";
 import type { VisibilityRow } from "@/lib/search-visibility/types";
+import { mockExpressRegressionSerp } from "@/lib/search-visibility/mock-express-hovalot";
 
 describe("scoreGoogleAi", () => {
   it("counts only shown overviews in the denominator (express-style trio)", () => {
@@ -70,5 +71,15 @@ describe("scoreGoogleAi", () => {
     const score = scoreGoogleAi(rows, "he");
     assert.equal(score.found, 1);
     assert.equal(score.total, 1);
+  });
+
+  it("labels zero shown overviews without a useless 0/0 fraction", () => {
+    const { rows } = mockExpressRegressionSerp({
+      queries: ["שירותי הובלה בירושלים", "חברת הובלות בירושלים", "הובלות"],
+    });
+    const score = scoreGoogleAi(rows, "he");
+    assert.equal(score.found, 0);
+    assert.equal(score.total, 0);
+    assert.match(score.label, /לא הוצגה סקירת AI/);
   });
 });

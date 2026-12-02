@@ -9,17 +9,24 @@ import type {
 } from "./types";
 import type { SearchVisibilityReport } from "@/lib/search-visibility/types";
 import { firstPlainSentences, stripMarkdownForDisplay } from "@/lib/display/strip-markdown";
+import { discoveryQueryIncludesBrand } from "./mention-aliases";
 
 export function summarizeAiDiscovery(
   rows: AiQueryResult[],
   locale: BusinessVisibilityLocale,
+  brand?: { businessName: string | null; domain: string },
 ): AiDiscoverySummary {
   const discovery = rows.filter((r) => r.kind !== "brand_recognition");
-  const answered = discovery.filter((r) => r.businessMentioned !== null);
+  const countable =
+    brand == null
+      ? discovery
+      : discovery.filter((r) => !discoveryQueryIncludesBrand(r.query, brand.businessName, brand.domain));
+  const answered = countable.filter((r) => r.businessMentioned !== null);
   const mentionCount = answered.filter((r) => r.businessMentioned === true).length;
   const siteCitedCount = answered.filter((r) => r.officialSiteCited === true).length;
   const total = answered.length;
-  const unverifiedCount = discovery.length - answered.length;
+  const unverifiedCount = countable.filter((r) => r.businessMentioned === null).length;
+  const brandInQueryCount = brand == null ? 0 : discovery.length - countable.length;
 
   const headline =
     locale === "en"
@@ -47,12 +54,20 @@ export function summarizeAiDiscovery(
         ? `האתר הרשמי צוטט ב־${siteCitedCount} תשובות גילוי.`
         : "אחרי שהשם כבר הופיע בשאלה — זה לא נספר במדד הגילוי.";
 
-  const detailExtra =
+  const detailExtra = [
+    brandInQueryCount > 0
+      ? locale === "en"
+        ? `${brandInQueryCount} question(s) named the business and were excluded from the discovery score.`
+        : `${brandInQueryCount} שאלות שכללו את שם העסק לא נספרו במדד הגילוי.`
+      : "",
     unverifiedCount > 0
       ? locale === "en"
-        ? ` ${unverifiedCount} answer(s) could not be verified — not counted as “missing”.`
-        : ` ${unverifiedCount} תשובות לא אומתו — לא נספרו כ«לא הופיע».`
-      : "";
+        ? `${unverifiedCount} answer(s) could not be verified — not counted as “missing”.`
+        : `${unverifiedCount} תשובות לא אומתו — לא נספרו כ"לא הופיע".`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(locale === "en" ? " " : " ");
 
   return {
     answersReceived: total,
@@ -168,13 +183,17 @@ export function buildOpportunities(input: {
       headline: locale === "en" ? "Google visibility gap" : "פער בנראות בגוגל",
       customerIntent: weakGoogle.query,
       pageOrGap:
-        locale === "en"
-          ? "Improve the page that should answer this query"
-          : "לשפר את העמוד שאמור לענות על השאילתה",
+        weakGoogle.organicUrl != null
+          ? locale === "en"
+            ? "Open the ranking page and compare it to the phrase above"
+            : "לפתוח את העמוד שמדורג ולהשוות לביטוי למעלה"
+          : locale === "en"
+            ? "Check which page on your site should match this phrase"
+            : "לבדוק איזה עמוד באתר מתאים לביטוי",
       evidence:
         locale === "en"
           ? `For “${weakGoogle.query}”: not in the top ${weakGoogle.organicDepthChecked} organic results we checked.`
-          : `בביטוי «${weakGoogle.query}»: לא נמצא ב־${weakGoogle.organicDepthChecked} התוצאות האורגניות שנבדקו.`,
+          : `בביטוי "${weakGoogle.query}": לא נמצא ב־${weakGoogle.organicDepthChecked} התוצאות האורגניות שנבדקו.`,
       pageUrl: weakGoogle.organicUrl ?? undefined,
     });
   }
@@ -197,7 +216,16 @@ export function buildRecommendations(
   opportunities: SearchOpportunity[],
   locale: BusinessVisibilityLocale,
 ): VisibilityRecommendation[] {
-  const mapped = opportunities.slice(0, 2).map((opp) => ({
+  const uniqueOpps: SearchOpportunity[] = [];
+  const seenHeadline = new Set<string>();
+  for (const opp of opportunities) {
+    const key = opp.headline.trim();
+    if (seenHeadline.has(key)) continue;
+    seenHeadline.add(key);
+    uniqueOpps.push(opp);
+    if (uniqueOpps.length >= 2) break;
+  }
+  const mapped = uniqueOpps.map((opp) => ({
     title: opp.headline,
     saw: opp.evidence,
     where: opp.pageUrl ?? opp.pageOrGap,

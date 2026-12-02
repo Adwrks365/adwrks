@@ -3,6 +3,7 @@ import type { AiOverviewStatus, VisibilityRow } from "./types";
 const HOME = "https://express-hovalot.co.il/";
 const SERVICE = "https://express-hovalot.co.il/הובלות-ירושלים/";
 const SMALL = "https://express-hovalot.co.il/הובלות-קטנות/";
+const REGRESSION_DEPTH = 19;
 
 /** Demo SERP for Express Hovalot acceptance — env SEARCH_VISIBILITY_DEMO_SCENARIO only. */
 export function mockExpressHovalotSerp(input: {
@@ -40,4 +41,23 @@ export function mockExpressHovalotSerp(input: {
     };
   });
   return { rows, partial };
+}
+
+/** Production regression fixture — site absent in organic, mixed AI overview states. */
+export function mockExpressRegressionSerp(input: { queries: string[] }): {
+  rows: VisibilityRow[];
+  partial: boolean;
+} {
+  const statuses: AiOverviewStatus[] = ["not_shown", "unverified", "not_shown"];
+  const rows: VisibilityRow[] = input.queries.slice(0, 3).map((query, index) => ({
+    query,
+    organicPosition: null,
+    organicUrl: null,
+    organicPageLabel: null,
+    organicPageNumber: null,
+    aiStatus: statuses[index] ?? "unverified",
+    organicDepthChecked: REGRESSION_DEPTH,
+    aiCitationUrl: null,
+  }));
+  return { rows, partial: false };
 }

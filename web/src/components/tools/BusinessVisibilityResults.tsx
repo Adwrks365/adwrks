@@ -16,6 +16,7 @@ import {
   scoreOpenAiDiscovery,
 } from "@/lib/business-visibility/visibility-summary-scores";
 import { VisibilityPhraseConfirm, type VisibilityRunInput } from "@/components/tools/VisibilityPhraseConfirm";
+import { formatCitationLabel } from "@/lib/business-visibility/citation-label";
 import {
   aiAnswerBodyForDisplay,
   aiAnswerTeaser,
@@ -128,7 +129,12 @@ export function BusinessVisibilityResults({
   const googleRows = visibility.googleSearch?.rows ?? [];
   const organicScore = googleRows.length ? scoreGoogleOrganic(googleRows, locale) : null;
   const aiOverviewScore = googleRows.length ? scoreGoogleAi(googleRows, locale) : null;
-  const openAiScore = !aiUnavailable ? scoreOpenAiDiscovery(visibility.aiQueries, locale) : null;
+  const openAiScore = !aiUnavailable
+    ? scoreOpenAiDiscovery(visibility.aiQueries, locale, {
+        businessName: profile.businessName,
+        domain: profile.domain,
+      })
+    : null;
   const shownProfiles = visibility.profiles.filter((p) => p.status !== "not_found");
   const googleInsight =
     visibility.googleSearch &&
@@ -187,7 +193,7 @@ export function BusinessVisibilityResults({
               <ul>
                 {missingGoogle.map((row) => (
                   <li key={row.query} dir="auto">
-                    {locale === "en" ? `Google: «${row.query}»` : `גוגל: «${row.query}»`}
+                    {locale === "en" ? `Google: "${row.query}"` : `גוגל: "${row.query}"`}
                     {" — "}
                     {locale === "en" ? "No result from provider" : "לא התקבלה תוצאה מהספק"}
                   </li>
@@ -228,9 +234,11 @@ export function BusinessVisibilityResults({
         {aiOverviewScore ? (
           <article className="site-check-score-card" role="listitem">
             <h3>{locale === "en" ? "Google AI overview" : "סקירות AI של גוגל"}</h3>
-            <p className="site-check-score-card-value" dir="ltr">
-              {aiOverviewScore.found}/{aiOverviewScore.total}
-            </p>
+            {aiOverviewScore.total > 0 ? (
+              <p className="site-check-score-card-value" dir="ltr">
+                {aiOverviewScore.found}/{aiOverviewScore.total}
+              </p>
+            ) : null}
             <p>{aiOverviewScore.label}</p>
           </article>
         ) : (
@@ -440,14 +448,6 @@ export function BusinessVisibilityResults({
         </p>
       )}
 
-      {visibility.visibilityUsage ? (
-        <p className="site-check-visibility-quota" role="status">
-          {locale === "en"
-            ? `Paid checks today: ${visibility.visibilityUsage.used} / ${visibility.visibilityUsage.limit}.`
-            : `בדיקות בתשלום היום: ${visibility.visibilityUsage.used} מתוך ${visibility.visibilityUsage.limit}.`}
-        </p>
-      ) : null}
-
       {visibility.nameConfusionNote ? (
         <p className="site-check-name-confusion" role="status">
           {visibility.nameConfusionNote}
@@ -514,7 +514,7 @@ function AiQueryCard({
                         rel="noopener noreferrer"
                         dir="ltr"
                       >
-                        {c.title?.trim() || copy.visibilitySourceLinkLabel}
+                        {formatCitationLabel(c, locale)}
                       </a>
                     </li>
                   ))}
