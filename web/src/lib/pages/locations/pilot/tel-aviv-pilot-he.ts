@@ -1,5 +1,7 @@
 /** Tel Aviv location page pilot (HE) — split shared agency copy vs local Tel Aviv copy. */
 
+import type { PilotIconName } from "@/components/locations/pilot/PilotIcon";
+
 export const TEL_AVIV_PILOT_ENABLED = true;
 
 /** Shared SEO strings (pilot Tel Aviv). */
@@ -27,6 +29,7 @@ export type PilotServiceCard = {
   title: string;
   text: string;
   href: string;
+  icon: PilotIconName;
 };
 
 export const TEL_AVIV_PILOT_SERVICES = {
@@ -39,31 +42,37 @@ export const TEL_AVIV_PILOT_SERVICES = {
       title: "פרסום ממומן בגוגל – Google Ads",
       text: "קמפיינים לקהל שמחפש אתכם עכשיו, עם מדידת פניות ובקרה על תקציב הפרסום.",
       href: "/google-ads/",
+      icon: "ads",
     },
     {
       title: "קידום אורגני בגוגל – SEO",
       text: "שיפור נראות האתר בתוצאות החיפוש — טכני, תוכן ומבנה — לטווח ארוך.",
       href: "/seo/",
+      icon: "seo",
     },
     {
       title: "קידום במנועי חיפוש מבוססי AI – AEO / GEO",
       text: "חיזוק מבנה, תוכן וסמכות דיגיטלית — בלי הבטחות למיקום או להמלצה ב-AI.",
       href: "/seo-2026-ai-answers/",
+      icon: "ai",
     },
     {
       title: "פרסום בפייסבוק ובאינסטגרם",
       text: "קמפיינים לחשיפה, פניות וחיזוק מותג ב-Meta, בהתאמה לקהל ולמטרה.",
       href: "/social-media-management/",
+      icon: "social",
     },
     {
       title: "בניית אתרים ודפי נחיתה",
       text: "אתרים מהירים ומותאמים למובייל, עם דגש על חוויית משתמש והמרות.",
       href: "/website-building/",
+      icon: "web",
     },
     {
       title: "מדידה, אנליטיקה ואופטימיזציה",
       text: "מעקב אחר תנועה, פניות והמרות — כדי לשפר ביצועים באופן שוטף.",
       href: "/seo/",
+      icon: "analytics",
     },
   ] satisfies PilotServiceCard[],
 } as const;
@@ -75,13 +84,18 @@ export const TEL_AVIV_PILOT_VALUE = {
     "ב-ADWRKS 365 אנו מאמינים ששיווק דיגיטלי מקצועי צריך להיות נגיש לעסקים בכל גודל. אנו משלבים ניסיון, כלים מתקדמים, ליווי אישי ומחירים תחרותיים, במטרה להפיק יותר מתקציב השיווק שלכם – בלי להתפשר על איכות השירות.",
     "מודל העבודה הדיגיטלי שלנו מאפשר לנו להעניק שירות מקצועי ויעיל לעסקים בכל רחבי הארץ, ללא תלות במיקום הגיאוגרפי.",
   ],
-  bullets: [
-    "אסטרטגיה המותאמת לעסק ולתקציב.",
-    "ליווי אישי ותקשורת ישירה.",
-    "מחירים הוגנים ותחרותיים.",
-    "שקיפות מלאה ומדידת ביצועים.",
-    "מעטפת שיווק דיגיטלי מקיפה.",
-    "ללא התחייבות ארוכת טווח, בהתאם לתנאי השירות.",
+  tagline: "משקיעים בשיווק שלכם – לא בהוצאות מיותרות.",
+  benefitCards: [
+    { shortTitle: "אסטרטגיה מותאמת לעסק", text: "אסטרטגיה המותאמת לעסק ולתקציב.", icon: "strategy" as PilotIconName },
+    { shortTitle: "ליווי אישי ומקצועי", text: "ליווי אישי ותקשורת ישירה.", icon: "support" as PilotIconName },
+    { shortTitle: "מחירים הוגנים ותחרותיים", text: "מחירים הוגנים ותחרותיים.", icon: "pricing" as PilotIconName },
+    { shortTitle: "שקיפות ומדידה", text: "שקיפות מלאה ומדידת ביצועים.", icon: "transparency" as PilotIconName },
+    { shortTitle: "מעטפת דיגיטלית מלאה", text: "מעטפת שיווק דיגיטלי מקיפה.", icon: "suite" as PilotIconName },
+    {
+      shortTitle: "גמישות ללא התחייבות ארוכה",
+      text: "ללא התחייבות ארוכת טווח, בהתאם לתנאי השירות.",
+      icon: "flex" as PilotIconName,
+    },
   ],
   pricingHref: "/מחירון-שיווק-דיגיטלי/",
   pricingCta: "למחירון השירותים",
@@ -93,26 +107,32 @@ export const TEL_AVIV_PILOT_BUSINESS_TYPES = {
     {
       title: "עסקים מקומיים",
       text: "פניות וחשיפה באזור הפעילות — עם פילוח נכון בגוש דן.",
+      icon: "local" as PilotIconName,
     },
     {
       title: "חברות ונותני שירותים",
       text: "גיוס לקוחות ונוכחות מקצועית, כולל B2B בתחרות גבוהה.",
+      icon: "company" as PilotIconName,
     },
     {
       title: "חנויות אונליין",
       text: "שיפור פרסום, המרות ומכירות באתר.",
+      icon: "store" as PilotIconName,
     },
     {
       title: "בעלי מקצוע",
       text: "הגעה ללקוחות בזמן חיפוש — ממומן ומקומי.",
+      icon: "pro" as PilotIconName,
     },
     {
       title: "עסקים חדשים",
       text: "תשתית דיגיטלית ראשונית ונוכחות מדידה.",
+      icon: "new" as PilotIconName,
     },
     {
       title: "עסקים קיימים",
       text: "ייעול קמפיינים, קידום האתר ותקציב השיווק.",
+      icon: "growth" as PilotIconName,
     },
   ],
 } as const;
@@ -128,11 +148,11 @@ export const TEL_AVIV_PILOT_LOCAL_NATIONWIDE = {
   ],
   examples: [
     {
-      title: "עסק מקומי",
+      title: "שיווק לעסקים מקומיים",
       text: "התמקדות בלקוחות בתל אביב ובערים הסמוכות.",
     },
     {
-      title: "עסק בפריסה ארצית",
+      title: "שיווק לעסקים בפריסה ארצית",
       text: "מערך שיווק שמגיע ללקוחות בכל ישראל.",
     },
   ],
@@ -163,7 +183,7 @@ export const TEL_AVIV_PILOT_PROCESS = {
 
 export const TEL_AVIV_PILOT_SITE_CHECK = {
   title: "עד כמה האתר שלכם מוכן להביא לקוחות חדשים?",
-  body: "בדיקה חינמית מציגה נקודות לשיפור בנראות, במהירות ובהמרות — לפני שמגדילים תקציב פרסום.",
+  body: "גלו מה עובד באתר שלכם, מה ניתן לשפר ואילו חסמים עלולים לפגוע בנראות הדיגיטלית ובכמות הפניות לעסק.",
   cta: "התחילו בדיקת אתר בחינם",
   href: "/בדיקת-אתר/",
 } as const;

@@ -2,18 +2,16 @@ import Link from "next/link";
 import { CommercialFinalCta } from "@/components/commercial/CommercialFinalCta";
 import { ContextualPopupRegistrar } from "@/components/popups/ContextualPopupRegistrar";
 import { ServiceFaq } from "@/components/services/shared/ServiceFaq";
-import { ServiceHero } from "@/components/services/shared/ServiceHero";
-import { ServicePhoneLink } from "@/components/services/shared/ServiceCtas";
-import { ServiceProcessTimeline } from "@/components/services/shared/ServiceProcessTimeline";
-import { ServicePrimaryCta } from "@/components/services/shared/ServiceCtas";
+import { ServiceEditorialImage } from "@/components/services/shared/ServiceEditorialImage";
 import { ServiceRelatedServices } from "@/components/services/shared/ServiceRelatedServices";
+import { SiteCheckIconLayout } from "@/components/tools/SiteCheckIcons";
 import { PartnerBadges } from "@/components/trust/PartnerBadges";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { LineIcon } from "@/components/ui/LineIcon";
 import { Section } from "@/components/ui/Section";
 import type { LocationView } from "@/lib/pages/locations/registry";
 import { locationPopupConfig } from "@/lib/pages/locations/popup";
-import { HUB_HE_PATH } from "@/lib/pages/locations/paths";
 import { CONTACT_TESTIMONIALS } from "@/lib/pages/contact-content";
 import {
   TEL_AVIV_PILOT_BUSINESS_TYPES,
@@ -31,6 +29,16 @@ import {
   TEL_AVIV_PILOT_VALUE,
 } from "@/lib/pages/locations/pilot/tel-aviv-pilot-he";
 import { LocationPageContactForm } from "../LocationPageContactForm";
+import { PilotIcon } from "./PilotIcon";
+import { TelAvivPilotHero } from "./TelAvivPilotHero";
+import { TelAvivPilotProcess } from "./TelAvivPilotProcess";
+
+const LOCAL_EDITORIAL = {
+  src: "https://adwrks.co.il/wp-content/uploads/digital-marketing-agency.webp",
+  width: 800,
+  height: 533,
+  alt: "אסטרטגיית שיווק דיגיטלי בפריסה ארצית",
+} as const;
 
 type TelAvivPilotLandingPageProps = {
   view: LocationView;
@@ -42,93 +50,76 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
 
   return (
     <article className="sp-page structured-page service-page sp-page--location sp-page--tel-aviv-pilot">
-      <ServiceHero
-        className="sp-hero--location sp-hero--location-pilot"
-        badge={TEL_AVIV_PILOT_HERO.badge}
-        title={TEL_AVIV_PILOT_HERO.h1}
-        lead={TEL_AVIV_PILOT_HERO.lead}
-        actions={
-          <div className="loc-pilot-hero-actions">
-            <ServicePrimaryCta label={TEL_AVIV_PILOT_HERO.primaryCta} className="btn btn-primary btn-lg sp-cta-primary" />
-            <Button href={TEL_AVIV_PILOT_SITE_CHECK.href} variant="outline" size="lg" className="sp-cta-tertiary">
-              {TEL_AVIV_PILOT_HERO.siteCheckCta}
-            </Button>
-            <ServicePhoneLink tone="light" />
-          </div>
-        }
-      />
-      <Container className="loc-pilot-hero-extras">
-        <nav className="article-breadcrumbs loc-pilot-breadcrumbs" aria-label="מיקום בעמוד">
-          <ol className="article-breadcrumbs-list">
-            <li className="article-breadcrumbs-item">
-              <Link href="/" className="article-breadcrumbs-link">
-                דף הבית
-              </Link>
-            </li>
-            <li className="article-breadcrumbs-item" aria-hidden="true">
-              <span className="article-breadcrumbs-sep">›</span>
-            </li>
-            <li className="article-breadcrumbs-item">
-              <Link href={HUB_HE_PATH} className="article-breadcrumbs-link">
-                אזורי פעילות
-              </Link>
-            </li>
-            <li className="article-breadcrumbs-item" aria-hidden="true">
-              <span className="article-breadcrumbs-sep">›</span>
-            </li>
-            <li className="article-breadcrumbs-item article-breadcrumbs-item--current">
-              <span className="article-breadcrumbs-current" aria-current="page">
-                {TEL_AVIV_PILOT_HERO.h1}
-              </span>
-            </li>
-          </ol>
-        </nav>
-        <p className="loc-pilot-hero-sub">{TEL_AVIV_PILOT_HERO.subLead}</p>
-        <p className="loc-pilot-hero-perks">{TEL_AVIV_PILOT_HERO.perkLine}</p>
-      </Container>
+      <TelAvivPilotHero />
 
       <section className="loc-pilot-trust" aria-label="אמינות ושותפויות">
         <Container>
-          <div className="loc-pilot-trust-inner">
-            <PartnerBadges variant="compact" className="loc-pilot-trust-badges" />
-            <ul className="loc-pilot-trust-list">
-              <li>{TEL_AVIV_PILOT_TRUST.since}</li>
-              <li>{TEL_AVIV_PILOT_TRUST.clients}</li>
-              <li>{TEL_AVIV_PILOT_TRUST.nationwide}</li>
-              <li>{TEL_AVIV_PILOT_TRUST.experience}</li>
+          <div className="loc-pilot-trust-shell">
+            <div className="loc-pilot-trust-partners">
+              <PartnerBadges variant="standard" className="loc-pilot-trust-badges" />
+            </div>
+            <ul className="loc-pilot-trust-stats">
+              <li>
+                <span className="loc-pilot-trust-stat-value">2018</span>
+                <span className="loc-pilot-trust-stat-label">מאז</span>
+              </li>
+              <li>
+                <span className="loc-pilot-trust-stat-value">185+</span>
+                <span className="loc-pilot-trust-stat-label">לקוחות פעילים</span>
+              </li>
+              <li>
+                <span className="loc-pilot-trust-stat-label loc-pilot-trust-stat-label--solo">{TEL_AVIV_PILOT_TRUST.nationwide}</span>
+              </li>
             </ul>
           </div>
         </Container>
       </section>
 
-      <Section tone="white" label={TEL_AVIV_PILOT_SERVICES.label} title={TEL_AVIV_PILOT_SERVICES.title} align="start">
-        <p className="sp-body-lead sp-body-lead--narrow">{TEL_AVIV_PILOT_SERVICES.intro}</p>
+      <Section
+        tone="white"
+        label={TEL_AVIV_PILOT_SERVICES.label}
+        title={TEL_AVIV_PILOT_SERVICES.title}
+        align="center"
+        className="loc-pilot-section-services"
+      >
+        <p className="loc-pilot-lead">{TEL_AVIV_PILOT_SERVICES.intro}</p>
         <ul className="loc-pilot-service-grid">
           {TEL_AVIV_PILOT_SERVICES.cards.map((card) => (
-            <li key={card.href} className="loc-pilot-service-card">
+            <li key={`${card.href}-${card.title}`} className="loc-pilot-service-card">
+              <span className="loc-pilot-service-icon" aria-hidden="true">
+                <PilotIcon name={card.icon} />
+              </span>
               <h3 className="loc-pilot-service-card-title">
                 <Link href={card.href}>{card.title}</Link>
               </h3>
               <p className="loc-pilot-service-card-text">{card.text}</p>
               <Link href={card.href} className="loc-pilot-service-card-link">
-                לעמוד השירות
+                למידע נוסף
+                <LineIcon name="arrow-left" className="loc-pilot-link-arrow" />
               </Link>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section tone="sky" title={TEL_AVIV_PILOT_VALUE.title} align="start" className="loc-pilot-value-section">
-        {TEL_AVIV_PILOT_VALUE.paragraphs.map((p) => (
-          <p key={p.slice(0, 28)} className="sp-body-lead">
+      <Section tone="sky" title={TEL_AVIV_PILOT_VALUE.title} align="center" className="loc-pilot-value-section">
+        {TEL_AVIV_PILOT_VALUE.paragraphs.slice(0, 1).map((p) => (
+          <p key={p.slice(0, 28)} className="loc-pilot-lead">
             {p}
           </p>
         ))}
-        <ul className="sp-check-list sp-check-list--inline loc-pilot-value-bullets">
-          {TEL_AVIV_PILOT_VALUE.bullets.map((b) => (
-            <li key={b}>{b}</li>
+        <ul className="loc-pilot-value-grid">
+          {TEL_AVIV_PILOT_VALUE.benefitCards.map((item) => (
+            <li key={item.shortTitle} className="loc-pilot-value-card">
+              <span className="loc-pilot-value-icon" aria-hidden="true">
+                <PilotIcon name={item.icon} />
+              </span>
+              <h3 className="loc-pilot-value-card-title">{item.shortTitle}</h3>
+              <p className="loc-pilot-value-card-text">{item.text}</p>
+            </li>
           ))}
         </ul>
+        <p className="loc-pilot-value-tagline">{TEL_AVIV_PILOT_VALUE.tagline}</p>
         <p className="loc-pilot-pricing-cta">
           <Button href={TEL_AVIV_PILOT_VALUE.pricingHref} variant="primary" size="lg">
             {TEL_AVIV_PILOT_VALUE.pricingCta}
@@ -136,10 +127,18 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         </p>
       </Section>
 
-      <Section tone="muted" title={TEL_AVIV_PILOT_BUSINESS_TYPES.title} align="start">
+      <Section
+        tone="muted"
+        title={TEL_AVIV_PILOT_BUSINESS_TYPES.title}
+        align="center"
+        className="loc-pilot-section-business"
+      >
         <ul className="loc-pilot-business-grid">
           {TEL_AVIV_PILOT_BUSINESS_TYPES.items.map((item) => (
             <li key={item.title} className="loc-pilot-business-card">
+              <span className="loc-pilot-business-icon" aria-hidden="true">
+                <PilotIcon name={item.icon} />
+              </span>
               <h3 className="loc-pilot-business-title">{item.title}</h3>
               <p>{item.text}</p>
             </li>
@@ -151,14 +150,27 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         tone="white"
         label={TEL_AVIV_PILOT_LOCAL_NATIONWIDE.label}
         title={TEL_AVIV_PILOT_LOCAL_NATIONWIDE.title}
-        align="start"
+        align="center"
         className="loc-pilot-local-section"
       >
-        {TEL_AVIV_PILOT_LOCAL_NATIONWIDE.paragraphs.map((p) => (
-          <p key={p.slice(0, 24)} className="sp-body-lead">
-            {p}
-          </p>
-        ))}
+        <div className="loc-pilot-local-split">
+          <div className="loc-pilot-local-copy">
+            {TEL_AVIV_PILOT_LOCAL_NATIONWIDE.paragraphs.map((p) => (
+              <p key={p.slice(0, 24)} className="loc-pilot-local-para">
+                {p}
+              </p>
+            ))}
+          </div>
+          <div className="loc-pilot-local-visual">
+            <ServiceEditorialImage
+              src={LOCAL_EDITORIAL.src}
+              alt={LOCAL_EDITORIAL.alt}
+              width={LOCAL_EDITORIAL.width}
+              height={LOCAL_EDITORIAL.height}
+              className="loc-pilot-local-image"
+            />
+          </div>
+        </div>
         <ul className="loc-pilot-local-examples">
           {TEL_AVIV_PILOT_LOCAL_NATIONWIDE.examples.map((ex) => (
             <li key={ex.title} className="loc-pilot-local-example-card">
@@ -169,11 +181,17 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         </ul>
       </Section>
 
-      <Section tone="sky" label={TEL_AVIV_PILOT_PROCESS.label} title={TEL_AVIV_PILOT_PROCESS.title} align="start">
-        <ServiceProcessTimeline steps={TEL_AVIV_PILOT_PROCESS.steps} />
+      <Section
+        tone="sky"
+        label={TEL_AVIV_PILOT_PROCESS.label}
+        title={TEL_AVIV_PILOT_PROCESS.title}
+        align="center"
+        className="loc-pilot-section-process"
+      >
+        <TelAvivPilotProcess steps={TEL_AVIV_PILOT_PROCESS.steps} />
       </Section>
 
-      <Section tone="muted" align="start" title={TEL_AVIV_PILOT_TESTIMONIALS.title}>
+      <Section tone="muted" align="center" title={TEL_AVIV_PILOT_TESTIMONIALS.title} className="loc-pilot-section-testimonials">
         <div className="loc-pilot-testimonials">
           {CONTACT_TESTIMONIALS.items.map((item) => (
             <figure key={item.name} className="loc-pilot-testimonial">
@@ -185,26 +203,38 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
             </figure>
           ))}
         </div>
-        <p>
-          <Link href={TEL_AVIV_PILOT_TESTIMONIALS.moreHref}>{TEL_AVIV_PILOT_TESTIMONIALS.moreLabel}</Link>
+        <p className="loc-pilot-testimonials-more">
+          <Link href={TEL_AVIV_PILOT_TESTIMONIALS.moreHref} className="loc-pilot-text-link">
+            {TEL_AVIV_PILOT_TESTIMONIALS.moreLabel}
+          </Link>
           {" · "}
-          <Link href="/about-us/">אודות החברה</Link>
+          <Link href="/about-us/" className="loc-pilot-text-link">
+            אודות החברה
+          </Link>
         </p>
       </Section>
 
-      <Section tone="white" title={TEL_AVIV_PILOT_SITE_CHECK.title} align="start" className="loc-pilot-site-check">
-        <p className="sp-body-lead sp-body-lead--narrow">{TEL_AVIV_PILOT_SITE_CHECK.body}</p>
-        <Button href={TEL_AVIV_PILOT_SITE_CHECK.href} variant="primary" size="lg">
-          {TEL_AVIV_PILOT_SITE_CHECK.cta}
-        </Button>
+      <Section tone="white" align="center" className="loc-pilot-section-site-check">
+        <div className="loc-pilot-site-check-banner">
+          <div className="loc-pilot-site-check-copy">
+            <h2 className="loc-pilot-site-check-title">{TEL_AVIV_PILOT_SITE_CHECK.title}</h2>
+            <p className="loc-pilot-site-check-body">{TEL_AVIV_PILOT_SITE_CHECK.body}</p>
+            <Button href={TEL_AVIV_PILOT_SITE_CHECK.href} variant="primary" size="lg">
+              {TEL_AVIV_PILOT_SITE_CHECK.cta}
+            </Button>
+          </div>
+          <div className="loc-pilot-site-check-visual" aria-hidden="true">
+            <SiteCheckIconLayout className="loc-pilot-site-check-icon" />
+          </div>
+        </div>
       </Section>
 
-      <Section tone="sky" title={TEL_AVIV_PILOT_FAQ_TITLE} align="center" className="sp-section-faq">
+      <Section tone="sky" title={TEL_AVIV_PILOT_FAQ_TITLE} align="center" className="loc-pilot-section-faq sp-section-faq">
         <ServiceFaq items={TEL_AVIV_PILOT_FAQ} />
       </Section>
 
-      <Section tone="white" title={TEL_AVIV_PILOT_CONTACT.title} align="center" className="sp-section-contact">
-        <p className="sp-body-lead sp-body-lead--narrow sp-body-lead--centered">{TEL_AVIV_PILOT_CONTACT.intro}</p>
+      <Section tone="white" title={TEL_AVIV_PILOT_CONTACT.title} align="center" className="loc-pilot-section-contact sp-section-contact">
+        <p className="loc-pilot-lead loc-pilot-lead--centered">{TEL_AVIV_PILOT_CONTACT.intro}</p>
         <LocationPageContactForm
           locale="he"
           pageTitle={TEL_AVIV_PILOT_HERO.h1}
@@ -213,10 +243,12 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         />
       </Section>
 
-      <Section tone="muted" title={c.nearbyTitle} align="start">
-        <p className="sp-body-lead sp-body-lead--narrow">{c.nearbyIntro}</p>
-        <ServiceRelatedServices services={view.nearby} locale="he" />
-        <p className="sp-areas-note">
+      <Section tone="muted" title={c.nearbyTitle} align="center" className="loc-pilot-section-nearby">
+        <p className="loc-pilot-lead loc-pilot-lead--centered">{c.nearbyIntro}</p>
+        <div className="loc-pilot-nearby-grid">
+          <ServiceRelatedServices services={view.nearby} locale="he" />
+        </div>
+        <p className="loc-pilot-areas-note">
           <Link href={view.hubHref}>לכל אזורי השירות</Link>
         </p>
       </Section>
@@ -226,6 +258,7 @@ export function TelAvivPilotLandingPage({ view }: TelAvivPilotLandingPageProps) 
         title={TEL_AVIV_PILOT_FINAL_CTA.title}
         body={TEL_AVIV_PILOT_FINAL_CTA.body}
         primaryLabel={TEL_AVIV_PILOT_HERO.primaryCta}
+        className="loc-pilot-final-cta"
       />
 
       <ContextualPopupRegistrar config={popupConfig} />
