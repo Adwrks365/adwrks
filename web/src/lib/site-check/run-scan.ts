@@ -14,6 +14,7 @@ import {
   formatPageTypeSummary,
 } from "./page-type-summary";
 import { suggestSearchPhrases } from "./search-phrase-suggest";
+import { buildVisibilityPhrases } from "./build-visibility-phrases";
 import { attachCommerceKind, extractItemProductUrls } from "./store-page-classify";
 import { buildSiteCheckReport } from "./report";
 import { inferBusinessProfile } from "../business-visibility/infer-profile";
@@ -352,7 +353,6 @@ export async function runSiteCheck(
   const findings = presentFindings(ranked, locale);
   const pageTypeCounts = countPageTypes(analyzable);
   const pageTypeSummary = formatPageTypeSummary(locale, siteKind, pageTypeCounts);
-  const suggestedSearchPhrases = suggestSearchPhrases(analyzable, siteKind, locale);
   const storeAudit = siteKind === "store" ? auditStorePages(analyzable, locale) : null;
   const businessInsights = buildBusinessInsights({
     locale,
@@ -383,6 +383,10 @@ export async function runSiteCheck(
     pages: analyzable,
     pageHtml,
   });
+
+  const suggestedSearchPhrases = businessProfile
+    ? buildVisibilityPhrases({ pages: analyzable, siteKind, locale, profile: businessProfile })
+    : suggestSearchPhrases(analyzable, siteKind, locale);
 
   return buildSiteCheckReport({
     locale,

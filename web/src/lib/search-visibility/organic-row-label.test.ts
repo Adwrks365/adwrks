@@ -10,6 +10,7 @@ describe("formatOrganicRowDisplay", () => {
         organicPosition: 4,
         organicUrl: "https://example.com/p",
         organicPageLabel: null,
+        organicPageNumber: 1,
         aiStatus: "not_shown",
         organicDepthChecked: 20,
       },
@@ -27,6 +28,7 @@ describe("formatOrganicRowDisplay", () => {
         organicPosition: null,
         organicUrl: null,
         organicPageLabel: null,
+        organicPageNumber: 1,
         aiStatus: "not_shown",
         organicDepthChecked: 20,
       },
@@ -42,13 +44,14 @@ describe("formatOrganicRowDisplay", () => {
         organicPosition: null,
         organicUrl: null,
         organicPageLabel: null,
+        organicPageNumber: null,
         aiStatus: "unverified",
         organicDepthChecked: 20,
         partialError: "http_500",
       },
       "he",
     );
-    assert.equal(d.text, "לא התקבלה תוצאה");
+    assert.equal(d.text, "לא התקבלה תוצאה מהספק");
     assert.equal(d.unusable, true);
   });
 });

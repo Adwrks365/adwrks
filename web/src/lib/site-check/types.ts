@@ -97,6 +97,8 @@ export type SiteCheckTopicSummary = {
 export type SuggestedSearchPhrase = {
   text: string;
   source: string;
+  slot?: "core" | "commercial" | "specific";
+  label?: string;
 };
 
 export type SiteCheckSummaryMetrics = {
