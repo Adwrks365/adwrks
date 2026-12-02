@@ -8,6 +8,7 @@ import type {
   VisibilityRecommendation,
 } from "./types";
 import type { SearchVisibilityReport } from "@/lib/search-visibility/types";
+import { firstPlainSentences, stripMarkdownForDisplay } from "@/lib/display/strip-markdown";
 
 export function summarizeAiDiscovery(
   rows: AiQueryResult[],
@@ -130,7 +131,7 @@ export function summarizeAiBrand(
         : brand.businessMentioned && !weak
           ? "המודל זיהה את העסק לפי השם"
           : "לא הצלחנו לאמת שהתשובה מתייחסת לעסק שלכם",
-    detail: brand.summary.slice(0, 280),
+    detail: firstPlainSentences(stripMarkdownForDisplay(brand.summary), 3),
   };
 }
 
