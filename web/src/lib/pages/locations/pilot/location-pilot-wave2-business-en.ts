@@ -15,7 +15,7 @@ export const WAVE2_PILOT_BUSINESS = {
     { title: "Local businesses", text: "Split between Kiryat Ata, Motzkin, Bialik, and Yam — copy matched to service radius.", icon: "local" },
     { title: "Companies & service providers", text: "Krayot and Haifa metro — separate local vs metro campaigns.", icon: "company" },
     { title: "Online stores", text: "Local vs national sales — budget split by where deals close.", icon: "store" },
-    { title: "Trades & professionals", text: "Channel mix by city and neighborhood, including Haifa zones without a dedicated page.", icon: "pro" },
+    { title: "Trades & professionals", text: "Channel mix by city and neighborhood, including Haifa neighborhoods and service zones you cover.", icon: "pro" },
     { title: "New businesses", text: "Test message in one Krayot city before widening geography.", icon: "new" },
     { title: "Established businesses", text: "Cut wasted spend on irrelevant searches between Krayot towns.", icon: "growth" },
   ],

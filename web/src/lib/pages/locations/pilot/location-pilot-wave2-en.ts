@@ -50,8 +50,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
     faq: [...WAVE2_PILOT_FAQ.north],
     schema: { serviceName: "Digital marketing in Northern Israel", areaServedRegion: "Northern Israel", includeCountry: true },
     geography: { primaryRegionId: "north" },
-    regionCitiesIntro:
-      "City pages in the north link directly to city-specific marketing. This region page fits operators active across multiple towns.",
+    regionCitiesIntro: "Northern cities we support — tailored digital marketing by town:",
   },
   krayot: {
     id: "krayot",
@@ -75,7 +74,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
       title: "Local split vs greater Haifa",
       paragraphs: [
         "The Krayot compete closely with Haifa. We align geography, message, and channels to the town you operate in and real travel distance.",
-        "We can describe service zones such as Ata, Motzkin, Bialik, and Kiryat Haim in copy — without links to unpublished town pages.",
+        "We tailor messaging and geo targeting for Krayot towns — Ata, Motzkin, Bialik, Yam, and Kiryat Haim — based on your real service radius.",
       ],
       examples: [
         { title: "Ads per Krayot city", text: "Separation when CPC or message differs between towns." },
@@ -87,7 +86,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
     faq: [...WAVE2_PILOT_FAQ.krayot],
     schema: { serviceName: "Digital marketing in the Krayot", areaServedRegion: "Krayot", includeCountry: true },
     geography: { primaryRegionId: "north", subRegionId: "krayot" },
-    regionCitiesIntro: "Links to relevant city pages in the area. The Krayot sub-region also connects to the north region page.",
+    regionCitiesIntro: "Northern cities and the Krayot — marketing details for each town:",
   },
   sharon: {
     id: "sharon",
@@ -123,7 +122,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
     faq: [...WAVE2_PILOT_FAQ.sharon],
     schema: { serviceName: "Digital marketing in the Sharon", areaServedRegion: "Sharon", includeCountry: true },
     geography: { primaryRegionId: "sharon" },
-    regionCitiesIntro: "City pages in the Sharon for direct navigation. This page fits businesses active across several towns.",
+    regionCitiesIntro: "Sharon cities — tailored digital marketing for each town:",
   },
   center: {
     id: "center",
@@ -147,7 +146,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
       title: "Gush Dan — local, multi-city, national",
       paragraphs: [
         "Center businesses often serve one city, several Gush Dan towns, or the whole country. Campaigns follow your real map.",
-        "Examples can reference Tel Aviv, Ramat Gan, Petah Tikva, and Rishon LeZion via existing city pages — not new URLs.",
+        "We can build separate tracks for Tel Aviv, Ramat Gan, Petah Tikva, and Rishon LeZion when your service map includes several Gush Dan cities.",
       ],
       examples: [
         { title: "Several Gush Dan cities", text: "Separate measurement per city when service differs." },
@@ -159,7 +158,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
     faq: [...WAVE2_PILOT_FAQ.center],
     schema: { serviceName: "Digital marketing in Central Israel", areaServedRegion: "Central Israel", includeCountry: true },
     geography: { primaryRegionId: "center" },
-    regionCitiesIntro: "City pages in Gush Dan for focused intent. This page fits multi-city central operators.",
+    regionCitiesIntro: "Central Israel and Gush Dan cities — Tel Aviv, Ramat Gan, and more:",
   },
   south: {
     id: "south",
@@ -183,7 +182,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
       title: "Local south — regional and national",
       paragraphs: [
         "Southern businesses may focus on one city, a cluster, or national sales. We align channels and budget accordingly.",
-        "City examples include Beer Sheva, Ashdod, and Ashkelon via existing pages.",
+        "We tailor campaigns for Beer Sheva, Ashdod, Ashkelon, and other southern cities you actually serve.",
       ],
       examples: [
         { title: "City clusters", text: "Separate campaigns when offer differs between southern cities." },
@@ -195,7 +194,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
     faq: [...WAVE2_PILOT_FAQ.south],
     schema: { serviceName: "Digital marketing in Southern Israel", areaServedRegion: "Southern Israel", includeCountry: true },
     geography: { primaryRegionId: "south" },
-    regionCitiesIntro: "City pages in the south for direct navigation. This page fits multi-city southern operators.",
+    regionCitiesIntro: "Southern cities — local marketing solutions for each town:",
   },
   "jerusalem-area": {
     id: "jerusalem-area",
@@ -209,21 +208,21 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
       badge: "Jerusalem area",
       h1: "Digital marketing in the Jerusalem area — city and surrounding towns",
       lead:
-        "ADWRKS 365 supports businesses in Jerusalem and the wider area with Google and Meta ads, SEO, social, and websites — split by audience and service radius.",
+        "ADWRKS 365 provides digital marketing for businesses in Jerusalem and the surrounding area — paid search, SEO, social media, and websites. We tailor campaigns to your audience, service areas, and budget with hands-on professional guidance.",
     },
     breadcrumbCurrent: "Digital marketing in the Jerusalem area",
     services: {
       title: "Advertising and SEO for businesses in the Jerusalem area",
       intro:
-        "Area marketing separates Jerusalem city intent from wider towns — separate messages, geo, and measurement.",
+        "Whether you operate in Jerusalem or serve additional towns in the area, we build focused marketing solutions designed to increase visibility, reach relevant customers, and create new business opportunities.",
     },
     businessTypes: { items: [...WAVE2_PILOT_BUSINESS["jerusalem-area"]] },
     localNationwide: {
       label: "Jerusalem area",
       title: "Jerusalem — hub for a wider service map",
       paragraphs: [
-        "Operators may center on Jerusalem while serving surrounding towns. Strategy reflects both without implying branches everywhere.",
-        "The Jerusalem city page covers city-focused intent; this page covers multi-town operators.",
+        "We support businesses centered on Jerusalem and those serving nearby towns — with messages, campaigns, and measurement matched to each audience.",
+        "We can build targeted marketing for Beit Shemesh, Ma'ale Adumim, Mevaseret Zion, Beitar Illit, Givat Ze'ev, and other towns in your service map.",
       ],
       examples: [
         { title: "City vs area", text: "Different tracks when message or competition differs." },
@@ -239,8 +238,7 @@ const WAVE2_LOCALS: Record<Wave2PilotRegionIdEn, Wave2LocalEn> = {
       includeCountry: true,
     },
     geography: { primaryRegionId: "jerusalem-area" },
-    regionCitiesIntro:
-      "Jerusalem city page for city-focused marketing. This area page is for businesses across multiple towns in the region.",
+    regionCitiesIntro: "Jerusalem and the wider area — focused marketing for the city and surrounding towns:",
   },
 };
 
