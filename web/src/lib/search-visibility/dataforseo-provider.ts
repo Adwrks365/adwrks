@@ -135,6 +135,7 @@ async function fetchOneQuery(input: {
         load_async_ai_overview: true,
       },
     ]),
+    signal: AbortSignal.timeout(60_000),
   });
 
   if (!response.ok) {
@@ -209,36 +210,32 @@ export async function fetchDataForSeoVisibility(input: {
   homeUrl: string;
   serviceUrl?: string | null;
 }): Promise<{ rows: VisibilityRow[]; partial: boolean; providerCostUsd: number | null } | null> {
-  const rows: VisibilityRow[] = [];
-  let partial = false;
-  let providerCostUsd = 0;
-  let sawCost = false;
-
-  for (const query of input.queries) {
-    try {
-      const { row, costUsd } = await fetchOneQuery({ ...input, query });
-      if (row.partialError) partial = true;
-      rows.push(row);
-      if (typeof costUsd === "number") {
-        sawCost = true;
-        providerCostUsd += costUsd;
+  const results = await Promise.all(
+    input.queries.map(async (query): Promise<{ row: VisibilityRow; costUsd: number | null }> => {
+      try {
+        return await fetchOneQuery({ ...input, query });
+      } catch (error) {
+        return {
+          costUsd: null,
+          row: {
+            query,
+            organicPosition: null,
+            organicUrl: null,
+            organicPageLabel: null,
+            aiStatus: "unverified",
+            organicDepthChecked: ORGANIC_DEPTH,
+            partialError: error instanceof Error && error.name === "TimeoutError" ? "provider_timeout" : "provider_error",
+          },
+        };
       }
-    } catch {
-      partial = true;
-      rows.push({
-        query,
-        organicPosition: null,
-        organicUrl: null,
-        organicPageLabel: null,
-        aiStatus: "unverified",
-        organicDepthChecked: ORGANIC_DEPTH,
-        partialError: "provider_error",
-      });
-    }
-  }
+    }),
+  );
+  const rows = results.map(({ row }) => row);
+  const partial = rows.some((row) => Boolean(row.partialError));
+  const costs = results.flatMap(({ costUsd }) => costUsd === null ? [] : [costUsd]);
 
   const anyUsable = rows.some((r) => !r.partialError || r.organicPosition != null || r.aiStatus !== "unverified");
   if (!anyUsable) return null;
 
-  return { rows, partial, providerCostUsd: sawCost ? providerCostUsd : null };
+  return { rows, partial, providerCostUsd: costs.length ? costs.reduce((total, cost) => total + cost, 0) : null };
 }
