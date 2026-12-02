@@ -263,9 +263,9 @@ const HE: SiteCheckCopy = {
   visibilityDiscoveryExplainer: "שאלנו שתי שאלות של לקוחות פוטנציאליים בלי לציין את שם העסק.",
   visibilityDiscoveryNoneTwo: "העסק לא הוזכר בשתי התשובות שקיבלנו בבדיקה הזו.",
   visibilitySectionBrandTitle: "מה ה־AI יודע על העסק לפי שמו?",
-  visibilityBrandNotVerified: "לא הצלחנו לאמת שהתשובה מתייחסת לעסק שלכם.",
+  visibilityBrandNotVerified: "לא ניתן היה לאמת שהתשובה מתייחסת לעסק שלכם.",
   visibilitySectionProfiles: "כרטיס העסק בגוגל ופרופילים נוספים",
-  visibilitySectionPromote: "מה כדאי לקדם עכשיו",
+  visibilitySectionPromote: "צעדים נוספים",
   visibilityManualRecTitle: "בדיקה ידנית מומלצת",
   visibilityManualRecAction:
     "השוו ידנית בגוגל במובייל את הביטויים שבחרתם, ובדקו האם השירות והאזור מופיעים בעמודי האתר הרלוונטיים.",
@@ -468,7 +468,7 @@ const EN: SiteCheckCopy = {
   visibilitySectionBrandTitle: "What does AI know about the business by name?",
   visibilityBrandNotVerified: "We could not verify that the answer refers to your business.",
   visibilitySectionProfiles: "Google Business Profile and other profiles",
-  visibilitySectionPromote: "What to prioritize now",
+  visibilitySectionPromote: "More steps",
   visibilityManualRecTitle: "Manual follow-up recommended",
   visibilityManualRecAction:
     "Compare your chosen phrases in mobile Google, and check that service and area appear on the right site pages.",

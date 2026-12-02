@@ -16,6 +16,18 @@ export type VisibilityRow = {
   organicDepthChecked: number;
   aiCitationUrl?: string | null;
   partialError?: string;
+  providerTrace?: ProviderTrace;
+};
+
+/** What was actually sent to and returned by the SERP provider — for comparing against rank trackers. */
+export type ProviderTrace = {
+  taskId: string | null;
+  keyword: string;
+  locationCode: number;
+  languageCode: string;
+  device: "mobile" | "desktop";
+  checkUrl: string | null;
+  topOrganic: Array<{ rankGroup: number; domain: string; url: string }>;
 };
 
 export type VisibilityInsight = {

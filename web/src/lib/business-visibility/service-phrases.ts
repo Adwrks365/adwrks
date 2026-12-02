@@ -1,0 +1,99 @@
+import { businessMentionAliases } from "./mention-aliases";
+
+const TITLE_SEP = /\s+[-–|·:]\s+/;
+
+const HE_LEADING_FILLER = /^(?:שירותי|שירות|חברת|חברות|הכי|מומלצ\S*|מקצועי\S*)\s+/;
+const EN_LEADING_FILLER = /^(?:best|top|professional|recommended|the)\s+/i;
+const HE_TRAILING_FILLER = /\s+(?:מקצועי\S*|מומלצ\S*|בזול|במחיר\s+\S+|24\/7)$/;
+
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Removes "in/from/to + area" and bare area names (Hebrew prefixes ב/מ/ל/ו). */
+export function stripAreas(text: string, areas: readonly string[]): string {
+  let out = text;
+  for (const area of areas) {
+    const a = area.trim();
+    if (!a) continue;
+    const esc = escapeRegex(a);
+    out = out
+      .replace(new RegExp(`(?:^|\\s)(?:ו?[במל]|ב?אזור|in|from|near)\\s*-?\\s*${esc}`, "gi"), " ")
+      .replace(new RegExp(`(?:^|\\s)${esc}(?=\\s|$|[,.])`, "gi"), " ");
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+
+/** Comparison key: "הובלת דירה" ≈ "הובלות דירה", "Moving services" ≈ "moving service". */
+export function serviceKey(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => {
+      let s = w;
+      if (/^ה[\u05d0-\u05ea]{3,}/.test(s)) s = s.slice(1);
+      s = s.replace(/(?:ות|ים|ת|ה|ן)$/u, "");
+      s = s.replace(/(?:ies|es|s)$/i, "");
+      return s;
+    })
+    .filter((w) => w.length > 0)
+    .join(" ");
+}
+
+function cleanOne(raw: string, input: { aliases: string[]; areas: readonly string[] }): string[] {
+  const segments = raw
+    .replace(/\s+/g, " ")
+    .split(TITLE_SEP)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const out: string[] = [];
+  for (const segment of segments) {
+    const lower = segment.toLowerCase();
+    if (input.aliases.some((a) => a.length >= 3 && lower.includes(a.toLowerCase()))) continue;
+    let s = stripAreas(segment, input.areas);
+    for (let prev = ""; prev !== s; ) {
+      prev = s;
+      s = s.replace(HE_LEADING_FILLER, "").replace(EN_LEADING_FILLER, "").replace(HE_TRAILING_FILLER, "");
+    }
+    s = s.replace(/^[\s,.\-–|]+|[\s,.\-–|?!]+$/g, "").trim();
+    if (s.length < 3 || s.length > 40) continue;
+    if (s.split(/\s+/).length > 5) continue;
+    out.push(s);
+  }
+  return out;
+}
+
+/**
+ * Service phrases without brand, area, or SEO title noise, deduplicated by meaning.
+ * Order is preserved so the site's leading service stays first.
+ */
+export function cleanServicePhrases(input: {
+  offerings: readonly string[];
+  businessName: string | null;
+  domain: string;
+  serviceAreas: readonly string[];
+}): string[] {
+  const aliases = businessMentionAliases(input.businessName, input.domain);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of input.offerings) {
+    for (const phrase of cleanOne(raw, { aliases, areas: input.serviceAreas })) {
+      const key = serviceKey(phrase);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(phrase);
+    }
+  }
+  return out;
+}
+
+/** "מהעיר" phrases describe leaving the area — a different intent from "בעיר". */
+export function isOutboundAreaPhrase(text: string, areas: readonly string[]): boolean {
+  return areas.some((area) => {
+    const a = area.trim();
+    if (!a) return false;
+    return new RegExp(`(?:^|\\s)מ${escapeRegex(a)}(?=\\s|$)|\\bfrom\\s+${escapeRegex(a)}\\b`, "i").test(text);
+  });
+}

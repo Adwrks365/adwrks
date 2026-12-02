@@ -15987,10 +15987,22 @@ body.contextual-popup-open {
 }
 
 .site-check-score-card {
-  padding: 0.85rem 1rem;
-  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.9rem;
   border: 1px solid #dbeafe;
   background: #fff;
+  color: #0f172a;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-check-score-card:hover,
+.site-check-score-card:focus-visible {
+  border-color: var(--brand-primary);
+  box-shadow: 0 4px 14px rgb(2 132 199 / 0.12);
 }
 
 .site-check-score-card--muted {
@@ -15999,16 +16011,181 @@ body.contextual-popup-open {
   color: #64748b;
 }
 
-.site-check-score-card h3 {
-  margin: 0 0 0.35rem;
-  font-size: 0.95rem;
+.site-check-score-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #334155;
 }
 
 .site-check-score-card-value {
-  margin: 0 0 0.35rem;
-  font-size: 1.65rem;
+  font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.1;
+  color: var(--brand-primary-dark);
+}
+
+.site-check-score-card-text {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.site-check-visibility-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: 1.1rem;
+  background: var(--brand-gradient-soft);
+  border: 1px solid #e0f2fe;
+}
+
+.site-check-visibility-hero-main {
+  min-width: 0;
+}
+
+.site-check-visibility-hero-kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--brand-primary);
+}
+
+.site-check-visibility-hero .site-check-report-title {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.4rem, 4.5vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.site-check-visibility-hero-meta {
+  margin: 0 0 0.85rem;
+  font-size: 0.88rem;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.site-check-visibility-hero-summary {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #0f172a;
+}
+
+.site-check-health-ring {
+  flex: 0 0 auto;
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+.site-check-health-ring-track {
+  fill: none;
+  stroke: #e2e8f0;
+  stroke-width: 6;
+}
+
+.site-check-health-ring-value {
+  fill: none;
+  stroke: var(--brand-primary);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.site-check-health-ring-num {
+  font-size: 16px;
+  font-weight: 800;
+  fill: #0f172a;
+}
+
+@media (max-width: 520px) {
+  .site-check-visibility-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem 1rem;
+  }
+}
+
+.site-check-first-step {
+  padding: 1rem 1.15rem;
+  border-radius: 0.9rem;
+  border-inline-start: 4px solid var(--brand-accent);
+  background: var(--brand-accent-soft);
+}
+
+.site-check-first-step h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: #9a3412;
+}
+
+.site-check-first-step-action {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.site-check-first-step-why {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+#site-check-google-title,
+#site-check-google-ai,
+#site-check-ai-title {
+  scroll-margin-top: 5.5rem;
+}
+
+.site-check-ai-overview-rows {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.1rem;
+  font-size: 0.92rem;
+}
+
+.site-check-ai-chip {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  margin-block-end: 0.25rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 0.85rem;
+}
+
+.site-check-ai-detail-body p,
+.site-check-ai-detail-body ol,
+.site-check-ai-detail-body ul {
+  margin: 0 0 0.6rem;
+  line-height: 1.6;
+}
+
+.site-check-ai-detail-body ol,
+.site-check-ai-detail-body ul {
+  padding-inline-start: 1.4rem;
+}
+
+.site-check-ai-detail-body ol {
+  list-style: decimal;
+}
+
+.site-check-ai-detail-body ul {
+  list-style: disc;
+}
+
+.site-check-ai-detail-body li + li {
+  margin-top: 0.3rem;
+}
+
+.site-check-ai-citations-title {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
 }
 
 .site-check-detail-cards {

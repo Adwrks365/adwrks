@@ -34,7 +34,7 @@ describe("formatOrganicRowDisplay", () => {
       },
       "he",
     );
-    assert.match(d.text, /האתר לא הופיע ב־20/);
+    assert.equal(d.text, "לא נמצא ב־20 תוצאות אורגניות שהתקבלו");
   });
 
   it("no result when partial error", () => {

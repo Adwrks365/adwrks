@@ -1,98 +1,174 @@
-/** Remove common Markdown noise from AI summaries shown to site owners. */
+const URL_IN_TEXT = /https?:\/\/[^\s)\]>"'»«]+/gi;
+const ENCODED_RUN = /\S*(?:%[0-9A-F]{2}){2,}\S*/gi;
+const LIST_LINE = /^\s*(?:(\d+)[.)]|[-*•])\s+(.+)$/;
+const INLINE_NUMBERED = /(?:^|\s)\d+[.)]\s+(?=\S)/g;
+
+/** Remove Markdown noise — including broken links and markers left by truncation. */
 export function stripMarkdownForDisplay(text: string): string {
   return text
-    .replace(/^[«»]+|[«»]+$/g, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\[([^\]\n]+)\]\([^)\n]*\)?/g, "$1")
+    .replace(/\[([^\]\n]{1,160})\]/g, "$1")
+    .replace(/[[\]]/g, "")
     .replace(/[«»]/g, "")
     .replace(/^#{1,6}\s+/gm, "")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*\*/g, "")
-    .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/\*(?=\s|$)/g, "")
-    .replace(/`([^`]+)`/g, "$1")
     .replace(/^>\s?/gm, "")
-    .replace(/\r\n/g, "\n")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/__([^_\n]+)__/g, "$1")
+    .replace(/\*\*|__/g, "")
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1$2")
+    .replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,;:!?]|$)/g, "$1$2")
+    .replace(/(^|\s)[*_](?=\S)/gm, "$1")
+    .replace(/(?<=\S)[*_](?=\s|$|[.,;:!?)])/gm, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/`/g, "")
+    .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
-const URL_IN_TEXT = /https?:\/\/[^\s)\]>"'»«]+/gi;
-
-/** Strip raw URLs from visible prose (links belong in citation buttons). */
+/** Strip raw and percent-encoded URLs from prose (links belong in source buttons). */
 export function stripUrlsFromDisplay(text: string): string {
   return text
     .replace(URL_IN_TEXT, "")
+    .replace(ENCODED_RUN, "")
+    .replace(/\s*\(\s*(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\s*\)/gi, "")
     .replace(/\(\s*\)/g, "")
-    .replace(/\s+([,.;:])/g, "$1")
-    .replace(/\s{2,}/g, " ")
+    .replace(/\(\s*$/gm, "")
+    .replace(/^\s*\)/gm, "")
+    .replace(/[ \t]+([,.;:])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .split("\n")
+    .map((l) => l.trim())
+    .join("\n")
     .trim();
+}
+
+export function cleanAiText(text: string): string {
+  return stripUrlsFromDisplay(stripMarkdownForDisplay(text));
 }
 
 function isTruncatedListTail(sentence: string): boolean {
   const s = sentence.trim();
   if (!s) return true;
   if (/:\s*\d+\.?\s*$/.test(s)) return true;
-  if (/כוללים בדרך כלל:\s*\d+\.?\s*$/i.test(s)) return true;
-  if (/usually include:\s*\d+\.?\s*$/i.test(s)) return true;
-  if (/(?:include|כולל)\s*:\s*$/i.test(s)) return true;
+  if (/(?:include|כולל\S*)(?:\s+בדרך כלל)?\s*:\s*$/i.test(s)) return true;
   return false;
 }
 
 function splitSentences(text: string): string[] {
   const normalized = text.replace(/\n+/g, " ").trim();
   if (!normalized) return [];
-  const parts = normalized.split(/(?<=[.!?״])\s+/).filter((p) => p.trim().length > 0);
-  if (parts.length > 0) return parts;
-  return [normalized];
+  const parts = normalized.split(/(?<=[.!?])\s+/).filter((p) => p.trim().length > 0);
+  return parts.length > 0 ? parts : [normalized];
 }
 
-/** One–two complete sentences for AI teasers; drops list tails and URL noise. */
-export function aiAnswerTeaser(text: string, maxSentences = 2): string {
-  const clean = stripUrlsFromDisplay(stripMarkdownForDisplay(text));
-  if (!clean) return "";
-  const sentences = splitSentences(clean);
-  const complete = sentences.filter(
-    (s) => !isTruncatedListTail(s) && s.replace(/[^\p{L}\p{N}]/gu, "").length >= 6,
-  );
-  if (complete.length === 0) return "";
-  return complete.slice(0, maxSentences).join(" ");
+export type AiAnswerBlock =
+  | { type: "p"; text: string }
+  | { type: "ol" | "ul"; items: string[] };
+
+function explodeInlineList(line: string): { intro: string; items: string[] } | null {
+  const matches = [...line.matchAll(INLINE_NUMBERED)];
+  if (matches.length < 2) return null;
+  const first = matches[0]!.index ?? 0;
+  const intro = line.slice(0, first).trim();
+  const items = line
+    .slice(first)
+    .split(/(?:^|\s)\d+[.)]\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return { intro, items };
+}
+
+function meaningful(text: string): boolean {
+  return text.replace(/[^\p{L}\p{N}]/gu, "").length >= 3;
+}
+
+/** Paragraphs and lists for «Answer details» — drops empty list stubs and dangling list intros. */
+export function aiAnswerBlocks(text: string): AiAnswerBlock[] {
+  const clean = cleanAiText(text);
+  if (!clean) return [];
+  const blocks: AiAnswerBlock[] = [];
+  let para: string[] = [];
+  const flushPara = () => {
+    const joined = para.join(" ").replace(/\s+/g, " ").trim();
+    if (meaningful(joined)) blocks.push({ type: "p", text: joined });
+    para = [];
+  };
+  const pushItem = (ordered: boolean, item: string) => {
+    if (!meaningful(item)) return;
+    const last = blocks[blocks.length - 1];
+    const type = ordered ? "ol" : "ul";
+    if (last && last.type === type) last.items.push(item);
+    else blocks.push({ type, items: [item] });
+  };
+
+  for (const rawLine of clean.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushPara();
+      continue;
+    }
+    const listMatch = line.match(LIST_LINE);
+    if (listMatch) {
+      flushPara();
+      pushItem(Boolean(listMatch[1]), listMatch[2]!.trim());
+      continue;
+    }
+    const inline = explodeInlineList(line);
+    if (inline) {
+      if (inline.intro) para.push(inline.intro);
+      flushPara();
+      for (const item of inline.items) pushItem(true, item);
+      continue;
+    }
+    para.push(line);
+  }
+  flushPara();
+
+  while (blocks.length > 0) {
+    const last = blocks[blocks.length - 1]!;
+    if (last.type === "p" && isTruncatedListTail(last.text)) {
+      const sentences = splitSentences(last.text);
+      const kept = sentences.filter((s) => !isTruncatedListTail(s));
+      if (kept.length > 0 && kept.length < sentences.length) {
+        last.text = kept.join(" ");
+        break;
+      }
+      blocks.pop();
+      continue;
+    }
+    break;
+  }
+  return blocks;
+}
+
+/** Plain text of the detail body (paragraphs and list items on their own lines). */
+export function aiAnswerBodyForDisplay(text: string): string {
+  return aiAnswerBlocks(text)
+    .flatMap((b) => (b.type === "p" ? [b.text] : b.items.map((item, i) => (b.type === "ol" ? `${i + 1}. ${item}` : item))))
+    .join("\n");
+}
+
+/** One or two complete sentences — never cut mid-sentence, never a bare list intro. */
+export function aiAnswerTeaser(text: string, maxSentences = 2, softMaxChars = 220): string {
+  const blocks = aiAnswerBlocks(text);
+  const sentences = blocks
+    .flatMap((b) => (b.type === "p" ? splitSentences(b.text) : []))
+    .filter((s) => !isTruncatedListTail(s) && !/:\s*$/.test(s) && s.replace(/[^\p{L}\p{N}]/gu, "").length >= 6);
+  const out: string[] = [];
+  for (const s of sentences) {
+    if (out.length >= maxSentences) break;
+    if (out.length > 0 && out.join(" ").length + s.length > softMaxChars) break;
+    out.push(s);
+  }
+  if (out.length > 0) return out.join(" ");
+  for (const b of blocks) {
+    if (b.type !== "p") return b.items[0] ?? "";
+  }
+  return "";
 }
 
 export function firstPlainSentences(text: string, maxSentences = 2): string {
   return aiAnswerTeaser(text, maxSentences);
-}
-
-const COMPLETE_LIST_ITEM = /^\d+[.)]\s+\S+/;
-
-function isIncompleteListLine(line: string): boolean {
-  const s = line.trim();
-  if (!s) return true;
-  if (COMPLETE_LIST_ITEM.test(s)) return false;
-  if (/^\d+[.)]\s*\.?\s*$/.test(s)) return true;
-  return isTruncatedListTail(s);
-}
-
-/** Full answer in «פירוט התשובה» — drop trailing list stubs; keep complete list items. */
-export function aiAnswerBodyForDisplay(text: string): string {
-  const clean = stripUrlsFromDisplay(stripMarkdownForDisplay(text));
-  if (!clean) return "";
-
-  const lines = clean.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-  if (lines.length > 1) {
-    const kept: string[] = [];
-    for (const line of lines) {
-      if (COMPLETE_LIST_ITEM.test(line)) kept.push(line);
-      else if (!isIncompleteListLine(line)) kept.push(line);
-    }
-    while (kept.length > 0 && isIncompleteListLine(kept[kept.length - 1]!)) {
-      kept.pop();
-    }
-    return kept.join("\n");
-  }
-
-  const sentences = splitSentences(clean);
-  const kept = sentences.filter((s) => !isTruncatedListTail(s));
-  while (kept.length > 0 && isTruncatedListTail(kept[kept.length - 1]!)) {
-    kept.pop();
-  }
-  return kept.join(" ");
 }

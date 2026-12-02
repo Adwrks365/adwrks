@@ -1,4 +1,7 @@
 import type { BusinessProfile } from "@/lib/business-visibility/types";
+import { cleanBusinessName } from "@/lib/business-visibility/clean-business-name";
+import { discoveryQueryIncludesBrand } from "@/lib/business-visibility/mention-aliases";
+import { cleanServicePhrases, isOutboundAreaPhrase } from "@/lib/business-visibility/service-phrases";
 import { suggestSearchPhrases } from "./search-phrase-suggest";
 import type { AnalyzablePage } from "./findings";
 import type { SiteKind } from "./site-kind";
@@ -91,17 +94,17 @@ function buildSpecific(
   const secondSite = fromSite.find((p) => p && normalizeKey(p) !== normalizeKey(core ?? ""));
   if (secondSite && passesPhraseFilters(secondSite)) return secondSite;
 
-  const specificOffering = profile.offerings[1]?.trim() || profile.offerings[0]?.trim();
+  const specificOffering = profile.offerings[1]?.trim();
   const area = profile.serviceAreas[0]?.trim();
   if (!specificOffering) return null;
 
   if (profile.businessModel === "store") {
     return locale === "en" ? `${specificOffering} price` : `מחיר ${specificOffering}`;
   }
-  if (area && (profile.businessModel === "local" || profile.businessModel === "mixed")) {
-    return locale === "en" ? `small ${specificOffering} ${area}` : `${specificOffering} קטנות ב${area}`;
+  if (area) {
+    return locale === "en" ? `${specificOffering} ${area}` : `${specificOffering} ב${area}`;
   }
-  return locale === "en" ? `${specificOffering} for businesses` : `${specificOffering} לעסקים`;
+  return specificOffering;
 }
 
 /** Three editable phrases aligned to business model and scanned pages. */
@@ -111,9 +114,24 @@ export function buildVisibilityPhrases(input: {
   locale: SiteCheckLocale;
   profile: BusinessProfile;
 }): VisibilityPhraseSuggestion[] {
+  const businessName = cleanBusinessName(input.profile.businessName);
+  const areas = input.profile.serviceAreas;
+  const services = cleanServicePhrases({
+    offerings: input.profile.offerings,
+    businessName,
+    domain: input.profile.domain,
+    serviceAreas: areas,
+  });
+  const profile: BusinessProfile = {
+    ...input.profile,
+    offerings: services.length > 0 ? services : input.profile.offerings,
+  };
   const fromSite = suggestSearchPhrases(input.pages, input.siteKind, input.locale)
     .map((p) => p.text.trim())
-    .filter(passesPhraseFilters);
+    .filter(passesPhraseFilters)
+    .filter((p) => !isOutboundAreaPhrase(p, areas))
+    .filter((p) => !discoveryQueryIncludesBrand(p, businessName, input.profile.domain))
+    .filter((p) => input.profile.businessModel !== "local" || areas.length === 0 || areas.some((a) => p.includes(a)));
 
   const used = new Set<string>();
   const take = (text: string | null, slot: PhraseSlot, source: string): VisibilityPhraseSuggestion | null => {
@@ -124,9 +142,9 @@ export function buildVisibilityPhrases(input: {
     return { text: text.trim(), source, slot, label: slotLabel(slot, input.locale) };
   };
 
-  const core = buildCore(input.profile, input.locale, fromSite);
-  const commercial = buildCommercial(input.profile, input.locale, core);
-  const specific = buildSpecific(input.profile, input.locale, fromSite, core);
+  const core = buildCore(profile, input.locale, fromSite);
+  const commercial = buildCommercial(profile, input.locale, core);
+  const specific = buildSpecific(profile, input.locale, fromSite, core);
 
   const rows: VisibilityPhraseSuggestion[] = [];
   const coreRow = take(

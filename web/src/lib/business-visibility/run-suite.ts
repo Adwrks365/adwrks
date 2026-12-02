@@ -12,11 +12,13 @@ import { runModelAnswers } from "./run-model-answer";
 import {
   buildOpportunities,
   buildRecommendations,
+  countableDiscoveryRows,
   detectNameConfusion,
-  primaryInsight,
   summarizeAiBrand,
   summarizeAiDiscovery,
 } from "./summarize";
+import { organicHeadline } from "./report-summary";
+import { cleanBusinessName } from "./clean-business-name";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
 import { signVisibilityLeadContext } from "./lead-context-token";
 import { visibilityDemoAllowed } from "./visibility-demo-env";
@@ -37,9 +39,10 @@ export async function runBusinessVisibilitySuite(input: {
   searchLocation?: SearchLocationSelection;
   visibilityUsage?: VisibilityUsageSummary | null;
 }): Promise<BusinessVisibilityReport> {
-  const profile = input.marketOverride
+  const marketProfile = input.marketOverride
     ? applyMarketOverride(input.profile, input.marketOverride.countryCode, input.marketOverride.countryLabel)
     : input.profile;
+  const profile = { ...marketProfile, businessName: cleanBusinessName(marketProfile.businessName) };
 
   const queries = buildAiQueries(profile, input.locale);
   const aiMode = businessAiProviderMode();
@@ -148,15 +151,30 @@ export async function runBusinessVisibilitySuite(input: {
     domain: profile.domain,
   });
   const aiBrand = summarizeAiBrand(aiQueries, input.locale);
+  const discoveryRows = countableDiscoveryRows(aiQueries, { businessName: profile.businessName, domain: profile.domain });
+  const recommendations = buildRecommendations({
+    locale: input.locale,
+    profile,
+    google: googleSearch,
+    rich: richResults,
+    discoveryRows,
+  });
   const opportunities = buildOpportunities({
     locale: input.locale,
     profile,
     ai: aiDiscovery,
     google: googleSearch,
     rich: richResults,
+    discoveryRows,
   });
-  const recommendations = buildRecommendations(opportunities, input.locale);
-  const insight = primaryInsight({ locale: input.locale, ai: aiDiscovery, opportunities, profiles });
+  const insight = {
+    headline: organicHeadline({
+      locale: input.locale,
+      rows: googleSearch?.rows ?? null,
+      locationLabel: googleSearch?.locationLabel,
+    }),
+    detail: aiDiscovery.headline,
+  };
 
   const technicalPagesLine =
     input.locale === "en"

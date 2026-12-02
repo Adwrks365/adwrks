@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildAiQueries } from "./build-ai-queries";
+import { buildAiQueries, questionKey } from "./build-ai-queries";
 import type { BusinessProfile } from "./types";
 
 const profile: BusinessProfile = {
@@ -21,7 +21,7 @@ const profile: BusinessProfile = {
 };
 
 test("buildAiQueries avoids brand in discovery queries", () => {
-  const queries = buildAiQueries(profile, "he");
+  const queries = buildAiQueries({ ...profile, offerings: ["דיגיטל", "בניית קמפיינים"] }, "he");
   assert.equal(queries.length, 3);
   const discovery = queries.filter((q) => q.kind !== "brand_recognition");
   for (const q of discovery) {
@@ -29,6 +29,45 @@ test("buildAiQueries avoids brand in discovery queries", () => {
     assert.ok(!q.query.includes("example.co.il"));
   }
   assert.match(queries[2]!.query, /Example Co/);
+});
+
+test("one service yields one customer question", () => {
+  const queries = buildAiQueries(profile, "he");
+  assert.deepEqual(
+    queries.map((q) => q.kind),
+    ["discovery_problem", "brand_recognition"],
+  );
+});
+
+test("SEO-title offerings do not produce near-identical questions", () => {
+  const live: BusinessProfile = {
+    ...profile,
+    businessModel: "local",
+    businessName: "הובלות בירושלים – אקספרס הובלות לדירות",
+    domain: "express-hovalot.co.il",
+    offerings: [
+      "הובלות בירושלים – אקספרס הובלות לדירות",
+      "הובלות בירושלים",
+      "הובלת דירה בירושלים",
+      "הובלות דירה",
+      "הובלות קטנות בירושלים",
+    ],
+    serviceAreas: ["ירושלים"],
+  };
+  const queries = buildAiQueries(live, "he");
+  const discovery = queries.filter((q) => q.kind !== "brand_recognition").map((q) => q.query);
+  assert.equal(discovery.length, 2);
+  assert.notEqual(questionKey(discovery[0]!), questionKey(discovery[1]!));
+  for (const q of discovery) assert.ok(!q.includes("אקספרס"), q);
+  assert.equal(discovery.filter((q) => /הובל(ת|ות) דירה/.test(q)).length, 1, discovery.join(" | "));
+  assert.equal(queries.at(-1)!.query, "מה אקספרס הובלות לדירות מציעים ולמי זה מתאים?");
+});
+
+test("questionKey treats איזה and אילו as the same question", () => {
+  assert.equal(
+    questionKey("איזה חברות מומלצות להובלות בירושלים?"),
+    questionKey("אילו חברות מומלצות להובלות בירושלים"),
+  );
 });
 
 test("buildAiQueries uses service area for local customer questions", () => {

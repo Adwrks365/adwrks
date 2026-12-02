@@ -6,7 +6,9 @@ import {
   metaContentFromHtml,
   serviceAreaFromCorpus,
 } from "./business-name-from-title";
+import { cleanBusinessName } from "./clean-business-name";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
+import { cleanServicePhrases } from "./service-phrases";
 import type { BusinessModel, BusinessProfile, EvidenceRef } from "./types";
 
 const COUNTRY_HINTS: { pattern: RegExp; code: string; labelHe: string; labelEn: string }[] = [
@@ -49,7 +51,7 @@ function offeringsFromPages(pages: readonly AnalyzablePage[], locale: SiteCheckL
     if (page.role !== "inner" || !page.readable) continue;
     if (page.commerceKind === "product" || page.commerceKind === "category") {
       push(page.parsed.h1[0] || page.label);
-    } else if (/שירות|service|פתרון|solution/i.test(`${page.label} ${page.url}`)) {
+    } else if (page.intent?.service || /שירות|service|פתרון|solution/i.test(`${page.label} ${page.url}`)) {
       push(page.parsed.h1[0] || page.label);
     }
     if (out.length >= 5) break;
@@ -64,11 +66,15 @@ function inferName(input: {
   homeHtml?: string;
 }): { name: string | null; certain: boolean } {
   if (input.jsonLdName?.trim()) {
-    return { name: input.jsonLdName.trim(), certain: true };
+    const name = cleanBusinessName(input.jsonLdName);
+    return { name, certain: name === input.jsonLdName.trim() };
   }
   if (input.homeHtml) {
     const ogSite = metaContentFromHtml(input.homeHtml, "og:site_name");
-    if (ogSite?.trim()) return { name: ogSite.trim(), certain: true };
+    if (ogSite?.trim()) {
+      const name = cleanBusinessName(ogSite);
+      return { name, certain: name === ogSite.trim() };
+    }
   }
   const contact = input.pages.find(
     (p) => p.readable && (/contact|יצירת|צור[- ]קשר/i.test(p.url) || /contact|יצירת קשר/i.test(p.label)),
@@ -184,6 +190,12 @@ export function inferBusinessProfile(input: {
   }
 
   const nameResult = inferName({ pages: input.pages, jsonLdName, homeHtml });
+  const services = cleanServicePhrases({
+    offerings,
+    businessName: nameResult.name,
+    domain: input.domain,
+    serviceAreas,
+  });
 
   const markets = marketCandidatesFromText(corpus, input.locale);
   const defaultMarket =
@@ -235,7 +247,7 @@ export function inferBusinessProfile(input: {
     domain: input.domain,
     homeUrl: input.homeUrl,
     businessModel: businessModelFrom(input.siteKind, offerings, localSignals),
-    offerings,
+    offerings: services.length > 0 ? services : offerings,
     audience:
       input.locale === "en"
         ? localSignals

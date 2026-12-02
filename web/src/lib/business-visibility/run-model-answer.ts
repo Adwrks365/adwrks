@@ -8,6 +8,16 @@ function domainInText(text: string, domain: string): boolean {
   return new RegExp(bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(text);
 }
 
+function urlOnDomain(url: string, domain: string): boolean {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+    const bare = domain.replace(/^www\./i, "").toLowerCase();
+    return host === bare || host.endsWith(`.${bare}`);
+  } catch {
+    return false;
+  }
+}
+
 function nameInText(text: string, businessName: string | null, domain: string): boolean {
   return textMentionsBusiness(text, businessMentionAliases(businessName, domain));
 }
@@ -29,11 +39,13 @@ function extractCitationsFromResponse(data: {
       for (const ann of part.annotations ?? []) {
         if (ann.type === "url_citation" && ann.url && !seen.has(ann.url)) {
           seen.add(ann.url);
-          let title = ann.title || ann.url;
-          try {
-            title = new URL(ann.url).hostname.replace(/^www\./, "");
-          } catch {
-            /* keep title */
+          let title = ann.title?.trim() || "";
+          if (!title) {
+            try {
+              title = new URL(ann.url).hostname.replace(/^www\./, "");
+            } catch {
+              title = ann.url;
+            }
           }
           citations.push({ title, url: ann.url });
         }
@@ -76,14 +88,21 @@ function parseAnswer(
   const urlRe = /https?:\/\/[^\s)\]"']+/gi;
   const citations: AiCitation[] = [...apiCitations];
   const seen = new Set(citations.map((c) => c.url));
-  let officialSiteCited = citations.some((c) => domainInText(c.url, domain));
+  let officialSiteCited = citations.some((c) => urlOnDomain(c.url, domain));
+  for (const match of text.matchAll(/\[([^\]\n]{2,160})\]\((https?:\/\/[^)\s]+)\)/g)) {
+    const url = match[2]!.replace(/[.,;]+$/, "");
+    if (seen.has(url)) continue;
+    seen.add(url);
+    if (urlOnDomain(url, domain)) officialSiteCited = true;
+    citations.push({ title: match[1]!.trim(), url });
+  }
   for (const match of text.matchAll(urlRe)) {
     const url = match[0]!.replace(/[.,;]+$/, "");
     if (seen.has(url)) continue;
     seen.add(url);
     try {
       const host = new URL(url).hostname.replace(/^www\./, "");
-      if (host && domainInText(host, domain)) officialSiteCited = true;
+      if (urlOnDomain(url, domain)) officialSiteCited = true;
       citations.push({ title: host || url, url });
     } catch {
       /* skip */
