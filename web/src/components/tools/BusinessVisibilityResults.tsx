@@ -552,7 +552,11 @@ function ButtonRetry({
       </p>
       <div className="site-check-error-actions">
         {showManualCheck && onManualCheck ? (
-          <button type="button" className="btn btn-primary" onClick={onManualCheck}>
+          <button
+            type="button"
+            className="btn btn-primary btn-lg site-check-visibility-btn"
+            onClick={onManualCheck}
+          >
             {copy.visibilityManualCheckButton}
           </button>
         ) : null}

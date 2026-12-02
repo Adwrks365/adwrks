@@ -366,7 +366,11 @@ export function VisibilityPhraseConfirm({
             <div className="site-check-confirm-quota" role="alert">
               <p className="site-check-alert site-check-alert--error">{quotaError}</p>
               {onRequestManualCheck ? (
-                <button type="button" className="btn btn-secondary site-check-manual-after-quota" onClick={onRequestManualCheck}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg site-check-visibility-btn site-check-manual-after-quota"
+                  onClick={onRequestManualCheck}
+                >
                   {copy.visibilityManualCheckButton}
                 </button>
               ) : null}

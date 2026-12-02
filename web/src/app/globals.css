@@ -15297,12 +15297,17 @@ body.contextual-popup-open {
   flex-direction: column;
   gap: 0.75rem;
   margin-top: 0.5rem;
+  width: 100%;
 }
 
 .site-check-confirm-quota {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+}
+
+.site-check-confirm-quota .site-check-visibility-btn {
+  width: 100%;
 }
 
 .site-check-field-hint {

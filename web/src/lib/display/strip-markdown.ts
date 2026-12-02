@@ -59,6 +59,38 @@ export function firstPlainSentences(text: string, maxSentences = 2): string {
   return aiAnswerTeaser(text, maxSentences);
 }
 
+const COMPLETE_LIST_ITEM = /^\d+[.)]\s+\S+/;
+
+function isIncompleteListLine(line: string): boolean {
+  const s = line.trim();
+  if (!s) return true;
+  if (COMPLETE_LIST_ITEM.test(s)) return false;
+  if (/^\d+[.)]\s*\.?\s*$/.test(s)) return true;
+  return isTruncatedListTail(s);
+}
+
+/** Full answer in «פירוט התשובה» — drop trailing list stubs; keep complete list items. */
 export function aiAnswerBodyForDisplay(text: string): string {
-  return stripUrlsFromDisplay(stripMarkdownForDisplay(text));
+  const clean = stripUrlsFromDisplay(stripMarkdownForDisplay(text));
+  if (!clean) return "";
+
+  const lines = clean.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 1) {
+    const kept: string[] = [];
+    for (const line of lines) {
+      if (COMPLETE_LIST_ITEM.test(line)) kept.push(line);
+      else if (!isIncompleteListLine(line)) kept.push(line);
+    }
+    while (kept.length > 0 && isIncompleteListLine(kept[kept.length - 1]!)) {
+      kept.pop();
+    }
+    return kept.join("\n");
+  }
+
+  const sentences = splitSentences(clean);
+  const kept = sentences.filter((s) => !isTruncatedListTail(s));
+  while (kept.length > 0 && isTruncatedListTail(kept[kept.length - 1]!)) {
+    kept.pop();
+  }
+  return kept.join(" ");
 }
