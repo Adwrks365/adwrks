@@ -31,9 +31,14 @@ export type SearchVisibilityReport = {
   isDemoData: boolean;
   checkedAt: string;
   country: string;
-  /** Human label sent to the provider (country-level when applicable). */
+  /** Human label for where organic SERP was checked — matches provider location_code. */
   locationLabel: string;
+  /** DataForSEO location_code sent (or mock equivalent). */
+  providerLocationCode: number;
+  searchGranularity: "city" | "country";
   language: string;
+  /** Display label for search language (e.g. עברית). */
+  languageLabel: string;
   device: "mobile" | "desktop";
   rows: VisibilityRow[];
   insight: VisibilityInsight;

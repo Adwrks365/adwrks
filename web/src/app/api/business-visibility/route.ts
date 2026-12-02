@@ -8,6 +8,7 @@ import { runBusinessVisibilitySuite } from "@/lib/business-visibility/run-suite"
 import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mode";
 import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
+import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
 export const maxDuration = 120;
 export const runtime = "nodejs";
@@ -18,6 +19,7 @@ type Body = {
   profile?: BusinessProfile;
   market?: { countryCode: string; countryLabel: string };
   googleQueries?: string[];
+  searchLocation?: SearchLocationSelection;
 };
 
 function analyzableFromReport(report: SiteCheckReport): AnalyzablePage[] {
@@ -103,6 +105,7 @@ export async function POST(request: Request) {
       pageHtml,
       marketOverride: body.market,
       googleQueries: body.googleQueries,
+      searchLocation: body.searchLocation,
       visibilityUsage,
     });
 

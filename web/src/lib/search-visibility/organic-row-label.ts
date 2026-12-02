@@ -43,8 +43,8 @@ export function formatOrganicRowDisplay(
   return {
     text:
       locale === "en"
-        ? `Not in the top ${depth} results checked`
-        : `לא נמצא ב־${depth} תוצאות שנבדקו`,
+        ? `The site did not appear in the ${depth} organic results checked in this run`
+        : `האתר לא הופיע ב־${depth} התוצאות האורגניות שנבדקו בהרצה זו`,
     url: null,
     unusable: false,
   };

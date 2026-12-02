@@ -179,12 +179,30 @@ export function SiteCheckTool({
   const [visibilityReport, setVisibilityReport] = useState<BusinessVisibilityReport | null>(null);
   const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "confirm" | "running" | "ready" | "error">("idle");
   const visibilityRunLock = useRef(false);
+  const pendingVisibilityLead = useRef<{ url: string; phrases: string[] } | null>(null);
   const [visibilityError, setVisibilityError] = useState("");
   const [visibilityLeadToken, setVisibilityLeadToken] = useState("");
 
   function appendLeadNote(extra: string) {
     setLeadNote((prev) => (prev ? `${prev}\n${extra}` : extra));
     setVisibilityDone(true);
+  }
+
+  function requestManualVisibilityCheck() {
+    const pending = pendingVisibilityLead.current;
+    const header =
+      locale === "en" ? "Manual visibility check requested" : "בקשה לבדיקת נראות ידנית";
+    const lines = [
+      header,
+      pending?.url ? `${locale === "en" ? "Site" : "אתר"}: ${pending.url}` : null,
+      pending?.phrases?.length
+        ? `${locale === "en" ? "Phrases" : "ביטויים"}: ${pending.phrases.join(" | ")}`
+        : null,
+    ].filter(Boolean) as string[];
+    appendLeadNote(lines.join("\n"));
+    if (typeof document !== "undefined") {
+      document.getElementById("site-check-offer-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   async function runVisibilityCheck(
@@ -196,6 +214,12 @@ export function SiteCheckTool({
     visibilityRunLock.current = true;
     setVisibilityStatus("running");
     setVisibilityError("");
+    if (opts?.googleQueries?.length) {
+      pendingVisibilityLead.current = {
+        url: siteReport.inputUrl,
+        phrases: opts.googleQueries,
+      };
+    }
     const mergedProfile: BusinessProfile = opts?.profilePatch
       ? {
           ...profile,
@@ -213,6 +237,7 @@ export function SiteCheckTool({
           profile: mergedProfile,
           market: opts?.market,
           googleQueries: opts?.googleQueries,
+          searchLocation: opts?.searchLocation,
         }),
       });
       const data = (await res.json()) as BusinessVisibilityReport | { ok: false; message?: string };
@@ -536,6 +561,7 @@ export function SiteCheckTool({
                           setVisibilityReport(null);
                         }
                   }
+                  onRequestManualCheck={requestManualVisibilityCheck}
                 />
               ) : (
                 <p className="site-check-results-kicker">{copy.resultsNowTitle}</p>

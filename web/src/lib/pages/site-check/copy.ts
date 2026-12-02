@@ -79,6 +79,28 @@ export type SiteCheckCopy = {
   visibilityDeviceDesktop: string;
   visibilityButton: string;
   visibilityRunning: string;
+  visibilityRunningMain: string;
+  visibilityRunningEta: string;
+  visibilityManualCheckButton: string;
+  visibilityConfirmRecapTitle: string;
+  visibilityGenericNameWarning: string;
+  visibilityBusinessActivityLabel: string;
+  visibilitySearchFromLabel: string;
+  visibilitySearchCountryWide: string;
+  visibilityUnsupportedSettlement: string;
+  visibilitySettlementCustomPlaceholder: string;
+  visibilitySearchLocationLabel: string;
+  visibilitySectionGoogle: string;
+  visibilitySectionOpenAi: string;
+  visibilityDiscoveryTitle: string;
+  visibilityDiscoveryExplainer: string;
+  visibilityDiscoveryNoneTwo: string;
+  visibilitySectionBrandTitle: string;
+  visibilityBrandNotVerified: string;
+  visibilitySectionProfiles: string;
+  visibilitySectionPromote: string;
+  visibilityManualRecTitle: string;
+  visibilityManualRecAction: string;
   visibilityDemoNote: string;
   visibilityAiUnavailable: string;
   visibilityGoogleUnavailable: string;
@@ -211,11 +233,37 @@ const HE: SiteCheckCopy = {
   visibilityDeviceDesktop: "שולחן עבודה",
   visibilityButton: "בדקו את הביטויים האלה",
   visibilityRunning: "בודקים נראות…",
+  visibilityRunningMain: "בודקים איפה העסק מופיע בגוגל ובתשובות AI…",
+  visibilityRunningEta: "הבדיקה עשויה להימשך כדקה עד שתיים.",
+  visibilityManualCheckButton: "בקשו בדיקה ידנית",
+  visibilityConfirmRecapTitle: "לפני הבדיקה — וודאו שהפרטים נכונים",
+  visibilityGenericNameWarning:
+    "נראה ששם העסק זהה לביטוי חיפוש כללי. לפני בדיקת זיהוי ב־AI, אשרו את שם העסק האמיתי.",
+  visibilityBusinessActivityLabel: "אזור פעילות העסק",
+  visibilitySearchFromLabel: "מאיפה לבדוק את החיפוש בגוגל?",
+  visibilitySearchCountryWide: "כל הארץ",
+  visibilityUnsupportedSettlement:
+    "היישוב שהוזן אינו נתמך אצל ספק החיפוש. בחרו עיר מהרשימה או «כל הארץ».",
+  visibilitySettlementCustomPlaceholder: "יישוב אחר (בדיקת התאמה…)",
+  visibilitySearchLocationLabel: "מיקום החיפוש שנבדק",
+  visibilitySectionGoogle: "תוצאות בגוגל",
+  visibilitySectionOpenAi: "תשובות OpenAI",
+  visibilityDiscoveryTitle: "מה ה־AI מציע ללקוחות שמחפשים את השירות?",
+  visibilityDiscoveryExplainer: "שאלנו שתי שאלות של לקוחות פוטנציאליים בלי לציין את שם העסק.",
+  visibilityDiscoveryNoneTwo: "העסק לא הוזכר בשתי התשובות שקיבלנו בבדיקה הזו.",
+  visibilitySectionBrandTitle: "מה ה־AI יודע על העסק לפי שמו?",
+  visibilityBrandNotVerified: "לא הצלחנו לאמת שהתשובה מתייחסת לעסק שלכם.",
+  visibilitySectionProfiles: "כרטיס העסק בגוגל ופרופילים נוספים",
+  visibilitySectionPromote: "מה כדאי לקדם עכשיו",
+  visibilityManualRecTitle: "בדיקה ידנית מומלצת",
+  visibilityManualRecAction:
+    "השוו ידנית בגוגל במובייל את הביטויים שבחרתם, ובדקו האם השירות והאזור מופיעים בעמודי האתר הרלוונטיים.",
   visibilityDemoNote: "נתוני דוגמה לבדיקה — לא דירוג חי בגוגל",
   visibilityAiUnavailable: "בדיקת תשובות AI אינה זמינה כרגע. שאר הדוח ממשיך לעבוד כרגיל.",
   visibilityGoogleUnavailable: "בדיקת גוגל (אורגני וסקירת AI) אינה זמינה כרגע. שאר הדוח ממשיך לעבוד כרגיל.",
   visibilityUnavailable: "בדיקת הנראות לא זמינה כרגע.",
-  visibilityLimit: "הגעתם למכסה היומית של בדיקות נראות. נסו שוב מחר.",
+  visibilityLimit:
+    "הבדיקה היומית כבר נוצלה. אפשר לחזור מחר, או לבקש מאיתנו בדיקה ידנית.",
   visibilityError: "בדיקת הנראות לא הושלמה. נסו שוב מאוחר יותר.",
   visibilityNeedQuery: "הזינו לפחות ביטוי חיפוש אחד.",
   visibilityPartialNote: "תוצאה חלקית — חלק מהביטויים לא הושלמו",
@@ -381,11 +429,38 @@ const EN: SiteCheckCopy = {
   visibilityDeviceDesktop: "Desktop",
   visibilityButton: "Check these phrases",
   visibilityRunning: "Checking visibility…",
+  visibilityRunningMain: "Checking where the business shows up in Google and AI answers…",
+  visibilityRunningEta: "This can take about one to two minutes.",
+  visibilityManualCheckButton: "Request a manual check",
+  visibilityConfirmRecapTitle: "Before we run — confirm these details",
+  visibilityGenericNameWarning:
+    "The business name looks like a generic search phrase. Confirm the real business name before we run the brand AI check.",
+  visibilityBusinessActivityLabel: "Business activity area",
+  visibilitySearchFromLabel: "Where should we check Google search from?",
+  visibilitySearchCountryWide: "Countrywide",
+  visibilityUnsupportedSettlement:
+    "This settlement is not supported by our search provider. Pick a listed city or countrywide.",
+  visibilitySettlementCustomPlaceholder: "Other settlement (we will verify…)",
+  visibilitySearchLocationLabel: "Search location checked",
+  visibilitySectionGoogle: "Google results",
+  visibilitySectionOpenAi: "OpenAI answers",
+  visibilityDiscoveryTitle: "What does AI suggest to customers searching for this service?",
+  visibilityDiscoveryExplainer:
+    "We asked two customer-style questions without using your brand name.",
+  visibilityDiscoveryNoneTwo: "The business was not mentioned in the two answers we received in this run.",
+  visibilitySectionBrandTitle: "What does AI know about the business by name?",
+  visibilityBrandNotVerified: "We could not verify that the answer refers to your business.",
+  visibilitySectionProfiles: "Google Business Profile and other profiles",
+  visibilitySectionPromote: "What to prioritize now",
+  visibilityManualRecTitle: "Manual follow-up recommended",
+  visibilityManualRecAction:
+    "Compare your chosen phrases in mobile Google, and check that service and area appear on the right site pages.",
   visibilityDemoNote: "Sample data for testing — not live Google rankings",
   visibilityAiUnavailable: "AI answer checks are not available right now. The rest of the report still applies.",
   visibilityGoogleUnavailable: "Google search (organic + AI overview) is not available right now. The rest of the report still applies.",
   visibilityUnavailable: "Visibility check is not available right now.",
-  visibilityLimit: "You reached today’s visibility check limit. Try again tomorrow.",
+  visibilityLimit:
+    "Today’s visibility check is already used. Come back tomorrow, or ask us for a manual check.",
   visibilityError: "Visibility check did not finish. Try again later.",
   visibilityNeedQuery: "Enter at least one search phrase.",
   visibilityPartialNote: "Partial result — some phrases did not complete",

@@ -3,14 +3,9 @@ import { ORGANIC_DEPTH, parseSerpItems, type SerpItem } from "./parse-serp-items
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 
-const LOCATION_CODES: Record<string, number> = {
-  IL: 2376,
-  US: 2840,
-};
-
 async function fetchOneQuery(input: {
   query: string;
-  country: string;
+  locationCode: number;
   language: string;
   device: "mobile" | "desktop";
   domain: string;
@@ -23,7 +18,6 @@ async function fetchOneQuery(input: {
     throw new Error("missing_credentials");
   }
 
-  const locationCode = LOCATION_CODES[input.country.toUpperCase()] ?? LOCATION_CODES.IL;
   const auth = Buffer.from(`${login}:${password}`).toString("base64");
 
   const response = await fetch(API_URL, {
@@ -35,7 +29,7 @@ async function fetchOneQuery(input: {
     body: JSON.stringify([
       {
         keyword: input.query,
-        location_code: locationCode,
+        location_code: input.locationCode,
         language_code: input.language,
         device: input.device,
         depth: ORGANIC_DEPTH,
@@ -117,7 +111,7 @@ async function fetchOneQuery(input: {
 
 export async function fetchDataForSeoVisibility(input: {
   queries: string[];
-  country: string;
+  locationCode: number;
   language: string;
   device: "mobile" | "desktop";
   domain: string;

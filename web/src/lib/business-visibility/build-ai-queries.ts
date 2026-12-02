@@ -47,11 +47,13 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
         id: "q2",
         kind: "discovery_commercial",
         query:
-          profile.businessModel === "store"
-            ? `${offering} price comparison ${market}`
-            : profile.businessModel === "saas"
-              ? `${offering} pricing and alternatives`
-              : `compare ${offering} providers ${place}`,
+          profile.businessModel === "local"
+            ? `Which companies are recommended for ${offering} in ${place}?`
+            : profile.businessModel === "store"
+              ? `${offering} price comparison ${market}`
+              : profile.businessModel === "saas"
+                ? `${offering} pricing and alternatives`
+                : `compare ${offering} providers ${place}`,
       },
       {
         id: "q3",
@@ -80,11 +82,13 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
       id: "q2",
       kind: "discovery_commercial",
       query:
-        profile.businessModel === "store"
-          ? `השוואת מחירים ${offering} ${market}`
-          : profile.businessModel === "saas"
-            ? `מחיר וחלופות ל${offering}`
-            : `השוואה בין ספקי ${offering} ב${place}`,
+        profile.businessModel === "local"
+          ? `אילו חברות מומלצות ל${offering} ב${place}?`
+          : profile.businessModel === "store"
+            ? `השוואת מחירים ${offering} ${market}`
+            : profile.businessModel === "saas"
+              ? `מחיר וחלופות ל${offering}`
+              : `השוואה בין ספקי ${offering} ב${place}`,
     },
     {
       id: "q3",

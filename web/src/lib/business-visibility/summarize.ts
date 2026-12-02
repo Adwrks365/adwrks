@@ -8,6 +8,7 @@ import type {
   VisibilityRecommendation,
 } from "./types";
 import type { SearchVisibilityReport } from "@/lib/search-visibility/types";
+import { firstPlainSentences, stripMarkdownForDisplay } from "@/lib/display/strip-markdown";
 
 export function summarizeAiDiscovery(
   rows: AiQueryResult[],
@@ -26,12 +27,16 @@ export function summarizeAiDiscovery(
         ? "Discovery answers could not be verified in this check"
         : mentionCount > 0
           ? `The business appeared in ${mentionCount} of ${total} OpenAI answers checked`
-          : `The business did not appear in ${total} OpenAI answers we could verify`
+          : total === 2
+            ? "The business was not mentioned in the two answers we received in this run"
+            : `The business did not appear in ${total} OpenAI answers we could verify`
       : total === 0
         ? "לא אומתו תשובות גילוי בבדיקה הזו"
         : mentionCount > 0
           ? `העסק הוזכר ב־${mentionCount} מתוך ${total} תשובות OpenAI שנבדקו`
-          : `העסק לא הוזכר ב־${total} תשובות OpenAI שנבדקו`;
+          : total === 2
+            ? "העסק לא הוזכר בשתי התשובות שקיבלנו בבדיקה הזו"
+            : `העסק לא הוזכר ב־${total} תשובות OpenAI שנבדקו`;
 
   const detail =
     locale === "en"
@@ -87,6 +92,18 @@ export function detectNameConfusion(input: {
   return null;
 }
 
+function brandAnswerIsWeak(brand: AiQueryResult): boolean {
+  if (!brand.businessMentioned) return true;
+  if (brand.verdict === "unverified") return true;
+  const s = brand.summary.trim();
+  if (s.length < 40) return true;
+  const q = brand.query.trim();
+  if (q.length > 5 && s.includes(q.slice(0, Math.min(24, q.length)))) return true;
+  const hasSite = brand.citations.some((c) => /https?:\/\//i.test(c.url));
+  if (!hasSite && brand.officialSiteCited !== true) return true;
+  return false;
+}
+
 export function summarizeAiBrand(
   rows: AiQueryResult[],
   locale: BusinessVisibilityLocale,
@@ -101,19 +118,20 @@ export function summarizeAiBrand(
       detail: locale === "en" ? "Could not verify in this check." : "לא ניתן לאמת בבדיקה הזו.",
     };
   }
+  const weak = brandAnswerIsWeak(brand);
   return {
     checked: true,
-    recognized: brand.businessMentioned,
-    accurateDescription: brand.businessMentioned,
+    recognized: brand.businessMentioned && !weak,
+    accurateDescription: brand.businessMentioned && !weak,
     headline:
       locale === "en"
-        ? brand.businessMentioned
+        ? brand.businessMentioned && !weak
           ? "The model recognized the business by name"
-          : "The model did not clearly recognize the business"
-        : brand.businessMentioned
+          : "We could not verify that the answer refers to your business"
+        : brand.businessMentioned && !weak
           ? "המודל זיהה את העסק לפי השם"
-          : "המודל לא זיהה בבירור את העסק",
-    detail: brand.summary.slice(0, 280),
+          : "לא הצלחנו לאמת שהתשובה מתייחסת לעסק שלכם",
+    detail: firstPlainSentences(stripMarkdownForDisplay(brand.summary), 3),
   };
 }
 
@@ -129,7 +147,10 @@ export function buildOpportunities(input: {
 
   if (input.ai.answersReceived > 0 && input.ai.mentionCount === 0) {
     opportunities.push({
-      headline: locale === "en" ? "Invisible in problem-first AI answers" : "לא מופיעים בתשובות גילוי ב־AI",
+      headline:
+        locale === "en"
+          ? `Strengthen how your offer shows up for: ${input.profile.offerings[0] ?? "core service"}`
+          : `לחזק איך מציגים את ${input.profile.offerings[0] ?? "השירות העיקרי"} בתשובות AI`,
       customerIntent: locale === "en" ? "Customers ask for a solution before a brand" : "לקוחות מחפשים פתרון לפני שם מותג",
       pageOrGap:
         locale === "en"
@@ -176,16 +197,38 @@ export function buildRecommendations(
   opportunities: SearchOpportunity[],
   locale: BusinessVisibilityLocale,
 ): VisibilityRecommendation[] {
-  return opportunities.slice(0, 2).map((opp) => ({
+  const mapped = opportunities.slice(0, 2).map((opp) => ({
     title: opp.headline,
     saw: opp.evidence,
     where: opp.pageUrl ?? opp.pageOrGap,
     pageUrl: opp.pageUrl,
     action:
-      locale === "en"
-        ? "Pick one focused improvement and measure again in search and AI answers."
-        : "לבחור שיפור אחד ממוקד ולמדוד שוב בחיפוש ובתשובות AI.",
+      opp.pageUrl != null
+        ? locale === "en"
+          ? "Open the page, compare it to the phrase above, and improve the heading, intro, and proof customers expect."
+          : "לפתוח את העמוד, להשוות לביטוי למעלה, ולשפר כותרת, פתיח והוכחה שהלקוח מחפש."
+        : locale === "en"
+          ? opp.pageOrGap
+          : opp.pageOrGap,
   }));
+  if (mapped.length > 0) return mapped;
+  return [
+    {
+      title: locale === "en" ? "Manual follow-up recommended" : "בדיקה ידנית מומלצת",
+      saw:
+        locale === "en"
+          ? "Not enough automated signal for a specific page fix."
+          : "אין מספיק ראיה אוטומטית לתיקון עמוד ממוקד.",
+      where:
+        locale === "en"
+          ? "Search your phrases in mobile Google and review service pages."
+          : "לחפש את הביטויים בגוגל במובייל ולעבור על עמודי השירות.",
+      action:
+        locale === "en"
+          ? "Note who ranks above you and what their pages explain that yours does not yet."
+          : "לרשום מי מדורג מעליכם ומה העמודים שלהם מסבירים שעדיין חסר אצלכם.",
+    },
+  ];
 }
 
 export function primaryInsight(input: {
@@ -195,7 +238,7 @@ export function primaryInsight(input: {
   profiles: import("./types").PublicProfileFinding[];
 }): { headline: string; detail: string } {
   if (input.opportunities[0]) {
-    return { headline: input.opportunities[0].headline, detail: input.opportunities[0].evidence };
+    return { headline: input.opportunities[0].headline, detail: "" };
   }
   if (input.ai.mentionCount > 0) {
     return {

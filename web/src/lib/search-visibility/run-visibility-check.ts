@@ -1,6 +1,7 @@
 import type { SiteKind } from "../site-check/site-kind";
 import { fetchDataForSeoVisibility } from "./dataforseo-provider";
-import { searchLocationLabel } from "./location-label";
+import { resolveProviderSearchLocation, type SearchLocationSelection } from "./provider-search-location";
+import { searchLanguageLabel } from "./search-language-label";
 import { buildVisibilityInsight, formatLeadAppendix } from "./visibility-insight";
 import { mockScenario } from "./mock-provider";
 import { visibilityProviderMode } from "./provider-mode";
@@ -21,12 +22,20 @@ export async function runVisibilityCheck(input: {
   device: "mobile" | "desktop";
   partialScan: boolean;
   demoScenario?: string;
+  searchLocation: SearchLocationSelection;
 }): Promise<SearchVisibilityReport | null> {
   const mode = visibilityProviderMode();
   if (mode === "off") return null;
 
   const queries = input.queries.map((q) => q.trim()).filter(Boolean).slice(0, 3);
   if (queries.length === 0) return null;
+
+  const providerLocation = resolveProviderSearchLocation({
+    countryCode: input.country,
+    locale: input.locale,
+    searchLocation: input.searchLocation,
+  });
+  const languageLabel = searchLanguageLabel(input.language, input.locale);
 
   let provider: "mock" | "dataforseo";
   let isDemoData: boolean;
@@ -38,7 +47,7 @@ export async function runVisibilityCheck(input: {
     isDemoData = false;
     const live = await fetchDataForSeoVisibility({
       queries,
-      country: input.country,
+      locationCode: providerLocation.locationCode,
       language: input.language,
       device: input.device,
       domain: input.domain,
@@ -55,8 +64,11 @@ export async function runVisibilityCheck(input: {
       isDemoData,
       checkedAt: new Date().toISOString(),
       country: input.country,
-      locationLabel: searchLocationLabel(input.country, input.locale),
+      locationLabel: providerLocation.reportSearchLabel,
+      providerLocationCode: providerLocation.locationCode,
+      searchGranularity: providerLocation.granularity,
       language: input.language,
+      languageLabel,
       device: input.device,
       rows,
       insight: buildVisibilityInsight({
@@ -102,8 +114,11 @@ export async function runVisibilityCheck(input: {
     isDemoData,
     checkedAt: new Date().toISOString(),
     country: input.country,
-    locationLabel: searchLocationLabel(input.country, input.locale),
+    locationLabel: providerLocation.reportSearchLabel,
+    providerLocationCode: providerLocation.locationCode,
+    searchGranularity: providerLocation.granularity,
     language: input.language,
+    languageLabel,
     device: input.device,
     rows,
     insight,
