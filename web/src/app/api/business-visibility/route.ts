@@ -71,7 +71,13 @@ export async function POST(request: Request) {
       );
     }
     const afterConsume = await consumeVisibilityReport();
-    if (afterConsume) visibilityUsage = afterConsume;
+    if (!afterConsume) {
+      return NextResponse.json(
+        { ok: false, message: "unavailable", reason: "quota_cookie_unavailable" },
+        { status: 503 },
+      );
+    }
+    visibilityUsage = afterConsume;
   }
 
   const locale = body.locale === "en" ? "en" : "he";
