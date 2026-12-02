@@ -222,10 +222,9 @@ const HE: SiteCheckCopy = {
   visibilityCheckedAt: "מועד בדיקה",
   visibilityColOrganic: "מיקום אורגני",
   visibilityColAi: "סקירת AI",
-  visibilityConsultBridge:
-    "רוצים לדעת איזה עמוד כדאי לחזק קודם, ועל אילו חיפושים שווה להתמקד?",
+  visibilityConsultBridge: "רוצים לדעת מה כדאי לקדם קודם?",
   visibilityProviderCost: "עלות API בפועל לדוח:",
-  formTitleAfterVisibility: "רוצים הצעה לפי הנראות בחיפוש?",
+  formTitleAfterVisibility: "רוצים לדעת מה כדאי לקדם קודם?",
   formSubmit: "חזרו אליי לשיחת ייעוץ",
   speedButton: "בדקו מהירות",
   speedRunning: "בודקים מהירות במובייל…",

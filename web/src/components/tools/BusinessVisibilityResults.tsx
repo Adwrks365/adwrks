@@ -5,6 +5,11 @@ import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import { aiAnswersUnavailable } from "@/lib/business-visibility/availability";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
+import {
+  formatAiOverviewStatus,
+  formatOrganicRowDisplay,
+} from "@/lib/search-visibility/organic-row-label";
+import { googleVisibilityInsight } from "@/lib/search-visibility/google-gap-insight";
 
 type Props = {
   locale: "he" | "en";
@@ -105,7 +110,15 @@ export function BusinessVisibilityResults({
   const aiUnavailable = aiAnswersUnavailable(visibility.aiQueries);
   const googleUnavailable = !visibility.googleSearch;
   const shownProfiles = visibility.profiles.filter((profile) => profile.status !== "not_found");
-  const [firstRecommendation, ...otherRecommendations] = visibility.recommendations;
+  const googleInsight =
+    visibility.googleSearch &&
+    googleVisibilityInsight({
+      locale,
+      siteKind: siteReport.siteKind,
+      rows: visibility.googleSearch.rows,
+      homeUrl: siteReport.homeUrl,
+      partialScan: visibility.partial,
+    });
 
   return (
     <div className="site-check-visibility-stack">
@@ -124,16 +137,13 @@ export function BusinessVisibilityResults({
           {visibility.primaryInsight.headline}
         </h2>
         <p className="site-check-insight-detail">{visibility.primaryInsight.detail}</p>
-        {firstRecommendation && (
-          <p className="site-check-recommended-step">{firstRecommendation.where}</p>
-        )}
       </section>
 
       {visibility.isDemoData && <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p>}
 
       {!aiUnavailable && (
         <section className="site-check-visibility-ai" aria-labelledby="site-check-ai-title">
-          <h3 id="site-check-ai-title">{locale === "en" ? "AI & web visibility" : "נראות ב־AI וברשת"}</h3>
+          <h3 id="site-check-ai-title">{locale === "en" ? "OpenAI answers" : "תשובות OpenAI"}</h3>
           <p className="site-check-ai-discovery">{visibility.aiDiscovery.headline}</p>
           <p className="site-check-ai-discovery-note">{visibility.aiDiscovery.detail}</p>
           <p className="site-check-ai-brand-headline">{visibility.aiBrand.headline}</p>
@@ -158,6 +168,28 @@ export function BusinessVisibilityResults({
                   <p className="site-check-ai-query-meta" dir="ltr">
                     {row.provider} · {new Date(row.checkedAt).toLocaleString(locale === "en" ? "en-GB" : "he-IL")}
                   </p>
+                  {(row.kind === "discovery_problem" || row.kind === "discovery_commercial") &&
+                  row.businessMentioned !== null ? (
+                    <p className="site-check-ai-query-flags">
+                      {locale === "en" ? "Business mentioned: " : "העסק הוזכר: "}
+                      {row.businessMentioned
+                        ? locale === "en"
+                          ? "yes"
+                          : "כן"
+                        : locale === "en"
+                          ? "no"
+                          : "לא"}
+                      {" · "}
+                      {locale === "en" ? "Official site cited: " : "האתר צוטט: "}
+                      {row.officialSiteCited
+                        ? locale === "en"
+                          ? "yes"
+                          : "כן"
+                        : locale === "en"
+                          ? "no"
+                          : "לא"}
+                    </p>
+                  ) : null}
                   <p>{row.summary}</p>
                   {row.citations.length > 0 ? (
                     <ul className="site-check-ai-citations">
@@ -192,32 +224,55 @@ export function BusinessVisibilityResults({
       {visibility.googleSearch ? (
         <section className="site-check-google-visibility" aria-labelledby="site-check-google-title">
           <h3 id="site-check-google-title">
-            {locale === "en" ? "Google search (organic + AI overview)" : "גוגל (אורגני + סקירת AI)"}
+            {locale === "en" ? "Google organic search" : "חיפוש אורגני בגוגל"}
           </h3>
-          <p className="site-check-google-note">
-            {locale === "en"
-              ? "Separate from Gemini/OpenAI answers above."
-              : "נפרד מתשובות Gemini/OpenAI למעלה."}
-          </p>
-          <table className="site-check-visibility-table">
-            <thead>
-              <tr>
-                <th>{locale === "en" ? "Query" : "שאילתה"}</th>
-                <th>{copy.visibilityColOrganic}</th>
-                <th>{copy.visibilityColAi}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibility.googleSearch.rows.map((row) => (
-                <tr key={row.query}>
-                  <td dir="auto">{row.query}</td>
-                  <td dir="ltr">{row.organicPosition ?? "—"}</td>
-                  <td>{row.aiStatus}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="site-check-google-organic-list">
+            {visibility.googleSearch.rows.map((row) => {
+              const organic = formatOrganicRowDisplay(row, locale);
+              return (
+                <li key={row.query}>
+                  <p className="site-check-google-query" dir="auto">
+                    <strong>{row.query}</strong>
+                  </p>
+                  <p>
+                    {organic.text}
+                    {organic.url ? (
+                      <>
+                        {" "}
+                        <a href={organic.url} dir="ltr">
+                          {locale === "en" ? "View page" : "לעמוד"}
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="site-check-google-ai-overview">
+                    {locale === "en" ? "Google AI overview: " : "סקירת AI של גוגל: "}
+                    {formatAiOverviewStatus(row.aiStatus, locale)}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+          {googleInsight ? (
+            <div className="site-check-google-insight">
+              <p className="site-check-finding-headline">{googleInsight.headline}</p>
+              <p>{googleInsight.detail}</p>
+            </div>
+          ) : null}
+          {visibility.googleSearch.providerCostUsd != null ? (
+            <p className="site-check-visibility-cost" dir="ltr">
+              {copy.visibilityProviderCost} ${visibility.googleSearch.providerCostUsd.toFixed(4)}
+            </p>
+          ) : null}
         </section>
+      ) : null}
+
+      {visibility.visibilityUsage ? (
+        <p className="site-check-visibility-quota" role="status">
+          {locale === "en"
+            ? `Paid checks today: ${visibility.visibilityUsage.used} / ${visibility.visibilityUsage.limit} (applies to this full report).`
+            : `בדיקות בתשלום היום: ${visibility.visibilityUsage.used} מתוך ${visibility.visibilityUsage.limit} (לכל דוח מלא).`}
+        </p>
       ) : null}
 
       <section className="site-check-profiles" aria-labelledby="site-check-profiles-title">
@@ -245,11 +300,11 @@ export function BusinessVisibilityResults({
         <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
       </section>
 
-      {otherRecommendations.length > 0 ? (
+      {visibility.recommendations.length > 0 ? (
         <section className="site-check-recs" aria-labelledby="site-check-recs-title">
           <h3 id="site-check-recs-title">{locale === "en" ? "Recommended next steps" : "צעדים מומלצים"}</h3>
           <ol className="site-check-rec-steps">
-            {otherRecommendations.map((rec) => (
+            {visibility.recommendations.map((rec) => (
               <li key={rec.title}>
                 <p className="site-check-finding-headline">{rec.title}</p>
                 <p>
@@ -258,12 +313,18 @@ export function BusinessVisibilityResults({
                 </p>
                 <p>
                   <strong>{locale === "en" ? "Where: " : "איפה: "}</strong>
-                  {rec.where}
+                  {rec.pageUrl ? (
+                    <a href={rec.pageUrl} className="site-check-finding-example">
+                      {rec.where}
+                    </a>
+                  ) : (
+                    rec.where
+                  )}
                 </p>
-                <p className="site-check-recommended-step">{rec.action}</p>
               </li>
             ))}
           </ol>
+          <p className="site-check-visibility-cta-bridge">{copy.visibilityConsultBridge}</p>
         </section>
       ) : null}
 

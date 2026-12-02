@@ -110,7 +110,14 @@ export type VisibilityRecommendation = {
   title: string;
   saw: string;
   where: string;
+  pageUrl?: string;
   action: string;
+};
+
+export type VisibilityUsageSummary = {
+  limit: number;
+  remaining: number;
+  used: number;
 };
 
 export type BusinessVisibilityReport = {
@@ -123,6 +130,8 @@ export type BusinessVisibilityReport = {
   aiBrand: AiBrandSummary;
   aiQueries: AiQueryResult[];
   googleSearch: SearchVisibilityReport | null;
+  googlePhrasesChecked: string[];
+  visibilityUsage: VisibilityUsageSummary | null;
   profiles: PublicProfileFinding[];
   profilesCoverageNote: string;
   nameConfusionNote: string | null;

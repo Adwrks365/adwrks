@@ -5,6 +5,9 @@ import { parsePageHtml } from "@/lib/site-check/parse-page";
 import type { SiteCheckReport } from "@/lib/site-check/types";
 import type { BusinessProfile } from "@/lib/business-visibility/types";
 import { runBusinessVisibilitySuite } from "@/lib/business-visibility/run-suite";
+import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mode";
+import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
+import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
 
 export const maxDuration = 120;
 export const runtime = "nodejs";
@@ -36,6 +39,10 @@ function analyzableFromReport(report: SiteCheckReport): AnalyzablePage[] {
     });
 }
 
+function usesPaidProviders(): boolean {
+  return businessAiProviderMode() === "live" || visibilityProviderMode() === "live";
+}
+
 export async function POST(request: Request) {
   let body: Body;
   try {
@@ -48,6 +55,23 @@ export async function POST(request: Request) {
   const profile = body.profile ?? report?.businessProfile;
   if (!report?.ok || !profile) {
     return NextResponse.json({ ok: false, message: "invalid_body" }, { status: 400 });
+  }
+
+  let visibilityUsage = await readVisibilityUsage();
+  if (usesPaidProviders()) {
+    if (visibilityUsage && visibilityUsage.remaining <= 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "daily_limit",
+          limit: visibilityUsage.limit,
+          remaining: visibilityUsage.remaining,
+        },
+        { status: 429 },
+      );
+    }
+    const afterConsume = await consumeVisibilityReport();
+    if (afterConsume) visibilityUsage = afterConsume;
   }
 
   const locale = body.locale === "en" ? "en" : "he";
@@ -73,6 +97,7 @@ export async function POST(request: Request) {
       pageHtml,
       marketOverride: body.market,
       googleQueries: body.googleQueries,
+      visibilityUsage,
     });
 
     return NextResponse.json(visibility);

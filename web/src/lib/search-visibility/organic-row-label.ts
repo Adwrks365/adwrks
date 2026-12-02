@@ -1,0 +1,61 @@
+import type { SearchVisibilityLocale, VisibilityRow } from "./types";
+
+export type OrganicRowDisplay = {
+  /** Plain language for the report table */
+  text: string;
+  url: string | null;
+  /** Row had a provider error — do not infer visibility gaps from this query */
+  unusable: boolean;
+};
+
+export function formatOrganicRowDisplay(
+  row: VisibilityRow,
+  locale: SearchVisibilityLocale,
+): OrganicRowDisplay {
+  const unusable = Boolean(row.partialError);
+  if (unusable) {
+    return {
+      text:
+        locale === "en"
+          ? "No result received"
+          : "לא התקבלה תוצאה",
+      url: null,
+      unusable: true,
+    };
+  }
+  if (row.organicPosition != null && row.organicUrl) {
+    return {
+      text:
+        locale === "en"
+          ? `Found at position ${row.organicPosition}`
+          : `נמצא במקום ${row.organicPosition}`,
+      url: row.organicUrl,
+      unusable: false,
+    };
+  }
+  const depth = row.organicDepthChecked > 0 ? row.organicDepthChecked : 20;
+  return {
+    text:
+      locale === "en"
+        ? `Not in the top ${depth} results checked`
+        : `לא נמצא ב־${depth} תוצאות שנבדקו`,
+    url: null,
+    unusable: false,
+  };
+}
+
+export function formatAiOverviewStatus(
+  status: VisibilityRow["aiStatus"],
+  locale: SearchVisibilityLocale,
+): string {
+  switch (status) {
+    case "not_shown":
+      return locale === "en" ? "Not shown" : "לא הוצגה";
+    case "shown_site_cited":
+      return locale === "en" ? "Shown · site in sources" : "הוצגה · האתר במקורות";
+    case "shown_site_not_cited":
+      return locale === "en" ? "Shown · site not in sources" : "הוצגה · האתר לא במקורות";
+    default:
+      return locale === "en" ? "Could not verify" : "לא ניתן לאמת";
+  }
+}

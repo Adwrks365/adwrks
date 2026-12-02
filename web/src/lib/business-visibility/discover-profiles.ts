@@ -6,7 +6,16 @@ import type { BusinessVisibilityLocale } from "./types";
 type LinkHit = { platform: string; url: string };
 
 const PLATFORM_RULES: { platform: string; test: (href: string) => boolean }[] = [
-  { platform: "Google Maps", test: (href) => isGoogleMapsProfileUrl(new URL(href)) },
+  {
+    platform: "Google Maps",
+    test: (href) => {
+      try {
+        return isGoogleMapsProfileUrl(new URL(href));
+      } catch {
+        return false;
+      }
+    },
+  },
   { platform: "Facebook", test: (h) => /facebook\.com\//i.test(h) },
   { platform: "Instagram", test: (h) => /instagram\.com\//i.test(h) },
   { platform: "LinkedIn", test: (h) => /linkedin\.com\/(company|showcase)\//i.test(h) },

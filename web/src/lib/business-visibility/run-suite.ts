@@ -22,6 +22,8 @@ import { signVisibilityLeadContext } from "./lead-context-token";
 import { visibilityDemoAllowed } from "./visibility-demo-env";
 import type { BusinessProfile, BusinessVisibilityLocale, BusinessVisibilityReport } from "./types";
 import { applyMarketOverride } from "./infer-profile";
+import { buildGoogleVisibilityQueries } from "./build-google-queries";
+import type { VisibilityUsageSummary } from "./types";
 
 export async function runBusinessVisibilitySuite(input: {
   locale: BusinessVisibilityLocale;
@@ -31,6 +33,7 @@ export async function runBusinessVisibilitySuite(input: {
   pageHtml: Map<string, string>;
   marketOverride?: { countryCode: string; countryLabel: string };
   googleQueries?: string[];
+  visibilityUsage?: VisibilityUsageSummary | null;
 }): Promise<BusinessVisibilityReport> {
   const profile = input.marketOverride
     ? applyMarketOverride(input.profile, input.marketOverride.countryCode, input.marketOverride.countryLabel)
@@ -45,7 +48,11 @@ export async function runBusinessVisibilitySuite(input: {
     isDemoData = true;
     aiQueries = mockAiAnswers(profile.domain, queries);
   } else if (aiMode === "live") {
-    aiQueries = await runModelAnswers({ domain: profile.domain, queries });
+    aiQueries = await runModelAnswers({
+      domain: profile.domain,
+      businessName: profile.businessName,
+      queries,
+    });
     isDemoData = false;
   } else {
     aiQueries = queries.map((q) => ({
@@ -64,7 +71,7 @@ export async function runBusinessVisibilitySuite(input: {
 
   const googleQueries =
     input.googleQueries?.filter(Boolean).slice(0, 3) ??
-    input.siteReport.suggestedSearchPhrases.map((p) => p.text).slice(0, 3);
+    buildGoogleVisibilityQueries(profile, input.siteReport, input.locale);
 
   let googleSearch = null;
   if (googleQueries.length > 0) {
@@ -130,6 +137,8 @@ export async function runBusinessVisibilitySuite(input: {
     aiBrand,
     aiQueries,
     googleSearch,
+    googlePhrasesChecked: googleQueries,
+    visibilityUsage: input.visibilityUsage ?? null,
     profiles,
     profilesCoverageNote,
     nameConfusionNote,

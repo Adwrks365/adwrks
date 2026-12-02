@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { formatOrganicRowDisplay } from "./organic-row-label";
+
+describe("formatOrganicRowDisplay", () => {
+  it("found at position with link", () => {
+    const d = formatOrganicRowDisplay(
+      {
+        query: "q",
+        organicPosition: 4,
+        organicUrl: "https://example.com/p",
+        organicPageLabel: null,
+        aiStatus: "not_shown",
+        organicDepthChecked: 20,
+      },
+      "he",
+    );
+    assert.equal(d.text, "נמצא במקום 4");
+    assert.equal(d.url, "https://example.com/p");
+    assert.equal(d.unusable, false);
+  });
+
+  it("not in depth when no position", () => {
+    const d = formatOrganicRowDisplay(
+      {
+        query: "q",
+        organicPosition: null,
+        organicUrl: null,
+        organicPageLabel: null,
+        aiStatus: "not_shown",
+        organicDepthChecked: 20,
+      },
+      "he",
+    );
+    assert.match(d.text, /לא נמצא ב־20/);
+  });
+
+  it("no result when partial error", () => {
+    const d = formatOrganicRowDisplay(
+      {
+        query: "q",
+        organicPosition: null,
+        organicUrl: null,
+        organicPageLabel: null,
+        aiStatus: "unverified",
+        organicDepthChecked: 20,
+        partialError: "http_500",
+      },
+      "he",
+    );
+    assert.equal(d.text, "לא התקבלה תוצאה");
+    assert.equal(d.unusable, true);
+  });
+});
