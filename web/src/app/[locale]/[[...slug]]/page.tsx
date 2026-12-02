@@ -7,6 +7,7 @@ import { BlogPage } from "@/components/pages/BlogPage";
 import { HomePage } from "@/components/home/HomePage";
 import { JsonLd } from "@/components/JsonLd";
 import { LocationLandingPage } from "@/components/locations/LocationLandingPage";
+import { TelAvivPilotLandingPage } from "@/components/locations/pilot/TelAvivPilotLandingPage";
 import { LocationsHubPage } from "@/components/locations/LocationsHubPage";
 import { SiteCheckPage } from "@/components/pages/SiteCheckPage";
 import { pathKeyFromLocaleSegments } from "@/i18n/locale";
@@ -32,6 +33,9 @@ import { skipHtmlJsonLdExtraction } from "@/lib/i18n/composer-html-jsonld";
 import { buildAreaMetadata } from "@/lib/pages/locations/metadata";
 import { getHubView, getLocationView, locationStaticParams } from "@/lib/pages/locations/registry";
 import { buildHubJsonLd, buildLocationJsonLd } from "@/lib/pages/locations/schema";
+import { isTelAvivPilotPage } from "@/lib/pages/locations/pilot/tel-aviv-pilot-gate";
+import { TEL_AVIV_PILOT_SEO } from "@/lib/pages/locations/pilot/tel-aviv-pilot-he";
+import { buildTelAvivPilotJsonLd } from "@/lib/pages/locations/pilot/tel-aviv-pilot-schema";
 import { getSiteCheckView, siteCheckStaticParams } from "@/lib/pages/site-check/registry";
 import { buildSiteCheckJsonLd } from "@/lib/pages/site-check/schema";
 
@@ -78,6 +82,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const locationView = getLocationView(pathKey, validLocale);
   if (locationView) {
+    if (isTelAvivPilotPage(pathKey, validLocale)) {
+      return buildAreaMetadata(
+        locationView.path,
+        TEL_AVIV_PILOT_SEO.title,
+        TEL_AVIV_PILOT_SEO.description,
+        validLocale,
+      );
+    }
     return buildAreaMetadata(
       locationView.path,
       locationView.copy.seoTitle,
@@ -161,6 +173,14 @@ export default async function CatchAllPage({ params }: PageProps) {
   const pathKey = pathKeyFromLocaleSegments(validLocale, slug);
   const locationView = getLocationView(pathKey, validLocale);
   if (locationView) {
+    if (isTelAvivPilotPage(pathKey, validLocale)) {
+      return (
+        <>
+          <JsonLd data={buildTelAvivPilotJsonLd(locationView, validLocale)} />
+          <TelAvivPilotLandingPage view={locationView} />
+        </>
+      );
+    }
     return (
       <>
         <JsonLd data={buildLocationJsonLd(locationView, validLocale)} />

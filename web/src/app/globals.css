@@ -7085,6 +7085,59 @@ body.contextual-popup-open {
   margin: 0 0 0.85rem;
 }
 
+.contextual-popup-header--center-logo {
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  min-height: 2.25rem;
+  position: relative;
+}
+
+.contextual-popup-header--center-logo .contextual-popup-brand-logo {
+  display: block;
+  height: auto;
+  max-height: 2.1rem;
+  width: auto;
+}
+
+.contextual-popup-header--center-logo .contextual-popup-close {
+  background: rgb(241 245 249 / 0.85);
+  font-size: 1.25rem;
+  height: 1.85rem;
+  inset-inline-end: 0;
+  position: absolute;
+  top: 0;
+  width: 1.85rem;
+}
+
+.contextual-popup-dialog--tel-aviv-pilot {
+  gap: 0;
+  max-width: min(28rem, calc(100% - 2rem));
+  padding: 1.35rem 1.25rem 1.45rem;
+}
+
+.contextual-popup-dialog--tel-aviv-pilot .contextual-popup-title {
+  font-size: 1.2rem;
+  margin: 0 auto 0.65rem;
+  max-width: 22rem;
+  text-align: center;
+}
+
+.contextual-popup-dialog--tel-aviv-pilot .contextual-popup-description {
+  margin: 0 auto 1.05rem;
+  max-width: 23rem;
+  text-align: center;
+}
+
+.contextual-popup-dialog--tel-aviv-pilot .contextual-popup-form {
+  gap: 0.75rem;
+}
+
+.contextual-popup-dialog--tel-aviv-pilot .contextual-popup-submit {
+  background: linear-gradient(135deg, #257cff 0%, #0369a1 100%);
+  font-size: 0.9375rem;
+  padding: 0.72rem 1rem;
+}
+
 .contextual-popup-form {
   display: flex;
   flex-direction: column;
@@ -8150,6 +8203,623 @@ body.contextual-popup-open {
 .sp-hero.sp-hero--location .sp-hero-badge {
   background: rgb(37 124 255 / 0.12);
   border-color: rgb(37 124 255 / 0.22);
+}
+
+/* Tel Aviv location pilot (HE only) — scoped under .sp-page--tel-aviv-pilot */
+.sp-page--tel-aviv-pilot .loc-pilot-hero {
+  overflow: visible;
+  padding-block: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-hero-shell {
+  margin-inline: auto;
+  max-width: 46rem;
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-hero .sp-hero-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+  line-height: 1.2;
+  margin-inline: auto;
+  max-width: 38rem;
+  text-wrap: balance;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-hero-lead {
+  margin-inline: auto;
+  max-width: 40rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-hero-sub {
+  color: var(--color-text-muted, #475569);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  margin: 0.75rem auto 0;
+  max-width: 38rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-hero-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-hero-cta-primary {
+  box-shadow: 0 10px 28px rgb(37 124 255 / 0.28);
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-hero-perks {
+  color: var(--color-text-muted, #475569);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 1.15rem auto 0;
+  max-width: 40rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-breadcrumb-bar {
+  background: #fff;
+  border-bottom: 1px solid rgb(15 23 42 / 0.08);
+  padding-block: 0.85rem 1.1rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-breadcrumbs {
+  margin: 0;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-breadcrumb-current {
+  display: inline-block;
+  max-width: min(100%, 28rem);
+  overflow-wrap: anywhere;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-local-examples {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin: 1.5rem auto 0;
+  max-width: 52rem;
+  padding: 0;
+  text-align: start;
+}
+
+@media (min-width: 640px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-local-examples {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-local-example-card {
+  background: var(--color-surface-muted, #f8fafc);
+  border: 1px solid var(--color-border-subtle, rgb(15 23 42 / 0.08));
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-local-example-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust {
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+  border-bottom: 1px solid rgb(15 23 42 / 0.06);
+  padding-block: 1.5rem 1.75rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-shell {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-trust-shell {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-badges.partner-badges--standard .partner-badge-img--google {
+  max-height: 56px;
+  width: auto;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-badges.partner-badges--standard .partner-badge-img--meta {
+  max-height: 44px;
+  width: auto;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-stats {
+  display: grid;
+  gap: 0.85rem 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-trust-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-stats li {
+  text-align: center;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-stat-value {
+  color: var(--color-primary, #257cff);
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-stat-label {
+  color: var(--color-text-muted, #475569);
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  margin-top: 0.2rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-trust-stat-label--solo {
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-top: 0.45rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-lead {
+  color: var(--color-text-muted, #475569);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-inline: auto;
+  max-width: 42rem;
+  text-align: center;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-lead--centered {
+  margin-bottom: 1.25rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-icon {
+  color: var(--color-primary, #257cff);
+  display: block;
+  flex-shrink: 0;
+  height: 32px;
+  width: 32px;
+}
+
+@media (min-width: 768px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-icon {
+    height: 34px;
+    width: 34px;
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-icon-shell {
+  align-items: center;
+  background: rgb(37 124 255 / 0.1);
+  border: 1px solid rgb(37 124 255 / 0.12);
+  border-radius: 14px;
+  display: flex;
+  height: 3.5rem;
+  justify-content: center;
+  margin-bottom: 0.85rem;
+  width: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-icon-shell {
+    height: 3.75rem;
+    width: 3.75rem;
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 1.5rem auto 0;
+  max-width: 72rem;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-service-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-card {
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 1.35rem 1.35rem 1.25rem;
+  text-align: start;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-card:hover {
+  border-color: rgb(37 124 255 / 0.32);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 0.07);
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-icon {
+  align-self: center;
+  margin-inline: auto;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-card-title {
+  font-size: 1.05rem;
+  margin: 0 0 0.5rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-card-title a:hover {
+  color: var(--color-primary, #257cff);
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-card-text {
+  flex: 1;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0 0 0.85rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-service-card-link {
+  align-items: center;
+  color: var(--color-primary, #257cff);
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 600;
+  gap: 0.35rem;
+  margin-top: auto;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-link-arrow {
+  height: 14px;
+  width: 14px;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-value-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 1.5rem auto 0;
+  max-width: 56rem;
+  padding: 0;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-value-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-value-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-value-card {
+  align-items: center;
+  background: rgb(255 255 255 / 0.85);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 1.25rem 1.1rem 1.15rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-value-icon {
+  background: #fff;
+  margin-inline: auto;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-value-card-title {
+  font-size: 1rem;
+  margin: 0 0 0.3rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-value-card-text {
+  color: var(--color-text-muted, #475569);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-value-tagline {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 1.35rem auto 0;
+  max-width: 36rem;
+  text-align: center;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-pricing-cta {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-business-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 1.25rem auto 0;
+  max-width: 56rem;
+  padding: 0;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-business-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-business-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-business-card {
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgb(15 23 42 / 0.06);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 1.25rem 1.1rem 1.15rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-business-icon {
+  margin-inline: auto;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-business-title {
+  font-size: 1rem;
+  margin: 0 0 0.35rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-local-split {
+  align-items: center;
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-local-split {
+    grid-template-columns: 1.05fr 0.95fr;
+    text-align: start;
+  }
+
+  .sp-page--tel-aviv-pilot .loc-pilot-local-copy {
+    order: 1;
+  }
+
+  .sp-page--tel-aviv-pilot .loc-pilot-local-visual {
+    order: 0;
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-local-para {
+  color: var(--color-text-muted, #475569);
+  line-height: 1.6;
+  margin: 0 0 0.85rem;
+  text-align: start;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-local-image.sp-editorial-media {
+  margin: 0;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-process {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 1.25rem auto 0;
+  max-width: 64rem;
+  padding: 0;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-process {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-process-step {
+  align-items: center;
+  background: rgb(255 255 255 / 0.75);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 1.25rem 1rem 1.15rem;
+  position: relative;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-process-step-head {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-process-num {
+  color: var(--color-primary, #257cff);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-process-icon-wrap {
+  margin-inline: auto;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-process-title {
+  font-size: 1rem;
+  margin: 0 0 0.35rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-process-text {
+  color: var(--color-text-muted, #475569);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-testimonials {
+  display: grid;
+  gap: 1rem;
+  margin: 0 auto 1rem;
+  max-width: 64rem;
+}
+
+@media (min-width: 768px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-testimonials {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-testimonial {
+  background: #fff;
+  border: 1px solid rgb(15 23 42 / 0.06);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100%;
+  padding: 1.1rem 1.15rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-testimonial blockquote {
+  flex: 1;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  margin: 0 0 0.85rem;
+  white-space: pre-line;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-testimonials-more {
+  text-align: center;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-site-check-banner {
+  align-items: center;
+  background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 55%, #fff 100%);
+  border: 1px solid rgb(37 124 255 / 0.14);
+  border-radius: 16px;
+  display: grid;
+  gap: 1.25rem;
+  margin-inline: auto;
+  max-width: 56rem;
+  padding: 1.5rem 1.35rem;
+  text-align: start;
+}
+
+@media (min-width: 768px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-site-check-banner {
+    grid-template-columns: 1.2fr auto;
+    padding: 1.75rem 2rem;
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-site-check-title {
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  margin: 0 0 0.65rem;
+  text-align: start;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-site-check-body {
+  color: var(--color-text-muted, #475569);
+  line-height: 1.55;
+  margin: 0 0 1rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-site-check-icon {
+  height: 88px;
+  width: 88px;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-section-faq .sp-faq-list {
+  margin-inline: auto;
+  max-width: 52rem;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-section-faq .sp-faq-q,
+.sp-page--tel-aviv-pilot .loc-pilot-section-faq .sp-faq-a {
+  font-size: 1rem;
+  text-align: start;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-section-contact .sp-contact-form-wrap {
+  background: #fff;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgb(15 23 42 / 0.05);
+  margin-inline: auto;
+  max-width: 42rem;
+  padding: 1.25rem 1.35rem;
+}
+
+@media (min-width: 640px) {
+  .sp-page--tel-aviv-pilot .loc-pilot-section-contact .sp-contact-form-wrap {
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-areas-note,
+.sp-page--tel-aviv-pilot .loc-pilot-text-link {
+  text-align: center;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-nearby-grid .sp-related-services {
+  justify-content: center;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-final-cta .commercial-final-cta-card {
+  max-width: 46rem;
+  margin-inline: auto;
 }
 
 .sp-hero-shell {
