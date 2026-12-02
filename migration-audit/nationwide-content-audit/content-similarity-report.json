@@ -1,0 +1,1149 @@
+{
+  "generatedAt": "2026-12-02T11:16:04.822Z",
+  "entityCount": 50,
+  "highSimilarity": [
+    {
+      "field": "faqText",
+      "a": "herzliya",
+      "b": "netanya",
+      "locale": "en",
+      "score": 1
+    },
+    {
+      "field": "faqText",
+      "a": "ashdod",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 1
+    },
+    {
+      "field": "bizText",
+      "a": "herzliya",
+      "b": "netanya",
+      "locale": "en",
+      "score": 1
+    },
+    {
+      "field": "faqText",
+      "a": "karmiel",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.993
+    },
+    {
+      "field": "faqText",
+      "a": "haifa",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.993
+    },
+    {
+      "field": "faqText",
+      "a": "herzliya",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.993
+    },
+    {
+      "field": "faqText",
+      "a": "netanya",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.993
+    },
+    {
+      "field": "faqText",
+      "a": "hadera",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.99
+    },
+    {
+      "field": "faqText",
+      "a": "karmiel",
+      "b": "haifa",
+      "locale": "en",
+      "score": 0.986
+    },
+    {
+      "field": "faqText",
+      "a": "karmiel",
+      "b": "herzliya",
+      "locale": "en",
+      "score": 0.986
+    },
+    {
+      "field": "faqText",
+      "a": "karmiel",
+      "b": "netanya",
+      "locale": "en",
+      "score": 0.986
+    },
+    {
+      "field": "faqText",
+      "a": "haifa",
+      "b": "herzliya",
+      "locale": "en",
+      "score": 0.986
+    },
+    {
+      "field": "faqText",
+      "a": "haifa",
+      "b": "netanya",
+      "locale": "en",
+      "score": 0.986
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "holon",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "holon",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "bat-yam",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "akko",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "akko",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "akko",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "hadera",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "hadera",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "hadera",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "beer-sheva",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "beer-sheva",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.98
+    },
+    {
+      "field": "faqText",
+      "a": "ramat-gan",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.972
+    },
+    {
+      "field": "faqText",
+      "a": "kfar-saba",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.971
+    },
+    {
+      "field": "faqText",
+      "a": "akko",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.97
+    },
+    {
+      "field": "faqText",
+      "a": "akko",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.97
+    },
+    {
+      "field": "faqText",
+      "a": "hadera",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.97
+    },
+    {
+      "field": "faqText",
+      "a": "afula",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.97
+    },
+    {
+      "field": "faqText",
+      "a": "afula",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.97
+    },
+    {
+      "field": "faqText",
+      "a": "raanana",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.97
+    },
+    {
+      "field": "faqText",
+      "a": "raanana",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.97
+    },
+    {
+      "field": "bizText",
+      "a": "karmiel",
+      "b": "haifa",
+      "locale": "en",
+      "score": 0.969
+    },
+    {
+      "field": "bizText",
+      "a": "karmiel",
+      "b": "herzliya",
+      "locale": "en",
+      "score": 0.969
+    },
+    {
+      "field": "bizText",
+      "a": "karmiel",
+      "b": "netanya",
+      "locale": "en",
+      "score": 0.969
+    },
+    {
+      "field": "bizText",
+      "a": "haifa",
+      "b": "herzliya",
+      "locale": "en",
+      "score": 0.969
+    },
+    {
+      "field": "bizText",
+      "a": "haifa",
+      "b": "netanya",
+      "locale": "en",
+      "score": 0.969
+    },
+    {
+      "field": "faqText",
+      "a": "karmiel",
+      "b": "ramat-gan",
+      "locale": "en",
+      "score": 0.966
+    },
+    {
+      "field": "faqText",
+      "a": "haifa",
+      "b": "ramat-gan",
+      "locale": "en",
+      "score": 0.966
+    },
+    {
+      "field": "faqText",
+      "a": "ramat-gan",
+      "b": "herzliya",
+      "locale": "en",
+      "score": 0.966
+    },
+    {
+      "field": "faqText",
+      "a": "ramat-gan",
+      "b": "netanya",
+      "locale": "en",
+      "score": 0.966
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "rishon-lezion",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "bat-yam",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "bat-yam",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "akko",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "akko",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "hadera",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "afula",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "kfar-saba",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "kfar-saba",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.961
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.96
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.96
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.96
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.96
+    },
+    {
+      "field": "bizText",
+      "a": "karmiel",
+      "b": "ramat-gan",
+      "locale": "en",
+      "score": 0.954
+    },
+    {
+      "field": "bizText",
+      "a": "haifa",
+      "b": "ramat-gan",
+      "locale": "en",
+      "score": 0.954
+    },
+    {
+      "field": "bizText",
+      "a": "ramat-gan",
+      "b": "herzliya",
+      "locale": "en",
+      "score": 0.954
+    },
+    {
+      "field": "bizText",
+      "a": "ramat-gan",
+      "b": "netanya",
+      "locale": "en",
+      "score": 0.954
+    },
+    {
+      "field": "bizText",
+      "a": "karmiel",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.953
+    },
+    {
+      "field": "bizText",
+      "a": "haifa",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.953
+    },
+    {
+      "field": "bizText",
+      "a": "herzliya",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.953
+    },
+    {
+      "field": "bizText",
+      "a": "netanya",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.953
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.951
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.951
+    },
+    {
+      "field": "faqText",
+      "a": "afula",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.951
+    },
+    {
+      "field": "faqText",
+      "a": "afula",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.951
+    },
+    {
+      "field": "faqText",
+      "a": "raanana",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.951
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "holon",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "faqText",
+      "a": "kfar-saba",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.942
+    },
+    {
+      "field": "bizText",
+      "a": "ramat-gan",
+      "b": "jerusalem",
+      "locale": "en",
+      "score": 0.938
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.933
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.933
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.933
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.933
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.933
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.933
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.924
+    },
+    {
+      "field": "faqText",
+      "a": "petah-tikva",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.924
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.924
+    },
+    {
+      "field": "faqText",
+      "a": "rishon-lezion",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.924
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.924
+    },
+    {
+      "field": "faqText",
+      "a": "bat-yam",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.924
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.913
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "holon",
+      "locale": "en",
+      "score": 0.896
+    },
+    {
+      "field": "bizText",
+      "a": "hadera",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.894
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.891
+    },
+    {
+      "field": "bizText",
+      "a": "kfar-saba",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.891
+    },
+    {
+      "field": "bizText",
+      "a": "raanana",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.891
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.875
+    },
+    {
+      "field": "bizText",
+      "a": "hadera",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.875
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "akko",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "hadera",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "afula",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "kfar-saba",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "raanana",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "raanana",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.872
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "holon",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "akko",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "akko",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "hadera",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "afula",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "afula",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "kfar-saba",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "kfar-saba",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "beer-sheva",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "ashdod",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.854
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.84
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.84
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "rishon-lezion",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "raanana",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "akko",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "akko",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "akko",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "akko",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "hadera",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "hadera",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "afula",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "afula",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "beer-sheva",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.837
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "hadera",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "ashkelon",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "rishon-lezion",
+      "b": "bat-yam",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "kfar-saba",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "ashdod",
+      "locale": "en",
+      "score": 0.82
+    },
+    {
+      "field": "bizText",
+      "a": "holon",
+      "b": "bat-yam",
+      "locale": "en",
+      "score": 0.804
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "akko",
+      "locale": "en",
+      "score": 0.804
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "afula",
+      "locale": "en",
+      "score": 0.804
+    },
+    {
+      "field": "bizText",
+      "a": "bat-yam",
+      "b": "beer-sheva",
+      "locale": "en",
+      "score": 0.804
+    },
+    {
+      "field": "bizText",
+      "a": "petah-tikva",
+      "b": "bat-yam",
+      "locale": "en",
+      "score": 0.788
+    },
+    {
+      "field": "heroLead",
+      "a": "north",
+      "b": "center",
+      "locale": "en",
+      "score": 0.769
+    }
+  ],
+  "cityRegionIssues": [],
+  "fail": false
+}
