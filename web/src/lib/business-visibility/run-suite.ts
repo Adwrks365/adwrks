@@ -143,7 +143,10 @@ export async function runBusinessVisibilitySuite(input: {
     businessModel: profile.businessModel,
   });
 
-  const aiDiscovery = summarizeAiDiscovery(aiQueries, input.locale);
+  const aiDiscovery = summarizeAiDiscovery(aiQueries, input.locale, {
+    businessName: profile.businessName,
+    domain: profile.domain,
+  });
   const aiBrand = summarizeAiBrand(aiQueries, input.locale);
   const opportunities = buildOpportunities({
     locale: input.locale,

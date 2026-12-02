@@ -1,3 +1,4 @@
+import { offeringForCustomerQuery } from "./offering-for-query";
 import type { BusinessProfile, AiQueryKind } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 
@@ -7,17 +8,6 @@ export type PlannedAiQuery = {
   query: string;
 };
 
-function primaryOffering(profile: BusinessProfile): string {
-  for (const o of profile.offerings) {
-    const t = o.trim();
-    if (t.length < 3) continue;
-    if (profile.businessName && t.includes(profile.businessName)) continue;
-    if (t.length > 70) continue;
-    return t;
-  }
-  return profile.offerings[0]?.trim() ?? "שירות";
-}
-
 function activityPlace(profile: BusinessProfile, locale: BusinessVisibilityLocale): string {
   const area = profile.serviceAreas[0]?.trim();
   if (area) return area;
@@ -25,7 +15,7 @@ function activityPlace(profile: BusinessProfile, locale: BusinessVisibilityLocal
 }
 
 export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibilityLocale): PlannedAiQuery[] {
-  const offering = primaryOffering(profile);
+  const offering = offeringForCustomerQuery(profile.offerings, profile.businessName, locale);
   const market = profile.targetMarket.countryLabel;
   const place = activityPlace(profile, locale);
 
@@ -71,7 +61,7 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
       kind: "discovery_problem",
       query:
         profile.businessModel === "local"
-          ? `שירות ${offering} ב${place}`
+          ? `איזה חברות מומלצות ל${offering} ב${place}?`
           : profile.businessModel === "store"
             ? `איפה קונים ${offering} ב${market}`
             : profile.businessModel === "saas"

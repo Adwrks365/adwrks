@@ -1,5 +1,6 @@
 import type { AiQueryResult } from "./types";
 import type { VisibilityRow } from "@/lib/search-visibility/types";
+import { discoveryQueryIncludesBrand } from "./mention-aliases";
 
 export type ChannelScore = {
   found: number;
@@ -50,9 +51,17 @@ export function scoreGoogleAi(rows: VisibilityRow[], locale: "he" | "en"): Chann
   };
 }
 
-export function scoreOpenAiDiscovery(rows: AiQueryResult[], locale: "he" | "en"): ChannelScore {
+export function scoreOpenAiDiscovery(
+  rows: AiQueryResult[],
+  locale: "he" | "en",
+  brand?: { businessName: string | null; domain: string },
+): ChannelScore {
   const discovery = rows.filter((r) => r.kind !== "brand_recognition");
-  const answered = discovery.filter((r) => r.businessMentioned !== null && !r.rawError);
+  const countable =
+    brand == null
+      ? discovery
+      : discovery.filter((r) => !discoveryQueryIncludesBrand(r.query, brand.businessName, brand.domain));
+  const answered = countable.filter((r) => r.businessMentioned !== null && !r.rawError);
   const mentioned = answered.filter((r) => r.businessMentioned === true).length;
   return {
     found: mentioned,

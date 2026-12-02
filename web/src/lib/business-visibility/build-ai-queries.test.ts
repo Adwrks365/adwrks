@@ -30,3 +30,19 @@ test("buildAiQueries avoids brand in discovery queries", () => {
   }
   assert.match(queries[2]!.query, /Example Co/);
 });
+
+test("buildAiQueries uses service area for local customer questions", () => {
+  const local: BusinessProfile = {
+    ...profile,
+    businessModel: "local",
+    businessName: "אקספרס הובלות",
+    domain: "express-hovalot.co.il",
+    offerings: ["הובלות", "הובלות דירה"],
+    serviceAreas: ["ירושלים"],
+  };
+  const queries = buildAiQueries(local, "he");
+  const discovery = queries.filter((q) => q.kind !== "brand_recognition");
+  assert.match(discovery[0]!.query, /ירושלים/);
+  assert.match(discovery[0]!.query, /מומלצות/);
+  assert.ok(!discovery[0]!.query.includes("אקספרס"));
+});

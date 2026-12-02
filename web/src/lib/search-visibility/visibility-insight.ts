@@ -48,7 +48,7 @@ export function buildVisibilityInsight(input: {
   if (homeHit && serviceHit) {
     return {
       headline: "דף הבית מדורג — שווה לחזק את עמוד השירות הייעודי",
-      detail: `בביטוי «${homeHit.query}» נראה דף הבית סביב מיקום ${homeHit.organicPosition}, וב־«${serviceHit.query}» עמוד שירות. לעיתים עמוד ייעודי מתאים יותר ללקוח שמחפש שירות ספציפי.`,
+      detail: `בביטוי "${homeHit.query}" נראה דף הבית סביב מיקום ${homeHit.organicPosition}, וב-"${serviceHit.query}" עמוד שירות. לעיתים עמוד ייעודי מתאים יותר ללקוח שמחפש שירות ספציפי.`,
       recommendedStep: "השוו כותרת, H1 וקישורים פנימיים בין דף הבית לעמוד השירות על אותם חיפושים.",
     };
   }
@@ -59,7 +59,7 @@ export function buildVisibilityInsight(input: {
       detail: rows
         .map(
           (r) =>
-            `«${r.query}»: ${r.organicPosition ? `בערך ${r.organicPosition}` : `לא ב־${r.organicDepthChecked} התוצאות שנבדקו`}`,
+            `"${r.query}": ${r.organicPosition ? `בערך ${r.organicPosition}` : `לא ב־${r.organicDepthChecked} התוצאות שנבדקו`}`,
         )
         .join("; "),
       recommendedStep: "בחרו לכל ביטוי את העמוד שהכי מתאים לו והתאימו כותרת ו-H1.",
@@ -68,7 +68,7 @@ export function buildVisibilityInsight(input: {
 
   const first = ranked[0]!;
   return {
-    headline: `כיוון עיקרי: «${first.query}»`,
+    headline: `כיוון עיקרי: "${first.query}"`,
     detail: `סביב מיקום ${first.organicPosition} ב־${first.organicUrl ?? homeUrl}.`,
     recommendedStep:
       siteKind === "store"
