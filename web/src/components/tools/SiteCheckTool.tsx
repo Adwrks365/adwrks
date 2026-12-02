@@ -200,7 +200,8 @@ export function SiteCheckTool({
       });
       const data = (await res.json()) as BusinessVisibilityReport | { ok: false; message?: string };
       if (!res.ok || !("checkId" in data)) {
-        setVisibilityError(copy.errorGeneric);
+        const msg = "message" in data && data.message === "daily_limit" ? copy.visibilityLimit : copy.errorGeneric;
+        setVisibilityError(msg);
         setVisibilityStatus("error");
         return;
       }

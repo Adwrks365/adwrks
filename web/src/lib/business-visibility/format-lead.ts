@@ -6,6 +6,9 @@ export function formatBusinessVisibilityLead(report: BusinessVisibilityReport): 
     `דומיין: ${report.profile.domain}`,
     `שם עסק: ${report.profile.businessName ?? "—"}`,
     `שוק שנבדק: ${report.profile.targetMarket.label}`,
+    report.googlePhrasesChecked.length
+      ? `ביטויי חיפוש: ${report.googlePhrasesChecked.join(" · ")}`
+      : "",
     "",
     `תובנה מרכזית: ${report.primaryInsight.headline}`,
     report.primaryInsight.detail,

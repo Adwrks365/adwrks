@@ -8,12 +8,26 @@ export type PlannedAiQuery = {
 };
 
 function primaryOffering(profile: BusinessProfile): string {
-  return profile.offerings[0] ?? profile.businessName ?? profile.domain;
+  for (const o of profile.offerings) {
+    const t = o.trim();
+    if (t.length < 3) continue;
+    if (profile.businessName && t.includes(profile.businessName)) continue;
+    if (t.length > 70) continue;
+    return t;
+  }
+  return profile.offerings[0]?.trim() ?? "שירות";
+}
+
+function activityPlace(profile: BusinessProfile, locale: BusinessVisibilityLocale): string {
+  const area = profile.serviceAreas[0]?.trim();
+  if (area) return area;
+  return profile.targetMarket.countryLabel;
 }
 
 export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibilityLocale): PlannedAiQuery[] {
   const offering = primaryOffering(profile);
   const market = profile.targetMarket.countryLabel;
+  const place = activityPlace(profile, locale);
 
   if (locale === "en") {
     return [
@@ -22,7 +36,7 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
         kind: "discovery_problem",
         query:
           profile.businessModel === "local"
-            ? `best ${offering} service in ${market}`
+            ? `best ${offering} in ${place}`
             : profile.businessModel === "store"
               ? `where to buy ${offering} in ${market}`
               : profile.businessModel === "saas"
@@ -37,7 +51,7 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
             ? `${offering} price comparison ${market}`
             : profile.businessModel === "saas"
               ? `${offering} pricing and alternatives`
-              : `compare ${offering} providers ${market}`,
+              : `compare ${offering} providers ${place}`,
       },
       {
         id: "q3",
@@ -55,7 +69,7 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
       kind: "discovery_problem",
       query:
         profile.businessModel === "local"
-          ? `שירות ${offering} ב${market}`
+          ? `שירות ${offering} ב${place}`
           : profile.businessModel === "store"
             ? `איפה קונים ${offering} ב${market}`
             : profile.businessModel === "saas"
@@ -70,7 +84,7 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
           ? `השוואת מחירים ${offering} ${market}`
           : profile.businessModel === "saas"
             ? `מחיר וחלופות ל${offering}`
-            : `השוואה בין ספקי ${offering} ב${market}`,
+            : `השוואה בין ספקי ${offering} ב${place}`,
     },
     {
       id: "q3",

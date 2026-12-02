@@ -128,7 +128,9 @@ export function buildOpportunities(input: {
     });
   }
 
-  const weakGoogle = input.google?.rows.find((r) => r.organicPosition == null);
+  const weakGoogle = input.google?.rows.find(
+    (r) => !r.partialError && r.organicPosition == null,
+  );
   if (weakGoogle) {
     opportunities.push({
       headline: locale === "en" ? "Google visibility gap" : "פער בנראות בגוגל",
@@ -139,8 +141,9 @@ export function buildOpportunities(input: {
           : "לשפר את העמוד שאמור לענות על השאילתה",
       evidence:
         locale === "en"
-          ? `Not in top ${weakGoogle.organicDepthChecked} organic results`
-          : `לא ב־${weakGoogle.organicDepthChecked} התוצאות האורגניות שנבדקו`,
+          ? `For “${weakGoogle.query}”: not in the top ${weakGoogle.organicDepthChecked} organic results we checked.`
+          : `בביטוי «${weakGoogle.query}»: לא נמצא ב־${weakGoogle.organicDepthChecked} התוצאות האורגניות שנבדקו.`,
+      pageUrl: weakGoogle.organicUrl ?? undefined,
     });
   }
 
@@ -155,17 +158,18 @@ export function buildOpportunities(input: {
     });
   }
 
-  return opportunities.slice(0, 3);
+  return opportunities.slice(0, 2);
 }
 
 export function buildRecommendations(
   opportunities: SearchOpportunity[],
   locale: BusinessVisibilityLocale,
 ): VisibilityRecommendation[] {
-  return opportunities.slice(0, 3).map((opp) => ({
+  return opportunities.slice(0, 2).map((opp) => ({
     title: opp.headline,
     saw: opp.evidence,
-    where: opp.pageOrGap,
+    where: opp.pageUrl ?? opp.pageOrGap,
+    pageUrl: opp.pageUrl,
     action:
       locale === "en"
         ? "Pick one focused improvement and measure again in search and AI answers."
