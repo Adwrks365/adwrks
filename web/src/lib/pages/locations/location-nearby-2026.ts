@@ -100,10 +100,12 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
   "tel-aviv": {
     ids: ["ramat-gan", "holon", "bat-yam"],
     titleKind: "nearby",
-    titleHe: "ערים סמוכות לתל אביב",
-    titleEn: "Cities near Tel Aviv",
-    introHe: "פונים גם ללקוחות מערים סמוכות? עמודי שירות לרמת גן, חולון ובת ים.",
-    introEn: "Reaching buyers in nearby cities? Service pages for Ramat Gan, Holon, and Bat Yam.",
+    titleHe: "גוש דן — ערים סמוכות לתל אביב",
+    titleEn: "Gush Dan — cities near Tel Aviv",
+    introHe:
+      "תל אביב היא חלק ממטרופולין רחב: רמת גן, חולון ובת ים עם תחרות, מחירי מודעות וקהלים שונים. כשאתם מגדירים רדיוס שיווקי — כדאי להכיר גם את העמודים לערים הסמוכות.",
+    introEn:
+      "Tel Aviv sits inside a wider metro: Ramat Gan, Holon, and Bat Yam each have different competition and buyers. When you set geographic targeting, the nearby city pages help you frame message and radius.",
   },
   "ramat-gan": {
     ids: ["tel-aviv", "petah-tikva", "holon"],

@@ -82,9 +82,13 @@ export const LOCATION_SECTION_REWRITE_HE: Record<string, SectionRewritePatch> = 
   },
   "tel-aviv": {
     servicesIntro:
-      "פרסום ממוקד בגוגל וב-Meta, קידום אורגני, בניית אתרים ודפי נחיתה, ושיפור מעקב אחרי פניות — עם התאמה למטרות העסק בתל אביב.",
+      "פרסום ממוקד בגוגל וב-Meta, קידום אורגני, בניית אתרים ודפי נחיתה, ושיפור מעקב אחרי פניות — עם פילוח לפי אזור שירות ומטרות עסקיות, לא רק לפי «עסק בתל אביב».",
     faq: [
       ...FAQ_BUDGET_ROI_HE,
+      {
+        q: "חיפשתי סוכנות בתל אביב — האם הלקוחות שלי חייבים להיות בעיר?",
+        a: "לא. חיפוש לפי אזור לרוב מושפע מקרבה או מהשוואה בין סוכנויות. בדיוק בשלב האבחון נגדיר אילו אזורים, מסרים ורדיוסים בקמפיינים מתאימים לעסק שלכם — מקומי, גוש דן או ארצי.",
+      },
       {
         q: "מתאים לסטארטאפ בשלב מוקדם?",
         a: "כשיש התאמה ברורה בין המוצר לקהל ויעד מדיד — כן. נגדיר קמפיין התחלתי למבחן ונמדוד לפני שמרחיבים תקציב.",
@@ -226,7 +230,18 @@ export const LOCATION_SECTION_REWRITE_EN: Record<string, SectionRewritePatch> = 
   },
   "tel-aviv": {
     servicesIntro:
-      "Paid search and Meta, SEO, landing pages, websites, and inquiry tracking — aligned with your Tel Aviv business goals.",
+      "Paid search and Meta, SEO, landing pages, websites, and inquiry tracking — with geographic and goal targeting, not the assumption that every buyer is inside Tel Aviv.",
+    faq: [
+      ...FAQ_BUDGET_ROI_EN,
+      {
+        q: "I searched for an agency in Tel Aviv — do my customers have to be in the city?",
+        a: "No. Area-based search is often about proximity or comparing agencies. In the kickoff we define which regions, messages, and radii fit your business — local, Gush Dan, or nationwide.",
+      },
+      {
+        q: "Is this right for an early-stage startup?",
+        a: "When product, audience, and a measurable goal line up — yes. We start with a test campaign and measure before scaling spend.",
+      },
+    ],
   },
   jerusalem: {
     servicesIntro:

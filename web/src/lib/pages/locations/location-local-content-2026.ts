@@ -2,31 +2,36 @@ import type { LocationCopy } from "./types";
 
 export type LocalContentPatch = Partial<LocationCopy>;
 
-function ctaHe(placeLabel: string, contactIn = placeLabel): LocalContentPatch {
+/** placeLabel = city name in copy; marketLabel = competition/market framing (defaults to place). */
+function ctaHe(placeLabel: string, marketLabel = placeLabel): LocalContentPatch {
   return {
     midCtaEyebrow: "ייעוץ שיווקי",
     finalCtaEyebrow: "ייעוץ שיווקי",
     popupCta: "ייעוץ שיווקי",
-    contactTitle: `ייעוץ שיווקי לעסקים ב${contactIn}`,
-    contactIntro: `ספרו על העסק והמטרות ב${placeLabel}. נחזור עם כיוון ראשוני לערוצים ולתקציב — בלי התחייבות.`,
+    contactTitle: `ייעוץ שיווקי — בחירת סוכנות ב${placeLabel}`,
+    contactIntro: `ספרו איפה העסק פועל, לאן אתם רוצים להגיע בפועל, ומה מתחרה ב${marketLabel}. נחזור עם כיוון לערוצים ולתקציב — בלי התחייבות.`,
     finalCtaTitle: "נתאים יחד את התוכנית לעסק שלכם",
-    finalCtaBody: "ספרו בקצרה על העסק והקהל שאתם מחפשים — נחזור אליכם עם המלצה מעשית.",
-    popupHeadline: `רוצים לחזק את השיווק הדיגיטלי ב${placeLabel}?`,
-    popupDescription: "ספרו על העסק, הקהל והמטרות. נדבר על ערוצים הגיוניים ומה כדאי למדוד.",
+    finalCtaBody:
+      "ספרו בקצרה על העסק, קהל היעד והאתגרים בשוק — נחזור אליכם עם המלצה מעשית.",
+    popupHeadline: `רוצים לחזק את השיווק הדיגיטלי? (הקשר ${placeLabel})`,
+    popupDescription:
+      "חיפוש לפי אזור לא אומר שכל הלקוחות שם. ספרו על העסק, הקהל והמטרות — נדבר על ערוצים ומדידה.",
   };
 }
 
-function ctaEn(placeLabel: string, contactIn = placeLabel): LocalContentPatch {
+function ctaEn(placeLabel: string, marketLabel = placeLabel): LocalContentPatch {
   return {
     midCtaEyebrow: "Marketing consultation",
     finalCtaEyebrow: "Marketing consultation",
     popupCta: "Marketing consultation",
-    contactTitle: `Digital marketing consultation for businesses in ${contactIn}`,
-    contactIntro: `Tell us about your business and goals in ${placeLabel}. We will reply with an initial direction on channels and budget — no obligation.`,
+    contactTitle: `Marketing consultation — choosing an agency in ${placeLabel}`,
+    contactIntro: `Tell us where you operate, who you want to reach, and what competition looks like in ${marketLabel}. We will reply with channel and budget direction — no obligation.`,
     finalCtaTitle: "Let's shape a plan that fits your business",
-    finalCtaBody: "Briefly describe your business and ideal customers — we will follow up with practical next steps.",
-    popupHeadline: `Want stronger digital marketing in ${placeLabel}?`,
-    popupDescription: "Tell us about your business, audience, and goals. We will discuss sensible channels and what to measure.",
+    finalCtaBody:
+      "Briefly describe your business, target audience, and market challenges — we will follow up with practical next steps.",
+    popupHeadline: `Want stronger digital marketing? (${placeLabel} context)`,
+    popupDescription:
+      "Searching by area does not mean every customer is local. Tell us about your business, audience, and goals — we will discuss channels and measurement.",
   };
 }
 
@@ -47,7 +52,22 @@ const LOCAL_HE: Record<string, LocalContentPatch> = {
     challengesIntro:
       "בחיפה עסקים רבים פונים ליותר מסוג קהל אחד. חשוב שכל ערוץ ודף יסביר בבירור מה מציעים ולמי.",
   },
-  "tel-aviv": { ...ctaHe("תל אביב"), cardText: "שיווק דיגיטלי לעסקים בתל אביב — מגוון ערוצים לפי מטרה ותקציב." },
+  "tel-aviv": {
+    ...ctaHe("תל אביב", "גוש דן והמטרופולין"),
+    cardText: "שיווק דיגיטלי בתל אביב ובגוש דן — תחרות יקרה, ליווי מרחוק, מדידה ברורה.",
+    challengesLabel: "שוק תל אביב וגוש דן",
+    challengesTitle: "תחרות יקרה, עומסים — ואיך עדיין מנצחים בלי לבזבז זמן בדרכים",
+    challengesIntro:
+      "מי שמחפש סוכנות בתל אביב לא תמיד משרת רק תושבי העיר — לעיתים זו קרבה, השוואה בין מובילים או רצון בסטנדרט גבוה. במטרופולין CPC גבוה, יש אלפי מודעות דומות, והנסיעות לאורך היום יקרות. ליווי דיגיטלי מרחוק חוסך זמן פגישות, משאיר יותר משאבים לקמפיינים ולאופטימיזציה, בלי להניח שקהל היעד שלכם מוגבל לתחום קידוד אחד.",
+    challengesPoints: [
+      "CPC ו-CPL גבוהים — כל קמפיין צריך פילוח גיאוגרפי לפי מי שאתם באמת משרתים",
+      "מתחרים מתל אביב, רמת גן והמרכז — מסר חד ודף המרה מפרידים",
+      "גולשים משווים מהר — חוסר מדידה או דף איטי מורידים המרות",
+      "הזדמנות: מותג חזק + ליווי אונליין מקצועי בלי תלות בפגישות פיזיות בעיר",
+    ],
+    nearbyIntro:
+      "גוש דן הוא מספר ערים ולא רק תל אביב — רמת גן, חולון ובת ים עם תחרות וקהל שונים. כדאי לקרוא גם את העמודים הסמוכים כשאתם מגדירים רדיוס ומסר.",
+  },
   jerusalem: { ...ctaHe("ירושלים"), cardText: "שיווק דיגיטלי לעסקים בירושלים — תוכן, פרסום ומדידת פניות." },
   afula: {
     ...ctaHe("עפולה"),
@@ -143,7 +163,22 @@ const LOCAL_EN: Record<string, LocalContentPatch> = {
     challengesIntro:
       "In Haifa, many businesses speak to more than one audience. Each channel and page should state clearly what you offer and for whom.",
   },
-  "tel-aviv": { ...ctaEn("Tel Aviv"), cardText: "Digital marketing for Tel Aviv businesses — channels matched to goals." },
+  "tel-aviv": {
+    ...ctaEn("Tel Aviv", "Gush Dan and the metro"),
+    cardText: "Digital marketing for Tel Aviv / Gush Dan — fierce competition, remote delivery, clear measurement.",
+    challengesLabel: "Tel Aviv & Gush Dan market",
+    challengesTitle: "Expensive competition, traffic — winning without wasted commute time",
+    challengesIntro:
+      "People who search for an agency in Tel Aviv are not always selling only to Tel Aviv residents — often it is proximity, standards, or comparison shopping. Metro CPC is high, creative noise is constant, and office visits eat the day. Remote strategy and execution save travel time while keeping professional cadence; your campaigns still target whichever geography you actually serve.",
+    challengesPoints: [
+      "High CPC/CPL — campaigns need honest geo targeting for your real service radius",
+      "Rivals across Tel Aviv, Ramat Gan, and the center — sharp messaging and landing pages differentiate",
+      "Buyers compare fast — weak measurement or slow pages hurt conversions",
+      "Opportunity: strong brand plus professional remote delivery without city-only assumptions",
+    ],
+    nearbyIntro:
+      "Gush Dan is many cities, not just Tel Aviv — Ramat Gan, Holon, and Bat Yam each differ. Use the nearby pages when you define radius and messaging.",
+  },
   jerusalem: { ...ctaEn("Jerusalem"), cardText: "Digital marketing for Jerusalem businesses — content, ads, and measurement." },
   afula: {
     ...ctaEn("Afula"),

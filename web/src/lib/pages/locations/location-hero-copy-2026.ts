@@ -48,7 +48,7 @@ export const LOCATION_HERO_PATCHES_HE: Record<string, LocationHeroPatch> = {
     badge: "תל אביב • שיווק דיגיטלי",
     h1: "חברה לשיווק דיגיטלי בתל אביב",
     lead:
-      "מחפשים יותר לקוחות לעסק בתל אביב? Adwrks 365 בונה קמפיינים בגוגל וב-Meta, קידום אורגני, בניית אתרים ודפי נחיתה, ושיפור מעקב אחרי פניות — עם התאמה למטרות העסק ולתקציב שלכם, בלי הבטחות שלא ניתן למדוד.",
+      "מחפשים סוכנות לשיווק דיגיטלי בתל אביב? רבים מגיעים לכאן בגלל קרבה, מוניטין או תחרות — לא כי כל לקוחותיכם חייבים להיות בעיר. בגוש דן CPC גבוה, השוק רועש, והעומסים בדרכים הופכים פגישות פיזיות לבזבוז זמן. Adwrks 365 בונה Google Ads, Meta, SEO ודפי המרה עם ליווי מרחוק מלא — מותאם ליעדים ולרדיוס שאתם באמת משרתים, בכל הארץ.",
   },
   jerusalem: {
     h1: "חברה לשיווק דיגיטלי בירושלים",
@@ -177,7 +177,7 @@ export const LOCATION_HERO_PATCHES_EN: Record<string, LocationHeroPatch> = {
   "tel-aviv": {
     h1: "Digital marketing agency in Tel Aviv",
     lead:
-      "Need more customers in Tel Aviv? Adwrks 365 builds Google and Meta campaigns, SEO, websites and landing pages, and clearer inquiry tracking — aligned with your goals and budget, without unmeasurable promises.",
+      "Searching for an agency in Tel Aviv often reflects proximity or reputation — not that every customer must live in the city. Gush Dan CPC is high, competition is loud, and traffic makes in-person meetings costly. Adwrks 365 runs Google Ads, Meta, SEO, and landing pages with fully remote delivery — tuned to the radius and goals you actually serve nationwide.",
   },
   jerusalem: {
     h1: "Digital marketing agency in Jerusalem",
