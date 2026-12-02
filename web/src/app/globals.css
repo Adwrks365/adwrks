@@ -8174,6 +8174,41 @@ body.contextual-popup-open {
   gap: 0.65rem;
 }
 
+.loc-pilot-breadcrumbs {
+  margin-bottom: 1rem;
+}
+
+.loc-pilot-local-examples {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .loc-pilot-local-examples {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.loc-pilot-local-example-card {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.loc-pilot-local-example-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.loc-pilot-value-bullets {
+  margin-top: 1rem;
+}
+
 .loc-pilot-hero-extras {
   margin-block: -0.5rem 1.5rem;
   max-width: 52rem;

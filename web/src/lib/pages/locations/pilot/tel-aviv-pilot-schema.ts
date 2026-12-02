@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/content/paths";
 import { SITE } from "@/lib/site";
 import { HUB_HE_PATH } from "../paths";
 import type { LocationView } from "../registry";
-import { TEL_AVIV_PILOT_FAQ, TEL_AVIV_PILOT_SEO } from "./tel-aviv-pilot-he";
+import { TEL_AVIV_PILOT_FAQ, TEL_AVIV_PILOT_HERO, TEL_AVIV_PILOT_SEO } from "./tel-aviv-pilot-he";
 
 const ORG_ID = `${SITE.domain}/#organization`;
 
@@ -18,7 +18,7 @@ export function buildTelAvivPilotJsonLd(view: LocationView, locale: Locale): unk
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "דף הבית", item: absoluteUrl("/") },
       { "@type": "ListItem", position: 2, name: "אזורי פעילות", item: absoluteUrl(HUB_HE_PATH) },
-      { "@type": "ListItem", position: 3, name: view.copy.h1, item: pageUrl },
+      { "@type": "ListItem", position: 3, name: TEL_AVIV_PILOT_HERO.h1, item: pageUrl },
     ],
   };
 
