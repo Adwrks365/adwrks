@@ -19,6 +19,7 @@ export type PilotBusinessTypeCard = {
 export type PilotRegionCityLink = {
   href: string;
   label: string;
+  description?: string;
 };
 
 export type LocationPilotPageContent = {

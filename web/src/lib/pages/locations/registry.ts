@@ -7,6 +7,7 @@ import {
   HUB_EN_PATH,
   HUB_HE_PATH,
   LOCATION_ROUTES,
+  isDeferredEnLocationRouteId,
   locationRouteByPath,
   type LocationRoute,
 } from "./paths";
@@ -137,8 +138,11 @@ function card(id: string, locale: Locale): RelatedService {
 export function getLocationView(path: string, locale: Locale): LocationView | null {
   const route = locationRouteByPath(normalizePath(path));
   if (!route || route.kind === "hub") return null;
+  if (locale === "en" && isDeferredEnLocationRouteId(route.id)) return null;
 
-  const nearbyIds = NEARBY_IDS[route.id] ?? [];
+  const nearbyIds = (NEARBY_IDS[route.id] ?? []).filter(
+    (id) => locale !== "en" || !isDeferredEnLocationRouteId(id),
+  );
   return {
     id: route.id,
     kind: route.kind,
@@ -155,9 +159,9 @@ export function getHubView(path: string, locale: Locale): HubView | null {
   const route = locationRouteByPath(normalizePath(path));
   if (!route || route.kind !== "hub") return null;
 
-  const regions = LOCATION_ROUTES.filter((item) => item.kind === "region").map((item) =>
-    card(item.id, locale),
-  );
+  const regions = LOCATION_ROUTES.filter(
+    (item) => item.kind === "region" && (locale !== "en" || !isDeferredEnLocationRouteId(item.id)),
+  ).map((item) => card(item.id, locale));
   const cities = LOCATION_ROUTES.filter((item) => item.kind === "city").map((item) =>
     card(item.id, locale),
   );
@@ -175,6 +179,7 @@ export function locationStaticParams(): { locale: Locale; slug: string[] }[] {
   const params: { locale: Locale; slug: string[] }[] = [];
   for (const route of LOCATION_ROUTES) {
     params.push({ locale: "he", slug: slugSegmentsFromPath(route.he) });
+    if (isDeferredEnLocationRouteId(route.id)) continue;
     const enSegments = slugSegmentsFromPath(route.en);
     params.push({ locale: "en", slug: enSegments[0] === "en" ? enSegments.slice(1) : enSegments });
   }
@@ -182,5 +187,7 @@ export function locationStaticParams(): { locale: Locale; slug: string[] }[] {
 }
 
 export function locationSitemapPaths(locale: Locale): string[] {
-  return LOCATION_ROUTES.map((route) => (locale === "en" ? route.en : route.he));
+  return LOCATION_ROUTES.filter(
+    (route) => locale !== "en" || !isDeferredEnLocationRouteId(route.id),
+  ).map((route) => (locale === "en" ? route.en : route.he));
 }

@@ -12,6 +12,18 @@ export const HUB_EN_PATH = "/en/service-areas/" as const;
 export const JERUSALEM_AREA_HE_PATH = "/סוכנות-שיווק-דיגיטלי-באזור-ירושלים/" as const;
 export const JERUSALEM_AREA_EN_PATH = "/en/digital-marketing-jerusalem-area/" as const;
 
+/** Wave 4 — EN routes registered in LOCATION_ROUTES but not publicly routable until launch. */
+export const DEFERRED_EN_LOCATION_ROUTE_IDS = new Set<string>(["jerusalem-area"]);
+
+export function isDeferredEnLocationRouteId(id: string): boolean {
+  return DEFERRED_EN_LOCATION_ROUTE_IDS.has(id);
+}
+
+export function isDeferredEnLocationPath(path: string): boolean {
+  const route = locationRouteByPath(path);
+  return route ? isDeferredEnLocationRouteId(route.id) : false;
+}
+
 export type LocationRouteKind = "hub" | "region" | "city";
 
 export type LocationRoute = {
@@ -77,11 +89,15 @@ export function locationRouteByPath(path: string): LocationRoute | undefined {
 export function locationAlternatePaths(path: string): { he: string; en: string } | null {
   const route = byPath.get(path);
   if (!route) return null;
+  if (route.id === "jerusalem-area") return null;
   return { he: route.he, en: route.en };
 }
 
 export function isLocationRoutablePath(path: string): boolean {
-  return byPath.has(path);
+  const route = locationRouteByPath(path);
+  if (!route) return false;
+  if (path === route.en && isDeferredEnLocationRouteId(route.id)) return false;
+  return true;
 }
 
 export function locationPathsForIndex(): { he: string[]; en: string[] } {
@@ -89,7 +105,9 @@ export function locationPathsForIndex(): { he: string[]; en: string[] } {
   const en: string[] = [];
   for (const route of LOCATION_ROUTES) {
     he.push(route.he);
-    en.push(route.en);
+    if (!isDeferredEnLocationRouteId(route.id)) {
+      en.push(route.en);
+    }
   }
   return { he, en };
 }

@@ -308,7 +308,10 @@ export function getWave2PilotPageContent(id: Wave2PilotRegionId): LocationPilotP
   return {
     ...local,
     regionCities: {
-      title: REGION_CITIES_SECTION.title,
+      title:
+        id === "north"
+          ? "שירותי שיווק דיגיטלי בערים ובאזורי הצפון"
+          : REGION_CITIES_SECTION.title,
       intro: local.regionCitiesIntro,
       cities: cityLinks,
     },

@@ -241,6 +241,7 @@ export function LocationPilotLandingPage({ view, content }: LocationPilotLanding
                 <Link href={city.href} className="loc-pilot-text-link">
                   {city.label}
                 </Link>
+                {city.description ? <p className="loc-pilot-region-city-desc">{city.description}</p> : null}
               </li>
             ))}
           </ul>

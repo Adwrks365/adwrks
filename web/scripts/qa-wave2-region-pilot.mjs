@@ -57,20 +57,86 @@ async function main() {
     if (wave2) report.failures.push(`wave1 polluted ${p}`);
   }
 
+  const openDesktopAreas = async () => {
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 120000 });
+    const areasBtn = page.locator(".site-nav-link-dropdown").filter({ hasText: "שירותי שיווק באזורך" });
+    if ((await areasBtn.count()) > 0) {
+      await areasBtn.first().hover();
+      await page.waitForTimeout(300);
+    }
+  };
+
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 120000 });
-  const areasBtn = page.getByRole("button", { name: /שירותי שיווק באזורך/ }).or(page.getByText("שירותי שיווק באזורך"));
-  if ((await areasBtn.count()) > 0) {
-    await areasBtn.first().click();
+  await openDesktopAreas();
+  report.nav.desktopHasJerusalemArea = (await page.getByRole("link", { name: /ירושלים והסביבה/ }).count()) > 0;
+  report.nav.desktopHasKrayot = (await page.getByRole("link", { name: /אזור הקריות/ }).count()) > 0;
+  report.nav.desktopPrimaryGroups = await page
+    .locator(".site-nav-areas-group > .site-nav-areas-group-label, .site-nav-areas-panel .site-nav-area-region")
+    .count();
+  await page.screenshot({ path: join(OUT, "nav-desktop-areas-open.png") });
+
+  async function mobileNavShot(width, height, name) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 120000 });
+    const toggle = page.locator("button[aria-controls='mobile-nav']");
+    await toggle.click();
     await page.waitForTimeout(400);
-    report.nav.desktopHasJerusalemArea = (await page.getByRole("link", { name: /ירושלים והסביבה/ }).count()) > 0;
-    report.nav.desktopHasKrayot = (await page.getByRole("link", { name: /אזור הקריות/ }).count()) > 0;
-    await page.screenshot({ path: join(OUT, "nav-desktop-areas-open.png") });
+    const areas = page.locator("#mobile-nav").getByText("שירותי שיווק באזורך").first();
+    await areas.click();
+    await page.waitForTimeout(400);
+    report.nav[`${name}KrayotUnderNorth`] =
+      (await page.locator("#mobile-nav").getByRole("link", { name: /אזור הקריות/ }).count()) > 0;
+    await page.screenshot({ path: join(OUT, `nav-mobile-areas-open-${name}.png`) });
+    await toggle.click();
   }
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 120000 });
-  await page.screenshot({ path: join(OUT, "nav-mobile-home.png"), fullPage: false });
+  for (const [name, w, h] of [
+    ["390", 390, 844],
+    ["360", 360, 740],
+    ["768", 768, 1024],
+  ]) {
+    await mobileNavShot(w, h, name);
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}${encodeURI("/סוכנות-שיווק-דיגיטלי-בצפון/")}`, {
+    waitUntil: "domcontentloaded",
+    timeout: 120000,
+  });
+  await page.locator(".loc-pilot-section-region-cities").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(OUT, "north-region-cities-section.png") });
+  const northLinks = await page.locator(".loc-pilot-section-region-cities a").allTextContents();
+  if (!northLinks.some((t) => t.includes("אזור הקריות"))) report.failures.push("north missing krayot region card");
+
+  await page.goto(`${BASE}${encodeURI(JERUSALEM_AREA_HE_PATH)}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.locator(".loc-pilot-section-region-cities").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(OUT, "jerusalem-area-city-card.png") });
+  const jerusalemLabel = await page
+    .locator(".loc-pilot-section-region-cities a[href*='בירושלים']")
+    .first()
+    .textContent();
+  if (!jerusalemLabel?.trim().startsWith("ירושלים") || jerusalemLabel.includes("והסביבה")) {
+    report.failures.push(`jerusalem-area card label: ${jerusalemLabel}`);
+  }
+
+  const enJerusalemArea = await page.request.get(`${BASE}/en/digital-marketing-jerusalem-area/`);
+  report.enJerusalemAreaStatus = enJerusalemArea.status();
+  if (enJerusalemArea.status() !== 404) report.failures.push(`en jerusalem-area expected 404 got ${enJerusalemArea.status()}`);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}/en/`, { waitUntil: "domcontentloaded", timeout: 120000 });
+  const enJerusalemAreaNav = await page.getByRole("link", { name: /Jerusalem and area/i }).count();
+  report.nav.enJerusalemAreaLinkCount = enJerusalemAreaNav;
+  if (enJerusalemAreaNav > 0) report.failures.push("en nav exposes jerusalem-area");
+
+  const heMeta = await page.request.get(`${BASE}${encodeURI(JERUSALEM_AREA_HE_PATH)}`);
+  const heHtml = await heMeta.text();
+  report.heJerusalemHreflangEn = /<link[^>]+hreflang="en"[^>]+digital-marketing-jerusalem-area/i.test(heHtml);
+  if (report.heJerusalemHreflangEn) report.failures.push("he jerusalem-area has en hreflang");
+
+  const sitemapEn = await page.request.get(`${BASE}/sitemap-en.xml`);
+  report.sitemapEnHasJerusalemArea = (await sitemapEn.text()).includes("digital-marketing-jerusalem-area");
+  if (report.sitemapEnHasJerusalemArea) report.failures.push("sitemap-en lists jerusalem-area");
 
   await browser.close();
   writeFileSync(join(OUT, "report.json"), JSON.stringify(report, null, 2));
