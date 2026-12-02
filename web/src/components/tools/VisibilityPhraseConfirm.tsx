@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessProfile } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
+import { isGenericBusinessName } from "@/lib/business-visibility/business-name-quality";
 
 export type VisibilityRunInput = {
   googleQueries: string[];
@@ -64,6 +65,12 @@ export function VisibilityPhraseConfirm({
     setMarketCode(profile.targetMarket.countryCode);
     setPhrases([seeds[0]?.text ?? "", seeds[1]?.text ?? "", seeds[2]?.text ?? ""]);
   }, [profile, siteReport.inputUrl, seeds]);
+
+  const activePhrases = useMemo(() => phrases.map((p) => p.trim()).filter(Boolean), [phrases]);
+  const genericName = useMemo(
+    () => isGenericBusinessName(businessName, activePhrases),
+    [businessName, activePhrases],
+  );
 
   const phraseMeta = useMemo(
     () =>
@@ -165,6 +172,28 @@ export function VisibilityPhraseConfirm({
         <p className="site-check-visibility-lead">{copy.visibilityCardLead}</p>
       </div>
       <form className="site-check-visibility-form" onSubmit={onPhraseSubmit}>
+        <div className="site-check-confirm-recap" role="status">
+          <p className="site-check-finding-headline">{copy.visibilityConfirmRecapTitle}</p>
+          <ul className="site-check-confirm-recap-list">
+            <li>
+              <strong>{locale === "en" ? "Business name" : "שם העסק"}: </strong>
+              <span dir="auto">{businessName.trim() || "—"}</span>
+            </li>
+            <li>
+              <strong>{copy.visibilityBusinessActivityLabel}: </strong>
+              <span dir="auto">{areaLine.trim() || "—"}</span>
+            </li>
+            <li>
+              <strong>{locale === "en" ? "Phrases" : "ביטויים"}: </strong>
+              <span dir="auto">{activePhrases.join(" · ") || "—"}</span>
+            </li>
+          </ul>
+          {genericName ? (
+            <p className="site-check-alert" role="alert">
+              {copy.visibilityGenericNameWarning}
+            </p>
+          ) : null}
+        </div>
         <div className="site-check-profile-grid">
           <label>
             <span>{locale === "en" ? "Business name" : "שם העסק"}</span>

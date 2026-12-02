@@ -15297,6 +15297,35 @@ body.contextual-popup-open {
   margin: 0.15rem 0 0;
 }
 
+.site-check-running--visibility {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.site-check-running-eta {
+  color: #64748b;
+  font-size: 0.92rem;
+  font-weight: 500;
+  margin: 0.25rem 0 0;
+}
+
+.site-check-confirm-recap-list {
+  margin: 0.35rem 0 0.75rem;
+  padding-inline-start: 1.1rem;
+}
+
+.site-check-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.site-check-ai-subsection {
+  font-size: 1.05rem;
+  margin: 0.75rem 0 0.35rem;
+}
+
 .site-check-results-kicker {
   color: #0369a1;
   font-size: 0.76rem;

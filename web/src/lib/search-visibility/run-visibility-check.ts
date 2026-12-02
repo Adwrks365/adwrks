@@ -1,6 +1,7 @@
 import type { SiteKind } from "../site-check/site-kind";
 import { fetchDataForSeoVisibility } from "./dataforseo-provider";
-import { searchLocationLabel } from "./location-label";
+import { resolveSearchLocationSent } from "./location-label";
+import { searchLanguageLabel } from "./search-language-label";
 import { buildVisibilityInsight, formatLeadAppendix } from "./visibility-insight";
 import { mockScenario } from "./mock-provider";
 import { visibilityProviderMode } from "./provider-mode";
@@ -21,12 +22,21 @@ export async function runVisibilityCheck(input: {
   device: "mobile" | "desktop";
   partialScan: boolean;
   demoScenario?: string;
+  /** Approved service area (city) — used for mock city SERP when available. */
+  serviceArea?: string | null;
 }): Promise<SearchVisibilityReport | null> {
   const mode = visibilityProviderMode();
   if (mode === "off") return null;
 
   const queries = input.queries.map((q) => q.trim()).filter(Boolean).slice(0, 3);
   if (queries.length === 0) return null;
+
+  const locationLabel = resolveSearchLocationSent({
+    countryCode: input.country,
+    serviceArea: input.serviceArea,
+    locale: input.locale,
+  });
+  const languageLabel = searchLanguageLabel(input.language, input.locale);
 
   let provider: "mock" | "dataforseo";
   let isDemoData: boolean;
@@ -55,8 +65,9 @@ export async function runVisibilityCheck(input: {
       isDemoData,
       checkedAt: new Date().toISOString(),
       country: input.country,
-      locationLabel: searchLocationLabel(input.country, input.locale),
+      locationLabel,
       language: input.language,
+      languageLabel,
       device: input.device,
       rows,
       insight: buildVisibilityInsight({
@@ -102,8 +113,9 @@ export async function runVisibilityCheck(input: {
     isDemoData,
     checkedAt: new Date().toISOString(),
     country: input.country,
-    locationLabel: searchLocationLabel(input.country, input.locale),
+    locationLabel,
     language: input.language,
+    languageLabel,
     device: input.device,
     rows,
     insight,

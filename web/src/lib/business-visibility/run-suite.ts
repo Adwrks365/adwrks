@@ -97,6 +97,7 @@ export async function runBusinessVisibilitySuite(input: {
         device: "mobile",
         partialScan: partial,
         demoScenario: process.env.SEARCH_VISIBILITY_DEMO_SCENARIO,
+        serviceArea: profile.serviceAreas[0] ?? null,
       });
     } catch {
       partial = true;
