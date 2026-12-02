@@ -130,11 +130,13 @@ function DesktopAreasDropdown({
                       <li role="none">
                         <NavLink
                           href={group.regionHref}
-                          className={`site-nav-dropdown-item ${isActive(pathname, group.regionHref) ? "is-active" : ""}`}
+                          className={`site-nav-dropdown-item site-nav-dropdown-item--region-page ${
+                            isActive(pathname, group.regionHref) ? "is-active" : ""
+                          }`}
                           role="menuitem"
                           onClick={closeAll}
                         >
-                          {group.label}
+                          {group.regionPageLabel ?? group.label}
                         </NavLink>
                       </li>
                     )}
@@ -399,10 +401,10 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                                   <li>
                                     <NavLink
                                       href={group.regionHref}
-                                      className="block rounded-lg px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50"
+                                      className="site-nav-mobile-region-page block rounded-lg px-3 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-50"
                                       onClick={closeAll}
                                     >
-                                      {group.label}
+                                      {group.regionPageLabel ?? group.label}
                                     </NavLink>
                                   </li>
                                 )}

@@ -12,8 +12,8 @@ export const HUB_EN_PATH = "/en/service-areas/" as const;
 export const JERUSALEM_AREA_HE_PATH = "/סוכנות-שיווק-דיגיטלי-באזור-ירושלים/" as const;
 export const JERUSALEM_AREA_EN_PATH = "/en/digital-marketing-jerusalem-area/" as const;
 
-/** Wave 4 — EN routes registered in LOCATION_ROUTES but not publicly routable until launch. */
-export const DEFERRED_EN_LOCATION_ROUTE_IDS = new Set<string>(["jerusalem-area"]);
+/** Wave 4 — EN location pilots are live; no deferred EN route IDs. */
+export const DEFERRED_EN_LOCATION_ROUTE_IDS = new Set<string>();
 
 export function isDeferredEnLocationRouteId(id: string): boolean {
   return DEFERRED_EN_LOCATION_ROUTE_IDS.has(id);
@@ -89,7 +89,6 @@ export function locationRouteByPath(path: string): LocationRoute | undefined {
 export function locationAlternatePaths(path: string): { he: string; en: string } | null {
   const route = byPath.get(path);
   if (!route) return null;
-  if (route.id === "jerusalem-area") return null;
   return { he: route.he, en: route.en };
 }
 

@@ -3,15 +3,17 @@ import { getPopupMessaging } from "@/lib/popups/messaging";
 import type { PopupConfig } from "@/lib/popups/types";
 import type { LocationView } from "../registry";
 import { TEL_AVIV_PILOT_POPUP } from "./tel-aviv-pilot-he";
+import { TEL_AVIV_PILOT_POPUP as TEL_AVIV_PILOT_POPUP_EN } from "./tel-aviv-pilot-en";
 
 /** Unified location pilot popup (Wave 1+). */
 export function locationPilotPopupConfig(view: LocationView, locale: Locale): PopupConfig {
   const base = getPopupMessaging("digital-marketing", locale);
+  const pilotCopy = locale === "en" ? TEL_AVIV_PILOT_POPUP_EN : TEL_AVIV_PILOT_POPUP;
   return {
     ...base,
-    headline: TEL_AVIV_PILOT_POPUP.headline,
-    description: TEL_AVIV_PILOT_POPUP.description,
-    ctaLabel: TEL_AVIV_PILOT_POPUP.ctaLabel,
+    headline: pilotCopy.headline,
+    description: pilotCopy.description,
+    ctaLabel: pilotCopy.ctaLabel,
     popupId: `location-pilot-${view.id}`,
     audience: "service",
     pageTitle: view.copy.h1,

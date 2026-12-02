@@ -1,0 +1,41 @@
+{
+  "baseUrl": "http://localhost:3456",
+  "static": {
+    "failures": [],
+    "pilotHe": 25,
+    "pilotEn": 25,
+    "geographicUrls": 54
+  },
+  "http": {
+    "/en/digital-marketing-jerusalem-area/": {
+      "url": "http://localhost:3456/en/digital-marketing-jerusalem-area/",
+      "status": 200
+    },
+    "/en/digital-marketing-jerusalem/": {
+      "url": "http://localhost:3456/en/digital-marketing-jerusalem/",
+      "status": 200
+    },
+    "/סוכנות-שיווק-דיגיטלי-בעכו/": {
+      "url": "http://localhost:3456/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%91%D7%A2%D7%9B%D7%95/",
+      "status": 200
+    },
+    "/en/digital-marketing-akko/": {
+      "url": "http://localhost:3456/en/digital-marketing-akko/",
+      "status": 200
+    },
+    "/אזורי-פעילות/": {
+      "url": "http://localhost:3456/%D7%90%D7%96%D7%95%D7%A8%D7%99-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA/",
+      "status": 200
+    },
+    "/en/service-areas/": {
+      "url": "http://localhost:3456/en/service-areas/",
+      "status": 200
+    }
+  },
+  "lighthouseSample": {},
+  "navScreenshots": {
+    "he": "C:\\Users\\User\\adwrks-wave1-work\\migration-audit\\nationwide-final-qa\\nav-areas-he-desktop.png",
+    "en": "C:\\Users\\User\\adwrks-wave1-work\\migration-audit\\nationwide-final-qa\\nav-areas-en-desktop.png"
+  },
+  "failures": []
+}

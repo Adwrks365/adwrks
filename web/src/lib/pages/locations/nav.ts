@@ -3,6 +3,7 @@ import type { NavAreaGroup, NavItem } from "@/lib/site";
 import { LOCATION_EN } from "./copy-en";
 import { LOCATION_HE } from "./copy-he";
 import { HUB_EN_PATH, HUB_HE_PATH, locationRouteById } from "./paths";
+import { serviceAreaNavCityLabel, serviceAreaRegionPageLabel } from "./nav-labels";
 
 export type ServiceAreaCityLink = {
   id: string;
@@ -12,8 +13,11 @@ export type ServiceAreaCityLink = {
 
 export type ServiceAreaGroup = {
   id: string;
+  /** Accordion / column group title (e.g. צפון, ירושלים והסביבה). */
   label: string;
   regionHref?: string;
+  /** Region landing link text inside the group (first item). */
+  regionPageLabel?: string;
   cities: ServiceAreaCityLink[];
 };
 
@@ -26,7 +30,7 @@ function cityLink(id: string, locale: Locale): ServiceAreaCityLink {
   return {
     id,
     href: locale === "en" ? route.en : route.he,
-    label: copy.name,
+    label: serviceAreaNavCityLabel(id, locale, copy.name),
   };
 }
 
@@ -36,13 +40,13 @@ function regionHref(id: string, locale: Locale): string | undefined {
   return locale === "en" ? route.en : route.he;
 }
 
-function regionAreaLink(id: string, locale: Locale, labelHe: string, labelEn: string): ServiceAreaCityLink {
+function subRegionLink(id: string, locale: Locale): ServiceAreaCityLink {
   const route = locationRouteById(id);
   if (!route || route.kind !== "region") throw new Error(`Missing region route for nav: ${id}`);
   return {
     id,
     href: locale === "en" ? route.en : route.he,
-    label: locale === "en" ? labelEn : labelHe,
+    label: serviceAreaRegionPageLabel(id, locale),
   };
 }
 
@@ -58,30 +62,33 @@ export function serviceAreaGroups(locale: Locale): ServiceAreaGroup[] {
       id: "north",
       label: L("צפון", "North"),
       regionHref: regionHref("north", locale),
+      regionPageLabel: serviceAreaRegionPageLabel("north", locale),
       cities: [
-        cityLink("karmiel", locale),
         cityLink("haifa", locale),
+        cityLink("karmiel", locale),
         cityLink("akko", locale),
         cityLink("afula", locale),
-        regionAreaLink("krayot", locale, "אזור הקריות", "The Krayot"),
+        subRegionLink("krayot", locale),
       ],
     },
     {
       id: "sharon",
       label: L("שרון", "Sharon"),
       regionHref: regionHref("sharon", locale),
+      regionPageLabel: serviceAreaRegionPageLabel("sharon", locale),
       cities: [
         cityLink("netanya", locale),
-        cityLink("hadera", locale),
         cityLink("herzliya", locale),
+        cityLink("hadera", locale),
         cityLink("kfar-saba", locale),
         cityLink("raanana", locale),
       ],
     },
     {
       id: "center",
-      label: L("מרכז", "Center"),
+      label: L("מרכז", "Central Israel"),
       regionHref: regionHref("center", locale),
+      regionPageLabel: serviceAreaRegionPageLabel("center", locale),
       cities: [
         cityLink("tel-aviv", locale),
         cityLink("ramat-gan", locale),
@@ -95,6 +102,7 @@ export function serviceAreaGroups(locale: Locale): ServiceAreaGroup[] {
       id: "south",
       label: L("דרום", "South"),
       regionHref: regionHref("south", locale),
+      regionPageLabel: serviceAreaRegionPageLabel("south", locale),
       cities: [
         cityLink("beer-sheva", locale),
         cityLink("ashdod", locale),
@@ -103,8 +111,9 @@ export function serviceAreaGroups(locale: Locale): ServiceAreaGroup[] {
     },
     {
       id: "jerusalem",
-      label: L("ירושלים והסביבה", "Jerusalem and area"),
-      regionHref: locale === "he" ? regionHref("jerusalem-area", locale) : undefined,
+      label: L("ירושלים והסביבה", "Jerusalem Area"),
+      regionHref: regionHref("jerusalem-area", locale),
+      regionPageLabel: serviceAreaRegionPageLabel("jerusalem-area", locale),
       cities: [cityLink("jerusalem", locale)],
     },
   ];
@@ -115,6 +124,7 @@ export function serviceAreasNavGroups(locale: Locale): NavAreaGroup[] {
     id: group.id,
     label: group.label,
     regionHref: group.regionHref,
+    regionPageLabel: group.regionPageLabel,
     items: group.cities.map((city) => ({ label: city.label, href: city.href })),
   }));
 }

@@ -5,8 +5,8 @@
 import { serviceAreaGroups } from "../src/lib/pages/locations/nav.ts";
 
 const EXPECTED = {
-  north: ["karmiel", "haifa", "krayot", "akko", "afula"],
-  sharon: ["netanya", "hadera", "herzliya", "kfar-saba", "raanana"],
+  north: ["haifa", "karmiel", "akko", "afula", "krayot"],
+  sharon: ["netanya", "herzliya", "hadera", "kfar-saba", "raanana"],
   center: ["tel-aviv", "ramat-gan", "petah-tikva", "rishon-lezion", "holon", "bat-yam"],
   south: ["beer-sheva", "ashdod", "ashkelon"],
   jerusalem: ["jerusalem"],
@@ -36,6 +36,26 @@ for (const locale of ["he", "en"]) {
         failed++;
       }
       seen.set(id, group.id);
+    }
+
+    const labels = new Set();
+    if (group.regionPageLabel) {
+      if (labels.has(group.regionPageLabel)) {
+        console.error("FAIL duplicate nav label (region)", locale, group.id, group.regionPageLabel);
+        failed++;
+      }
+      labels.add(group.regionPageLabel);
+    }
+    for (const city of group.cities) {
+      if (labels.has(city.label)) {
+        console.error("FAIL duplicate nav label", locale, group.id, city.label);
+        failed++;
+      }
+      labels.add(city.label);
+    }
+    if (group.regionPageLabel && group.label === group.cities[0]?.label) {
+      console.error("FAIL region group conflates title and first city", locale, group.id);
+      failed++;
     }
   }
 
