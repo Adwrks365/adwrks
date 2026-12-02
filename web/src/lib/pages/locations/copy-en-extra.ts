@@ -78,4 +78,5 @@ export const EXTRA_LOCATION_EN: Record<string, LocationCopy> = {
   raanana: enCity("Ra'anana"),
   ashdod: enCity("Ashdod"),
   ashkelon: enCity("Ashkelon"),
+  "jerusalem-area": enCity("Jerusalem and area"),
 };

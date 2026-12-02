@@ -107,12 +107,18 @@ function collectLocationPathsFromSource() {
   const he = [];
   const en = [];
   for (const m of block.matchAll(/he: "([^"]+)"/g)) he.push(normalizePath(m[1]));
-  for (const m of block.matchAll(/en: "([^"]+)"/g)) en.push(normalizePath(m[1]));
+  const deferredEnJerusalemArea = readPathConstant(src, "JERUSALEM_AREA_EN_PATH");
+  for (const m of block.matchAll(/en: "([^"]+)"/g)) {
+    const p = normalizePath(m[1]);
+    if (deferredEnJerusalemArea && p === deferredEnJerusalemArea) continue;
+    en.push(p);
+  }
   for (const value of [
     readPathConstant(src, "HUB_HE_PATH"),
     readPathConstant(src, "HUB_EN_PATH"),
     readPathConstant(src, "KARMIEL_HE_PATH"),
     readPathConstant(src, "KARMIEL_EN_PATH"),
+    readPathConstant(src, "JERUSALEM_AREA_HE_PATH"),
   ]) {
     if (!value) continue;
     if (value.startsWith("/en/")) en.push(value);

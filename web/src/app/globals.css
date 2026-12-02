@@ -8817,6 +8817,32 @@ body.contextual-popup-open {
   justify-content: center;
 }
 
+.sp-page--tel-aviv-pilot .loc-pilot-region-cities-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  justify-items: center;
+  list-style: none;
+  margin: 1.5rem auto 0;
+  max-width: 52rem;
+  padding: 0;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-region-city-card {
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  text-align: center;
+  width: 100%;
+}
+
+.sp-page--tel-aviv-pilot .loc-pilot-region-city-desc {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 0.35rem 0 0;
+  color: var(--color-muted, #64748b);
+}
+
 .sp-page--tel-aviv-pilot .loc-pilot-final-cta .commercial-final-cta-card {
   max-width: 46rem;
   margin-inline: auto;

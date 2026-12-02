@@ -16,7 +16,14 @@ export type PilotBusinessTypeCard = {
   icon: PilotIconName;
 };
 
+export type PilotRegionCityLink = {
+  href: string;
+  label: string;
+  description?: string;
+};
+
 export type LocationPilotPageContent = {
+  pageKind?: "city" | "region";
   seo: { title: string; description: string };
   hero: {
     badge: string;
@@ -69,9 +76,18 @@ export type LocationPilotPageContent = {
     submitLabel: string;
   };
   finalCta: { title: string; body: string };
+  /** Region pages: city links in the dedicated section (replaces nearby cities). */
+  regionCities?: {
+    title: string;
+    intro: string;
+    cities: PilotRegionCityLink[];
+  };
   schema: {
     serviceName: string;
-    areaServedCity: string;
+    /** City pilots */
+    areaServedCity?: string;
+    /** Region / sub-region pilots */
+    areaServedRegion?: string;
     /** Optional secondary area label (e.g. country-wide already added in builder). */
     includeCountry: boolean;
   };

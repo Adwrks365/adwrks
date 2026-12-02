@@ -9,6 +9,21 @@ export const KARMIEL_EN_PATH = "/en/digital-marketing-agency-carmiel/" as const;
 export const HUB_HE_PATH = "/אזורי-פעילות/" as const;
 export const HUB_EN_PATH = "/en/service-areas/" as const;
 
+export const JERUSALEM_AREA_HE_PATH = "/סוכנות-שיווק-דיגיטלי-באזור-ירושלים/" as const;
+export const JERUSALEM_AREA_EN_PATH = "/en/digital-marketing-jerusalem-area/" as const;
+
+/** Wave 4 — EN routes registered in LOCATION_ROUTES but not publicly routable until launch. */
+export const DEFERRED_EN_LOCATION_ROUTE_IDS = new Set<string>(["jerusalem-area"]);
+
+export function isDeferredEnLocationRouteId(id: string): boolean {
+  return DEFERRED_EN_LOCATION_ROUTE_IDS.has(id);
+}
+
+export function isDeferredEnLocationPath(path: string): boolean {
+  const route = locationRouteByPath(path);
+  return route ? isDeferredEnLocationRouteId(route.id) : false;
+}
+
 export type LocationRouteKind = "hub" | "region" | "city";
 
 export type LocationRoute = {
@@ -26,6 +41,12 @@ export const LOCATION_ROUTES: readonly LocationRoute[] = [
   { id: "center", kind: "region", he: "/סוכנות-שיווק-דיגיטלי-במרכז/", en: "/en/digital-marketing-center/" },
   { id: "sharon", kind: "region", he: "/סוכנות-שיווק-דיגיטלי-בשרון/", en: "/en/digital-marketing-sharon/" },
   { id: "south", kind: "region", he: "/סוכנות-שיווק-דיגיטלי-בדרום/", en: "/en/digital-marketing-south/" },
+  {
+    id: "jerusalem-area",
+    kind: "region",
+    he: JERUSALEM_AREA_HE_PATH,
+    en: JERUSALEM_AREA_EN_PATH,
+  },
   { id: "haifa", kind: "city", he: "/סוכנות-שיווק-דיגיטלי-בחיפה/", en: "/en/digital-marketing-haifa/" },
   { id: "tel-aviv", kind: "city", he: "/סוכנות-שיווק-דיגיטלי-בתל-אביב/", en: "/en/digital-marketing-tel-aviv/" },
   { id: "ramat-gan", kind: "city", he: "/סוכנות-שיווק-דיגיטלי-ברמת-גן/", en: "/en/digital-marketing-ramat-gan/" },
@@ -68,11 +89,15 @@ export function locationRouteByPath(path: string): LocationRoute | undefined {
 export function locationAlternatePaths(path: string): { he: string; en: string } | null {
   const route = byPath.get(path);
   if (!route) return null;
+  if (route.id === "jerusalem-area") return null;
   return { he: route.he, en: route.en };
 }
 
 export function isLocationRoutablePath(path: string): boolean {
-  return byPath.has(path);
+  const route = locationRouteByPath(path);
+  if (!route) return false;
+  if (path === route.en && isDeferredEnLocationRouteId(route.id)) return false;
+  return true;
 }
 
 export function locationPathsForIndex(): { he: string[]; en: string[] } {
@@ -80,7 +105,9 @@ export function locationPathsForIndex(): { he: string[]; en: string[] } {
   const en: string[] = [];
   for (const route of LOCATION_ROUTES) {
     he.push(route.he);
-    en.push(route.en);
+    if (!isDeferredEnLocationRouteId(route.id)) {
+      en.push(route.en);
+    }
   }
   return { he, en };
 }

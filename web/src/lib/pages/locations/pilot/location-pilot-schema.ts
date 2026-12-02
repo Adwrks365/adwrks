@@ -2,6 +2,7 @@ import { inLanguageTag } from "@/i18n/locale";
 import type { Locale } from "@/i18n/routing";
 import { absoluteUrl } from "@/lib/content/paths";
 import { SITE } from "@/lib/site";
+import { geographyBreadcrumbItems } from "../location-geography";
 import { HUB_HE_PATH } from "../paths";
 import type { LocationView } from "../registry";
 import type { LocationPilotPageContent } from "./location-pilot-types";
@@ -15,15 +16,24 @@ export function buildLocationPilotJsonLd(
 ): unknown[] {
   const pageUrl = absoluteUrl(view.path);
 
+  const breadcrumbItems =
+    content.pageKind === "region"
+      ? geographyBreadcrumbItems(view.id, locale, content.breadcrumbCurrent, view.path)
+      : [
+          { name: "דף הבית", item: "/" },
+          { name: "אזורי פעילות", item: HUB_HE_PATH },
+          { name: content.breadcrumbCurrent, item: view.path },
+        ];
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "@id": `${pageUrl}#breadcrumb`,
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "דף הבית", item: absoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: "אזורי פעילות", item: absoluteUrl(HUB_HE_PATH) },
-      { "@type": "ListItem", position: 3, name: content.hero.h1, item: pageUrl },
-    ],
+    itemListElement: breadcrumbItems.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      ...(crumb.item ? { item: absoluteUrl(crumb.item) } : {}),
+    })),
   };
 
   const faq = {
@@ -38,9 +48,13 @@ export function buildLocationPilotJsonLd(
     })),
   };
 
-  const areaServed: Record<string, string>[] = [
-    { "@type": "City", name: content.schema.areaServedCity },
-  ];
+  const areaServed: Record<string, string>[] = [];
+  if (content.schema.areaServedCity) {
+    areaServed.push({ "@type": "City", name: content.schema.areaServedCity });
+  }
+  if (content.schema.areaServedRegion) {
+    areaServed.push({ "@type": "AdministrativeArea", name: content.schema.areaServedRegion });
+  }
   if (content.schema.includeCountry) {
     areaServed.push({ "@type": "Country", name: "Israel" });
   }

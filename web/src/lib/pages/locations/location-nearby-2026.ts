@@ -1,6 +1,6 @@
 /** Nearby area cards + section titles — single source for registry and copy sync. */
 
-export const REGION_IDS = new Set(["north", "krayot", "center", "sharon", "south"]);
+export const REGION_IDS = new Set(["north", "krayot", "center", "sharon", "south", "jerusalem-area"]);
 
 /** Controls allowed section titles — not every link list is «ערים סמוכות». */
 export type NearbyTitleKind = "nearby" | "more_cities" | "areas";
@@ -204,12 +204,13 @@ export const NEARBY_BY_PAGE: Record<string, NearbyConfig> = {
     introEn: "Active in Netanya and Sharon coastal towns? Pages for Hadera, Herzliya, and Kfar Saba.",
   },
   jerusalem: {
-    ids: ["center", "sharon", "south"],
+    ids: ["jerusalem-area", "center", "sharon", "south"],
     titleKind: "areas",
     titleHe: "אזורי שירות נוספים",
     titleEn: "More service areas",
-    introHe: "עסק בירושלים שפונה גם לשאר הארץ? עמודי מרכז, שרון ודרום לפי אזור הפעילות שלכם.",
-    introEn: "A Jerusalem business serving clients across Israel? Central, Sharon, and south pages for where you operate.",
+    introHe:
+      "פעילות בעיר מול אזור רחב יותר? עמוד אזור ירושלים והסביבה — לצד מרכז, שרון ודרום לפי אזורי הפעילות שלכם.",
+    introEn: "City vs wider service area? Jerusalem-area page plus central, Sharon, and south where you operate.",
   },
   "beer-sheva": {
     ids: ["south", "ashkelon"],

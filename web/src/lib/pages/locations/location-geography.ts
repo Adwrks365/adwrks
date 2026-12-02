@@ -63,7 +63,7 @@ const PRIMARY_LABELS: Record<PrimaryRegionId, { he: string; en: string; routeId:
   "jerusalem-area": {
     he: "ירושלים והסביבה",
     en: "Jerusalem and area",
-    routeId: "jerusalem",
+    routeId: "jerusalem-area",
   },
 };
 
@@ -91,6 +91,7 @@ const PRIMARY_REGION_BY_ENTITY: Record<string, PrimaryRegionId> = {
   center: "center",
   south: "south",
   jerusalem: "jerusalem-area",
+  "jerusalem-area": "jerusalem-area",
   karmiel: "north",
   haifa: "north",
   akko: "north",
