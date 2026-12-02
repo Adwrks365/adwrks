@@ -2,13 +2,22 @@ import type { PlannedAiQuery } from "./build-ai-queries";
 import type { AiQueryResult } from "./types";
 
 /** Generic demo answers — not tuned to any specific customer domain. */
+function isExpressDemo(domain: string): boolean {
+  return (
+    process.env.BUSINESS_VISIBILITY_DEMO_SCENARIO === "express_hovalot" ||
+    domain.replace(/^www\./i, "").toLowerCase() === "express-hovalot.co.il"
+  );
+}
+
 export function mockAiAnswers(
   domain: string,
   queries: PlannedAiQuery[],
 ): AiQueryResult[] {
   const now = new Date().toISOString();
+  const express = isExpressDemo(domain);
+  const home = `https://${domain.replace(/^www\./, "")}/`;
   const hash = domain.split("").reduce((n, c) => n + c.charCodeAt(0), 0);
-  const mentionDiscovery = hash % 3 !== 0;
+  const mentionDiscovery = express ? true : hash % 3 !== 0;
 
   return queries.map((q, index) => {
     const isBrand = q.kind === "brand_recognition";
@@ -22,8 +31,10 @@ export function mockAiAnswers(
         verdict: "mentioned",
         businessMentioned: true,
         officialSiteCited: true,
-        summary: "המודל זיהה את העסק לפי השם והתאר את השירות בקווים כלליים.",
-        citations: [{ title: domain, url: `https://${domain}/` }],
+        summary: express
+          ? "המודל מזהה את אקספרס הובלות כחברת הובלות בירושלים ומתאר את השירותים העיקריים."
+          : "המודל זיהה את העסק לפי השם והתאר את השירות בקווים כלליים.",
+        citations: [{ title: domain, url: home }],
       };
     }
     const mentioned = mentionDiscovery && index === 0;
@@ -40,7 +51,7 @@ export function mockAiAnswers(
       summary: mentioned
         ? "העסק הופיע בין האפשרויות בתשובת הגילוי."
         : "בתשובת הגילוי הופיעו בעיקר אפשרויות אחרות.",
-      citations: cited ? [{ title: domain, url: `https://${domain}/` }] : [],
+      citations: cited ? [{ title: domain, url: home }] : [],
     };
   });
 }

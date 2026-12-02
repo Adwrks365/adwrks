@@ -15451,6 +15451,13 @@ body.contextual-popup-open {
   margin: 0 0 0.35rem;
 }
 
+.site-check-partial-glance {
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0 0 0.65rem;
+}
+
 .site-check-domain {
   margin: 0 0 0.65rem;
 }
@@ -15803,6 +15810,124 @@ body.contextual-popup-open {
   flex-direction: column;
   gap: 1.25rem;
   margin-bottom: 1rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.site-check-insight-headline--compact {
+  font-size: 1.05rem;
+}
+
+.site-check-visibility-score-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 720px) {
+  .site-check-visibility-score-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.site-check-score-card {
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid #dbeafe;
+  background: #fff;
+}
+
+.site-check-score-card--muted {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.site-check-score-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.site-check-score-card-value {
+  margin: 0 0 0.35rem;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.site-check-detail-cards {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.site-check-detail-card {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.site-check-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .site-check-profile-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.site-check-profile-grid-wide {
+  grid-column: 1 / -1;
+}
+
+.site-check-profile-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+}
+
+.site-check-profile-grid input {
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 1px solid #cbd5e1;
+}
+
+.site-check-visibility-meta-line {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0 0 0.5rem;
+}
+
+.site-check-partial-missing {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  font-size: 0.9rem;
+}
+
+.site-check-partial-missing ul {
+  margin: 0.35rem 0;
+  padding-inline-start: 1.1rem;
+}
+
+.site-check-partial-retry-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: #92400e;
+}
+
+.site-check-row-missing {
+  color: #b45309;
+  font-weight: 600;
 }
 
 .site-check-visibility-unavailable {

@@ -11,8 +11,10 @@ export type VisibilityRow = {
   organicPosition: number | null;
   organicUrl: string | null;
   organicPageLabel: string | null;
+  organicPageNumber: number | null;
   aiStatus: AiOverviewStatus;
   organicDepthChecked: number;
+  aiCitationUrl?: string | null;
   partialError?: string;
 };
 
@@ -29,6 +31,8 @@ export type SearchVisibilityReport = {
   isDemoData: boolean;
   checkedAt: string;
   country: string;
+  /** Human label sent to the provider (country-level when applicable). */
+  locationLabel: string;
   language: string;
   device: "mobile" | "desktop";
   rows: VisibilityRow[];
