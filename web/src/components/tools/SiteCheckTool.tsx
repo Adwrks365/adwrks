@@ -180,15 +180,18 @@ export function SiteCheckTool({
   const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "confirm" | "running" | "ready" | "error">("idle");
   const visibilityRunLock = useRef(false);
   const pendingVisibilityLead = useRef<{ url: string; phrases: string[] } | null>(null);
+  const [visibilityConfirmDraft, setVisibilityConfirmDraft] = useState<VisibilityRunInput | null>(null);
   const [visibilityError, setVisibilityError] = useState("");
   const [visibilityLeadToken, setVisibilityLeadToken] = useState("");
+  const [leadFormMode, setLeadFormMode] = useState<"default" | "manual_visibility">("default");
 
-  function appendLeadNote(extra: string) {
+  function appendLeadNote(extra: string, opts?: { markVisibilityDone?: boolean }) {
     setLeadNote((prev) => (prev ? `${prev}\n${extra}` : extra));
-    setVisibilityDone(true);
+    if (opts?.markVisibilityDone !== false) setVisibilityDone(true);
   }
 
   function requestManualVisibilityCheck() {
+    setLeadFormMode("manual_visibility");
     const pending = pendingVisibilityLead.current;
     const header =
       locale === "en" ? "Manual visibility check requested" : "בקשה לבדיקת נראות ידנית";
@@ -199,7 +202,7 @@ export function SiteCheckTool({
         ? `${locale === "en" ? "Phrases" : "ביטויים"}: ${pending.phrases.join(" | ")}`
         : null,
     ].filter(Boolean) as string[];
-    appendLeadNote(lines.join("\n"));
+    appendLeadNote(lines.join("\n"), { markVisibilityDone: false });
     if (typeof document !== "undefined") {
       document.getElementById("site-check-offer-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -219,6 +222,13 @@ export function SiteCheckTool({
         url: siteReport.inputUrl,
         phrases: opts.googleQueries,
       };
+    }
+    if (opts?.googleQueries && opts.profilePatch) {
+      setVisibilityConfirmDraft({
+        googleQueries: opts.googleQueries,
+        searchLocation: opts.searchLocation ?? { granularity: "country" },
+        profilePatch: opts.profilePatch,
+      });
     }
     const mergedProfile: BusinessProfile = opts?.profilePatch
       ? {
@@ -248,6 +258,7 @@ export function SiteCheckTool({
         return;
       }
       setVisibilityReport(data);
+      setVisibilityConfirmDraft(null);
       setVisibilityStatus("ready");
       if (data.leadContextToken) setVisibilityLeadToken(data.leadContextToken);
       setLeadNote((prev) => `${prev}\n\n${data.leadAppendix}`.trim());
@@ -400,20 +411,26 @@ export function SiteCheckTool({
   const extraMetrics = auditScore?.metrics.filter((metric) => !keyMetrics.includes(metric)) ?? [];
   const primaryFinding = report?.findings[0] ?? null;
   const showPromoteCta = Boolean(report && (hasFindings || isClearSuccess));
-  const formTitle = scanIncomplete
-    ? copy.formTitleFailure
-    : visibilityDone
-      ? copy.formTitleAfterVisibility
-      : showPromoteCta
-        ? copy.formTitlePromote
-        : copy.formTitle;
-  const formBodyText = scanIncomplete
-    ? copy.formBody
-    : hasFindings
-      ? copy.formBodyFindings
-      : showPromoteCta
-        ? copy.formBodyPromote
-        : copy.formBody;
+  const manualVisibilityLead = leadFormMode === "manual_visibility";
+  const formTitle = manualVisibilityLead
+    ? copy.formTitleManualVisibility
+    : scanIncomplete
+      ? copy.formTitleFailure
+      : visibilityDone
+        ? copy.formTitleAfterVisibility
+        : showPromoteCta
+          ? copy.formTitlePromote
+          : copy.formTitle;
+  const formBodyText = manualVisibilityLead
+    ? copy.formBodyManualVisibility
+    : scanIncomplete
+      ? copy.formBody
+      : hasFindings
+        ? copy.formBodyFindings
+        : showPromoteCta
+          ? copy.formBodyPromote
+          : copy.formBody;
+  const formSubmitLabel = manualVisibilityLead ? copy.formSubmitManualVisibility : copy.formSubmit;
 
   async function onSpeedCheck() {
     if (!report?.homeUrl) return;
@@ -562,6 +579,7 @@ export function SiteCheckTool({
                         }
                   }
                   onRequestManualCheck={requestManualVisibilityCheck}
+                  confirmDraft={visibilityConfirmDraft}
                 />
               ) : (
                 <p className="site-check-results-kicker">{copy.resultsNowTitle}</p>
@@ -783,7 +801,7 @@ export function SiteCheckTool({
                       className="btn btn-primary btn-lg site-check-offer-submit"
                       disabled={formStatus === "submitting"}
                     >
-                      {formStatus === "submitting" ? "…" : copy.formSubmit}
+                      {formStatus === "submitting" ? "…" : formSubmitLabel}
                     </button>
                     <p className="site-check-hint">{copy.formNote}</p>
                     <p className="site-check-call">
@@ -830,7 +848,7 @@ export function SiteCheckTool({
                 className="btn btn-primary btn-lg site-check-offer-submit"
                 disabled={formStatus === "submitting"}
               >
-                {formStatus === "submitting" ? "…" : copy.formSubmit}
+                {formStatus === "submitting" ? "…" : formSubmitLabel}
               </button>
               <p className="site-check-hint">{copy.formNote}</p>
               <p className="site-check-call">

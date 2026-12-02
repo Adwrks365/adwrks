@@ -16,7 +16,11 @@ import {
   scoreOpenAiDiscovery,
 } from "@/lib/business-visibility/visibility-summary-scores";
 import { VisibilityPhraseConfirm, type VisibilityRunInput } from "@/components/tools/VisibilityPhraseConfirm";
-import { firstPlainSentences, stripMarkdownForDisplay } from "@/lib/display/strip-markdown";
+import {
+  aiAnswerBodyForDisplay,
+  aiAnswerTeaser,
+  firstPlainSentences,
+} from "@/lib/display/strip-markdown";
 
 type Props = {
   locale: "he" | "en";
@@ -30,6 +34,7 @@ type Props = {
   onConfirmMarket?: (market: { countryCode: string; countryLabel: string }) => void;
   onRetry?: () => void;
   onRequestManualCheck?: () => void;
+  confirmDraft?: VisibilityRunInput | null;
 };
 
 function aiOverviewDetail(row: VisibilityRow, locale: "he" | "en"): string {
@@ -52,6 +57,7 @@ export function BusinessVisibilityResults({
   onConfirmMarket,
   onRetry,
   onRequestManualCheck,
+  confirmDraft,
 }: Props) {
   const reportTitle = profile.businessName ?? siteReport.inputLabel;
   const quotaExhausted = visibilityStatus === "error" && visibilityError === copy.visibilityLimit;
@@ -70,7 +76,11 @@ export function BusinessVisibilityResults({
     );
   }
 
-  if (visibilityStatus === "confirm" || (visibilityStatus === "idle" && !visibility)) {
+  if (
+    visibilityStatus === "confirm" ||
+    (visibilityStatus === "idle" && !visibility) ||
+    (visibilityStatus === "error" && !visibility && quotaExhausted)
+  ) {
     return (
       <VisibilityPhraseConfirm
         locale={locale}
@@ -78,6 +88,9 @@ export function BusinessVisibilityResults({
         siteReport={siteReport}
         profile={profile}
         onRun={onRunVisibility}
+        quotaError={quotaExhausted ? visibilityError : undefined}
+        onRequestManualCheck={onRequestManualCheck}
+        confirmDraft={confirmDraft}
       />
     );
   }
@@ -458,9 +471,8 @@ function AiQueryCard({
   suppressTeaser?: boolean;
 }) {
   const noAnswer = row.businessMentioned === null && row.rawError;
-  const teaser = suppressTeaser
-    ? ""
-    : firstPlainSentences(stripMarkdownForDisplay(row.summary || ""), 2);
+  const teaser = suppressTeaser ? "" : aiAnswerTeaser(row.summary || "", 2);
+  const bodyText = aiAnswerBodyForDisplay(row.summary || "");
   return (
     <li className="site-check-detail-card site-check-ai-query-item">
       {isDiscovery ? (
@@ -483,21 +495,33 @@ function AiQueryCard({
             </p>
           ) : null}
           {teaser ? <p dir="auto">{teaser}</p> : null}
-          <details>
-            <summary>{locale === "en" ? "Answer details" : "פירוט התשובה"}</summary>
-            <p dir="auto">{stripMarkdownForDisplay(row.summary)}</p>
-            {row.citations.length > 0 ? (
-              <ul className="site-check-ai-citations">
-                {row.citations.map((c) => (
-                  <li key={c.url}>
-                    <a href={c.url} dir="ltr">
-                      {c.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </details>
+          {(bodyText || row.citations.length > 0) ? (
+            <details className="site-check-ai-details">
+              <summary>{locale === "en" ? "Answer details" : "פירוט התשובה"}</summary>
+              {bodyText ? (
+                <p dir="auto" className="site-check-ai-detail-body">
+                  {bodyText}
+                </p>
+              ) : null}
+              {row.citations.length > 0 ? (
+                <ul className="site-check-ai-citations">
+                  {row.citations.map((c) => (
+                    <li key={c.url}>
+                      <a
+                        href={c.url}
+                        className="btn btn-secondary site-check-ai-source-btn"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        dir="ltr"
+                      >
+                        {c.title?.trim() || copy.visibilitySourceLinkLabel}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </details>
+          ) : null}
         </>
       )}
     </li>

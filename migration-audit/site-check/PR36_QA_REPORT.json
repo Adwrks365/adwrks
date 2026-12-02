@@ -1,0 +1,22 @@
+{
+  "base": "http://localhost:3055",
+  "at": "2026-12-02T11:46:13.995Z",
+  "asserts": [
+    "express_name_PR36_visibility_confirm_he_mobile",
+    "search_from_PR36_visibility_confirm_he_mobile",
+    "express_name_PR36_visibility_confirm_he_desktop",
+    "search_from_PR36_visibility_confirm_he_desktop",
+    "no_no_md_heading",
+    "no_no_md_bold",
+    "no_no_trunc_list",
+    "no_no_encoded_url_teaser",
+    "ai_teaser_sentence",
+    "no_no_encoded_url_detail",
+    "source_label",
+    "quota_phrase_kept",
+    "lead_domain",
+    "lead_phrase",
+    "contact_mock_ok"
+  ],
+  "api": []
+}

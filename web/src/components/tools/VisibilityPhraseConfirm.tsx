@@ -35,6 +35,9 @@ type Props = {
   disabled?: boolean;
   needsMarketPick?: boolean;
   onConfirmMarket?: (market: { countryCode: string; countryLabel: string }) => void;
+  quotaError?: string;
+  onRequestManualCheck?: () => void;
+  confirmDraft?: VisibilityRunInput | null;
 };
 
 function businessTypeLabel(model: BusinessProfile["businessModel"], locale: "he" | "en"): string {
@@ -57,6 +60,9 @@ export function VisibilityPhraseConfirm({
   disabled,
   needsMarketPick,
   onConfirmMarket,
+  quotaError,
+  onRequestManualCheck,
+  confirmDraft,
 }: Props) {
   const seeds = siteReport.suggestedSearchPhrases;
   const [businessName, setBusinessName] = useState(profile.businessName ?? "");
@@ -72,6 +78,23 @@ export function VisibilityPhraseConfirm({
   const showIlSearchPicker = marketCode.toUpperCase() === "IL";
 
   useEffect(() => {
+    if (confirmDraft) {
+      const patch = confirmDraft.profilePatch;
+      setBusinessName(patch.businessName ?? "");
+      setOfferingLine(patch.offerings.join(", "));
+      setAreaLine(patch.serviceAreas.join(", "));
+      setMarketLabel(patch.targetMarket.label);
+      setMarketCode(patch.targetMarket.countryCode);
+      const q = confirmDraft.googleQueries;
+      setPhrases([q[0] ?? "", q[1] ?? "", q[2] ?? ""]);
+      if (confirmDraft.searchLocation.granularity === "city") {
+        setSearchPick(`city:${confirmDraft.searchLocation.locationCode}`);
+      } else {
+        setSearchPick("country");
+      }
+      setCustomSettlement("");
+      return;
+    }
     setBusinessName(profile.businessName ?? "");
     setOfferingLine(profile.offerings.join(", "));
     setAreaLine(profile.serviceAreas.join(", "));
@@ -81,7 +104,7 @@ export function VisibilityPhraseConfirm({
     const areas = profile.serviceAreas;
     setSearchPick(defaultPickerValue(areas, profile.targetMarket.countryCode));
     setCustomSettlement("");
-  }, [profile, siteReport.inputUrl, seeds]);
+  }, [profile, siteReport.inputUrl, seeds, confirmDraft]);
 
   const activePhrases = useMemo(() => phrases.map((p) => p.trim()).filter(Boolean), [phrases]);
   const genericName = useMemo(
@@ -248,6 +271,11 @@ export function VisibilityPhraseConfirm({
           <label>
             <span>{locale === "en" ? "Business name" : "שם העסק"}</span>
             <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} />
+            {profile.verifyBusinessName ? (
+              <span className="site-check-field-hint site-check-field-hint--warn">
+                {copy.visibilityFieldNeedsConfirmation}
+              </span>
+            ) : null}
           </label>
           <label>
             <span>{locale === "en" ? "Business type" : "סוג העסק"}</span>
@@ -264,6 +292,11 @@ export function VisibilityPhraseConfirm({
               onChange={(e) => setAreaLine(e.target.value)}
               placeholder={locale === "en" ? "Cities, regions you serve…" : "ערים, אזורים — איפה העסק פועל"}
             />
+            {profile.verifyServiceAreas ? (
+              <span className="site-check-field-hint site-check-field-hint--warn">
+                {copy.visibilityFieldNeedsConfirmation}
+              </span>
+            ) : null}
           </label>
           {showIlSearchPicker ? (
             <>
@@ -321,13 +354,25 @@ export function VisibilityPhraseConfirm({
             </label>
           ))}
         </div>
-        <button
-          type="submit"
-          className="btn btn-primary site-check-visibility-btn"
-          disabled={submitBlocked}
-        >
-          {copy.visibilityButton}
-        </button>
+        <div className="site-check-visibility-actions">
+          <button
+            type="submit"
+            className="btn btn-primary btn-lg site-check-visibility-btn"
+            disabled={submitBlocked}
+          >
+            {copy.visibilityButton}
+          </button>
+          {quotaError ? (
+            <div className="site-check-confirm-quota" role="alert">
+              <p className="site-check-alert site-check-alert--error">{quotaError}</p>
+              {onRequestManualCheck ? (
+                <button type="button" className="btn btn-secondary site-check-manual-after-quota" onClick={onRequestManualCheck}>
+                  {copy.visibilityManualCheckButton}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </form>
     </section>
   );

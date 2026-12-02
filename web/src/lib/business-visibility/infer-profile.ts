@@ -1,6 +1,11 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import type { SiteKind } from "@/lib/site-check/site-kind";
 import type { SiteCheckLocale } from "@/lib/site-check/types";
+import {
+  businessNameFromPageTitle,
+  metaContentFromHtml,
+  serviceAreaFromCorpus,
+} from "./business-name-from-title";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import type { BusinessModel, BusinessProfile, EvidenceRef } from "./types";
 
@@ -53,12 +58,32 @@ function offeringsFromPages(pages: readonly AnalyzablePage[], locale: SiteCheckL
   return out.slice(0, 5);
 }
 
-function inferName(pages: readonly AnalyzablePage[], jsonLdName: string | null): string | null {
-  if (jsonLdName?.trim()) return jsonLdName.trim();
-  const home = pages.find((p) => p.role === "home");
-  if (!home) return null;
-  const title = home.parsed.title.replace(/\s+[-–|].*$/, "").trim();
-  return title || null;
+function inferName(input: {
+  pages: readonly AnalyzablePage[];
+  jsonLdName: string | null;
+  homeHtml?: string;
+}): { name: string | null; certain: boolean } {
+  if (input.jsonLdName?.trim()) {
+    return { name: input.jsonLdName.trim(), certain: true };
+  }
+  if (input.homeHtml) {
+    const ogSite = metaContentFromHtml(input.homeHtml, "og:site_name");
+    if (ogSite?.trim()) return { name: ogSite.trim(), certain: true };
+  }
+  const contact = input.pages.find(
+    (p) => p.readable && (/contact|יצירת|צור[- ]קשר/i.test(p.url) || /contact|יצירת קשר/i.test(p.label)),
+  );
+  if (contact?.parsed.title) {
+    const fromContact = businessNameFromPageTitle(contact.parsed.title);
+    if (fromContact?.certain) {
+      return { name: fromContact.name, certain: true };
+    }
+  }
+  const home = input.pages.find((p) => p.role === "home");
+  if (!home?.parsed.title) return { name: null, certain: false };
+  const fromTitle = businessNameFromPageTitle(home.parsed.title);
+  if (fromTitle) return fromTitle;
+  return { name: home.parsed.title.trim() || null, certain: false };
 }
 
 function marketCandidatesFromText(text: string, locale: SiteCheckLocale): { code: string; label: string }[] {
@@ -94,6 +119,7 @@ export function inferBusinessProfile(input: {
   const homeHtml = home ? input.pageHtml.get(home.url) ?? input.pageHtml.get(home.url.replace(/\/$/, "")) : undefined;
 
   let jsonLdName: string | null = null;
+  let areaFromStructured = false;
   const serviceAreas: string[] = [];
   if (homeHtml) {
     const nodes = extractJsonLdObjects(homeHtml);
@@ -109,12 +135,19 @@ export function inferBusinessProfile(input: {
           });
         }
         const area = node["areaServed"];
-        if (typeof area === "string") serviceAreas.push(area);
+        if (typeof area === "string") {
+          serviceAreas.push(area);
+          areaFromStructured = true;
+        }
         if (Array.isArray(area)) {
           for (const a of area) {
-            if (typeof a === "string") serviceAreas.push(a);
+            if (typeof a === "string") {
+              serviceAreas.push(a);
+              areaFromStructured = true;
+            }
             if (a && typeof a === "object" && typeof (a as { name?: string }).name === "string") {
               serviceAreas.push((a as { name: string }).name);
+              areaFromStructured = true;
             }
           }
         }
@@ -143,6 +176,14 @@ export function inferBusinessProfile(input: {
   ]
     .filter(Boolean)
     .join("\n");
+
+  if (!areaFromStructured && corpus) {
+    for (const city of serviceAreaFromCorpus(corpus)) {
+      if (!serviceAreas.includes(city)) serviceAreas.push(city);
+    }
+  }
+
+  const nameResult = inferName({ pages: input.pages, jsonLdName, homeHtml });
 
   const markets = marketCandidatesFromText(corpus, input.locale);
   const defaultMarket =
@@ -182,9 +223,15 @@ export function inferBusinessProfile(input: {
   let confidence: BusinessProfile["confidence"] = "medium";
   if (offerings.length > 0 && (jsonLdName || home?.parsed.h1[0])) confidence = "high";
   if (offerings.length === 0) confidence = "low";
+  if (!nameResult.certain) confidence = confidence === "high" ? "medium" : "low";
+
+  const verifyBusinessName = !nameResult.name || !nameResult.certain;
+  const verifyServiceAreas = serviceAreas.length === 0 || (!areaFromStructured && serviceAreas.length > 0);
 
   return {
-    businessName: inferName(input.pages, jsonLdName),
+    businessName: nameResult.name,
+    verifyBusinessName,
+    verifyServiceAreas,
     domain: input.domain,
     homeUrl: input.homeUrl,
     businessModel: businessModelFrom(input.siteKind, offerings, localSignals),

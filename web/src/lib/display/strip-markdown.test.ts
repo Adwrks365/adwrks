@@ -17,4 +17,17 @@ describe("stripMarkdownForDisplay", () => {
     const out = firstPlainSentences("משפט אחד. משפט שני. משפט שלישי.", 2);
     assert.equal(out, "משפט אחד. משפט שני.");
   });
+
+  it("drops truncated list tail from teaser", () => {
+    const out = firstPlainSentences(
+      "חברות הובלות מקומיות בירושלים מציעות הובלות דירה. שירותים טובים כוללים בדרך כלל: 1.",
+      2,
+    );
+    assert.equal(out, "חברות הובלות מקומיות בירושלים מציעות הובלות דירה.");
+  });
+
+  it("strips guillemets and urls from teaser", () => {
+    const out = firstPlainSentences("«שלום» לכולם. ראו https://example.co.il/foo.", 2);
+    assert.equal(out, "שלום לכולם.");
+  });
 });
