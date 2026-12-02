@@ -41,53 +41,44 @@ export async function runBusinessVisibilitySuite(input: {
 
   const queries = buildAiQueries(profile, input.locale);
   const aiMode = businessAiProviderMode();
-  let aiQueries = [];
-  let isDemoData = false;
-
-  if (aiMode === "mock" && visibilityDemoAllowed()) {
-    isDemoData = true;
-    aiQueries = mockAiAnswers(profile.domain, queries);
-  } else if (aiMode === "live") {
-    aiQueries = await runModelAnswers({
-      domain: profile.domain,
-      businessName: profile.businessName,
-      queries,
-    });
-    isDemoData = false;
-  } else {
-    aiQueries = queries.map((q) => ({
-      id: q.id,
-      kind: q.kind,
-      query: q.query,
-      provider: "openai" as const,
-      checkedAt: new Date().toISOString(),
-      verdict: "unverified" as const,
-      businessMentioned: null,
-      officialSiteCited: null,
-      summary: input.locale === "en" ? "AI check is not configured in this environment." : "בדיקת AI לא מוגדרת בסביבה זו.",
-      citations: [],
-    }));
-  }
-
+  const allowDemo = visibilityDemoAllowed();
+  const isAiDemo = aiMode === "mock" && allowDemo;
   const googleQueries =
     input.googleQueries?.filter(Boolean).slice(0, 3) ??
     buildGoogleVisibilityQueries(profile, input.siteReport, input.locale);
 
-  let googleSearch = null;
-  if (googleQueries.length > 0) {
-    googleSearch = await runVisibilityCheck({
-      locale: input.locale,
-      domain: profile.domain,
-      homeUrl: input.siteReport.homeUrl,
-      siteKind: input.siteReport.siteKind,
-      queries: googleQueries,
-      country: profile.targetMarket.countryCode,
-      language: profile.targetMarket.searchLanguage,
-      device: "mobile",
-      partialScan: input.siteReport.partialScan,
-    });
-    if (googleSearch?.isDemoData) isDemoData = true;
-  }
+  const [aiQueries, googleSearch, publicSearch] = await Promise.all([
+    isAiDemo
+      ? mockAiAnswers(profile.domain, queries)
+      : aiMode === "live"
+        ? runModelAnswers({ domain: profile.domain, businessName: profile.businessName, queries })
+        : queries.map((q) => ({
+            id: q.id,
+            kind: q.kind,
+            query: q.query,
+            provider: "openai" as const,
+            checkedAt: new Date().toISOString(),
+            verdict: "unverified" as const,
+            businessMentioned: null,
+            officialSiteCited: null,
+            summary: input.locale === "en" ? "AI check is not configured in this environment." : "בדיקת AI לא מוגדרת בסביבה זו.",
+            citations: [],
+          })),
+    googleQueries.length > 0
+      ? runVisibilityCheck({
+          locale: input.locale,
+          domain: profile.domain,
+          homeUrl: input.siteReport.homeUrl,
+          siteKind: input.siteReport.siteKind,
+          queries: googleQueries,
+          country: profile.targetMarket.countryCode,
+          language: profile.targetMarket.searchLanguage,
+          device: "mobile",
+          partialScan: input.siteReport.partialScan,
+        })
+      : null,
+    searchPublicProfiles({ locale: input.locale, profile }),
+  ]);
 
   const fromSite = discoverPublicProfiles({
     locale: input.locale,
@@ -95,7 +86,6 @@ export async function runBusinessVisibilitySuite(input: {
     businessModel: profile.businessModel,
     pages: input.pages,
   });
-  const publicSearch = await searchPublicProfiles({ locale: input.locale, profile });
   const { profiles, note: profilesCoverageNote } = mergeProfileFindings(fromSite, publicSearch);
   const nameConfusionNote = detectNameConfusion({
     locale: input.locale,
@@ -131,7 +121,7 @@ export async function runBusinessVisibilitySuite(input: {
     ok: true,
     checkId: randomUUID(),
     partial: input.siteReport.partialScan || Boolean(googleSearch?.partial),
-    isDemoData,
+    isDemoData: allowDemo && (isAiDemo || Boolean(googleSearch?.isDemoData)),
     profile,
     aiDiscovery,
     aiBrand,
@@ -150,7 +140,6 @@ export async function runBusinessVisibilitySuite(input: {
     leadContextToken: null,
     technicalPagesLine,
   };
-  if (!visibilityDemoAllowed()) report.isDemoData = false;
 
   report.leadAppendix = formatBusinessVisibilityLead(report);
   report.leadContextToken = signVisibilityLeadContext(report);

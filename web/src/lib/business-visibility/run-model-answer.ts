@@ -135,17 +135,20 @@ export async function runModelAnswers(input: {
   queries: PlannedAiQuery[];
 }): Promise<AiQueryResult[]> {
   const now = new Date().toISOString();
-  const out: AiQueryResult[] = [];
 
-  for (const q of input.queries) {
+  return Promise.all(input.queries.map(async (q): Promise<AiQueryResult> => {
     const withWebSearch = q.kind === "discovery_problem" || q.kind === "discovery_commercial";
     const { text, citations: apiCitations, error } = await askOpenAi({
       query: q.query,
       withWebSearch,
-    });
+    }).catch((error: unknown) => ({
+      text: null,
+      citations: [],
+      error: error instanceof Error && error.name === "TimeoutError" ? "provider_timeout" : "provider_error",
+    }));
 
     if (!text) {
-      out.push({
+      return {
         id: q.id,
         kind: q.kind,
         query: q.query,
@@ -160,8 +163,7 @@ export async function runModelAnswers(input: {
             : "לא התקבלה תוצאה מהספק.",
         citations: [],
         rawError: error ?? "provider_error",
-      });
-      continue;
+      };
     }
 
     const parsed = parseAnswer(text, input.domain, input.businessName, apiCitations);
@@ -172,7 +174,7 @@ export async function runModelAnswers(input: {
     else if (parsed.businessMentioned) verdict = "mentioned";
     else verdict = "competitor_cited";
 
-    out.push({
+    return {
       id: q.id,
       kind: q.kind,
       query: q.query,
@@ -183,8 +185,6 @@ export async function runModelAnswers(input: {
       officialSiteCited: parsed.officialSiteCited,
       summary: text.slice(0, 480),
       citations: parsed.citations.slice(0, 8),
-    });
-  }
-
-  return out;
+    };
+  }));
 }
