@@ -16181,6 +16181,43 @@ body.contextual-popup-open {
   margin-top: 0.3rem;
 }
 
+.site-check-ai-citations {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.site-check-ai-citations li {
+  max-width: 100%;
+}
+
+.site-check-ai-source-link {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand-primary-dark);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.site-check-ai-source-link:hover,
+.site-check-ai-source-link:focus-visible {
+  border-color: var(--brand-primary);
+  background: #f0f9ff;
+}
+
+.site-check-ai-source-link--maps {
+  border-color: #bae6fd;
+}
+
 .site-check-ai-citations-title {
   margin: 0.75rem 0 0.25rem;
   font-size: 0.85rem;

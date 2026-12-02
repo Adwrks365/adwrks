@@ -568,7 +568,7 @@ function AiQueryCard({
                       <li key={c.url}>
                         <a
                           href={c.url}
-                          className="btn btn-secondary site-check-ai-source-btn"
+                          className="site-check-ai-source-link"
                           target="_blank"
                           rel="noopener noreferrer"
                           dir="auto"
@@ -590,7 +590,7 @@ function AiQueryCard({
                       <li key={c.url}>
                         <a
                           href={c.url}
-                          className="btn btn-secondary site-check-ai-source-btn"
+                          className="site-check-ai-source-link site-check-ai-source-link--maps"
                           target="_blank"
                           rel="noopener noreferrer"
                           dir="auto"
