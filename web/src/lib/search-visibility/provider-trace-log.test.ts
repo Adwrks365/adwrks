@@ -33,7 +33,12 @@ const report: SearchVisibilityReport = {
         device: "mobile",
         checkUrl: "https://www.google.co.il/search?q=x",
         resolveGotoUrls: true,
-        topOrganic: [{ rankGroup: 1, domain: "other.co.il", url: "https://other.co.il/" }],
+        taskStatusCode: 20000,
+        taskStatusMessage: "Ok.",
+        topOrganic: [
+          { rankGroup: 1, domain: "other.co.il", url: "https://other.co.il/" },
+          { rankGroup: 2, domain: "another.co.il", url: "https://another.co.il/" },
+        ],
       },
     },
   ],
@@ -50,13 +55,18 @@ test("trace goes to the server log keyed by report id and is removed from the re
   assert.ok(!JSON.stringify(out).includes("12021635-1234"));
   assert.ok("providerTrace" in report.rows[0]!, "input report is not mutated");
 
-  assert.equal(lines.length, 1);
+  assert.equal(lines.length, 3);
   assert.ok(lines[0]!.startsWith(`${PROVIDER_TRACE_LOG_TAG} `));
-  const entry = JSON.parse(lines[0]!.slice(PROVIDER_TRACE_LOG_TAG.length + 1));
-  assert.equal(entry.checkId, "check-1");
-  assert.equal(entry.providerLocationCode, 1007978);
-  assert.equal(entry.device, "mobile");
-  assert.equal(entry.reported.organicDepthChecked, 19);
-  assert.equal(entry.trace.taskId, "12021635-1234");
-  assert.deepEqual(entry.trace.topOrganic, [{ rankGroup: 1, domain: "other.co.il", url: "https://other.co.il/" }]);
+  const phrase = JSON.parse(lines[0]!.slice(PROVIDER_TRACE_LOG_TAG.length + 1));
+  assert.equal(phrase.kind, "phrase");
+  assert.equal(phrase.checkId, "check-1");
+  assert.equal(phrase.trace.taskId, "12021635-1234");
+  assert.equal(phrase.trace.organicResultCount, 2);
+  assert.ok(!("topOrganic" in phrase.trace));
+
+  const organic1 = JSON.parse(lines[1]!.slice(PROVIDER_TRACE_LOG_TAG.length + 1));
+  assert.equal(organic1.kind, "organic_result");
+  assert.equal(organic1.rankGroup, 1);
+  const organic2 = JSON.parse(lines[2]!.slice(PROVIDER_TRACE_LOG_TAG.length + 1));
+  assert.equal(organic2.rankGroup, 2);
 });

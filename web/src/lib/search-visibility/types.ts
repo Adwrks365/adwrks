@@ -35,6 +35,9 @@ export type ProviderTrace = {
   checkUrl: string | null;
   topOrganic: Array<{ rankGroup: number; domain: string; url: string; unresolved?: boolean }>;
   resolveGotoUrls: boolean;
+  /** DataForSEO task envelope when the API answers (including provider_task_error). */
+  taskStatusCode?: number;
+  taskStatusMessage?: string;
 };
 
 export type VisibilityInsight = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import { aiAnswersUnavailable } from "@/lib/business-visibility/availability";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
@@ -28,6 +28,11 @@ import { VisibilityPhraseConfirm, type VisibilityRunInput } from "@/components/t
 import { ReportEmailOffer } from "@/components/tools/ReportEmailOffer";
 import { displayCitations } from "@/lib/business-visibility/citation-label";
 import { aiAnswerRichBlocks, aiAnswerTeaser } from "@/lib/display/strip-markdown";
+import {
+  collectMentionedBusinessNames,
+  segmentBusinessNames,
+} from "@/lib/display/highlight-business-names";
+import { scrollToVisibilityReport, scrollToVisibilityRunning } from "@/lib/site-check/visibility-scroll";
 
 type Props = {
   locale: "he" | "en";
@@ -56,6 +61,41 @@ const SECTION_IDS = {
   recs: "site-check-recs-title",
 } as const;
 
+type SectionKey = keyof typeof SECTION_IDS;
+
+function normBusinessKey(name: string): string {
+  return name.replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
+}
+
+function AiTextWithBusinessNames({
+  text,
+  names,
+  subjectName,
+}: {
+  text: string;
+  names: string[];
+  subjectName: string | null;
+}) {
+  const subjectKey = subjectName ? normBusinessKey(subjectName) : "";
+  const segments = segmentBusinessNames(text, names, subjectKey);
+  return (
+    <>
+      {segments.map((seg, i) =>
+        seg.type === "text" ? (
+          <span key={i}>{seg.text}</span>
+        ) : (
+          <strong
+            key={i}
+            className={`site-check-ai-entry-name${seg.subject ? " site-check-ai-entry-name--subject" : ""}`}
+          >
+            {seg.text}
+          </strong>
+        ),
+      )}
+    </>
+  );
+}
+
 function toneLabel(tone: FindingTone, en: boolean): string {
   switch (tone) {
     case "positive":
@@ -77,27 +117,58 @@ function ReportSection({
   id,
   index,
   title,
+  preview,
   intro,
   className,
+  open,
+  onToggle,
   children,
 }: {
   id: string;
   index: number;
   title: string;
+  preview?: string;
   intro?: ReactNode;
   className?: string;
+  open: boolean;
+  onToggle: () => void;
   children: ReactNode;
 }) {
+  const panelId = `${id}-panel`;
   return (
-    <section className={`site-check-report-section${className ? ` ${className}` : ""}`} aria-labelledby={id}>
+    <section
+      className={`site-check-report-section site-check-report-accordion${open ? " site-check-report-accordion--open" : ""}${className ? ` ${className}` : ""}`}
+    >
       <header className="site-check-report-section-head">
-        <span className="site-check-report-section-num" aria-hidden="true">
-          {index}
-        </span>
-        <h3 id={id}>{title}</h3>
+        <button
+          type="button"
+          className="site-check-report-accordion-trigger"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={onToggle}
+        >
+          <span className="site-check-report-section-num" aria-hidden="true">
+            {index}
+          </span>
+          <span className="site-check-report-accordion-titles">
+            <span id={id} className="site-check-report-accordion-title">
+              {title}
+            </span>
+            {!open && preview ? (
+              <span className="site-check-report-accordion-preview" dir="auto">
+                {preview}
+              </span>
+            ) : null}
+          </span>
+          <span className="site-check-report-accordion-chevron" aria-hidden="true" />
+        </button>
       </header>
-      {intro ? <div className="site-check-report-section-intro">{intro}</div> : null}
-      {children}
+      {open ? (
+        <div id={panelId} className="site-check-report-accordion-panel" role="region" aria-labelledby={id}>
+          {intro ? <div className="site-check-report-section-intro">{intro}</div> : null}
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -140,8 +211,19 @@ function VisibilityRunning({ copy, locale }: { copy: SiteCheckCopy; locale: "he"
   const steps = en
     ? ["Google organic results", "Google AI overviews", "OpenAI answers", "Public business profiles"]
     : ["תוצאות אורגניות בגוגל", "סקירות AI בגוגל", "תשובות OpenAI", "פרופילים ציבוריים של העסק"];
+  useLayoutEffect(() => {
+    scrollToVisibilityRunning();
+    const t = window.setTimeout(() => scrollToVisibilityRunning(), 120);
+    return () => window.clearTimeout(t);
+  }, []);
+
   return (
-    <div className="site-check-running site-check-running--visibility" role="status" aria-live="polite">
+    <div
+      id="site-check-visibility-running"
+      className="site-check-running site-check-running--visibility"
+      role="status"
+      aria-live="polite"
+    >
       <span className="site-check-spinner" aria-hidden="true" />
       <p className="site-check-running-main">{copy.visibilityRunningMain}</p>
       <ul className="site-check-running-steps">
@@ -186,6 +268,33 @@ export function BusinessVisibilityResults({
 }: Props) {
   const reportEndRef = useRef<HTMLDivElement>(null);
   const quotaExhausted = visibilityStatus === "error" && visibilityError === copy.visibilityLimit;
+  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>(() => ({
+    summary: true,
+    google: false,
+    googleAi: false,
+    openai: false,
+    profiles: false,
+    health: false,
+    recs: false,
+  }));
+
+  useLayoutEffect(() => {
+    if (!visibility?.checkId) return;
+    scrollToVisibilityReport();
+    const t = window.setTimeout(() => scrollToVisibilityReport(), 120);
+    return () => window.clearTimeout(t);
+  }, [visibility?.checkId]);
+
+  const toggleSection = (key: SectionKey) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const openSectionAndScroll = (key: SectionKey) => {
+    setOpenSections((prev) => ({ ...prev, [key]: true }));
+    requestAnimationFrame(() => {
+      document.getElementById(SECTION_IDS[key])?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   if (profile.needsMarketConfirmation && visibilityStatus === "idle") {
     return (
@@ -333,9 +442,24 @@ export function BusinessVisibilityResults({
 
   let sectionIndex = 0;
   const next = () => ++sectionIndex;
+  const profilesPreview =
+    shownProfiles.length > 0
+      ? en
+        ? `${shownProfiles.filter((p) => p.status === "verified").length} verified profiles`
+        : `${shownProfiles.filter((p) => p.status === "verified").length} פרופילים מאומתים`
+      : en
+        ? "No profiles verified"
+        : "לא אומתו פרופילים";
+  const healthPreview =
+    typeof healthScore === "number"
+      ? en
+        ? `Site health ${healthScore}/100`
+        : `תקינות האתר ${healthScore}/100`
+      : undefined;
+  const recsPreview = visibility.recommendations[0]?.title;
 
   return (
-    <div className="site-check-visibility-stack">
+    <div id="site-check-visibility-report" className="site-check-visibility-stack">
       {visibilityErrorBanner ? (
         <p className="site-check-alert site-check-alert--error" role="alert">
           {visibilityErrorBanner}
@@ -346,6 +470,9 @@ export function BusinessVisibilityResults({
         id={SECTION_IDS.summary}
         index={next()}
         title={en ? "Visibility summary" : "סיכום הנראות של העסק"}
+        preview={visibility.primaryInsight.headline}
+        open={openSections.summary}
+        onToggle={() => toggleSection("summary")}
         className="site-check-report-section--summary"
       >
         <div className="site-check-visibility-hero">
@@ -390,14 +517,24 @@ export function BusinessVisibilityResults({
         {visibility.isDemoData && <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p>}
 
         <nav className="site-check-visibility-score-cards" aria-label={en ? "Result summary" : "סיכום התוצאות"}>
-          <ScoreCard href={`#${SECTION_IDS.google}`} title={en ? "Google organic" : "גוגל אורגני"} card={organicCard} en={en} />
           <ScoreCard
-            href={`#${SECTION_IDS.googleAi}`}
+            title={en ? "Google organic" : "גוגל אורגני"}
+            card={organicCard}
+            en={en}
+            onOpen={() => openSectionAndScroll("google")}
+          />
+          <ScoreCard
             title={en ? "Google AI overviews" : "סקירות AI בגוגל"}
             card={aiOverviewCard}
             en={en}
+            onOpen={() => openSectionAndScroll("googleAi")}
           />
-          <ScoreCard href={`#${SECTION_IDS.openai}`} title={en ? "OpenAI answers" : "תשובות OpenAI"} card={openAiCard} en={en} />
+          <ScoreCard
+            title={en ? "OpenAI answers" : "תשובות OpenAI"}
+            card={openAiCard}
+            en={en}
+            onOpen={() => openSectionAndScroll("openai")}
+          />
         </nav>
 
         <p className="site-check-status-legend">
@@ -439,6 +576,9 @@ export function BusinessVisibilityResults({
         id={SECTION_IDS.google}
         index={next()}
         title={copy.visibilitySectionGoogle}
+        preview={organicCard.value ? `${organicCard.value} · ${organicCard.text}` : organicCard.text}
+        open={openSections.google}
+        onToggle={() => toggleSection("google")}
         intro={
           google ? (
             <p className="site-check-visibility-meta-line">
@@ -482,6 +622,9 @@ export function BusinessVisibilityResults({
         id={SECTION_IDS.googleAi}
         index={next()}
         title={en ? "Google AI overviews" : "סקירות AI בגוגל"}
+        preview={aiOverviewCard.value ? `${aiOverviewCard.value} · ${aiOverviewSentence}` : aiOverviewSentence || undefined}
+        open={openSections.googleAi}
+        onToggle={() => toggleSection("googleAi")}
         intro={aiOverviewSentence ? <p>{aiOverviewSentence}</p> : null}
       >
         {google ? (
@@ -514,7 +657,14 @@ export function BusinessVisibilityResults({
         )}
       </ReportSection>
 
-      <ReportSection id={SECTION_IDS.openai} index={next()} title={copy.visibilitySectionOpenAi}>
+      <ReportSection
+        id={SECTION_IDS.openai}
+        index={next()}
+        title={copy.visibilitySectionOpenAi}
+        preview={openAiCard.value ? `${openAiCard.value} · ${openAiCard.text}` : openAiCard.text}
+        open={openSections.openai}
+        onToggle={() => toggleSection("openai")}
+      >
         {!aiUnavailable ? (
           <>
             <h4 className="site-check-ai-subsection">{copy.visibilityDiscoveryTitle}</h4>
@@ -525,7 +675,14 @@ export function BusinessVisibilityResults({
             ) : null}
             <ul className="site-check-ai-query-list site-check-detail-cards">
               {discoveryRows.map((row) => (
-                <AiQueryCard key={row.id} row={row} locale={locale} domain={vProfile.domain} isDiscovery />
+                <AiQueryCard
+                  key={row.id}
+                  row={row}
+                  locale={locale}
+                  domain={vProfile.domain}
+                  businessName={reportTitle}
+                  isDiscovery
+                />
               ))}
             </ul>
             {brandRow ? (
@@ -544,6 +701,7 @@ export function BusinessVisibilityResults({
                     row={brandRow}
                     locale={locale}
                     domain={vProfile.domain}
+                    businessName={reportTitle}
                     isDiscovery={false}
                     suppressTeaser={!visibility.aiBrand.recognized}
                   />
@@ -564,7 +722,10 @@ export function BusinessVisibilityResults({
       <ReportSection
         id={SECTION_IDS.profiles}
         index={next()}
-        title={en ? "Business profiles and web presence" : "פרופילים ונוכחות ברשת"}
+        title={copy.visibilitySectionProfiles}
+        preview={profilesPreview}
+        open={openSections.profiles}
+        onToggle={() => toggleSection("profiles")}
         intro={
           vProfile.businessModel === "local" || vProfile.businessModel === "mixed" ? (
             <p className="site-check-profiles-note">
@@ -603,7 +764,14 @@ export function BusinessVisibilityResults({
       </ReportSection>
 
       {siteHealth ? (
-        <ReportSection id={SECTION_IDS.health} index={next()} title={en ? "Site health" : "תקינות האתר"}>
+        <ReportSection
+          id={SECTION_IDS.health}
+          index={next()}
+          title={en ? "Site health" : "תקינות האתר"}
+          preview={healthPreview}
+          open={openSections.health}
+          onToggle={() => toggleSection("health")}
+        >
           {siteHealth}
         </ReportSection>
       ) : null}
@@ -613,6 +781,9 @@ export function BusinessVisibilityResults({
           id={SECTION_IDS.recs}
           index={next()}
           title={en ? "Improvement opportunities" : "הזדמנויות לשיפור"}
+          preview={recsPreview}
+          open={openSections.recs}
+          onToggle={() => toggleSection("recs")}
           className="site-check-report-section--recs"
         >
           <ol className="site-check-rec-steps">
@@ -640,18 +811,18 @@ export function BusinessVisibilityResults({
 }
 
 function ScoreCard({
-  href,
   title,
   card,
   en,
+  onOpen,
 }: {
-  href: string;
   title: string;
   card: { tone: FindingTone; value: string | null; text: string; sub?: string };
   en: boolean;
+  onOpen: () => void;
 }) {
   return (
-    <a href={href} className={`site-check-score-card site-check-score-card--${card.tone}`}>
+    <button type="button" className={`site-check-score-card site-check-score-card--${card.tone}`} onClick={onOpen}>
       <span className="site-check-score-card-title">{title}</span>
       {card.value ? (
         <span className="site-check-score-card-value" dir="ltr">
@@ -668,7 +839,7 @@ function ScoreCard({
         ) : null}
       </span>
       <StatusBadge tone={card.tone} en={en} />
-    </a>
+    </button>
   );
 }
 
@@ -676,12 +847,14 @@ function AiQueryCard({
   row,
   locale,
   domain,
+  businessName,
   isDiscovery,
   suppressTeaser,
 }: {
   row: BusinessVisibilityReport["aiQueries"][number];
   locale: "he" | "en";
   domain: string;
+  businessName: string;
   isDiscovery: boolean;
   suppressTeaser?: boolean;
 }) {
@@ -689,6 +862,8 @@ function AiQueryCard({
   const noAnswer = Boolean(row.rawError);
   const teaser = suppressTeaser ? "" : aiAnswerTeaser(row.summary || "", 2);
   const blocks = noAnswer ? [] : aiAnswerRichBlocks(row.summary || "");
+  const mentionedNames = collectMentionedBusinessNames(blocks, businessName);
+  const subjectKey = businessName ? normBusinessKey(businessName) : "";
   const citations = displayCitations(row.citations, { domain, locale });
   const labelFor = (url: string) =>
     citations.find((c) => c.url === url)?.label ?? displayCitations([{ title: "", url }], { domain, locale })[0]?.label ?? url;
@@ -736,13 +911,25 @@ function AiQueryCard({
               <div className="site-check-ai-detail-body" dir="auto">
                 {blocks.map((b, i) =>
                   b.type === "p" ? (
-                    <p key={i}>{b.text}</p>
+                    <p key={i}>
+                      <AiTextWithBusinessNames text={b.text} names={mentionedNames} subjectName={businessName} />
+                    </p>
                   ) : (
                     <ul key={i} className="site-check-ai-entries">
                       {b.items.map((it, j) => (
                         <li key={j} className="site-check-ai-entry">
-                          {it.name ? <strong className="site-check-ai-entry-name">{it.name}</strong> : null}
-                          {it.detail ? <span className="site-check-ai-entry-detail">{it.detail}</span> : null}
+                          {it.name ? (
+                            <strong
+                              className={`site-check-ai-entry-name${normBusinessKey(it.name) === subjectKey ? " site-check-ai-entry-name--subject" : ""}`}
+                            >
+                              {it.name}
+                            </strong>
+                          ) : null}
+                          {it.detail ? (
+                            <span className="site-check-ai-entry-detail">
+                              <AiTextWithBusinessNames text={it.detail} names={mentionedNames} subjectName={businessName} />
+                            </span>
+                          ) : null}
                           {it.links.length > 0 ? (
                             <span className="site-check-ai-entry-links">
                               {it.links.slice(0, 2).map((url) => (

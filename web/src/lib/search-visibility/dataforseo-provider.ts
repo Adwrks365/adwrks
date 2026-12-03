@@ -70,6 +70,7 @@ async function fetchOneQuery(input: {
     tasks?: Array<{
       id?: string;
       status_code?: number;
+      status_message?: string;
       cost?: number;
       result?: Array<{
         keyword?: string;
@@ -102,6 +103,18 @@ async function fetchOneQuery(input: {
         organicDepthChecked: ORGANIC_DEPTH,
         aiCitationUrl: null,
         partialError: "provider_task_error",
+        providerTrace: {
+          taskId: task?.id ?? null,
+          keyword: input.query,
+          locationCode: input.locationCode,
+          languageCode: input.language,
+          device: input.device,
+          checkUrl: null,
+          topOrganic: [],
+          resolveGotoUrls: true,
+          taskStatusCode: task?.status_code,
+          taskStatusMessage: task?.status_message,
+        },
       },
     };
   }
@@ -118,6 +131,8 @@ async function fetchOneQuery(input: {
     checkUrl: result?.check_url ?? null,
     topOrganic: topOrganicForTrace(items),
     resolveGotoUrls: true,
+    taskStatusCode: task.status_code,
+    taskStatusMessage: task.status_message,
   };
 
   return {
