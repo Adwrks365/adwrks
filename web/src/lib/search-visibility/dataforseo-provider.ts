@@ -1,5 +1,5 @@
-import type { VisibilityRow } from "./types";
-import { ORGANIC_DEPTH, parseSerpItems, type SerpItem } from "./parse-serp-items";
+import type { ProviderTrace, VisibilityRow } from "./types";
+import { ORGANIC_DEPTH, parseSerpItems, topOrganicForTrace, type SerpItem } from "./parse-serp-items";
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 
@@ -60,9 +60,16 @@ async function fetchOneQuery(input: {
   const json = (await response.json()) as {
     cost?: number;
     tasks?: Array<{
+      id?: string;
       status_code?: number;
       cost?: number;
-      result?: Array<{ items?: SerpItem[] }>;
+      result?: Array<{
+        keyword?: string;
+        location_code?: number;
+        language_code?: string;
+        check_url?: string;
+        items?: SerpItem[];
+      }>;
     }>;
   };
 
@@ -91,8 +98,18 @@ async function fetchOneQuery(input: {
     };
   }
 
-  const items = task.result?.[0]?.items ?? [];
+  const result = task.result?.[0];
+  const items = result?.items ?? [];
   const parsed = parseSerpItems(items, input.domain, input.homeUrl, input.serviceUrl);
+  const providerTrace: ProviderTrace = {
+    taskId: task.id ?? null,
+    keyword: result?.keyword ?? input.query,
+    locationCode: result?.location_code ?? input.locationCode,
+    languageCode: result?.language_code ?? input.language,
+    device: input.device,
+    checkUrl: result?.check_url ?? null,
+    topOrganic: topOrganicForTrace(items),
+  };
 
   return {
     costUsd,
@@ -105,6 +122,7 @@ async function fetchOneQuery(input: {
       aiStatus: parsed.aiStatus,
       organicDepthChecked: parsed.organicCount > 0 ? parsed.organicCount : ORGANIC_DEPTH,
       aiCitationUrl: parsed.aiCitationUrl,
+      providerTrace,
     },
   };
 }

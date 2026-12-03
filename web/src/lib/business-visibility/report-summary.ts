@@ -1,0 +1,264 @@
+import type { VisibilityRow } from "@/lib/search-visibility/types";
+import type { AiQueryResult, BusinessVisibilityLocale, RichResultsFinding, VisibilityRecommendation } from "./types";
+
+type L = BusinessVisibilityLocale;
+
+function searchPlace(locationLabel: string | null | undefined): string | null {
+  const city = locationLabel?.split(",")[0]?.trim();
+  return city || null;
+}
+
+function heCountPhrase(n: number, all = false): string {
+  if (n === 1) return "לביטוי שנבדק";
+  if (n === 2) return all ? "לשני הביטויים" : "לשני הביטויים";
+  if (n === 3) return all ? "לכל שלושת הביטויים" : "לשלושת הביטויים";
+  return `ל־${n} הביטויים`;
+}
+
+function enCountPhrase(n: number): string {
+  if (n === 1) return "the phrase checked";
+  if (n === 2) return "both phrases";
+  return `all ${n} phrases`;
+}
+
+/** One sentence for the report header — what Google returned in this run, scoped to the run. */
+export function organicHeadline(input: {
+  locale: L;
+  rows: readonly VisibilityRow[] | null;
+  locationLabel?: string | null;
+}): string {
+  const { locale } = input;
+  const place = searchPlace(input.locationLabel);
+  const lead = locale === "en" ? (place ? `Searching from ${place}` : "In this check") : place ? `בבדיקה מ${place}` : "בבדיקה הזו";
+  if (!input.rows || input.rows.length === 0) {
+    return locale === "en" ? "Google results were not available in this check." : "בדיקת גוגל לא הייתה זמינה בהרצה הזו.";
+  }
+  const usable = input.rows.filter((r) => !r.partialError);
+  const missing = input.rows.length - usable.length;
+  const found = usable.filter((r) => r.organicPosition != null);
+  const best = found.reduce<number | null>((m, r) => (m == null || r.organicPosition! < m ? r.organicPosition! : m), null);
+
+  let sentence: string;
+  if (usable.length === 0) {
+    sentence =
+      locale === "en"
+        ? `${lead}, the provider returned no result for any phrase.`
+        : `${lead}, לא התקבלה תוצאה מהספק לאף אחד מהביטויים.`;
+  } else if (found.length === 0) {
+    sentence =
+      locale === "en"
+        ? `${lead}, the site was not found in the organic results returned for ${enCountPhrase(usable.length)}.`
+        : `${lead}, האתר לא נמצא בתוצאות האורגניות שהתקבלו ${heCountPhrase(usable.length)}.`;
+  } else if (found.length === usable.length) {
+    sentence =
+      locale === "en"
+        ? `${lead}, the site appears in organic results for ${enCountPhrase(usable.length)} — best position ${best}.`
+        : `${lead}, האתר נמצא בתוצאות האורגניות ${heCountPhrase(usable.length, true)} — הגבוה ביותר במקום ${best}.`;
+  } else {
+    sentence =
+      locale === "en"
+        ? `${lead}, the site was found for ${found.length} of ${usable.length} phrases — best position ${best}.`
+        : `${lead}, האתר נמצא ב־${found.length} מתוך ${usable.length} ביטויים — הגבוה ביותר במקום ${best}.`;
+  }
+  if (missing > 0 && usable.length > 0) {
+    sentence +=
+      locale === "en"
+        ? ` No provider result for ${missing === 1 ? "one phrase" : `${missing} phrases`}.`
+        : ` עבור ${missing === 1 ? "ביטוי אחד" : `${missing} ביטויים`} לא התקבלה תוצאה מהספק.`;
+  }
+  return sentence;
+}
+
+export type AiOverviewTally = {
+  shown: number;
+  cited: number;
+  notShown: number;
+  unverified: number;
+  noProvider: number;
+};
+
+export function tallyAiOverviews(rows: readonly VisibilityRow[]): AiOverviewTally {
+  const t: AiOverviewTally = { shown: 0, cited: 0, notShown: 0, unverified: 0, noProvider: 0 };
+  for (const r of rows) {
+    if (r.partialError) t.noProvider += 1;
+    else if (r.aiStatus === "shown_site_cited") {
+      t.shown += 1;
+      t.cited += 1;
+    } else if (r.aiStatus === "shown_site_not_cited") t.shown += 1;
+    else if (r.aiStatus === "not_shown") t.notShown += 1;
+    else t.unverified += 1;
+  }
+  return t;
+}
+
+/** Full Google AI overview state in words, including mixed runs. */
+export function describeGoogleAiOverviews(rows: readonly VisibilityRow[], locale: L): string {
+  const t = tallyAiOverviews(rows);
+  const parts: string[] = [];
+  if (locale === "en") {
+    if (t.shown === 1) parts.push(t.cited ? "One AI overview appeared and cited the site." : "One AI overview appeared and did not cite the site.");
+    else if (t.shown > 1) parts.push(`${t.shown} AI overviews appeared; the site was cited in ${t.cited}.`);
+    const n = t.notShown;
+    const u = t.unverified;
+    const nPhrase = t.shown > 0 ? (n === 1 ? "For another phrase" : `For ${n} other phrases`) : n === 1 ? "For one phrase" : `For ${n} phrases`;
+    if (t.shown === 0 && u === 0 && n > 0 && t.noProvider === 0) parts.push("No AI overview appeared for the phrases checked.");
+    else if (n > 0 && u > 0) parts.push(`${nPhrase} no overview appeared, and ${u === 1 ? "one phrase" : `${u} phrases`} could not be verified.`);
+    else if (n > 0) parts.push(`${nPhrase} no overview appeared.`);
+    else if (u > 0) parts.push(t.shown === 0 && t.noProvider === 0 ? "We could not verify whether an AI overview appeared." : `${u === 1 ? "One phrase" : `${u} phrases`} could not be verified.`);
+    if (t.noProvider > 0) parts.push(`No provider result for ${t.noProvider === 1 ? "one phrase" : `${t.noProvider} phrases`}.`);
+    return parts.join(" ");
+  }
+  if (t.shown === 1) parts.push(t.cited ? "הוצגה סקירה אחת והאתר צוטט בה." : "הוצגה סקירה אחת והאתר לא צוטט בה.");
+  else if (t.shown > 1) {
+    parts.push(
+      t.cited === 0
+        ? `הוצגו ${t.shown} סקירות והאתר לא צוטט באף אחת מהן.`
+        : `הוצגו ${t.shown} סקירות והאתר צוטט ב־${t.cited} מהן.`,
+    );
+  }
+  const n = t.notShown;
+  const u = t.unverified;
+  const nPhrase = t.shown > 0 ? (n === 1 ? "בביטוי נוסף" : `ב־${n} ביטויים נוספים`) : n === 1 ? "בביטוי אחד" : `ב־${n} ביטויים`;
+  const uPhrase = u === 1 ? "בביטוי אחד" : `ב־${u} ביטויים`;
+  if (t.shown === 0 && u === 0 && n > 0 && t.noProvider === 0) parts.push("לא הוצגה סקירת AI לאף אחד מהביטויים שנבדקו.");
+  else if (n > 0 && u > 0) parts.push(`${nPhrase} לא הוצגה סקירה, ו${uPhrase} לא ניתן היה לאמת.`);
+  else if (n > 0) parts.push(`${nPhrase} לא הוצגה סקירה.`);
+  else if (u > 0) parts.push(t.shown === 0 && t.noProvider === 0 ? "לא ניתן היה לאמת אם הוצגה סקירת AI." : `${uPhrase} לא ניתן היה לאמת.`);
+  if (t.noProvider > 0) parts.push(`עבור ${t.noProvider === 1 ? "ביטוי אחד" : `${t.noProvider} ביטויים`} לא התקבלה תוצאה מהספק.`);
+  return parts.join(" ");
+}
+
+function pageLabelFromUrl(url: string, homeUrl: string, locale: L): string {
+  try {
+    const u = new URL(url);
+    const home = new URL(homeUrl);
+    if (u.pathname.replace(/\/$/, "") === home.pathname.replace(/\/$/, "")) return locale === "en" ? "Homepage" : "דף הבית";
+    const leaf = decodeURIComponent(u.pathname.replace(/\/$/, "").split("/").filter(Boolean).pop() ?? "");
+    return leaf.replace(/[-_]+/g, " ") || u.hostname;
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * Steps backed by evidence in this run. The first item is the report's "first step".
+ * A page-specific step needs an identified page and a finding that explains why.
+ */
+export function buildVisibilityRecommendations(input: {
+  locale: L;
+  homeUrl: string;
+  services: readonly string[];
+  area: string | null;
+  googleRows: readonly VisibilityRow[] | null;
+  discoveryRows: readonly AiQueryResult[];
+  rich: readonly RichResultsFinding[];
+}): VisibilityRecommendation[] {
+  const { locale } = input;
+  const recs: VisibilityRecommendation[] = [];
+  const rows = input.googleRows ?? [];
+  const usable = rows.filter((r) => !r.partialError);
+  const found = usable.filter((r) => r.organicPosition != null);
+  const notFound = usable.filter((r) => r.organicPosition == null);
+
+  if (usable.length > 0 && found.length === 0) {
+    const first = notFound[0]!;
+    const others = usable.length - 1;
+    recs.push({
+      title: locale === "en" ? "Compare with your rank tracking" : "להשוות מול מעקב הדירוגים",
+      saw:
+        locale === "en"
+          ? `The site was not in the ${first.organicDepthChecked} organic results returned for “${first.query}”${others > 0 ? ` or ${others === 1 ? "one other phrase" : `${others} other phrases`}` : ""}.`
+          : `האתר לא נמצא ב־${first.organicDepthChecked} התוצאות האורגניות שהתקבלו עבור "${first.query}"${others > 0 ? ` ובעוד ${others === 1 ? "ביטוי אחד" : `${others} ביטויים`}` : ""}.`,
+      action:
+        locale === "en"
+          ? "Compare these results with your rank tracking for the same location and device, then check which page should match each phrase."
+          : "כדאי להשוות את תוצאות הבדיקה מול מעקב הדירוגים באותו מיקום ומכשיר, ואז לבדוק איזה עמוד מתאים לביטוי.",
+      where: "",
+    });
+  } else if (notFound.length > 0) {
+    const q = notFound[0]!;
+    recs.push({
+      title: locale === "en" ? `“${q.query}” was not found` : `"${q.query}" לא נמצא בבדיקה`,
+      saw:
+        locale === "en"
+          ? `Not in the ${q.organicDepthChecked} organic results returned.`
+          : `האתר לא נמצא ב־${q.organicDepthChecked} התוצאות האורגניות שהתקבלו.`,
+      action:
+        locale === "en" ? "Check which page on your site should match this phrase." : "כדאי לבדוק איזה עמוד באתר מתאים לביטוי.",
+      where: "",
+    });
+  }
+
+  const lowRank = found.find((r) => (r.organicPosition ?? 0) > 3 && r.organicUrl);
+  if (lowRank?.organicUrl) {
+    const label = pageLabelFromUrl(lowRank.organicUrl, input.homeUrl, locale);
+    recs.push({
+      title: locale === "en" ? `“${lowRank.query}”: position ${lowRank.organicPosition}` : `"${lowRank.query}": מקום ${lowRank.organicPosition}`,
+      saw:
+        locale === "en"
+          ? `${label} ranks at position ${lowRank.organicPosition} for this phrase.`
+          : `${label} מופיע במקום ${lowRank.organicPosition} בביטוי הזה.`,
+      action:
+        locale === "en"
+          ? "Open the page and compare it with the results above it — heading, opening, and what the customer is looking for."
+          : "כדאי לפתוח את העמוד ולהשוות אותו לתוצאות שמעליו — כותרת, פתיח ומה שהלקוח מחפש.",
+      where: label,
+      pageUrl: lowRank.organicUrl,
+    });
+  }
+
+  const answered = input.discoveryRows.filter((r) => r.businessMentioned !== null && !r.rawError);
+  const mentioned = answered.filter((r) => r.businessMentioned === true);
+  const service = input.services[0];
+  const serviceInArea = service ? (input.area ? (locale === "en" ? `${service} in ${input.area}` : `${service} ב${input.area}`) : service) : null;
+  if (answered.length > 0 && mentioned.length === 0) {
+    recs.push({
+      title: locale === "en" ? "Not mentioned in AI answers" : "העסק לא הוזכר בתשובות ה־AI",
+      saw:
+        locale === "en"
+          ? `The business was not mentioned in ${answered.length === 1 ? "the answer" : `the ${answered.length} answers`} we checked.`
+          : `העסק לא הוזכר ${answered.length === 1 ? "בתשובה שנבדקה" : `ב־${answered.length} התשובות שנבדקו`}.`,
+      action:
+        locale === "en"
+          ? `Check which page on your site matches ${serviceInArea ?? "this service"} and that it states the service and area clearly.`
+          : `כדאי לבדוק איזה עמוד באתר מתאים ל${serviceInArea ?? "שירות"}, ושהוא מתאר בבירור את השירות והאזור.`,
+      where: "",
+    });
+  } else if (mentioned.length > 0 && !answered.some((r) => r.officialSiteCited)) {
+    recs.push({
+      title: locale === "en" ? "Mentioned, but the site was not cited" : "העסק הוזכר, האתר לא צוטט",
+      saw:
+        locale === "en"
+          ? `Mentioned in ${mentioned.length} of ${answered.length} answers, without a link to your site.`
+          : `הוזכר ב־${mentioned.length} מתוך ${answered.length} תשובות, בלי קישור לאתר.`,
+      action:
+        locale === "en"
+          ? "Check that the relevant service page states the service and area clearly, so there is a page worth citing."
+          : "כדאי לבדוק שעמוד השירות הרלוונטי מתאר את השירות והאזור בבירור, כך שיהיה עמוד שאפשר לצטט.",
+      where: "",
+    });
+  }
+
+  const richGap = input.rich.find((r) => r.status === "opportunity");
+  if (richGap) {
+    recs.push({
+      title: locale === "en" ? "Structured data opportunity" : "הזדמנות לנתונים מובנים",
+      saw: richGap.detail,
+      action:
+        locale === "en"
+          ? "Add the missing structured data on this page and validate it in Google's Rich Results Test."
+          : "כדאי להוסיף לעמוד את הנתונים המובנים החסרים ולבדוק אותם בכלי Rich Results של גוגל.",
+      where: pageLabelFromUrl(richGap.pageUrl, input.homeUrl, locale),
+      pageUrl: richGap.pageUrl,
+    });
+  }
+
+  const seen = new Set<string>();
+  return recs.filter((r) => {
+    const key = `${r.title}|${r.action}`;
+    if (seen.has(key) || seen.has(r.action)) return false;
+    seen.add(key);
+    seen.add(r.action);
+    return true;
+  });
+}

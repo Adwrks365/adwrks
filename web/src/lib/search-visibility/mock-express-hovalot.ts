@@ -43,6 +43,38 @@ export function mockExpressHovalotSerp(input: {
   return { rows, partial };
 }
 
+/**
+ * Live report 2.12.2026 16:35 — site absent from all organic results received,
+ * one overview shown without citing the site, one not shown, one unverified.
+ */
+export function mockExpressLiveSerp(input: { queries: string[] }): { rows: VisibilityRow[]; partial: boolean } {
+  const statuses: AiOverviewStatus[] = ["shown_site_not_cited", "not_shown", "unverified"];
+  const depths = [REGRESSION_DEPTH, 20, 20];
+  const rows: VisibilityRow[] = input.queries.slice(0, 3).map((query, index) => ({
+    query,
+    organicPosition: null,
+    organicUrl: null,
+    organicPageLabel: null,
+    organicPageNumber: null,
+    aiStatus: statuses[index] ?? "unverified",
+    organicDepthChecked: depths[index] ?? 20,
+    aiCitationUrl: null,
+    providerTrace: {
+      taskId: `demo-${index + 1}`,
+      keyword: query,
+      locationCode: 1007978,
+      languageCode: "he",
+      device: "mobile",
+      checkUrl: null,
+      topOrganic: [
+        { rankGroup: 1, domain: "www.example-movers.co.il", url: "https://www.example-movers.co.il/" },
+        { rankGroup: 2, domain: "www.directory.co.il", url: "https://www.directory.co.il/movers-jerusalem" },
+      ],
+    },
+  }));
+  return { rows, partial: false };
+}
+
 /** Production regression fixture — site absent in organic, mixed AI overview states. */
 export function mockExpressRegressionSerp(input: { queries: string[] }): {
   rows: VisibilityRow[];

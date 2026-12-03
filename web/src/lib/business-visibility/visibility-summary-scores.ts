@@ -6,6 +6,8 @@ export type ChannelScore = {
   found: number;
   total: number;
   label: string;
+  /** Answers that linked the official site (OpenAI only). */
+  cited?: number;
 };
 
 export function scoreGoogleOrganic(rows: VisibilityRow[], locale: "he" | "en"): ChannelScore {
@@ -63,9 +65,11 @@ export function scoreOpenAiDiscovery(
       : discovery.filter((r) => !discoveryQueryIncludesBrand(r.query, brand.businessName, brand.domain));
   const answered = countable.filter((r) => r.businessMentioned !== null && !r.rawError);
   const mentioned = answered.filter((r) => r.businessMentioned === true).length;
+  const cited = answered.filter((r) => r.officialSiteCited === true).length;
   return {
     found: mentioned,
     total: answered.length,
+    cited,
     label:
       locale === "en"
         ? `Business mentioned in ${mentioned} of ${answered.length} OpenAI discovery answers`

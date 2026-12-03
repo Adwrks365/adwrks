@@ -1,7 +1,7 @@
 import type { SearchVisibilityLocale, VisibilityRow } from "./types";
 
 export type OrganicRowDisplay = {
-  /** Plain language for the report table */
+  /** Exactly one of: found at X, not in the N organic results received, no provider result. */
   text: string;
   url: string | null;
   /** Row had a provider error — do not infer visibility gaps from this query */
@@ -12,29 +12,16 @@ export function formatOrganicRowDisplay(
   row: VisibilityRow,
   locale: SearchVisibilityLocale,
 ): OrganicRowDisplay {
-  const unusable = Boolean(row.partialError);
-  if (unusable) {
+  if (row.partialError) {
     return {
-      text:
-        locale === "en"
-          ? "No result from provider"
-          : "לא התקבלה תוצאה מהספק",
+      text: locale === "en" ? "No result from the provider" : "לא התקבלה תוצאה מהספק",
       url: null,
       unusable: true,
     };
   }
   if (row.organicPosition != null && row.organicUrl) {
-    const pageBit =
-      row.organicPageNumber != null
-        ? locale === "en"
-          ? ` (page ${row.organicPageNumber})`
-          : ` (עמוד ${row.organicPageNumber})`
-        : "";
     return {
-      text:
-        locale === "en"
-          ? `Found at position ${row.organicPosition}${pageBit}`
-          : `נמצא במקום ${row.organicPosition}${pageBit}`,
+      text: locale === "en" ? `Found at position ${row.organicPosition}` : `נמצא במקום ${row.organicPosition}`,
       url: row.organicUrl,
       unusable: false,
     };
@@ -43,8 +30,8 @@ export function formatOrganicRowDisplay(
   return {
     text:
       locale === "en"
-        ? `The site did not appear in the ${depth} organic results checked in this run`
-        : `האתר לא הופיע ב־${depth} התוצאות האורגניות שנבדקו בהרצה זו`,
+        ? `Not found in the ${depth} organic results received`
+        : `לא נמצא ב־${depth} תוצאות אורגניות שהתקבלו`,
     url: null,
     unusable: false,
   };
@@ -56,12 +43,12 @@ export function formatAiOverviewStatus(
 ): string {
   switch (status) {
     case "not_shown":
-      return locale === "en" ? "Not shown" : "לא הוצגה";
+      return locale === "en" ? "No AI overview" : "לא הוצגה סקירה";
     case "shown_site_cited":
-      return locale === "en" ? "Shown · site in sources" : "הוצגה · האתר במקורות";
+      return locale === "en" ? "AI overview · site cited" : "הוצגה סקירה · האתר צוטט";
     case "shown_site_not_cited":
-      return locale === "en" ? "Shown · site not in sources" : "הוצגה · האתר לא במקורות";
+      return locale === "en" ? "AI overview · site not cited" : "הוצגה סקירה · האתר לא צוטט";
     default:
-      return locale === "en" ? "Could not verify" : "לא ניתן לאמת";
+      return locale === "en" ? "Could not be verified" : "לא ניתן היה לאמת";
   }
 }

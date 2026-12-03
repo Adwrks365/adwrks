@@ -50,6 +50,23 @@ export function countOrganicResultsChecked(items: SerpItem[]): number {
   return Math.min(withinDepth.length || organic.length, ORGANIC_DEPTH);
 }
 
+export function topOrganicForTrace(items: SerpItem[], limit = ORGANIC_DEPTH): Array<{ rankGroup: number; domain: string; url: string }> {
+  return items
+    .filter((i) => i.type === "organic" && organicRank(i) != null && i.url)
+    .slice(0, limit)
+    .map((i) => {
+      let domain = i.domain ?? "";
+      if (!domain) {
+        try {
+          domain = new URL(i.url!).hostname;
+        } catch {
+          /* keep empty */
+        }
+      }
+      return { rankGroup: organicRank(i)!, domain, url: i.url! };
+    });
+}
+
 export function parseSerpItems(
   items: SerpItem[],
   domain: string,
