@@ -41,6 +41,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/visibility-mock-report" || pathname.startsWith("/visibility-mock-report/")) {
+    return NextResponse.next();
+  }
+
   if (isRoutablePathname(pathname)) {
     const response = intlMiddleware(request);
     return applyProductionRobots(request, response);

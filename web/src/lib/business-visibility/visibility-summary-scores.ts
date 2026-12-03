@@ -1,5 +1,6 @@
 import type { AiQueryResult } from "./types";
 import type { VisibilityRow } from "@/lib/search-visibility/types";
+import { aiAnswerCountsTowardVerifiedVisibility } from "./ai-web-search-eligibility";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { organicRowState } from "@/lib/search-visibility/organic-row-label";
 
@@ -67,7 +68,7 @@ export function scoreOpenAiDiscovery(
     brand == null
       ? discovery
       : discovery.filter((r) => !discoveryQueryIncludesBrand(r.query, brand.businessName, brand.domain));
-  const answered = countable.filter((r) => r.businessMentioned !== null && !r.rawError);
+  const answered = countable.filter((r) => aiAnswerCountsTowardVerifiedVisibility(r));
   const mentioned = answered.filter((r) => r.businessMentioned === true).length;
   const cited = answered.filter((r) => r.officialSiteCited === true).length;
   return {

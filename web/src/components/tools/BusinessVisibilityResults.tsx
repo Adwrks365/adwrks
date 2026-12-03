@@ -786,7 +786,56 @@ export function BusinessVisibilityResults({
                     </span>
                   </div>
                 ) : null}
+                {visibility.domainAuthority.dofollow != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Dofollow backlinks" : "קישורי dofollow"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.dofollow}
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.nofollow != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Nofollow backlinks" : "קישורי nofollow"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.nofollow}
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.referringDomainsNofollow != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">
+                      {en ? "Nofollow-only referring domains" : "דומיינים מקשרים (nofollow בלבד)"}
+                    </span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.referringDomainsNofollow}
+                    </span>
+                  </div>
+                ) : null}
               </div>
+            ) : null}
+            {visibility.domainAuthority.available && (visibility.domainAuthority.sampleLinks?.length ?? 0) > 0 ? (
+              <ul className="site-check-finding-rows">
+                {(visibility.domainAuthority.sampleLinks ?? []).map((link, i) => (
+                  <li key={`${link.source}-${i}`} className="site-check-finding-row">
+                    <p className="site-check-finding-row-query" dir="ltr">
+                      {link.source}
+                    </p>
+                    <p className="site-check-finding-row-status">
+                      <span dir="ltr">→ {link.target}</span>
+                      <span>
+                        {link.dofollow
+                          ? en
+                            ? "Dofollow (verified sample)"
+                            : "Dofollow (מדגם מאומת)"
+                          : en
+                            ? "Nofollow (verified sample)"
+                            : "Nofollow (מדגם מאומת)"}
+                      </span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </div>
         ) : null}

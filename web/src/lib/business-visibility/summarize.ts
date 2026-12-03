@@ -11,6 +11,7 @@ import type {
 import type { SearchVisibilityReport } from "@/lib/search-visibility/types";
 import { aiAnswerTeaser } from "@/lib/display/strip-markdown";
 import { brandFactsAlignWithProfile } from "./ai-answer-classify";
+import { aiAnswerCountsTowardVerifiedVisibility } from "./ai-web-search-eligibility";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { buildVisibilityRecommendations } from "./report-summary";
 
@@ -30,11 +31,11 @@ export function summarizeAiDiscovery(
   brand?: { businessName: string | null; domain: string },
 ): AiDiscoverySummary {
   const countable = countableDiscoveryRows(rows, brand);
-  const answered = countable.filter((r) => r.businessMentioned !== null);
+  const answered = countable.filter((r) => aiAnswerCountsTowardVerifiedVisibility(r));
   const mentionCount = answered.filter((r) => r.businessMentioned === true).length;
   const siteCitedCount = answered.filter((r) => r.officialSiteCited === true).length;
   const total = answered.length;
-  const unverifiedCount = countable.length - total;
+  const unverifiedCount = countable.filter((r) => !aiAnswerCountsTowardVerifiedVisibility(r)).length;
 
   const headline =
     locale === "en"
@@ -122,7 +123,7 @@ export function brandAnswerIsWeak(
 ): boolean {
   if (!brand.businessMentioned) return true;
   if (brand.verdict === "unverified") return true;
-  if (brand.webSearchUsed === false) return true;
+  if (brand.webSearchUsed !== true || brand.webSearchCompleted === false) return true;
   const s = brand.summary.trim();
   if (s.length < 40) return true;
   const q = brand.query.trim();

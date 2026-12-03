@@ -79,12 +79,9 @@ export function parseDataForSeoBacklinksSummary(
         ? summary.referring_main_domains
         : null;
   const dofollow = typeof summary.dofollow === "number" ? summary.dofollow : null;
-  const nofollow =
-    typeof summary.nofollow === "number"
-      ? summary.nofollow
-      : typeof summary.referring_domains_nofollow === "number"
-        ? summary.referring_domains_nofollow
-        : null;
+  const nofollow = typeof summary.nofollow === "number" ? summary.nofollow : null;
+  const referringDomainsNofollow =
+    typeof summary.referring_domains_nofollow === "number" ? summary.referring_domains_nofollow : null;
   const spamScore =
     typeof summary.backlinks_spam_score === "number" ? summary.backlinks_spam_score : null;
 
@@ -105,6 +102,7 @@ export function parseDataForSeoBacklinksSummary(
     referringDomains,
     dofollow,
     nofollow,
+    referringDomainsNofollow,
     spamScore,
     sampleLinks: [],
     note: en

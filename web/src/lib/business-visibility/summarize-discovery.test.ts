@@ -15,6 +15,8 @@ function row(partial: Partial<AiQueryResult>): AiQueryResult {
     officialSiteCited: false,
     summary: "",
     citations: [],
+    webSearchUsed: true,
+    webSearchCompleted: true,
     ...partial,
   };
 }

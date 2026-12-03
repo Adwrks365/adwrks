@@ -23,21 +23,44 @@ export function urlOnBusinessDomain(href: string, domain: string): boolean {
   }
 }
 
-/** Score 0–3: domain in URL, business name in title/URL, service area hint. */
+export type PublicPresenceMatch = {
+  score: number;
+  verified: boolean;
+  signals: string[];
+};
+
+/** Name + city alone is not verified; needs domain in URL or an offering match. */
+export function evaluatePublicPresenceMatch(input: {
+  url: string;
+  title?: string;
+  profile: BusinessProfile;
+}): PublicPresenceMatch {
+  const blob = `${input.title ?? ""} ${input.url}`.toLowerCase();
+  const aliases = businessMentionAliases(input.profile.businessName, input.profile.domain);
+  const hasName = textMentionsBusiness(blob, aliases);
+  const hasDomain = urlOnBusinessDomain(input.url, input.profile.domain);
+  const hasOffering = input.profile.offerings.some((o) => {
+    const t = o.trim();
+    if (t.length < 4) return false;
+    const probe = t.toLowerCase().slice(0, Math.min(t.length, 14));
+    return blob.includes(probe);
+  });
+  const signals: string[] = [];
+  if (hasName) signals.push("name");
+  if (hasDomain) signals.push("domain");
+  if (hasOffering) signals.push("offering");
+  const score = (hasName ? 1 : 0) + (hasDomain ? 2 : 0) + (hasOffering ? 1 : 0);
+  const verified = hasName && (hasDomain || hasOffering);
+  return { score, verified, signals };
+}
+
+/** @deprecated Use evaluatePublicPresenceMatch — kept for tests comparing numeric hint. */
 export function businessMatchScore(input: {
   url: string;
   title?: string;
   profile: BusinessProfile;
 }): number {
-  let score = 0;
-  if (urlOnBusinessDomain(input.url, input.profile.domain)) score += 1;
-  const blob = `${input.title ?? ""} ${input.url}`;
-  if (textMentionsBusiness(blob, businessMentionAliases(input.profile.businessName, input.profile.domain))) {
-    score += 1;
-  }
-  const area = input.profile.serviceAreas[0]?.trim();
-  if (area && area.length >= 3 && blob.toLowerCase().includes(area.toLowerCase())) score += 1;
-  return score;
+  return evaluatePublicPresenceMatch(input).score;
 }
 
 export function mergePresenceFindings(rows: PublicProfileFinding[]): PublicProfileFinding[] {

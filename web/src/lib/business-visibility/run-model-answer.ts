@@ -76,20 +76,34 @@ function parseAnswer(
   };
 }
 
-function responseUsedWebSearch(data: { output?: Array<{ type?: string }> }): boolean {
+function responseWebSearchState(data: { output?: Array<{ type?: string; status?: string }> }): {
+  used: boolean;
+  completed: boolean;
+} {
   for (const item of data.output ?? []) {
     const t = (item.type ?? "").toLowerCase();
-    if (t.includes("web_search")) return true;
+    if (!t.includes("web_search")) continue;
+    const status = (item.status ?? "completed").toLowerCase();
+    const completed = status === "completed" || status === "success" || status === "ok";
+    return { used: true, completed };
   }
-  return false;
+  return { used: false, completed: false };
 }
 
 async function askOpenAi(input: {
   query: string;
   withWebSearch: boolean;
-}): Promise<{ text: string | null; citations: AiCitation[]; error?: string; webSearchUsed: boolean }> {
+}): Promise<{
+  text: string | null;
+  citations: AiCitation[];
+  error?: string;
+  webSearchUsed: boolean;
+  webSearchCompleted: boolean;
+}> {
   const key = process.env.OPENAI_API_KEY?.trim();
-  if (!key) return { text: null, citations: [], error: "missing_api_key", webSearchUsed: false };
+  if (!key) {
+    return { text: null, citations: [], error: "missing_api_key", webSearchUsed: false, webSearchCompleted: false };
+  }
 
   const body: Record<string, unknown> = {
     model: process.env.OPENAI_VISIBILITY_MODEL?.trim() || "gpt-4.1-mini",
@@ -110,7 +124,7 @@ async function askOpenAi(input: {
   });
 
   if (!res.ok) {
-    return { text: null, citations: [], error: `http_${res.status}`, webSearchUsed: false };
+    return { text: null, citations: [], error: `http_${res.status}`, webSearchUsed: false, webSearchCompleted: false };
   }
 
   const data = (await res.json()) as {
@@ -125,7 +139,9 @@ async function askOpenAi(input: {
     }>;
   };
 
-  const webSearchUsed = input.withWebSearch && responseUsedWebSearch(data);
+  const search = responseWebSearchState(data);
+  const webSearchUsed = input.withWebSearch && search.used;
+  const webSearchCompleted = input.withWebSearch && search.used && search.completed;
 
   const citations: AiCitation[] = [];
   const seen = new Set<string>();
@@ -149,16 +165,16 @@ async function askOpenAi(input: {
   }
 
   if (data.output_text?.trim()) {
-    return { text: data.output_text.trim(), citations, webSearchUsed };
+    return { text: data.output_text.trim(), citations, webSearchUsed, webSearchCompleted };
   }
   for (const item of data.output ?? []) {
     for (const part of item.content ?? []) {
       if (part.type === "output_text" && part.text?.trim()) {
-        return { text: part.text.trim(), citations, webSearchUsed };
+        return { text: part.text.trim(), citations, webSearchUsed, webSearchCompleted };
       }
     }
   }
-  return { text: null, citations, error: "empty_response", webSearchUsed };
+  return { text: null, citations, error: "empty_response", webSearchUsed, webSearchCompleted };
 }
 
 export async function runModelAnswers(input: {
@@ -176,7 +192,7 @@ export async function runModelAnswers(input: {
       q.kind === "discovery_problem" ||
       q.kind === "discovery_commercial" ||
       q.kind === "brand_recognition";
-    const { text, citations: apiCitations, error, webSearchUsed } = await askOpenAi({
+    const { text, citations: apiCitations, error, webSearchUsed, webSearchCompleted } = await askOpenAi({
       query: q.query,
       withWebSearch,
     }).catch((err: unknown) => ({
@@ -184,6 +200,7 @@ export async function runModelAnswers(input: {
       citations: [],
       error: err instanceof Error && err.name === "TimeoutError" ? "provider_timeout" : "provider_error",
       webSearchUsed: false,
+      webSearchCompleted: false,
     }));
 
     if (!text) {
@@ -208,6 +225,7 @@ export async function runModelAnswers(input: {
         citations: [],
         rawError: error ?? "provider_error",
         webSearchUsed,
+        webSearchCompleted,
         verdictReason:
           locale === "en"
             ? withWebSearch
@@ -227,13 +245,21 @@ export async function runModelAnswers(input: {
           ? "site_cited"
           : "mentioned"
         : "competitor_cited";
-      if (!webSearchUsed && q.kind === "brand_recognition") verdict = "unverified";
+      if ((!webSearchUsed || !webSearchCompleted) && q.kind === "brand_recognition") verdict = "unverified";
     } else if (parsed.officialSiteCited && (parsed.businessRecommended || parsed.businessMentioned)) {
       verdict = "site_cited";
     } else if (parsed.businessRecommended) verdict = "mentioned";
     else if (parsed.officialSiteCited) verdict = "site_cited";
     else if (parsed.businessMentioned) verdict = "mentioned";
     else verdict = "competitor_cited";
+
+    let businessMentioned: boolean | null = parsed.businessMentioned;
+    let businessRecommended: boolean | null = parsed.businessRecommended;
+    if (withWebSearch && (!webSearchUsed || !webSearchCompleted)) {
+      verdict = "unverified";
+      businessMentioned = null;
+      businessRecommended = null;
+    }
 
     return {
       id: q.id,
@@ -242,12 +268,13 @@ export async function runModelAnswers(input: {
       provider: "openai",
       checkedAt: now,
       verdict,
-      businessMentioned: parsed.businessMentioned,
-      businessRecommended: parsed.businessRecommended,
+      businessMentioned,
+      businessRecommended,
       officialSiteCited: parsed.officialSiteCited,
       summary: text,
       citations: parsed.citations.slice(0, 8),
       webSearchUsed,
+      webSearchCompleted,
       verdictReason: parsed.verdictReason,
     };
   }));

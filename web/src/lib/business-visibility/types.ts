@@ -70,6 +70,7 @@ export type AiQueryResult = {
   citations: AiCitation[];
   rawError?: string;
   webSearchUsed?: boolean;
+  webSearchCompleted?: boolean;
   verdictReason?: string;
 };
 
@@ -115,6 +116,8 @@ export type DomainAuthorityReport = {
   referringDomains?: number | null;
   dofollow?: number | null;
   nofollow?: number | null;
+  /** Referring domains that link only with nofollow (not the same as backlink count). */
+  referringDomainsNofollow?: number | null;
   sampleLinks?: { source: string; target: string; dofollow: boolean }[];
   spamScore?: number | null;
   note: string;

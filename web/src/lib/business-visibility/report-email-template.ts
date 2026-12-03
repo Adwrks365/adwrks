@@ -202,14 +202,39 @@ export function buildReportEmail(
           : `דומיינים מקשרים: <strong dir="ltr">${da.referringDomains}</strong>`,
       );
     }
+    if (da.dofollow != null) {
+      metrics.push(en ? `Dofollow backlinks: <strong dir="ltr">${da.dofollow}</strong>` : `קישורי dofollow: <strong dir="ltr">${da.dofollow}</strong>`);
+    }
+    if (da.nofollow != null) {
+      metrics.push(en ? `Nofollow backlinks: <strong dir="ltr">${da.nofollow}</strong>` : `קישורי nofollow: <strong dir="ltr">${da.nofollow}</strong>`);
+    }
+    if (da.referringDomainsNofollow != null) {
+      metrics.push(
+        en
+          ? `Referring domains (nofollow only): <strong dir="ltr">${da.referringDomainsNofollow}</strong>`
+          : `דומיינים מקשרים (nofollow בלבד): <strong dir="ltr">${da.referringDomainsNofollow}</strong>`,
+      );
+    }
     if (da.spamScore != null) {
       metrics.push(en ? `Spam score: <strong dir="ltr">${da.spamScore}</strong>` : `ציון ספאם: <strong dir="ltr">${da.spamScore}</strong>`);
     }
+    const samples =
+      da.sampleLinks.length > 0
+        ? `<div style="margin-top:10px;font-size:13px;">${da.sampleLinks
+            .map(
+              (l) =>
+                `<div style="margin:6px 0;" dir="ltr"><span style="color:${MUTED};">${esc(l.source)} → ${esc(l.target)}</span> · ${
+                  l.dofollow ? (en ? "dofollow" : "dofollow") : en ? "nofollow" : "nofollow"
+                }</div>`,
+            )
+            .join("")}</div>`
+        : "";
     const body =
       muted(da.note) +
       (da.available && metrics.length
         ? `<ul style="margin:8px 0 0;padding-${align === "right" ? "right" : "left"}:18px;">${metrics.map((m) => `<li>${m}</li>`).join("")}</ul>`
-        : "");
+        : "") +
+      samples;
     sections.push(section(++n, en ? "Domain authority & backlinks" : "סמכות האתר וקישורים", body, align));
   }
 

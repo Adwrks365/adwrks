@@ -54,7 +54,11 @@ export type ReportEmailSnapshot = {
     rank: number | null;
     backlinks: number | null;
     referringDomains: number | null;
+    dofollow: number | null;
+    nofollow: number | null;
+    referringDomainsNofollow: number | null;
     spamScore: number | null;
+    sampleLinks: { source: string; target: string; dofollow: boolean }[];
   } | null;
   siteHealth: { score: number | null; pagesLine: string };
   recommendations: { title: string; saw: string; action: string; url: string | null }[];
@@ -185,7 +189,11 @@ export function buildReportEmailSnapshot(
           rank: report.domainAuthority.rank ?? null,
           backlinks: report.domainAuthority.backlinks ?? null,
           referringDomains: report.domainAuthority.referringDomains ?? null,
+          dofollow: report.domainAuthority.dofollow ?? null,
+          nofollow: report.domainAuthority.nofollow ?? null,
+          referringDomainsNofollow: report.domainAuthority.referringDomainsNofollow ?? null,
           spamScore: report.domainAuthority.spamScore ?? null,
+          sampleLinks: report.domainAuthority.sampleLinks ?? [],
         }
       : null,
     siteHealth: { score: site.healthScore, pagesLine: report.technicalPagesLine },

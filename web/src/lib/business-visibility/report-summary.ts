@@ -1,5 +1,6 @@
 import type { VisibilityRow } from "@/lib/search-visibility/types";
 import { organicRowState } from "@/lib/search-visibility/organic-row-label";
+import { aiAnswerCountsTowardVerifiedVisibility } from "./ai-web-search-eligibility";
 import type { AiQueryResult, BusinessVisibilityLocale, RichResultsFinding, VisibilityRecommendation } from "./types";
 
 type L = BusinessVisibilityLocale;
@@ -221,7 +222,7 @@ export function buildVisibilityRecommendations(input: {
     });
   }
 
-  const answered = input.discoveryRows.filter((r) => r.businessMentioned !== null && !r.rawError);
+  const answered = input.discoveryRows.filter((r) => aiAnswerCountsTowardVerifiedVisibility(r));
   const mentioned = answered.filter((r) => r.businessMentioned === true);
   const service = input.services[0];
   const serviceInArea = service ? (input.area ? (locale === "en" ? `${service} in ${input.area}` : `${service} ב${input.area}`) : service) : null;

@@ -1,7 +1,7 @@
 import { isGoogleMapsProfileUrl } from "../site-check/google-maps-profile";
 import {
-  businessMatchScore,
   dedupeByUrl,
+  evaluatePublicPresenceMatch,
   mergePresenceFindings,
   urlOnBusinessDomain,
 } from "./external-presence-match";
@@ -139,25 +139,23 @@ export async function searchPublicProfiles(input: {
         continue;
       }
       const platform = classifyUrl(resolved.url) ?? "Web";
-      const matchScore = businessMatchScore({
+      const match = evaluatePublicPresenceMatch({
         url: resolved.url,
         title: item.title,
         profile: input.profile,
       });
-      const strong = matchScore >= 2;
-      const mention = matchScore >= 1;
       const finding: PublicProfileFinding = {
         platform: item.title?.trim() ? `${platform}: ${item.title.trim().slice(0, 60)}` : platform,
         url: resolved.url,
-        status: strong ? "verified" : mention ? "needs_verification" : "needs_verification",
-        presenceKind: strong ? "mention" : "unverified_match",
+        status: match.verified ? "verified" : "needs_verification",
+        presenceKind: match.verified ? "mention" : "unverified_match",
         sourceType: platform,
         evidence:
           input.locale === "en"
-            ? `Public index (“${query}”) — match score ${matchScore}/3 (name, domain, location).`
-            : `אינדקס ציבורי («${query}») — ציון התאמה ${matchScore}/3 (שם, דומיין, מיקום).`,
+            ? `Public index (“${query}”) — signals: ${match.signals.join(", ") || "none"} (name + domain or offering required).`
+            : `אינדקס ציבורי («${query}») — אותות: ${match.signals.join(", ") || "ללא"} (נדרש שם + דומיין או שירות).`,
       };
-      if (strong) verified.push(finding);
+      if (match.verified) verified.push(finding);
       else possible.push(finding);
     }
   }

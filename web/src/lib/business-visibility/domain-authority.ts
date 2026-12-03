@@ -1,6 +1,11 @@
 import type { BusinessVisibilityLocale, DomainAuthorityReport } from "./types";
-import { getCachedDomainAuthority, withDomainAuthorityCache } from "./domain-authority-cache";
+import {
+  DomainAuthorityCacheSkip,
+  useMemoryOnlyDomainAuthorityCache,
+  withDomainAuthorityCache,
+} from "./domain-authority-cache";
 import { parseDataForSeoBacklinksSummary, type RawBacklinksResponse } from "./domain-authority-parse";
+import { fetchLiveBacklinksSample, mockBacklinksSample } from "./domain-authority-backlinks-sample";
 
 const BACKLINKS_SUMMARY_URL = "https://api.dataforseo.com/v3/backlinks/summary/live";
 
@@ -14,18 +19,22 @@ export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLo
   return {
     available: true,
     provider: "mock",
-    rank: null,
-    backlinks: null,
-    referringDomains: null,
-    dofollow: null,
-    nofollow: null,
-    spamScore: null,
-    sampleLinks: [],
+    rank: 41,
+    backlinks: 186,
+    referringDomains: 62,
+    dofollow: 142,
+    nofollow: 44,
+    referringDomainsNofollow: 11,
+    spamScore: 8,
+    sampleLinks: mockBacklinksSample(domain, locale),
     note,
   };
 }
 
-async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibilityLocale): Promise<DomainAuthorityReport> {
+async function fetchLiveBacklinksBundle(
+  domain: string,
+  locale: BusinessVisibilityLocale,
+): Promise<DomainAuthorityReport> {
   const login = process.env.DATAFORSEO_LOGIN?.trim();
   const password = process.env.DATAFORSEO_PASSWORD?.trim();
   const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
@@ -68,7 +77,14 @@ async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibil
       };
     }
     const json = (await res.json()) as RawBacklinksResponse;
-    return parseDataForSeoBacklinksSummary(json, locale);
+    const summary = parseDataForSeoBacklinksSummary(json, locale);
+    if (!summary.available) return summary;
+
+    const samples =
+      (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "true").trim().toLowerCase() !== "false"
+        ? await fetchLiveBacklinksSample({ domain, login, password })
+        : [];
+    return { ...summary, sampleLinks: samples };
   } catch {
     return {
       available: false,
@@ -82,8 +98,8 @@ async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibil
 }
 
 /**
- * DataForSEO Backlinks summary when `BUSINESS_VISIBILITY_BACKLINKS=live` (never default in Production).
- * 24h cache per domain; inflight deduplication.
+ * DataForSEO Backlinks when `BUSINESS_VISIBILITY_BACKLINKS=live` (never default in Production).
+ * Successful responses only: Vercel Data Cache (24h) + in-flight dedup; failures are not cached.
  */
 export async function fetchDomainAuthority(input: {
   domain: string;
@@ -104,8 +120,41 @@ export async function fetchDomainAuthority(input: {
     };
   }
 
-  const cached = getCachedDomainAuthority(input.domain);
-  if (cached) return cached;
+  return withDomainAuthorityCache(input.domain, input.locale, () => fetchLiveDomainAuthority(input.domain, input.locale));
+}
 
-  return withDomainAuthorityCache(input.domain, () => fetchLiveBacklinksSummary(input.domain, input.locale));
+type DataCacheFn = (domain: string, locale: BusinessVisibilityLocale) => Promise<DomainAuthorityReport>;
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __bvDomainAuthorityDataCache: DataCacheFn | undefined;
+}
+
+async function fetchLiveDomainAuthority(
+  domain: string,
+  locale: BusinessVisibilityLocale,
+): Promise<DomainAuthorityReport> {
+  if (useMemoryOnlyDomainAuthorityCache()) {
+    return fetchLiveBacklinksBundle(domain, locale);
+  }
+
+  if (!globalThis.__bvDomainAuthorityDataCache) {
+    const { unstable_cache } = await import("next/cache");
+    globalThis.__bvDomainAuthorityDataCache = unstable_cache(
+      async (d: string, loc: BusinessVisibilityLocale) => {
+        const report = await fetchLiveBacklinksBundle(d, loc);
+        if (!report.available) throw new DomainAuthorityCacheSkip(report);
+        return report;
+      },
+      ["bv-domain-authority-v1"],
+      { revalidate: 86_400 },
+    );
+  }
+
+  try {
+    return await globalThis.__bvDomainAuthorityDataCache(domain, locale);
+  } catch (err) {
+    if (err instanceof DomainAuthorityCacheSkip) return err.report;
+    throw err;
+  }
 }
