@@ -32,6 +32,7 @@ const report: SearchVisibilityReport = {
         languageCode: "he",
         device: "mobile",
         checkUrl: "https://www.google.co.il/search?q=x",
+        resolveGotoUrls: true,
         topOrganic: [{ rankGroup: 1, domain: "other.co.il", url: "https://other.co.il/" }],
       },
     },

@@ -22,6 +22,7 @@ import { cleanBusinessName } from "./clean-business-name";
 import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
 import { signVisibilityLeadContext } from "./lead-context-token";
+import { buildReportEmailSnapshot, signReportEmail } from "./report-email-snapshot";
 import { visibilityDemoAllowed } from "./visibility-demo-env";
 import type { BusinessProfile, BusinessVisibilityLocale, BusinessVisibilityReport } from "./types";
 import { applyMarketOverride } from "./infer-profile";
@@ -53,46 +54,49 @@ export async function runBusinessVisibilitySuite(input: {
     input.googleQueries?.filter(Boolean).slice(0, 3) ??
     buildGoogleVisibilityQueries(profile, input.siteReport, input.locale);
 
-  let partial = input.siteReport.partialScan;
-  let aiQueries: BusinessVisibilityReport["aiQueries"];
-  try {
-    aiQueries = isAiDemo
-      ? await mockAiAnswers(profile.domain, queries)
-      : aiMode === "live"
-        ? await runModelAnswers({ domain: profile.domain, businessName: profile.businessName, queries })
-        : queries.map((q) => ({
-            id: q.id,
-            kind: q.kind,
-            query: q.query,
-            provider: "openai" as const,
-            checkedAt: new Date().toISOString(),
-            verdict: "unverified" as const,
-            businessMentioned: null,
-            officialSiteCited: null,
-            summary: input.locale === "en" ? "AI check is not configured in this environment." : "בדיקת AI לא מוגדרת בסביבה זו.",
-            citations: [],
-          }));
-  } catch {
-    partial = true;
-    aiQueries = queries.map((q) => ({
-      id: q.id,
-      kind: q.kind,
-      query: q.query,
-      provider: "openai" as const,
-      checkedAt: new Date().toISOString(),
-      verdict: "unverified" as const,
-      businessMentioned: null,
-      officialSiteCited: null,
-      summary: input.locale === "en" ? "No result from provider." : "לא התקבלה תוצאה מהספק.",
-      citations: [],
-      rawError: "provider_error",
-    }));
-  }
-
-  let googleSearch: Awaited<ReturnType<typeof runVisibilityCheck>> = null;
-  if (googleQueries.length > 0) {
+  const runAi = async (): Promise<{ rows: BusinessVisibilityReport["aiQueries"]; failed: boolean }> => {
     try {
-      googleSearch = await runVisibilityCheck({
+      const rows = isAiDemo
+        ? await mockAiAnswers(profile.domain, queries)
+        : aiMode === "live"
+          ? await runModelAnswers({ domain: profile.domain, businessName: profile.businessName, queries })
+          : queries.map((q) => ({
+              id: q.id,
+              kind: q.kind,
+              query: q.query,
+              provider: "openai" as const,
+              checkedAt: new Date().toISOString(),
+              verdict: "unverified" as const,
+              businessMentioned: null,
+              officialSiteCited: null,
+              summary: input.locale === "en" ? "AI check is not configured in this environment." : "בדיקת AI לא מוגדרת בסביבה זו.",
+              citations: [],
+            }));
+      return { rows, failed: false };
+    } catch {
+      return {
+        failed: true,
+        rows: queries.map((q) => ({
+          id: q.id,
+          kind: q.kind,
+          query: q.query,
+          provider: "openai" as const,
+          checkedAt: new Date().toISOString(),
+          verdict: "unverified" as const,
+          businessMentioned: null,
+          officialSiteCited: null,
+          summary: input.locale === "en" ? "No result from provider." : "לא התקבלה תוצאה מהספק.",
+          citations: [],
+          rawError: "provider_error",
+        })),
+      };
+    }
+  };
+
+  const runGoogle = async (): Promise<{ report: Awaited<ReturnType<typeof runVisibilityCheck>>; failed: boolean }> => {
+    if (googleQueries.length === 0) return { report: null, failed: false };
+    try {
+      const report = await runVisibilityCheck({
         locale: input.locale,
         domain: profile.domain,
         homeUrl: input.siteReport.homeUrl,
@@ -101,31 +105,40 @@ export async function runBusinessVisibilitySuite(input: {
         country: profile.targetMarket.countryCode,
         language: profile.targetMarket.searchLanguage,
         device: "mobile",
-        partialScan: partial,
+        partialScan: input.siteReport.partialScan,
         demoScenario: process.env.SEARCH_VISIBILITY_DEMO_SCENARIO,
         searchLocation: input.searchLocation ?? { granularity: "country" },
       });
+      return { report, failed: false };
     } catch {
-      partial = true;
-      googleSearch = null;
+      return { report: null, failed: true };
     }
-  }
+  };
 
-  let publicSearch: Awaited<ReturnType<typeof searchPublicProfiles>>;
-  try {
-    publicSearch = await searchPublicProfiles({ locale: input.locale, profile });
-  } catch {
-    partial = true;
-    publicSearch = {
-      enabled: false,
-      note:
-        input.locale === "en"
-          ? "Public profile search failed — only on-site links were used."
-          : "חיפוש פרופילים ציבורי נכשל — נעשה שימוש רק בקישורים מהאתר.",
-      findings: [],
-      possibleMatches: [],
-    };
-  }
+  const runProfiles = async (): Promise<{ result: Awaited<ReturnType<typeof searchPublicProfiles>>; failed: boolean }> => {
+    try {
+      return { result: await searchPublicProfiles({ locale: input.locale, profile }), failed: false };
+    } catch {
+      return {
+        failed: true,
+        result: {
+          enabled: false,
+          note:
+            input.locale === "en"
+              ? "Public profile search failed — only on-site links were used."
+              : "חיפוש פרופילים ציבורי נכשל — נעשה שימוש רק בקישורים מהאתר.",
+          findings: [],
+          possibleMatches: [],
+        },
+      };
+    }
+  };
+
+  const [ai, google, publicProfiles] = await Promise.all([runAi(), runGoogle(), runProfiles()]);
+  const aiQueries = ai.rows;
+  const googleSearch = google.report;
+  const publicSearch = publicProfiles.result;
+  const partial = input.siteReport.partialScan || ai.failed || google.failed || publicProfiles.failed;
 
   const fromSite = discoverPublicProfiles({
     locale: input.locale,
@@ -205,9 +218,16 @@ export async function runBusinessVisibilitySuite(input: {
     leadAppendix: "",
     leadContextToken: null,
     technicalPagesLine,
+    emailSnapshot: null,
+    emailToken: null,
   };
 
   report.leadAppendix = formatBusinessVisibilityLead(report);
   report.leadContextToken = signVisibilityLeadContext(report);
+  report.emailSnapshot = buildReportEmailSnapshot(report, {
+    healthScore: input.siteReport.auditScore?.score ?? null,
+    locale: input.locale,
+  });
+  report.emailToken = signReportEmail(report.emailSnapshot);
   return report;
 }

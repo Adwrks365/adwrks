@@ -175,7 +175,7 @@ export function SiteCheckTool({
   const [speedError, setSpeedError] = useState("");
   const [speedScore, setSpeedScore] = useState<number | null>(null);
   const [speedPageLabel, setSpeedPageLabel] = useState("");
-  const [visibilityDone, setVisibilityDone] = useState(false);
+  const [, setVisibilityDone] = useState(false);
   const [visibilityReport, setVisibilityReport] = useState<BusinessVisibilityReport | null>(null);
   const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "confirm" | "running" | "ready" | "error">("idle");
   const visibilityRunLock = useRef(false);
@@ -401,7 +401,6 @@ export function SiteCheckTool({
   const okPages = report?.pages.filter((page) => page.status !== "failed") ?? [];
   const failedPages = report?.pages.filter((page) => page.status === "failed") ?? [];
   const hasFindings = Boolean(report && report.findings.length > 0);
-  const isClearSuccess = Boolean(report && report.clearTitle);
   const primaryInsight = report?.businessInsights[0] ?? null;
   const moreInsights = report?.businessInsights.slice(1) ?? [];
   const auditScore = report?.auditScore;
@@ -410,28 +409,22 @@ export function SiteCheckTool({
   ) ?? [];
   const extraMetrics = auditScore?.metrics.filter((metric) => !keyMetrics.includes(metric)) ?? [];
   const primaryFinding = report?.findings[0] ?? null;
-  const showPromoteCta = Boolean(report && (hasFindings || isClearSuccess));
   const manualVisibilityLead = leadFormMode === "manual_visibility";
   const formTitle = manualVisibilityLead
     ? copy.formTitleManualVisibility
     : scanIncomplete
       ? copy.formTitleFailure
-      : visibilityDone
-        ? copy.formTitleAfterVisibility
-        : showPromoteCta
-          ? copy.formTitlePromote
-          : copy.formTitle;
+      : copy.formTitleConsult;
   const formBodyText = manualVisibilityLead
     ? copy.formBodyManualVisibility
     : scanIncomplete
       ? copy.formBody
-      : hasFindings
-        ? copy.formBodyFindings
-        : showPromoteCta
-          ? copy.formBodyPromote
-          : copy.formBody;
-  const formSubmitLabel = manualVisibilityLead ? copy.formSubmitManualVisibility : copy.formSubmit;
-
+      : copy.formBodyConsult;
+  const formSubmitLabel = manualVisibilityLead
+    ? copy.formSubmitManualVisibility
+    : scanIncomplete
+      ? copy.formSubmit
+      : copy.formSubmitConsult;
   async function onSpeedCheck() {
     if (!report?.homeUrl) return;
     setSpeedStatus("running");
@@ -474,6 +467,122 @@ export function SiteCheckTool({
       setSpeedStatus("error");
     }
   }
+
+  const siteHealthBlock = report ? (
+    <>
+      {visibilityReport && (
+        <section className="site-check-site-health-secondary">
+          {report.auditScore ? (
+            <p className="site-check-score-value" dir="ltr">
+              <strong>{report.auditScore.score}</strong>
+              <span> / 100</span>
+            </p>
+          ) : null}
+          <p className="site-check-score-note">{visibilityReport.technicalPagesLine}</p>
+          <ul className="site-check-plain-health">
+            {plainHealthLines(report, locale).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className="site-check-speed-card">
+        <div className="site-check-speed-card-head">
+          <h3 className="site-check-speed-card-title">{copy.speedCardTitle}</h3>
+        </div>
+        {speedStatus === "idle" && (
+          <button type="button" className="btn btn-outline site-check-action-btn site-check-speed-btn" onClick={onSpeedCheck}>
+            {copy.speedButton}
+          </button>
+        )}
+        {speedStatus === "running" && (
+          <p className="site-check-speed-running" role="status">
+            {copy.speedRunning}
+          </p>
+        )}
+        {speedStatus === "error" && speedError && (
+          <div className="site-check-speed-fallback">
+            <p className="site-check-alert site-check-alert--error" role="alert">
+              {speedError}
+            </p>
+            <button type="button" className="btn btn-outline site-check-action-btn site-check-speed-btn" onClick={onSpeedCheck}>
+              {copy.speedRetry}
+            </button>
+          </div>
+        )}
+        {speedStatus === "ready" && speedScore != null && (
+          <div className="site-check-speed-result">
+            <p className="site-check-speed-score">
+              <span>{copy.speedScoreLabel}: </span>
+              <strong dir="ltr">{speedScore} / 100</strong>
+            </p>
+            {speedPageLabel && (
+              <p className="site-check-speed-page">
+                <span>{locale === "en" ? "Page measured: " : "עמוד שנמדד: "}</span>
+                <span dir="ltr">{speedPageLabel}</span>
+              </p>
+            )}
+            <p className="site-check-speed-lab">{copy.speedLabNote}</p>
+          </div>
+        )}
+        {speedStatus === "ready" && speedScore == null && (
+          <div className="site-check-speed-fallback">
+            <p className="site-check-speed-no-score" role="status">
+              {copy.speedNoScore}
+            </p>
+            {speedPageLabel && (
+              <p className="site-check-speed-page">
+                <span>{locale === "en" ? "Page measured: " : "עמוד שנמדד: "}</span>
+                <span dir="ltr">{speedPageLabel}</span>
+              </p>
+            )}
+            <button type="button" className="btn btn-outline site-check-action-btn site-check-speed-btn" onClick={onSpeedCheck}>
+              {copy.speedRetry}
+            </button>
+          </div>
+        )}
+      </div>
+
+      <details className="site-check-what-checked">
+        <summary>
+          {copy.whatWeCheckedHeading} ({report.pagesScanned} {copy.pagesScannedUnit})
+        </summary>
+        <AuditMetrics metrics={extraMetrics} labels={copy.auditMetricLabels} />
+        {report.imageProbeStats.imagesProbed > 0 && !extraMetrics.some(({ id }) => id === "images") && (
+          <p className="site-check-limit">{copy.unverifiedImages}</p>
+        )}
+        {report.partialNote && <p className="site-check-partial">{report.partialNote}</p>}
+        <p className="site-check-limit">{report.limitNote}</p>
+        {(okPages.length > 0 || failedPages.length > 0) && (
+          <>
+            <p className="site-check-subhead">{copy.checkedHeading}</p>
+            {okPages.length > 0 && (
+              <ul className="site-check-pages">
+                {okPages.map((page) => (
+                  <li key={`${page.status}-${page.url}`}>
+                    <span>{page.label}</span>
+                    <span dir="ltr">{page.url}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {failedPages.length > 0 && (
+              <>
+                <p className="site-check-subhead site-check-subhead--muted">{copy.pagesFailedLabel}</p>
+                <ul className="site-check-pages site-check-pages--failed">
+                  {failedPages.map((page) => (
+                    <li key={page.url}>
+                      <span dir="ltr">{page.url}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        )}
+      </details>
+    </>
+  ) : null;
 
   return (
     <div className="site-check-workspace">
@@ -580,6 +689,7 @@ export function SiteCheckTool({
                   }
                   onRequestManualCheck={requestManualVisibilityCheck}
                   confirmDraft={visibilityConfirmDraft}
+                  siteHealth={siteHealthBlock}
                 />
               ) : (
                 <p className="site-check-results-kicker">{copy.resultsNowTitle}</p>
@@ -657,118 +767,7 @@ export function SiteCheckTool({
               </>
               )}
 
-              <div className="site-check-speed-card">
-                <div className="site-check-speed-card-head">
-                  <h3 className="site-check-speed-card-title">{copy.speedCardTitle}</h3>
-                </div>
-                {speedStatus === "idle" && (
-                  <button type="button" className="btn btn-secondary site-check-speed-btn" onClick={onSpeedCheck}>
-                    {copy.speedButton}
-                  </button>
-                )}
-                {speedStatus === "running" && (
-                  <p className="site-check-speed-running" role="status">
-                    {copy.speedRunning}
-                  </p>
-                )}
-                {speedStatus === "error" && speedError && (
-                  <div className="site-check-speed-fallback">
-                    <p className="site-check-alert site-check-alert--error" role="alert">
-                      {speedError}
-                    </p>
-                    <button type="button" className="btn btn-secondary site-check-speed-btn" onClick={onSpeedCheck}>
-                      {copy.speedRetry}
-                    </button>
-                  </div>
-                )}
-                {speedStatus === "ready" && speedScore != null && (
-                  <div className="site-check-speed-result">
-                    <p className="site-check-speed-score">
-                      <span>{copy.speedScoreLabel}: </span>
-                      <strong dir="ltr">{speedScore} / 100</strong>
-                    </p>
-                    {speedPageLabel && (
-                      <p className="site-check-speed-page">
-                        <span>{locale === "en" ? "Page measured: " : "עמוד שנמדד: "}</span>
-                        <span dir="ltr">{speedPageLabel}</span>
-                      </p>
-                    )}
-                    <p className="site-check-speed-lab">{copy.speedLabNote}</p>
-                  </div>
-                )}
-                {speedStatus === "ready" && speedScore == null && (
-                  <div className="site-check-speed-fallback">
-                    <p className="site-check-speed-no-score" role="status">
-                      {copy.speedNoScore}
-                    </p>
-                    {speedPageLabel && (
-                      <p className="site-check-speed-page">
-                        <span>{locale === "en" ? "Page measured: " : "עמוד שנמדד: "}</span>
-                        <span dir="ltr">{speedPageLabel}</span>
-                      </p>
-                    )}
-                    <button type="button" className="btn btn-secondary site-check-speed-btn" onClick={onSpeedCheck}>
-                      {copy.speedRetry}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <details className="site-check-what-checked">
-                <summary>
-                  {copy.whatWeCheckedHeading} ({report.pagesScanned} {copy.pagesScannedUnit})
-                </summary>
-                {visibilityReport && (
-                  <section className="site-check-site-health-secondary">
-                    <h3>{copy.auditScoreTitle}</h3>
-                    {report.auditScore ? (
-                      <p className="site-check-score-value" dir="ltr">
-                        <strong>{report.auditScore.score}</strong>
-                        <span> / 100</span>
-                      </p>
-                    ) : null}
-                    <p className="site-check-score-note">{visibilityReport.technicalPagesLine}</p>
-                    <ul className="site-check-plain-health">
-                      {plainHealthLines(report, locale).map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-                <AuditMetrics metrics={extraMetrics} labels={copy.auditMetricLabels} />
-                {report.imageProbeStats.imagesProbed > 0 && !extraMetrics.some(({ id }) => id === "images") && (
-                  <p className="site-check-limit">{copy.unverifiedImages}</p>
-                )}
-                {report.partialNote && <p className="site-check-partial">{report.partialNote}</p>}
-                <p className="site-check-limit">{report.limitNote}</p>
-                {(okPages.length > 0 || failedPages.length > 0) && (
-                  <>
-                    <p className="site-check-subhead">{copy.checkedHeading}</p>
-                    {okPages.length > 0 && (
-                      <ul className="site-check-pages">
-                        {okPages.map((page) => (
-                          <li key={`${page.status}-${page.url}`}>
-                            <span>{page.label}</span>
-                            <span dir="ltr">{page.url}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {failedPages.length > 0 && (
-                      <>
-                        <p className="site-check-subhead site-check-subhead--muted">{copy.pagesFailedLabel}</p>
-                        <ul className="site-check-pages site-check-pages--failed">
-                          {failedPages.map((page) => (
-                            <li key={page.url}>
-                              <span dir="ltr">{page.url}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </>
-                )}
-              </details>
+              {!visibilityReport ? siteHealthBlock : null}
 
               {embedLeadInReport && (
                 <section className="site-check-offer site-check-offer--in-report" aria-labelledby="site-check-offer-title">

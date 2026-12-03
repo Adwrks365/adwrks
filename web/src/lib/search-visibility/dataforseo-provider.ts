@@ -3,6 +3,13 @@ import { ORGANIC_DEPTH, parseSerpItems, topOrganicForTrace, type SerpItem } from
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 
+/**
+ * `resolve_goto_urls` adds up to 40s to the provider turnaround (max 260s per DataForSEO docs).
+ * Requests run in parallel, so this bounds the Google part of the report; the route's
+ * maxDuration must stay above it.
+ */
+export const DATAFORSEO_REQUEST_TIMEOUT_MS = 150_000;
+
 async function fetchOneQuery(input: {
   query: string;
   locationCode: number;
@@ -35,9 +42,10 @@ async function fetchOneQuery(input: {
         depth: ORGANIC_DEPTH,
         os: input.device === "mobile" ? "android" : "windows",
         load_async_ai_overview: true,
+        resolve_goto_urls: true,
       },
     ]),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -109,6 +117,7 @@ async function fetchOneQuery(input: {
     device: input.device,
     checkUrl: result?.check_url ?? null,
     topOrganic: topOrganicForTrace(items),
+    resolveGotoUrls: true,
   };
 
   return {
@@ -122,6 +131,9 @@ async function fetchOneQuery(input: {
       aiStatus: parsed.aiStatus,
       organicDepthChecked: parsed.organicCount > 0 ? parsed.organicCount : ORGANIC_DEPTH,
       aiCitationUrl: parsed.aiCitationUrl,
+      ...(parsed.position == null && parsed.unresolvedOrganic > 0
+        ? { organicUnverified: true, unresolvedOrganic: parsed.unresolvedOrganic }
+        : {}),
       providerTrace,
     },
   };

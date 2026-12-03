@@ -37,10 +37,27 @@ export function expressHovalotDemoEnabledForUrl(url: string): boolean {
 
 const LIVE_TITLE = "הובלות בירושלים – אקספרס הובלות לדירות";
 
-function liveHtml(input: { title: string; h1: string; body: string; siteName?: boolean }): string {
+/** Main menu shaped like a real moving-company site: services mixed with page-type and article links. */
+const LIVE_NAV: { path: string; text: string }[] = [
+  { path: "", text: "דף הבית" },
+  { path: "אודות/", text: "אודות" },
+  { path: "הובלת-דירה/", text: "הובלת דירות" },
+  { path: "הובלות-משרדים/", text: "הובלות משרדים" },
+  { path: "הובלות-קטנות/", text: "הובלות קטנות" },
+  { path: "אריזה-ואחסון/", text: "שירותי אריזה ואחסון" },
+  { path: "הובלות-תל-אביב/", text: "הובלות בתל אביב" },
+  { path: "בלוג/מחירי-הובלות-2025/", text: "מחירי הובלות 2025 – כל מה שצריך לדעת" },
+  { path: "המלצות/", text: "המלצות" },
+  { path: "צור-קשר/", text: "צור קשר" },
+];
+
+function liveHtml(input: { title: string; h1: string; body: string; siteName?: boolean; homeUrl?: string }): string {
+  const nav = input.homeUrl
+    ? `<nav>${LIVE_NAV.map((l) => `<a href="${input.homeUrl}${l.path}">${l.text}</a>`).join("")}</nav>`
+    : "";
   return `<!doctype html><html lang="he" dir="rtl"><head><title>${input.title}</title>${
     input.siteName ? `<meta property="og:site_name" content="${LIVE_TITLE}">` : ""
-  }<meta name="description" content="${input.body.slice(0, 140)}"></head><body><h1>${input.h1}</h1><p>${input.body}</p></body></html>`;
+  }<meta name="description" content="${input.body.slice(0, 140)}"></head><body>${nav}<h1>${input.h1}</h1><p>${input.body}</p></body></html>`;
 }
 
 /**
@@ -61,7 +78,7 @@ function buildExpressLiveDemoReport(input: { locale: SiteCheckLocale; inputUrl: 
   ];
   const pageHtml = new Map<string, string>();
   const analyzable: AnalyzablePage[] = specs.map((s) => {
-    const html = liveHtml({ title: s.title, h1: s.h1, body: filler, siteName: s.siteName });
+    const html = liveHtml({ title: s.title, h1: s.h1, body: filler, siteName: s.siteName, homeUrl: s.role === "home" ? homeUrl : undefined });
     pageHtml.set(s.url, html);
     return {
       url: s.url,

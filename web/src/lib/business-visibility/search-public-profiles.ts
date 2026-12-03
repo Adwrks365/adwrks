@@ -1,6 +1,8 @@
 import { isGoogleMapsProfileUrl } from "../site-check/google-maps-profile";
 import type { BusinessProfile, PublicProfileFinding } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
+import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
+import { DATAFORSEO_REQUEST_TIMEOUT_MS } from "@/lib/search-visibility/dataforseo-provider";
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 
@@ -69,63 +71,80 @@ export async function searchPublicProfiles(input: {
   const possible: PublicProfileFinding[] = [];
   const seenPlatforms = new Set<string>();
 
-  let answeredQueries = 0;
-  for (const query of queries) {
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify([
-          {
-            keyword: query,
-            location_code: location,
-            language_code: input.profile.targetMarket.searchLanguage === "en" ? "en" : "he",
-            device: "mobile",
-            depth: 10,
+  const responses = await Promise.all(
+    queries.map(async (query) => {
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`,
+            "Content-Type": "application/json",
           },
-        ]),
-        signal: AbortSignal.timeout(25_000),
-      });
-      if (!res.ok) continue;
-      const json = (await res.json()) as {
-        tasks?: { result?: { items?: SerpItem[] }[] }[];
-      };
-      const result = json.tasks?.[0]?.result?.[0];
-      if (!result) continue;
-      answeredQueries += 1;
-      const items = result.items ?? [];
-      for (const item of items) {
-        if (!item.url) continue;
-        const platform = classifyUrl(item.url);
-        if (!platform || seenPlatforms.has(platform)) continue;
-        seenPlatforms.add(platform);
-        const domainMatch = domainInUrl(item.url, input.profile.domain);
-        const finding: PublicProfileFinding = {
-          platform,
-          url: item.url,
-          status: domainMatch ? "verified" : "needs_verification",
-          evidence:
-            input.locale === "en"
-              ? `Public search (“${query}”) — ${domainMatch ? "domain match" : "name/field match only"}`
-              : `חיפוש ציבורי («${query}») — ${domainMatch ? "התאמת דומיין" : "התאמת שם/תחום בלבד"}`,
-        };
-        if (domainMatch) verified.push(finding);
-        else possible.push(finding);
+          body: JSON.stringify([
+            {
+              keyword: query,
+              location_code: location,
+              language_code: input.profile.targetMarket.searchLanguage === "en" ? "en" : "he",
+              device: "mobile",
+              depth: 10,
+              resolve_goto_urls: true,
+            },
+          ]),
+          signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
+        });
+        if (!res.ok) return null;
+        const json = (await res.json()) as { tasks?: { result?: { items?: SerpItem[] }[] }[] };
+        const result = json.tasks?.[0]?.result?.[0];
+        return result ? { query, items: result.items ?? [] } : null;
+      } catch {
+        return null;
       }
-    } catch {
-      continue;
+    }),
+  );
+
+  let answeredQueries = 0;
+  let unresolvedLinks = 0;
+  for (const response of responses) {
+    if (!response) continue;
+    answeredQueries += 1;
+    const { query } = response;
+    for (const item of response.items) {
+      if (!item.url) continue;
+      const resolved = resolveSerpUrl(item.url);
+      if (resolved.unresolved) {
+        unresolvedLinks += 1;
+        continue;
+      }
+      const platform = classifyUrl(resolved.url);
+      if (!platform || seenPlatforms.has(platform)) continue;
+      seenPlatforms.add(platform);
+      const domainMatch = domainInUrl(resolved.url, input.profile.domain);
+      const finding: PublicProfileFinding = {
+        platform,
+        url: resolved.url,
+        status: domainMatch ? "verified" : "needs_verification",
+        evidence:
+          input.locale === "en"
+            ? `Public search (“${query}”) — ${domainMatch ? "domain match" : "name/field match only"}`
+            : `חיפוש ציבורי («${query}») — ${domainMatch ? "התאמת דומיין" : "התאמת שם/תחום בלבד"}`,
+      };
+      if (domainMatch) verified.push(finding);
+      else possible.push(finding);
     }
   }
 
   if (answeredQueries === 0) return { enabled: false, note: offline, findings: [], possibleMatches: [] };
 
+  const unresolvedNote =
+    unresolvedLinks > 0
+      ? input.locale === "en"
+        ? ` ${unresolvedLinks} search result link(s) were redirects with no identifiable destination and were not used.`
+        : ` ${unresolvedLinks} קישורים בתוצאות החיפוש היו הפניות שלא ניתן לזהות את יעדן, ולא נעשה בהם שימוש.`
+      : "";
   const note =
-    input.locale === "en"
+    (input.locale === "en"
       ? "Public profile search ran in addition to links found on the site."
-      : "בוצע גם חיפוש ציבורי, בנוסף לקישורים מהאתר.";
+      : "בוצע גם חיפוש ציבורי, בנוסף לקישורים מהאתר.") + unresolvedNote;
 
   return { enabled: true, note, findings: verified, possibleMatches: possible };
 }

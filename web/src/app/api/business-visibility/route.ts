@@ -10,7 +10,8 @@ import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
-export const maxDuration = 120;
+/** DataForSEO with resolve_goto_urls can take up to ~260s per task; requests run in parallel. */
+export const maxDuration = 300;
 export const runtime = "nodejs";
 
 type Body = {

@@ -2,6 +2,13 @@ import { dedupeCitations } from "./citation-label";
 import { businessMentionAliases, textMentionsBusiness } from "./mention-aliases";
 import type { PlannedAiQuery } from "./build-ai-queries";
 import type { AiCitation, AiQueryResult } from "./types";
+import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
+
+/** Redirect links whose destination can't be read are neither shown nor counted as a citation. */
+function citationTarget(raw: string): string | null {
+  const resolved = resolveSerpUrl(raw.replace(/[.,;]+$/, ""));
+  return resolved.unresolved ? null : resolved.url;
+}
 
 function domainInText(text: string, domain: string): boolean {
   const bare = domain.replace(/^www\./, "");
@@ -37,18 +44,19 @@ function extractCitationsFromResponse(data: {
   for (const item of data.output ?? []) {
     for (const part of item.content ?? []) {
       for (const ann of part.annotations ?? []) {
-        if (ann.type === "url_citation" && ann.url && !seen.has(ann.url)) {
-          seen.add(ann.url);
-          let title = ann.title?.trim() || "";
-          if (!title) {
-            try {
-              title = new URL(ann.url).hostname.replace(/^www\./, "");
-            } catch {
-              title = ann.url;
-            }
+        if (ann.type !== "url_citation" || !ann.url) continue;
+        const url = citationTarget(ann.url);
+        if (!url || seen.has(url)) continue;
+        seen.add(url);
+        let title = ann.title?.trim() || "";
+        if (!title) {
+          try {
+            title = new URL(url).hostname.replace(/^www\./, "");
+          } catch {
+            title = url;
           }
-          citations.push({ title, url: ann.url });
         }
+        citations.push({ title, url });
       }
     }
   }
@@ -90,15 +98,15 @@ function parseAnswer(
   const seen = new Set(citations.map((c) => c.url));
   let officialSiteCited = citations.some((c) => urlOnDomain(c.url, domain));
   for (const match of text.matchAll(/\[([^\]\n]{2,160})\]\((https?:\/\/[^)\s]+)\)/g)) {
-    const url = match[2]!.replace(/[.,;]+$/, "");
-    if (seen.has(url)) continue;
+    const url = citationTarget(match[2]!);
+    if (!url || seen.has(url)) continue;
     seen.add(url);
     if (urlOnDomain(url, domain)) officialSiteCited = true;
     citations.push({ title: match[1]!.trim(), url });
   }
   for (const match of text.matchAll(urlRe)) {
-    const url = match[0]!.replace(/[.,;]+$/, "");
-    if (seen.has(url)) continue;
+    const url = citationTarget(match[0]!);
+    if (!url || seen.has(url)) continue;
     seen.add(url);
     try {
       const host = new URL(url).hostname.replace(/^www\./, "");

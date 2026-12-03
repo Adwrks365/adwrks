@@ -1,10 +1,13 @@
 import type { BusinessVisibilityReport } from "./types";
+import { organicRowState } from "@/lib/search-visibility/organic-row-label";
+import { servicesForDisplay } from "./service-phrases";
 
 export function formatBusinessVisibilityLead(report: BusinessVisibilityReport): string {
   const lines: string[] = [
     "=== בדיקת נראות לעסק ===",
     `דומיין: ${report.profile.domain}`,
     `שם עסק: ${report.profile.businessName ?? "—"}`,
+    `מה העסק מציע: ${servicesForDisplay(report.profile.offerings).join(", ") || "—"}`,
     `שוק שנבדק: ${report.profile.targetMarket.label}`,
     report.googlePhrasesChecked.length
       ? `ביטויי חיפוש: ${report.googlePhrasesChecked.join(" · ")}`
@@ -20,7 +23,16 @@ export function formatBusinessVisibilityLead(report: BusinessVisibilityReport): 
   if (report.googleSearch) {
     lines.push("", "גוגל (אורגני + סקירת AI):");
     for (const row of report.googleSearch.rows) {
-      lines.push(`- ${row.query} | אורגני: ${row.organicPosition ?? "לא בטופ"} | AI: ${row.aiStatus}`);
+      const state = organicRowState(row);
+      const organic =
+        state === "found"
+          ? `מקום ${row.organicPosition}`
+          : state === "unverified"
+            ? "לא ניתן לאמת (קישורי הפניה)"
+            : state === "missing"
+              ? "לא התקבלה תוצאה"
+              : `לא ב־${row.organicDepthChecked} תוצאות`;
+      lines.push(`- ${row.query} | אורגני: ${organic} | AI: ${row.aiStatus}`);
     }
   }
 
