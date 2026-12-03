@@ -46,12 +46,27 @@ function slotLabel(slot: PhraseSlot, locale: SiteCheckLocale): string {
       : "שירות או מוצר ספציפי";
 }
 
-function buildCore(profile: BusinessProfile, locale: SiteCheckLocale, fromSite: string[]): string | null {
-  const offering = profile.offerings[0]?.trim();
+function nonBrandOfferings(
+  profile: BusinessProfile,
+  businessName: string | null,
+  domain: string,
+): string[] {
+  return profile.offerings
+    .map((o) => o.trim())
+    .filter((o) => o && !discoveryQueryIncludesBrand(o, businessName, domain));
+}
+
+function buildCore(
+  profile: BusinessProfile,
+  locale: SiteCheckLocale,
+  fromSite: string[],
+  businessName: string | null,
+  domain: string,
+): string | null {
+  const services = nonBrandOfferings(profile, businessName, domain);
+  const offering = services[0];
   const area = profile.serviceAreas[0]?.trim();
   const isLocal = profile.businessModel === "local" || profile.businessModel === "mixed";
-
-  if (fromSite[0] && passesPhraseFilters(fromSite[0])) return fromSite[0];
 
   if (isLocal && offering && area) {
     return locale === "en" ? `${offering} ${area}` : `${offering} ב${area}`;
@@ -63,11 +78,19 @@ function buildCore(profile: BusinessProfile, locale: SiteCheckLocale, fromSite: 
     const market = profile.targetMarket.countryLabel;
     return locale === "en" ? `${offering} ${market}` : `${offering} ב${market}`;
   }
+  if (fromSite[0] && passesPhraseFilters(fromSite[0])) return fromSite[0];
   return fromSite[0] ?? null;
 }
 
-function buildCommercial(profile: BusinessProfile, locale: SiteCheckLocale, core: string | null): string | null {
-  const offering = profile.offerings[0]?.trim() || core?.split(" ").slice(0, 3).join(" ");
+function buildCommercial(
+  profile: BusinessProfile,
+  locale: SiteCheckLocale,
+  core: string | null,
+  businessName: string | null,
+  domain: string,
+): string | null {
+  const offering =
+    nonBrandOfferings(profile, businessName, domain)[0]?.trim() || core?.split(" ").slice(0, 3).join(" ");
   const area = profile.serviceAreas[0]?.trim() || profile.targetMarket.countryLabel;
   if (!offering) return null;
 
@@ -90,11 +113,13 @@ function buildSpecific(
   locale: SiteCheckLocale,
   fromSite: string[],
   core: string | null,
+  businessName: string | null,
+  domain: string,
 ): string | null {
   const secondSite = fromSite.find((p) => p && normalizeKey(p) !== normalizeKey(core ?? ""));
   if (secondSite && passesPhraseFilters(secondSite)) return secondSite;
 
-  const specificOffering = profile.offerings[1]?.trim();
+  const specificOffering = nonBrandOfferings(profile, businessName, domain)[1]?.trim();
   const area = profile.serviceAreas[0]?.trim();
   if (!specificOffering) return null;
 
@@ -142,9 +167,9 @@ export function buildVisibilityPhrases(input: {
     return { text: text.trim(), source, slot, label: slotLabel(slot, input.locale) };
   };
 
-  const core = buildCore(profile, input.locale, fromSite);
-  const commercial = buildCommercial(profile, input.locale, core);
-  const specific = buildSpecific(profile, input.locale, fromSite, core);
+  const core = buildCore(profile, input.locale, fromSite, businessName, input.profile.domain);
+  const commercial = buildCommercial(profile, input.locale, core, businessName, input.profile.domain);
+  const specific = buildSpecific(profile, input.locale, fromSite, core, businessName, input.profile.domain);
 
   const rows: VisibilityPhraseSuggestion[] = [];
   const coreRow = take(

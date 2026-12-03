@@ -8,6 +8,7 @@ import {
 } from "./business-name-from-title";
 import { cleanBusinessName } from "./clean-business-name";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
+import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { cleanServicePhrases } from "./service-phrases";
 import { isArticleUrl, isServiceCandidate, navServiceCandidates, structuredServiceNames } from "./service-candidates";
 import type { BusinessModel, BusinessProfile, EvidenceRef } from "./types";
@@ -163,16 +164,21 @@ export function inferBusinessProfile(input: {
     }
   }
 
-  const offerings = offeringsFromPages(input.pages);
+  const offeringsRaw = offeringsFromPages(input.pages);
+
+  const siteLanguages = homeHtml ? detectHtmlLang(homeHtml) : [];
+  if (siteLanguages.length === 0) siteLanguages.push(input.locale);
+
+  const nameResult = inferName({ pages: input.pages, jsonLdName, homeHtml });
+  const offerings = offeringsRaw.filter(
+    (o) => !discoveryQueryIncludesBrand(o, nameResult.name, input.domain),
+  );
   if (offerings[0] && home) {
     evidence.push({
       label: input.locale === "en" ? "Homepage / service wording" : "ניסוח בדף הבית או בשירות",
       pageUrl: home.url,
     });
   }
-
-  const siteLanguages = homeHtml ? detectHtmlLang(homeHtml) : [];
-  if (siteLanguages.length === 0) siteLanguages.push(input.locale);
 
   const corpus = [
     home?.parsed.title,
@@ -191,7 +197,6 @@ export function inferBusinessProfile(input: {
     }
   }
 
-  const nameResult = inferName({ pages: input.pages, jsonLdName, homeHtml });
   const services = cleanServicePhrases({
     offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values()), ...navServiceCandidates(home)],
     businessName: nameResult.name,
@@ -249,7 +254,7 @@ export function inferBusinessProfile(input: {
     domain: input.domain,
     homeUrl: input.homeUrl,
     businessModel: businessModelFrom(input.siteKind, offerings, localSignals),
-    offerings: services.length > 0 ? services : offerings,
+    offerings: services,
     audience:
       input.locale === "en"
         ? localSignals

@@ -8,6 +8,11 @@ test("textMentionsBusiness matches short brand in long-title profile", () => {
   assert.ok(textMentionsBusiness(text, aliases));
 });
 
+test("discoveryQueryIncludesBrand matches domain tokens and spa brand name", () => {
+  assert.ok(discoveryQueryIncludesBrand("SOV BEAUTY SPA", "SOV BEAUTY SPA", "sov-spa.co.il"));
+  assert.ok(discoveryQueryIncludesBrand("טיפול spa בתל אביב", "SOV BEAUTY SPA", "sov-spa.co.il"));
+});
+
 test("discoveryQueryIncludesBrand flags brand in customer question", () => {
   assert.ok(
     discoveryQueryIncludesBrand(

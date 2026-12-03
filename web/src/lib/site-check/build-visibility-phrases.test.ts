@@ -55,6 +55,58 @@ function minimalPage(h1: string): AnalyzablePage {
   };
 }
 
+function spaProfile(offerings: string[]): BusinessProfile {
+  return {
+    businessName: "SOV BEAUTY SPA",
+    domain: "sov-spa.co.il",
+    homeUrl: "https://sov-spa.co.il/",
+    businessModel: "local",
+    offerings,
+    audience: "לקוחות מקומיים",
+    siteLanguages: ["he"],
+    serviceAreas: ["תל אביב"],
+    targetMarket: {
+      countryCode: "IL",
+      countryLabel: "ישראל",
+      searchLanguage: "he",
+      label: "ישראל",
+    },
+    alternateMarkets: [],
+    needsMarketConfirmation: false,
+    marketQuestion: null,
+    confidence: "medium",
+    evidence: [],
+    verifyBusinessName: false,
+    verifyServiceAreas: false,
+  };
+}
+
+describe("buildVisibilityPhrases spa brand", () => {
+  it("does not use business name or contact as search phrases", () => {
+    const phrases = buildVisibilityPhrases({
+      pages: [
+        minimalPage("SOV BEAUTY SPA"),
+        {
+          ...minimalPage("יצירת קשר"),
+          url: "https://sov-spa.co.il/contact/",
+          label: "יצירת קשר",
+          role: "inner",
+          intent: { contact: true, service: false, pricing: false },
+        },
+      ],
+      siteKind: "service",
+      locale: "he",
+      profile: spaProfile(["עיסוי פנים", "טיפולי גוף"]),
+    });
+    assert.ok(phrases.length >= 1);
+    for (const p of phrases) {
+      assert.ok(!/SOV BEAUTY SPA/i.test(p.text), p.text);
+      assert.ok(!/יצירת קשר/i.test(p.text), p.text);
+    }
+    assert.match(phrases[0]!.text, /עיסוי|טיפול/);
+  });
+});
+
 describe("buildVisibilityPhrases local mover", () => {
   it("suggests core, commercial, and specific local phrases without domain rules", () => {
     const phrases = buildVisibilityPhrases({
