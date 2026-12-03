@@ -271,24 +271,6 @@ export function SiteCheckTool({
     }
   }
 
-  function onConfirmMarket(market: { countryCode: string; countryLabel: string }) {
-    if (!report?.businessProfile) return;
-    setReport({
-      ...report,
-      businessProfile: {
-        ...report.businessProfile,
-        needsMarketConfirmation: false,
-        targetMarket: {
-          ...report.businessProfile.targetMarket,
-          countryCode: market.countryCode,
-          countryLabel: market.countryLabel,
-          label: market.countryLabel,
-        },
-      },
-    });
-    setVisibilityStatus("confirm");
-  }
-
   const activeHost = useMemo(() => displayHost(url), [url]);
   const showForm = (Boolean(leadNote) || scanIncomplete) && formStatus !== "success";
   const showLive = status !== "idle" || formStatus === "success";
@@ -351,7 +333,7 @@ export function SiteCheckTool({
       setScanIncomplete(false);
       setStatus("ready");
       if (data.businessProfile) {
-        setVisibilityStatus(data.businessProfile.needsMarketConfirmation ? "idle" : "confirm");
+        setVisibilityStatus("confirm");
       }
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: "site_check_complete", page_locale: locale });
@@ -678,7 +660,6 @@ export function SiteCheckTool({
                     report.businessProfile &&
                     runVisibilityCheck(report, report.businessProfile, input)
                   }
-                  onConfirmMarket={onConfirmMarket}
                   onRetry={
                     visibilityReport?.partial
                       ? undefined
