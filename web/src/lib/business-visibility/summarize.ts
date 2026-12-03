@@ -10,6 +10,8 @@ import type {
 } from "./types";
 import type { SearchVisibilityReport } from "@/lib/search-visibility/types";
 import { aiAnswerTeaser } from "@/lib/display/strip-markdown";
+import { brandFactsAlignWithProfile } from "./ai-answer-classify";
+import { aiAnswerCountsTowardVerifiedVisibility } from "./ai-web-search-eligibility";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { buildVisibilityRecommendations } from "./report-summary";
 
@@ -29,11 +31,11 @@ export function summarizeAiDiscovery(
   brand?: { businessName: string | null; domain: string },
 ): AiDiscoverySummary {
   const countable = countableDiscoveryRows(rows, brand);
-  const answered = countable.filter((r) => r.businessMentioned !== null);
+  const answered = countable.filter((r) => aiAnswerCountsTowardVerifiedVisibility(r));
   const mentionCount = answered.filter((r) => r.businessMentioned === true).length;
   const siteCitedCount = answered.filter((r) => r.officialSiteCited === true).length;
   const total = answered.length;
-  const unverifiedCount = countable.length - total;
+  const unverifiedCount = countable.filter((r) => !aiAnswerCountsTowardVerifiedVisibility(r)).length;
 
   const headline =
     locale === "en"
@@ -115,21 +117,30 @@ export function detectNameConfusion(input: {
 }
 
 /** An answer that only echoes the name it was given is not evidence that the model knows the business. */
-export function brandAnswerIsWeak(brand: AiQueryResult): boolean {
+export function brandAnswerIsWeak(
+  brand: AiQueryResult,
+  profile?: Pick<BusinessProfile, "offerings" | "serviceAreas">,
+): boolean {
   if (!brand.businessMentioned) return true;
   if (brand.verdict === "unverified") return true;
+  if (brand.webSearchCompleted !== true) return true;
   const s = brand.summary.trim();
   if (s.length < 40) return true;
   const q = brand.query.trim();
   if (q.length > 5 && s.includes(q.slice(0, Math.min(24, q.length)))) return true;
-  const hasSite = brand.citations.some((c) => /https?:\/\//i.test(c.url));
-  if (!hasSite && brand.officialSiteCited !== true) return true;
+  if (brand.officialSiteCited !== true) return true;
+  if (profile) {
+    const facts = brandFactsAlignWithProfile(s, profile);
+    if (facts === false) return true;
+    if (facts === null && brand.officialSiteCited !== true) return true;
+  }
   return false;
 }
 
 export function summarizeAiBrand(
   rows: AiQueryResult[],
   locale: BusinessVisibilityLocale,
+  profile?: Pick<BusinessProfile, "offerings" | "serviceAreas">,
 ): AiBrandSummary {
   const brand = rows.find((r) => r.kind === "brand_recognition");
   const unverified = locale === "en" ? "Could not be verified" : "לא ניתן היה לאמת";
@@ -139,16 +150,21 @@ export function summarizeAiBrand(
       recognized: null,
       accurateDescription: null,
       headline: unverified,
-      detail: "",
+      detail: brand?.verdictReason ?? "",
     };
   }
-  const weak = brandAnswerIsWeak(brand);
+  const weak = brandAnswerIsWeak(brand, profile);
+  const facts = profile ? brandFactsAlignWithProfile(brand.summary, profile) : null;
   return {
     checked: true,
-    recognized: weak ? null : true,
-    accurateDescription: weak ? null : true,
-    headline: weak ? unverified : locale === "en" ? "The model recognized the business by name" : "המודל זיהה את העסק לפי השם",
-    detail: aiAnswerTeaser(brand.summary, 2),
+    recognized: weak ? null : brand.businessMentioned,
+    accurateDescription: weak ? null : facts === false ? false : facts === true ? true : null,
+    headline: weak
+      ? unverified
+      : locale === "en"
+        ? "The model recognized the business by name"
+        : "המודל זיהה את העסק לפי השם",
+    detail: [aiAnswerTeaser(brand.summary, 2), brand.verdictReason].filter(Boolean).join(" "),
   };
 }
 

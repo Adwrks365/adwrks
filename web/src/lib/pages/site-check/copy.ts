@@ -268,7 +268,7 @@ const HE: SiteCheckCopy = {
   visibilityDiscoveryNoneTwo: "העסק לא הוזכר בשתי התשובות שקיבלנו בבדיקה הזו.",
   visibilitySectionBrandTitle: "מה ה־AI יודע על העסק לפי שמו?",
   visibilityBrandNotVerified: "לא ניתן היה לאמת שהתשובה מתייחסת לעסק שלכם.",
-  visibilitySectionProfiles: "פרופילים עסקיים ונוכחות ברשת",
+  visibilitySectionProfiles: "נוכחות העסק ברשת וסמכות האתר",
   visibilitySectionPromote: "צעדים נוספים",
   visibilityManualRecTitle: "בדיקה ידנית מומלצת",
   visibilityManualRecAction:
@@ -475,7 +475,7 @@ const EN: SiteCheckCopy = {
   visibilityDiscoveryNoneTwo: "The business was not mentioned in the two answers we received in this run.",
   visibilitySectionBrandTitle: "What does AI know about the business by name?",
   visibilityBrandNotVerified: "We could not verify that the answer refers to your business.",
-  visibilitySectionProfiles: "Business profiles and web presence",
+  visibilitySectionProfiles: "Web presence and domain authority",
   visibilitySectionPromote: "More steps",
   visibilityManualRecTitle: "Manual follow-up recommended",
   visibilityManualRecAction:

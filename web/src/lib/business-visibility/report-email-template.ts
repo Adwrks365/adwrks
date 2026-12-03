@@ -1,4 +1,9 @@
 import { SITE } from "@/lib/site";
+import {
+  backlinkSampleRowLabel,
+  backlinkSamplesHeading,
+  referringDomainsNofollowLabel,
+} from "@/lib/business-visibility/domain-authority-labels";
 import type { FindingTone, ReportEmailLink, ReportEmailSnapshot } from "./report-email-snapshot";
 
 export type ReportEmailRequester = { email: string; name: string | null };
@@ -171,15 +176,73 @@ export function buildReportEmail(
     sections.push(section(++n, en ? "OpenAI answers" : "תשובות OpenAI", muted(snap.openAi.headline) + answers, align));
   }
 
+  const profilesProfilesBody = snap.profiles.length
+    ? snap.profiles
+        .map((p) => row(p.platform, p.tone, p.text, en, safeHref(p.url) ? ` · ${link({ label: en ? "Open profile" : "פתיחת פרופיל", url: p.url! })}` : ""))
+        .join("")
+    : muted(en ? "No profile links were verified in this check." : "לא אומתו פרופילים בבדיקה הזו.");
+
+  let domainAuthorityBody = "";
+  if (snap.domainAuthority) {
+    const da = snap.domainAuthority;
+    const sampleProvider = snap.isDemoData ? "mock" : (da.provider ?? undefined);
+    const metrics: string[] = [];
+    if (da.rank != null) {
+      metrics.push(
+        en ? `Domain rank: <strong dir="ltr">${da.rank}</strong> / 100` : `סמכות האתר: <strong dir="ltr">${da.rank}</strong> / 100`,
+      );
+    }
+    if (da.backlinks != null) {
+      metrics.push(en ? `Inbound links: <strong dir="ltr">${da.backlinks}</strong>` : `קישורים נכנסים: <strong dir="ltr">${da.backlinks}</strong>`);
+    }
+    if (da.referringDomains != null) {
+      metrics.push(
+        en
+          ? `Referring domains: <strong dir="ltr">${da.referringDomains}</strong>`
+          : `דומיינים מקשרים: <strong dir="ltr">${da.referringDomains}</strong>`,
+      );
+    }
+    if (da.dofollow != null) {
+      metrics.push(en ? `Dofollow backlinks: <strong dir="ltr">${da.dofollow}</strong>` : `קישורי dofollow: <strong dir="ltr">${da.dofollow}</strong>`);
+    }
+    if (da.nofollow != null) {
+      metrics.push(en ? `Nofollow backlinks: <strong dir="ltr">${da.nofollow}</strong>` : `קישורי nofollow: <strong dir="ltr">${da.nofollow}</strong>`);
+    }
+    if (da.referringDomainsNofollow != null) {
+      const label = referringDomainsNofollowLabel(en ? "en" : "he");
+      metrics.push(`${label}: <strong dir="ltr">${da.referringDomainsNofollow}</strong>`);
+    }
+    if (da.spamScore != null) {
+      metrics.push(en ? `Spam score: <strong dir="ltr">${da.spamScore}</strong>` : `ציון ספאם: <strong dir="ltr">${da.spamScore}</strong>`);
+    }
+    const samples =
+      da.sampleLinks.length > 0
+        ? `<div style="margin-top:10px;font-size:13px;"><div style="color:${INK};font-weight:600;margin-bottom:4px;">${esc(
+            backlinkSamplesHeading(en ? "en" : "he", sampleProvider),
+          )}</div>${da.sampleLinks
+            .map(
+              (l) =>
+                `<div style="margin:6px 0;" dir="ltr"><span style="color:${MUTED};">${esc(l.source)} → ${esc(l.target)}</span> · ${esc(
+                  backlinkSampleRowLabel(en ? "en" : "he", l.dofollow, sampleProvider),
+                )}</div>`,
+            )
+            .join("")}</div>`
+        : "";
+    domainAuthorityBody =
+      `<div style="margin-top:14px;padding-top:12px;border-top:1px solid ${LINE};">` +
+      muted(da.note) +
+      (da.available && metrics.length
+        ? `<ul style="margin:8px 0 0;padding-${align === "right" ? "right" : "left"}:18px;">${metrics.map((m) => `<li>${m}</li>`).join("")}</ul>`
+        : "") +
+      samples +
+      `</div>`;
+  }
+
   sections.push(
     section(
       ++n,
-      en ? "Business profiles and web presence" : "פרופילים ונוכחות ברשת",
-      snap.profiles.length
-        ? snap.profiles
-            .map((p) => row(p.platform, p.tone, p.text, en, safeHref(p.url) ? ` · ${link({ label: en ? "Open profile" : "פתיחת פרופיל", url: p.url! })}` : ""))
-            .join("")
-        : muted(en ? "No profile links were verified in this check." : "לא אומתו פרופילים בבדיקה הזו."),
+      en ? "Web presence and domain authority" : "נוכחות העסק ברשת וסמכות האתר",
+      profilesProfilesBody + domainAuthorityBody,
       align,
     ),
   );

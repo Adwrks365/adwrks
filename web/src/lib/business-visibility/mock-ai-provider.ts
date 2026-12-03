@@ -106,11 +106,19 @@ function expressLiveAnswers(queries: PlannedAiQuery[]): AiQueryResult[] {
   });
 }
 
+function tagMockWebSearch(rows: AiQueryResult[]): AiQueryResult[] {
+  return rows.map((row) => ({
+    ...row,
+    webSearchUsed: !row.rawError,
+    webSearchCompleted: !row.rawError,
+  }));
+}
+
 export function mockAiAnswers(
   domain: string,
   queries: PlannedAiQuery[],
 ): AiQueryResult[] {
-  if (demoScenario() === "express_live") return expressLiveAnswers(queries);
+  if (demoScenario() === "express_live") return tagMockWebSearch(expressLiveAnswers(queries));
   const now = new Date().toISOString();
   const express = isExpressDemo(domain);
   const clarity = isClarityAcceptance();
@@ -119,7 +127,7 @@ export function mockAiAnswers(
   const hash = domain.split("").reduce((n, c) => n + c.charCodeAt(0), 0);
   const mentionDiscovery = express && !clarity && !regression ? true : clarity || regression ? false : hash % 3 !== 0;
 
-  return queries.map((q, index) => {
+  return tagMockWebSearch(queries.map((q, index) => {
     const isBrand = q.kind === "brand_recognition";
     if (isBrand) {
       if (clarity) {
@@ -213,5 +221,5 @@ export function mockAiAnswers(
             : [],
       rawError: missing ? "provider_timeout" : undefined,
     };
-  });
+  }));
 }

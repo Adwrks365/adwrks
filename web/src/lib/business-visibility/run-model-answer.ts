@@ -1,84 +1,36 @@
 import { dedupeCitations } from "./citation-label";
-import { businessMentionAliases, textMentionsBusiness } from "./mention-aliases";
+import {
+  brandFactsAlignWithProfile,
+  classifyAnswerSignals,
+  collectCitationsFromText,
+} from "./ai-answer-classify";
 import type { PlannedAiQuery } from "./build-ai-queries";
-import type { AiCitation, AiQueryResult } from "./types";
-import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
-
-/** Redirect links whose destination can't be read are neither shown nor counted as a citation. */
-function citationTarget(raw: string): string | null {
-  const resolved = resolveSerpUrl(raw.replace(/[.,;]+$/, ""));
-  return resolved.unresolved ? null : resolved.url;
-}
-
-function domainInText(text: string, domain: string): boolean {
-  const bare = domain.replace(/^www\./, "");
-  return new RegExp(bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(text);
-}
-
-function urlOnDomain(url: string, domain: string): boolean {
-  try {
-    const host = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
-    const bare = domain.replace(/^www\./i, "").toLowerCase();
-    return host === bare || host.endsWith(`.${bare}`);
-  } catch {
-    return false;
-  }
-}
-
-function nameInText(text: string, businessName: string | null, domain: string): boolean {
-  return textMentionsBusiness(text, businessMentionAliases(businessName, domain));
-}
-
-function extractCitationsFromResponse(data: {
-  output?: Array<{
-    type?: string;
-    content?: Array<{
-      type?: string;
-      text?: string;
-      annotations?: Array<{ type?: string; url?: string; title?: string }>;
-    }>;
-  }>;
-}): AiCitation[] {
-  const citations: AiCitation[] = [];
-  const seen = new Set<string>();
-  for (const item of data.output ?? []) {
-    for (const part of item.content ?? []) {
-      for (const ann of part.annotations ?? []) {
-        if (ann.type !== "url_citation" || !ann.url) continue;
-        const url = citationTarget(ann.url);
-        if (!url || seen.has(url)) continue;
-        seen.add(url);
-        let title = ann.title?.trim() || "";
-        if (!title) {
-          try {
-            title = new URL(url).hostname.replace(/^www\./, "");
-          } catch {
-            title = url;
-          }
-        }
-        citations.push({ title, url });
-      }
-    }
-  }
-  return citations;
-}
+import type { AiCitation, AiQueryResult, BusinessProfile } from "./types";
 
 function brandRecognitionMention(
   text: string,
   domain: string,
   businessName: string | null,
   officialSiteCited: boolean,
+  factsOk: boolean | null,
 ): boolean {
-  if (officialSiteCited || domainInText(text, domain)) return true;
-  if (!businessName?.trim()) return false;
-  const aliases = businessMentionAliases(businessName, domain);
+  if (!officialSiteCited && factsOk === false) return false;
+  const { businessMentioned } = classifyAnswerSignals({
+    text,
+    domain,
+    businessName,
+    kind: "brand_recognition",
+    locale: "he",
+    officialSiteCited,
+    apiCitations: [],
+  });
+  if (officialSiteCited) return true;
+  if (!businessName?.trim() || !businessMentioned) return false;
   let stripped = text;
-  for (const alias of aliases) {
-    stripped = stripped.replace(new RegExp(alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "");
-  }
-  stripped = stripped.trim();
+  const esc = businessName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  stripped = stripped.replace(new RegExp(esc, "gi"), "").trim();
   if (stripped.length < 40) return false;
-  return /שירות|מחיר|אזור|תחום|service|pricing|located|specializ/i.test(stripped);
+  return factsOk === true || /שירות|מחיר|אזור|תחום|service|pricing|located|specializ/i.test(stripped);
 }
 
 function parseAnswer(
@@ -86,48 +38,72 @@ function parseAnswer(
   domain: string,
   businessName: string | null,
   apiCitations: AiCitation[],
-  kind?: PlannedAiQuery["kind"],
+  kind: PlannedAiQuery["kind"],
+  locale: "he" | "en",
+  profile?: Pick<BusinessProfile, "offerings" | "serviceAreas">,
 ): {
   businessMentioned: boolean;
+  businessRecommended: boolean;
   officialSiteCited: boolean;
   citations: AiCitation[];
+  verdictReason: string;
 } {
-  let businessMentioned = domainInText(text, domain) || nameInText(text, businessName, domain);
-  const urlRe = /https?:\/\/[^\s)\]"']+/gi;
-  const citations: AiCitation[] = [...apiCitations];
-  const seen = new Set(citations.map((c) => c.url));
-  let officialSiteCited = citations.some((c) => urlOnDomain(c.url, domain));
-  for (const match of text.matchAll(/\[([^\]\n]{2,160})\]\((https?:\/\/[^)\s]+)\)/g)) {
-    const url = citationTarget(match[2]!);
-    if (!url || seen.has(url)) continue;
-    seen.add(url);
-    if (urlOnDomain(url, domain)) officialSiteCited = true;
-    citations.push({ title: match[1]!.trim(), url });
+  const { citations, officialSiteCited } = collectCitationsFromText(text, domain, apiCitations);
+  const signals = classifyAnswerSignals({
+    text,
+    domain,
+    businessName,
+    kind,
+    locale,
+    officialSiteCited,
+    apiCitations: dedupeCitations(citations),
+  });
+  let businessMentioned = signals.businessMentioned;
+  if (kind === "brand_recognition" && profile) {
+    const facts = brandFactsAlignWithProfile(text, profile);
+    businessMentioned = brandRecognitionMention(text, domain, businessName, officialSiteCited, facts);
   }
-  for (const match of text.matchAll(urlRe)) {
-    const url = citationTarget(match[0]!);
-    if (!url || seen.has(url)) continue;
-    seen.add(url);
-    try {
-      const host = new URL(url).hostname.replace(/^www\./, "");
-      if (urlOnDomain(url, domain)) officialSiteCited = true;
-      citations.push({ title: host || url, url });
-    } catch {
-      /* skip */
-    }
+  const businessRecommended =
+    signals.businessRecommended && (businessMentioned || signals.officialSiteCited)
+      ? signals.businessRecommended
+      : false;
+  return {
+    businessMentioned,
+    businessRecommended,
+    officialSiteCited: signals.officialSiteCited,
+    citations: dedupeCitations(citations),
+    verdictReason: signals.verdictReason,
+  };
+}
+
+function responseWebSearchState(data: { output?: Array<{ type?: string; status?: string }> }): {
+  used: boolean;
+  completed: boolean;
+} {
+  for (const item of data.output ?? []) {
+    const t = (item.type ?? "").toLowerCase();
+    if (!t.includes("web_search")) continue;
+    const status = (item.status ?? "completed").toLowerCase();
+    const completed = status === "completed" || status === "success" || status === "ok";
+    return { used: true, completed };
   }
-  if (kind === "brand_recognition") {
-    businessMentioned = brandRecognitionMention(text, domain, businessName, officialSiteCited);
-  }
-  return { businessMentioned, officialSiteCited, citations: dedupeCitations(citations) };
+  return { used: false, completed: false };
 }
 
 async function askOpenAi(input: {
   query: string;
   withWebSearch: boolean;
-}): Promise<{ text: string | null; citations: AiCitation[]; error?: string }> {
+}): Promise<{
+  text: string | null;
+  citations: AiCitation[];
+  error?: string;
+  webSearchUsed: boolean;
+  webSearchCompleted: boolean;
+}> {
   const key = process.env.OPENAI_API_KEY?.trim();
-  if (!key) return { text: null, citations: [], error: "missing_api_key" };
+  if (!key) {
+    return { text: null, citations: [], error: "missing_api_key", webSearchUsed: false, webSearchCompleted: false };
+  }
 
   const body: Record<string, unknown> = {
     model: process.env.OPENAI_VISIBILITY_MODEL?.trim() || "gpt-4.1-mini",
@@ -148,7 +124,7 @@ async function askOpenAi(input: {
   });
 
   if (!res.ok) {
-    return { text: null, citations: [], error: `http_${res.status}` };
+    return { text: null, citations: [], error: `http_${res.status}`, webSearchUsed: false, webSearchCompleted: false };
   }
 
   const data = (await res.json()) as {
@@ -163,36 +139,68 @@ async function askOpenAi(input: {
     }>;
   };
 
-  const citations = extractCitationsFromResponse(data);
+  const search = responseWebSearchState(data);
+  const webSearchUsed = input.withWebSearch && search.used;
+  const webSearchCompleted = input.withWebSearch && search.used && search.completed;
+
+  const citations: AiCitation[] = [];
+  const seen = new Set<string>();
+  for (const item of data.output ?? []) {
+    for (const part of item.content ?? []) {
+      for (const ann of part.annotations ?? []) {
+        if (ann.type !== "url_citation" || !ann.url) continue;
+        if (seen.has(ann.url)) continue;
+        seen.add(ann.url);
+        let title = ann.title?.trim() || "";
+        if (!title) {
+          try {
+            title = new URL(ann.url).hostname.replace(/^www\./, "");
+          } catch {
+            title = ann.url;
+          }
+        }
+        citations.push({ title, url: ann.url });
+      }
+    }
+  }
+
   if (data.output_text?.trim()) {
-    return { text: data.output_text.trim(), citations };
+    return { text: data.output_text.trim(), citations, webSearchUsed, webSearchCompleted };
   }
   for (const item of data.output ?? []) {
     for (const part of item.content ?? []) {
       if (part.type === "output_text" && part.text?.trim()) {
-        return { text: part.text.trim(), citations };
+        return { text: part.text.trim(), citations, webSearchUsed, webSearchCompleted };
       }
     }
   }
-  return { text: null, citations, error: "empty_response" };
+  return { text: null, citations, error: "empty_response", webSearchUsed, webSearchCompleted };
 }
 
 export async function runModelAnswers(input: {
   domain: string;
   businessName: string | null;
   queries: PlannedAiQuery[];
+  locale?: "he" | "en";
+  profile?: Pick<BusinessProfile, "offerings" | "serviceAreas">;
 }): Promise<AiQueryResult[]> {
   const now = new Date().toISOString();
+  const locale = input.locale ?? "he";
 
   return Promise.all(input.queries.map(async (q): Promise<AiQueryResult> => {
-    const withWebSearch = q.kind === "discovery_problem" || q.kind === "discovery_commercial";
-    const { text, citations: apiCitations, error } = await askOpenAi({
+    const withWebSearch =
+      q.kind === "discovery_problem" ||
+      q.kind === "discovery_commercial" ||
+      q.kind === "brand_recognition";
+    const { text, citations: apiCitations, error, webSearchUsed, webSearchCompleted } = await askOpenAi({
       query: q.query,
       withWebSearch,
-    }).catch((error: unknown) => ({
+    }).catch((err: unknown) => ({
       text: null,
       citations: [],
-      error: error instanceof Error && error.name === "TimeoutError" ? "provider_timeout" : "provider_error",
+      error: err instanceof Error && err.name === "TimeoutError" ? "provider_timeout" : "provider_error",
+      webSearchUsed: false,
+      webSearchCompleted: false,
     }));
 
     if (!text) {
@@ -204,23 +212,54 @@ export async function runModelAnswers(input: {
         checkedAt: now,
         verdict: "unverified",
         businessMentioned: null,
+        businessRecommended: null,
         officialSiteCited: null,
         summary:
           error === "missing_api_key"
-            ? "בדיקת AI לא מוגדרת בסביבה זו."
-            : "לא התקבלה תוצאה מהספק.",
+            ? locale === "en"
+              ? "AI check is not configured in this environment."
+              : "בדיקת AI לא מוגדרת בסביבה זו."
+            : locale === "en"
+              ? "No result from provider."
+              : "לא התקבלה תוצאה מהספק.",
         citations: [],
         rawError: error ?? "provider_error",
+        webSearchUsed,
+        webSearchCompleted,
+        verdictReason:
+          locale === "en"
+            ? withWebSearch
+              ? "Web search was requested but no answer was returned."
+              : "No answer was returned."
+            : withWebSearch
+              ? "בוצעה בקשה לחיפוש ברשת אך לא התקבלה תשובה."
+              : "לא התקבלה תשובה.",
       };
     }
 
-    const parsed = parseAnswer(text, input.domain, input.businessName, apiCitations, q.kind);
+    const parsed = parseAnswer(text, input.domain, input.businessName, apiCitations, q.kind, locale, input.profile);
     let verdict: AiQueryResult["verdict"] = "unverified";
     if (q.kind === "brand_recognition") {
-      verdict = parsed.businessMentioned ? (parsed.officialSiteCited ? "site_cited" : "mentioned") : "competitor_cited";
-    } else if (parsed.officialSiteCited) verdict = "site_cited";
+      verdict = parsed.businessMentioned
+        ? parsed.officialSiteCited
+          ? "site_cited"
+          : "mentioned"
+        : "competitor_cited";
+      if (webSearchCompleted !== true && q.kind === "brand_recognition") verdict = "unverified";
+    } else if (parsed.officialSiteCited && (parsed.businessRecommended || parsed.businessMentioned)) {
+      verdict = "site_cited";
+    } else if (parsed.businessRecommended) verdict = "mentioned";
+    else if (parsed.officialSiteCited) verdict = "site_cited";
     else if (parsed.businessMentioned) verdict = "mentioned";
     else verdict = "competitor_cited";
+
+    let businessMentioned: boolean | null = parsed.businessMentioned;
+    let businessRecommended: boolean | null = parsed.businessRecommended;
+    if (withWebSearch && webSearchCompleted !== true) {
+      verdict = "unverified";
+      businessMentioned = null;
+      businessRecommended = null;
+    }
 
     return {
       id: q.id,
@@ -229,10 +268,14 @@ export async function runModelAnswers(input: {
       provider: "openai",
       checkedAt: now,
       verdict,
-      businessMentioned: parsed.businessMentioned,
+      businessMentioned,
+      businessRecommended,
       officialSiteCited: parsed.officialSiteCited,
       summary: text,
       citations: parsed.citations.slice(0, 8),
+      webSearchUsed,
+      webSearchCompleted,
+      verdictReason: parsed.verdictReason,
     };
   }));
 }

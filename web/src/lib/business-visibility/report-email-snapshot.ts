@@ -48,6 +48,19 @@ export type ReportEmailSnapshot = {
     }[];
   } | null;
   profiles: { platform: string; tone: FindingTone; text: string; url: string | null }[];
+  domainAuthority: {
+    available: boolean;
+    note: string;
+    provider: "dataforseo" | "mock" | "unavailable" | null;
+    rank: number | null;
+    backlinks: number | null;
+    referringDomains: number | null;
+    dofollow: number | null;
+    nofollow: number | null;
+    referringDomainsNofollow: number | null;
+    spamScore: number | null;
+    sampleLinks: { source: string; target: string; dofollow: boolean }[];
+  } | null;
   siteHealth: { score: number | null; pagesLine: string };
   recommendations: { title: string; saw: string; action: string; url: string | null }[];
 };
@@ -170,6 +183,21 @@ export function buildReportEmailSnapshot(
               : "התאמה ציבורית אפשרית — לא אומתה",
         url: p.status === "verified" ? p.url : null,
       })),
+    domainAuthority: report.domainAuthority
+      ? {
+          available: report.domainAuthority.available,
+          note: report.domainAuthority.note,
+          provider: report.domainAuthority.provider ?? null,
+          rank: report.domainAuthority.rank ?? null,
+          backlinks: report.domainAuthority.backlinks ?? null,
+          referringDomains: report.domainAuthority.referringDomains ?? null,
+          dofollow: report.domainAuthority.dofollow ?? null,
+          nofollow: report.domainAuthority.nofollow ?? null,
+          referringDomainsNofollow: report.domainAuthority.referringDomainsNofollow ?? null,
+          spamScore: report.domainAuthority.spamScore ?? null,
+          sampleLinks: report.domainAuthority.sampleLinks ?? [],
+        }
+      : null,
     siteHealth: { score: site.healthScore, pagesLine: report.technicalPagesLine },
     recommendations: report.recommendations.map((r) => ({
       title: r.title,

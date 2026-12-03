@@ -63,10 +63,15 @@ export type AiQueryResult = {
   checkedAt: string;
   verdict: AiAnswerVerdict;
   businessMentioned: boolean | null;
+  /** Listed, ranked, or explicitly recommended — not only a name drop. */
+  businessRecommended?: boolean | null;
   officialSiteCited: boolean | null;
   summary: string;
   citations: AiCitation[];
   rawError?: string;
+  webSearchUsed?: boolean;
+  webSearchCompleted?: boolean;
+  verdictReason?: string;
 };
 
 export type AiDiscoverySummary = {
@@ -87,11 +92,36 @@ export type AiBrandSummary = {
 
 export type PublicProfileStatus = "verified" | "needs_verification" | "not_found" | "blocked";
 
+/** How this external item relates to the checked business. */
+export type ExternalPresenceKind =
+  | "business_profile"
+  | "mention"
+  | "inbound_link"
+  | "unverified_match";
+
 export type PublicProfileFinding = {
   platform: string;
   url: string | null;
   status: PublicProfileStatus;
   evidence: string;
+  presenceKind?: ExternalPresenceKind;
+  sourceType?: string;
+};
+
+export type DomainAuthorityReport = {
+  available: boolean;
+  /** DataForSEO rank 0–100 when available. */
+  rank?: number | null;
+  backlinks?: number | null;
+  referringDomains?: number | null;
+  dofollow?: number | null;
+  nofollow?: number | null;
+  /** Referring domains that link only with nofollow (not the same as backlink count). */
+  referringDomainsNofollow?: number | null;
+  sampleLinks?: { source: string; target: string; dofollow: boolean }[];
+  spamScore?: number | null;
+  note: string;
+  provider?: "dataforseo" | "mock" | "unavailable";
 };
 
 export type RichResultsFinding = {
@@ -138,6 +168,7 @@ export type BusinessVisibilityReport = {
   visibilityUsage: VisibilityUsageSummary | null;
   profiles: PublicProfileFinding[];
   profilesCoverageNote: string;
+  domainAuthority: DomainAuthorityReport | null;
   nameConfusionNote: string | null;
   richResults: RichResultsFinding[];
   /** Signed token for server-side lead binding. */

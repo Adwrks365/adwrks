@@ -8,9 +8,11 @@ test("textMentionsBusiness matches short brand in long-title profile", () => {
   assert.ok(textMentionsBusiness(text, aliases));
 });
 
-test("discoveryQueryIncludesBrand matches domain tokens and spa brand name", () => {
+test("discoveryQueryIncludesBrand matches brand name but not bare spa token from domain", () => {
   assert.ok(discoveryQueryIncludesBrand("SOV BEAUTY SPA", "SOV BEAUTY SPA", "sov-spa.co.il"));
-  assert.ok(discoveryQueryIncludesBrand("טיפול spa בתל אביב", "SOV BEAUTY SPA", "sov-spa.co.il"));
+  assert.ok(discoveryQueryIncludesBrand("טיפולים ב S.O.V Beauty Spa", "S.O.V Beauty Spa", "sov-spa.co.il"));
+  assert.ok(!discoveryQueryIncludesBrand("טיפול spa בתל אביב", "SOV BEAUTY SPA", "sov-spa.co.il"));
+  assert.ok(!discoveryQueryIncludesBrand("ספא ראש יפני תל אביב", "SOV BEAUTY SPA", "sov-spa.co.il"));
 });
 
 test("discoveryQueryIncludesBrand flags brand in customer question", () => {

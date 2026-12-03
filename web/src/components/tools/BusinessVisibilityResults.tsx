@@ -34,6 +34,11 @@ import {
   segmentBusinessNames,
 } from "@/lib/display/highlight-business-names";
 import { scrollToVisibilityReport, scrollToVisibilityRunning } from "@/lib/site-check/visibility-scroll";
+import {
+  backlinkSampleRowLabel,
+  backlinkSamplesHeading,
+  referringDomainsNofollowLabel,
+} from "@/lib/business-visibility/domain-authority-labels";
 
 type Props = {
   locale: "he" | "en";
@@ -721,8 +726,8 @@ export function BusinessVisibilityResults({
       >
         {shownProfiles.length > 0 ? (
           <ul className="site-check-finding-rows">
-            {shownProfiles.map((p) => (
-              <li key={p.platform} className="site-check-finding-row">
+            {shownProfiles.map((p, i) => (
+              <li key={p.url ?? `${p.platform}-${i}`} className="site-check-finding-row">
                 <p className="site-check-finding-row-query">{p.platform}</p>
                 <p className="site-check-finding-row-status">
                   <StatusBadge tone={p.status === "verified" ? "positive" : "unverified"} en={en} />
@@ -746,6 +751,98 @@ export function BusinessVisibilityResults({
           <p>{en ? "No profile links were verified in this check." : "לא אומתו פרופילים בבדיקה הזו."}</p>
         )}
         <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
+        {visibility.domainAuthority ? (
+          <div className="site-check-domain-authority">
+            <p className="site-check-profiles-note" dir="auto">
+              {visibility.domainAuthority.note}
+            </p>
+            {visibility.domainAuthority.available ? (
+              <div className="site-check-visibility-score-cards site-check-domain-metric-cards">
+                {visibility.domainAuthority.rank != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Domain rank" : "סמכות האתר"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.rank}
+                      <span className="site-check-score-card-sub">/ 100</span>
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.backlinks != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Inbound links" : "קישורים נכנסים"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.backlinks}
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.referringDomains != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Referring domains" : "דומיינים מקשרים"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.referringDomains}
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.dofollow != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Dofollow backlinks" : "קישורי dofollow"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.dofollow}
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.nofollow != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Nofollow backlinks" : "קישורי nofollow"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.nofollow}
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.referringDomainsNofollow != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{referringDomainsNofollowLabel(locale)}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.referringDomainsNofollow}
+                    </span>
+                  </div>
+                ) : null}
+                {visibility.domainAuthority.spamScore != null ? (
+                  <div className="site-check-score-card site-check-score-card--neutral">
+                    <span className="site-check-score-card-title">{en ? "Spam score" : "ציון ספאם"}</span>
+                    <span className="site-check-score-card-value" dir="ltr">
+                      {visibility.domainAuthority.spamScore}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            {visibility.domainAuthority.available && (visibility.domainAuthority.sampleLinks?.length ?? 0) > 0 ? (
+              <>
+                <p className="site-check-profiles-note">{backlinkSamplesHeading(locale, visibility.domainAuthority.provider)}</p>
+                <ul className="site-check-finding-rows">
+                  {(visibility.domainAuthority.sampleLinks ?? []).map((link, i) => (
+                    <li key={`${link.source}-${i}`} className="site-check-finding-row">
+                      <p className="site-check-finding-row-query" dir="ltr">
+                        {link.source}
+                      </p>
+                      <p className="site-check-finding-row-status">
+                        <span dir="ltr">→ {link.target}</span>
+                        <span>
+                          {backlinkSampleRowLabel(
+                            locale,
+                            link.dofollow,
+                            visibility.isDemoData ? "mock" : visibility.domainAuthority?.provider,
+                          )}
+                        </span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
+        ) : null}
       </ReportSection>
 
       {siteHealth ? (
@@ -880,9 +977,32 @@ function AiQueryCard({
                 {en ? "Business mentioned" : "העסק הוזכר"}:{" "}
                 <strong>{row.businessMentioned === null ? unverified : row.businessMentioned ? yes : no}</strong>
                 {" · "}
+                {en ? "Recommended" : "הומלץ"}:{" "}
+                <strong>
+                  {row.businessRecommended === null || row.businessRecommended === undefined
+                    ? unverified
+                    : row.businessRecommended
+                      ? yes
+                      : no}
+                </strong>
+                {" · "}
                 {en ? "Site cited" : "האתר צוטט"}:{" "}
                 <strong>{row.officialSiteCited === null ? unverified : row.officialSiteCited ? yes : no}</strong>
               </span>
+            </p>
+          ) : null}
+          {row.verdictReason ? (
+            <p className="site-check-ai-verdict-reason" dir="auto">
+              {row.verdictReason}
+            </p>
+          ) : null}
+          {row.webSearchUsed === false ? (
+            <p className="site-check-ai-verdict-reason">
+              {en ? "Web search was not used for this question." : "חיפוש ברשת לא בוצע לשאלה זו."}
+            </p>
+          ) : row.webSearchUsed ? (
+            <p className="site-check-ai-verdict-reason site-check-ai-verdict-reason--muted">
+              {en ? "Answer used web search." : "התשובה השתמשה בחיפוש ברשת."}
             </p>
           ) : null}
           {teaser ? (
