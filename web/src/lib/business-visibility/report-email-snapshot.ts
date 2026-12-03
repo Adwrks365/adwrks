@@ -48,6 +48,14 @@ export type ReportEmailSnapshot = {
     }[];
   } | null;
   profiles: { platform: string; tone: FindingTone; text: string; url: string | null }[];
+  domainAuthority: {
+    available: boolean;
+    note: string;
+    rank: number | null;
+    backlinks: number | null;
+    referringDomains: number | null;
+    spamScore: number | null;
+  } | null;
   siteHealth: { score: number | null; pagesLine: string };
   recommendations: { title: string; saw: string; action: string; url: string | null }[];
 };
@@ -170,6 +178,16 @@ export function buildReportEmailSnapshot(
               : "התאמה ציבורית אפשרית — לא אומתה",
         url: p.status === "verified" ? p.url : null,
       })),
+    domainAuthority: report.domainAuthority
+      ? {
+          available: report.domainAuthority.available,
+          note: report.domainAuthority.note,
+          rank: report.domainAuthority.rank ?? null,
+          backlinks: report.domainAuthority.backlinks ?? null,
+          referringDomains: report.domainAuthority.referringDomains ?? null,
+          spamScore: report.domainAuthority.spamScore ?? null,
+        }
+      : null,
     siteHealth: { score: site.healthScore, pagesLine: report.technicalPagesLine },
     recommendations: report.recommendations.map((r) => ({
       title: r.title,

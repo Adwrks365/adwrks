@@ -184,6 +184,35 @@ export function buildReportEmail(
     ),
   );
 
+  if (snap.domainAuthority) {
+    const da = snap.domainAuthority;
+    const metrics: string[] = [];
+    if (da.rank != null) {
+      metrics.push(
+        en ? `Domain rank: <strong dir="ltr">${da.rank}</strong> / 100` : `סמכות האתר: <strong dir="ltr">${da.rank}</strong> / 100`,
+      );
+    }
+    if (da.backlinks != null) {
+      metrics.push(en ? `Inbound links: <strong dir="ltr">${da.backlinks}</strong>` : `קישורים נכנסים: <strong dir="ltr">${da.backlinks}</strong>`);
+    }
+    if (da.referringDomains != null) {
+      metrics.push(
+        en
+          ? `Referring domains: <strong dir="ltr">${da.referringDomains}</strong>`
+          : `דומיינים מקשרים: <strong dir="ltr">${da.referringDomains}</strong>`,
+      );
+    }
+    if (da.spamScore != null) {
+      metrics.push(en ? `Spam score: <strong dir="ltr">${da.spamScore}</strong>` : `ציון ספאם: <strong dir="ltr">${da.spamScore}</strong>`);
+    }
+    const body =
+      muted(da.note) +
+      (da.available && metrics.length
+        ? `<ul style="margin:8px 0 0;padding-${align === "right" ? "right" : "left"}:18px;">${metrics.map((m) => `<li>${m}</li>`).join("")}</ul>`
+        : "");
+    sections.push(section(++n, en ? "Domain authority & backlinks" : "סמכות האתר וקישורים", body, align));
+  }
+
   sections.push(
     section(
       ++n,

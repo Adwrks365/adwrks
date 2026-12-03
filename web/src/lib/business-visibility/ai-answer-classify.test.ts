@@ -7,6 +7,16 @@ test("textRecommendsBusiness detects list recommendation", () => {
   assert.ok(textRecommendsBusiness(text, "אקספרס הובלות", "express-hovalot.co.il"));
 });
 
+test("markdown emphasis alone is not a recommendation", () => {
+  const text = "**אקספרס הובלות** מופיע בכותרת בלבד.";
+  assert.equal(textRecommendsBusiness(text, "אקספרס הובלות", "express-hovalot.co.il"), false);
+});
+
+test("negated recommendation is ignored", () => {
+  const text = "לא מומלץ לבחור ב**אקספרס הובלות** לעומת המתחרים.";
+  assert.equal(textRecommendsBusiness(text, "אקספרס הובלות", "express-hovalot.co.il"), false);
+});
+
 test("brandFactsAlignWithProfile checks offerings from site", () => {
   assert.equal(
     brandFactsAlignWithProfile("מציעים עיסוי ראש יפני וטיפולי פנים בתל אביב.", {

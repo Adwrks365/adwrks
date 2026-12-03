@@ -41,6 +41,7 @@ const SNAP: ReportEmailSnapshot = {
     ],
   },
   profiles: [],
+  domainAuthority: null,
   siteHealth: { score: 82, pagesLine: "בדקנו 4 עמודים באתר" },
   recommendations: [{ title: "להשוות מול מעקב", saw: "x", action: "y", url: null }],
 };

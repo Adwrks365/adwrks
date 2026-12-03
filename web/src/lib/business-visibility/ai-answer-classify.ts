@@ -35,21 +35,30 @@ function nameInText(text: string, businessName: string | null, domain: string): 
   return textMentionsBusiness(text, businessMentionAliases(businessName, domain));
 }
 
-/** Listed, ranked, or explicitly recommended — stronger than a passing mention. */
+const NEGATION_NEAR =
+  /(?:לא\s+מומלץ|not\s+recommended|avoid|להימנע|אינו\s+מומלץ|לא\s+כדאי|don't\s+recommend)/i;
+
+/** Listed, ranked, or explicitly recommended — not markdown styling alone. */
 export function textRecommendsBusiness(text: string, businessName: string | null, domain: string): boolean {
   if (!nameInText(text, businessName, domain) && !domainInText(text, domain)) return false;
+  const body = text.replace(/\*\*([^*]+)\*\*/g, "$1");
   const aliases = businessMentionAliases(businessName, domain);
   for (const alias of aliases) {
     const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (new RegExp(`(?:מומלצ|recommended|top\\s+pick|best\\s+choice|highly\\s+rated)[\\s\\S]{0,120}${esc}`, "i").test(text)) {
+    const patterns = [
+      new RegExp(`(?:מומלצ|מומלצות|recommended|top\\s+pick|best\\s+choice)[^.!?\\n]{0,90}${esc}`, "i"),
+      new RegExp(`${esc}[^.!?\\n]{0,90}(?:מומלצ|מומלצות|recommended|worth\\s+considering)`, "i"),
+      new RegExp(`(?:^|\\n)\\s*\\d+\\.\\s*${esc}`, "i"),
+    ];
+    for (const re of patterns) {
+      const m = re.exec(body);
+      if (!m) continue;
+      const window = body.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40);
+      if (NEGATION_NEAR.test(window)) continue;
       return true;
     }
-    if (new RegExp(`${esc}[\\s\\S]{0,80}(?:מומלצ|recommended|worth\\s+considering)`, "i").test(text)) {
-      return true;
-    }
-    if (new RegExp(`\\*\\*\\s*${esc}\\s*\\*\\*`, "i").test(text)) return true;
   }
-  return /\n\s*1\.[\s\S]*?(?:מומלצ|recommended)/i.test(text) && nameInText(text, businessName, domain);
+  return false;
 }
 
 export function collectCitationsFromText(
@@ -134,16 +143,38 @@ export function classifyAnswerSignals(input: {
   };
 }
 
-/** Compare free-text brand answer to services and area inferred from the site. */
-export function brandFactsAlignWithProfile(text: string, profile: Pick<BusinessProfile, "offerings" | "serviceAreas">): boolean | null {
+const CONTRADICTION =
+  /(?:לא\s+קשור|שונה\s+לחלוטין|unrelated|different\s+industry|not\s+the\s+same|אינו\s+אותו|wrong\s+business)/i;
+
+/** Align brand answer with site profile; needs multiple signals and no contradiction. */
+export function brandFactsAlignWithProfile(
+  text: string,
+  profile: Pick<BusinessProfile, "offerings" | "serviceAreas">,
+): boolean | null {
   const lower = text.toLowerCase();
-  if (lower.trim().length < 30) return null;
+  if (lower.trim().length < 40) return null;
+  if (CONTRADICTION.test(text)) return false;
+
   const serviceHits = profile.offerings.filter((o) => {
     const t = o.trim();
-    return t.length >= 4 && lower.includes(t.toLowerCase().slice(0, Math.min(t.length, 12)));
-  }).length;
-  const areaHits = profile.serviceAreas.filter((a) => a.length >= 3 && lower.includes(a.toLowerCase())).length;
-  if (profile.offerings.length > 0 && serviceHits === 0 && areaHits === 0) return false;
-  if (serviceHits >= 1 || areaHits >= 1) return true;
+    if (t.length < 4) return false;
+    const probe = t.toLowerCase().slice(0, Math.min(t.length, 16));
+    return lower.includes(probe);
+  });
+  const areaHits = profile.serviceAreas.filter(
+    (a) => a.length >= 3 && !/^(ישראל|israel|כל הארץ)$/i.test(a) && lower.includes(a.toLowerCase()),
+  );
+
+  const wrongAreas = profile.serviceAreas.filter((a) => {
+    if (a.length < 4 || /ישראל|israel/i.test(a)) return false;
+    const re = new RegExp(`(?:לא\\s+ב|not\\s+in)\\s*${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+    return re.test(text);
+  });
+  if (wrongAreas.length > 0) return false;
+
+  if (profile.offerings.length > 0 && serviceHits.length === 0 && areaHits.length === 0) return false;
+  if (serviceHits.length >= 2) return true;
+  if (serviceHits.length >= 1 && areaHits.length >= 1) return true;
+  if (serviceHits.length >= 1 && profile.serviceAreas.length === 0) return true;
   return null;
 }

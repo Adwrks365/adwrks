@@ -63,13 +63,25 @@ function parseAnswer(
     const facts = brandFactsAlignWithProfile(text, profile);
     businessMentioned = brandRecognitionMention(text, domain, businessName, officialSiteCited, facts);
   }
+  const businessRecommended =
+    signals.businessRecommended && (businessMentioned || signals.officialSiteCited)
+      ? signals.businessRecommended
+      : false;
   return {
     businessMentioned,
-    businessRecommended: signals.businessRecommended,
+    businessRecommended,
     officialSiteCited: signals.officialSiteCited,
     citations: dedupeCitations(citations),
     verdictReason: signals.verdictReason,
   };
+}
+
+function responseUsedWebSearch(data: { output?: Array<{ type?: string }> }): boolean {
+  for (const item of data.output ?? []) {
+    const t = (item.type ?? "").toLowerCase();
+    if (t.includes("web_search")) return true;
+  }
+  return false;
 }
 
 async function askOpenAi(input: {
@@ -98,7 +110,7 @@ async function askOpenAi(input: {
   });
 
   if (!res.ok) {
-    return { text: null, citations: [], error: `http_${res.status}`, webSearchUsed: input.withWebSearch };
+    return { text: null, citations: [], error: `http_${res.status}`, webSearchUsed: false };
   }
 
   const data = (await res.json()) as {
@@ -112,6 +124,8 @@ async function askOpenAi(input: {
       }>;
     }>;
   };
+
+  const webSearchUsed = input.withWebSearch && responseUsedWebSearch(data);
 
   const citations: AiCitation[] = [];
   const seen = new Set<string>();
@@ -135,16 +149,16 @@ async function askOpenAi(input: {
   }
 
   if (data.output_text?.trim()) {
-    return { text: data.output_text.trim(), citations, webSearchUsed: input.withWebSearch };
+    return { text: data.output_text.trim(), citations, webSearchUsed };
   }
   for (const item of data.output ?? []) {
     for (const part of item.content ?? []) {
       if (part.type === "output_text" && part.text?.trim()) {
-        return { text: part.text.trim(), citations, webSearchUsed: input.withWebSearch };
+        return { text: part.text.trim(), citations, webSearchUsed };
       }
     }
   }
-  return { text: null, citations, error: "empty_response", webSearchUsed: input.withWebSearch };
+  return { text: null, citations, error: "empty_response", webSearchUsed };
 }
 
 export async function runModelAnswers(input: {
@@ -169,7 +183,7 @@ export async function runModelAnswers(input: {
       text: null,
       citations: [],
       error: err instanceof Error && err.name === "TimeoutError" ? "provider_timeout" : "provider_error",
-      webSearchUsed: withWebSearch,
+      webSearchUsed: false,
     }));
 
     if (!text) {

@@ -23,17 +23,6 @@ const PLATFORM_RULES: { platform: string; test: (href: string) => boolean }[] = 
   { platform: "G2", test: (h) => /g2\.com\/products\//i.test(h) },
 ];
 
-function domainMatchesProfile(href: string, domain: string): boolean {
-  try {
-    const page = new URL(href);
-    const host = page.hostname;
-    if (/linkedin|facebook|instagram|g2|google|youtube/i.test(host)) return true;
-    return host.replace(/^www\./, "").includes(domain.replace(/^www\./, ""));
-  } catch {
-    return false;
-  }
-}
-
 export function discoverPublicProfiles(input: {
   locale: BusinessVisibilityLocale;
   domain: string;
@@ -75,15 +64,16 @@ export function discoverPublicProfiles(input: {
       });
       continue;
     }
-    const verified = platform === "Google Maps" || domainMatchesProfile(match.url, input.domain);
     findings.push({
       platform,
       url: match.url,
-      status: verified ? "verified" : "needs_verification",
+      status: platform === "Google Maps" ? "verified" : "needs_verification",
+      presenceKind: "business_profile",
+      sourceType: input.locale === "en" ? "outbound from site" : "קישור יוצא מהאתר",
       evidence:
         input.locale === "en"
-          ? "Linked from the business website."
-          : "מקושר מהאתר של העסק.",
+          ? "Outbound profile link from the business website (not an inbound backlink)."
+          : "קישור פרופיל יוצא מאתר העסק (לא קישור נכנס).",
     });
   }
 

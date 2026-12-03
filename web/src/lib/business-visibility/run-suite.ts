@@ -185,13 +185,54 @@ export async function runBusinessVisibilitySuite(input: {
   });
   const aiBrand = summarizeAiBrand(aiQueries, input.locale, profile);
   const discoveryRows = countableDiscoveryRows(aiQueries, { businessName: profile.businessName, domain: profile.domain });
-  const recommendations = buildRecommendations({
+  let recommendations = buildRecommendations({
     locale: input.locale,
     profile,
     google: googleSearch,
     rich: richResults,
     discoveryRows,
   });
+  const verifiedPublic = profiles.filter((p) => p.status === "verified").length;
+  if (
+    recommendations.length < 3 &&
+    domainAuthority?.available &&
+    domainAuthority.referringDomains != null &&
+    domainAuthority.referringDomains < 20
+  ) {
+    recommendations = [
+      ...recommendations,
+      {
+        title:
+          input.locale === "en" ? "Build referring-domain authority" : "לחזק סמכות דרך דומיינים מקשרים",
+        saw:
+          input.locale === "en"
+            ? `This check found ${domainAuthority.referringDomains} referring domains linking to the site.`
+            : `בבדיקה נמצאו ${domainAuthority.referringDomains} דומיינים מקשרים לאתר.`,
+        action:
+          input.locale === "en"
+            ? "Plan ethical local and industry citations — directories, partners, and press — so trustworthy sites link back."
+            : "כדאי לתכנן אזכורים וקישורים אתיים — אינדקסים מקומיים, שותפים ותקשורת — ממקורות אמינים.",
+        where: "",
+      },
+    ];
+  } else if (recommendations.length < 3 && verifiedPublic === 0 && publicSearch.enabled) {
+    recommendations = [
+      ...recommendations,
+      {
+        title: input.locale === "en" ? "Strengthen public listings" : "לחזק נוכחות באינדקסים ציבוריים",
+        saw:
+          input.locale === "en"
+            ? "No public index or article was verified for this business in the check."
+            : "לא אומת אינדקס או אזכור ציבורי לעסק בבדיקה.",
+        action:
+          input.locale === "en"
+            ? "Claim consistent profiles on maps, industry sites, and relevant local directories with matching name and address."
+            : "לוודא פרופילים עקביים במפות, אתרי מקצוע ואינדקסים מקומיים עם שם וכתובת תואמים.",
+        where: "",
+      },
+    ];
+  }
+  recommendations = recommendations.slice(0, 3);
   const opportunities = buildOpportunities({
     locale: input.locale,
     profile,

@@ -1,4 +1,10 @@
 import { isGoogleMapsProfileUrl } from "../site-check/google-maps-profile";
+import {
+  businessMatchScore,
+  dedupeByUrl,
+  mergePresenceFindings,
+  urlOnBusinessDomain,
+} from "./external-presence-match";
 import type { BusinessProfile, PublicProfileFinding } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
@@ -81,7 +87,7 @@ export async function searchPublicProfiles(input: {
 
   const verified: PublicProfileFinding[] = [];
   const possible: PublicProfileFinding[] = [];
-  const seenPlatforms = new Set<string>();
+  const seenUrls = new Set<string>();
 
   const responses = await Promise.all(
     queries.map(async (query) => {
@@ -126,22 +132,32 @@ export async function searchPublicProfiles(input: {
         unresolvedLinks += 1;
         continue;
       }
-      const platform = classifyUrl(resolved.url);
-      if (!platform || seenPlatforms.has(platform)) continue;
-      seenPlatforms.add(platform);
-      const domainMatch = domainInUrl(resolved.url, input.profile.domain);
-      const finding: PublicProfileFinding = {
-        platform,
+      const normalized = resolved.url.split("#")[0]!.toLowerCase();
+      if (seenUrls.has(normalized)) continue;
+      seenUrls.add(normalized);
+      if (urlOnBusinessDomain(resolved.url, input.profile.domain)) {
+        continue;
+      }
+      const platform = classifyUrl(resolved.url) ?? "Web";
+      const matchScore = businessMatchScore({
         url: resolved.url,
-        status: domainMatch ? "verified" : "needs_verification",
-        presenceKind: domainMatch ? "inbound_link" : "unverified_match",
+        title: item.title,
+        profile: input.profile,
+      });
+      const strong = matchScore >= 2;
+      const mention = matchScore >= 1;
+      const finding: PublicProfileFinding = {
+        platform: item.title?.trim() ? `${platform}: ${item.title.trim().slice(0, 60)}` : platform,
+        url: resolved.url,
+        status: strong ? "verified" : mention ? "needs_verification" : "needs_verification",
+        presenceKind: strong ? "mention" : "unverified_match",
         sourceType: platform,
         evidence:
           input.locale === "en"
-            ? `Public search (“${query}”) — ${domainMatch ? "domain match" : "name/field match only"}`
-            : `חיפוש ציבורי («${query}») — ${domainMatch ? "התאמת דומיין" : "התאמת שם/תחום בלבד"}`,
+            ? `Public index (“${query}”) — match score ${matchScore}/3 (name, domain, location).`
+            : `אינדקס ציבורי («${query}») — ציון התאמה ${matchScore}/3 (שם, דומיין, מיקום).`,
       };
-      if (domainMatch) verified.push(finding);
+      if (strong) verified.push(finding);
       else possible.push(finding);
     }
   }
@@ -159,20 +175,22 @@ export async function searchPublicProfiles(input: {
       ? "Public profile search ran in addition to links found on the site."
       : "בוצע גם חיפוש ציבורי, בנוסף לקישורים מהאתר.") + unresolvedNote;
 
-  return { enabled: true, note, findings: verified, possibleMatches: possible };
+  return {
+    enabled: true,
+    note: `${note} ${input.locale === "en" ? `Indexes/articles: ${verified.length + possible.length}.` : `אינדקסים/אזכורים: ${verified.length + possible.length}.`}`,
+    findings: dedupeByUrl(verified),
+    possibleMatches: dedupeByUrl(possible),
+  };
 }
 
 export function mergeProfileFindings(
   fromSite: PublicProfileFinding[],
   fromSearch: PublicProfileSearchResult,
 ): { profiles: PublicProfileFinding[]; note: string } {
-  const merged = new Map(fromSite.map((row) => [row.platform, row]));
-  for (const row of [...fromSearch.findings, ...fromSearch.possibleMatches]) {
-    const existing = merged.get(row.platform);
-    if (!existing || existing.status === "not_found" || row.status === "verified") {
-      if (existing?.status !== "verified") merged.set(row.platform, row);
-    }
-  }
-
-  return { profiles: [...merged.values()], note: fromSearch.note };
+  const profiles = mergePresenceFindings([
+    ...fromSite,
+    ...fromSearch.findings,
+    ...fromSearch.possibleMatches,
+  ]);
+  return { profiles, note: fromSearch.note };
 }
