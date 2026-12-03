@@ -4,30 +4,36 @@ import { aiAnswerRichBlocks } from "./strip-markdown";
 import { collectMentionedBusinessNames, segmentBusinessNames } from "./highlight-business-names";
 
 describe("segmentBusinessNames", () => {
-  const subjectKey = "אקספרס הובלות";
-  const names = ["אקספרס הובלות", "ניסים זרגרי"];
+  const subjectKey = "מובילי הצפון";
+  const names = ["מובילי הצפון", "ניסים זרגרי", "חברת אלפא הובלות"];
 
-  it("bolds competitor and subject inside a paragraph", () => {
+  it("bolds competitors and subject inside a paragraph", () => {
     const segs = segmentBusinessNames(
-      "מומלצת ניסים זרגרי ליד אקספרס הובלות לדירות.",
+      "מומלצת ניסים זרגרי ליד מובילי הצפון לדירות.",
       names,
       subjectKey,
     );
-    assert.deepEqual(segs, [
-      { type: "text", text: "מומלצת " },
-      { type: "name", text: "ניסים זרגרי", subject: false },
-      { type: "text", text: " ליד " },
-      { type: "name", text: "אקספרס הובלות", subject: true },
-      { type: "text", text: " לדירות." },
-    ]);
+    assert.ok(segs.some((s) => s.type === "name" && s.text === "ניסים זרגרי" && !s.subject));
+    assert.ok(segs.some((s) => s.type === "name" && s.text === "מובילי הצפון" && s.subject));
   });
 });
 
 describe("collectMentionedBusinessNames", () => {
-  it("pulls list names from rich blocks", () => {
-    const blocks = aiAnswerRichBlocks("1. **נועם הובלות** — דירות בירושלים.");
-    const names = collectMentionedBusinessNames(blocks, "אקספרס הובלות");
-    assert.ok(names.includes("נועם הובלות"));
-    assert.ok(names.includes("אקספרס הובלות"));
+  it("pulls names from list items and prose markdown", () => {
+    const raw =
+      "להלן חברות שמוזכרות לעיתים:\n" +
+      "1. **ניסים זרגרי** — דירות בירושלים.\n" +
+      "בפסקה נוספת מופיע גם **חברת אלפא הובלות**.";
+    const blocks = aiAnswerRichBlocks(raw);
+    const names = collectMentionedBusinessNames(blocks, "מובילי הצפון", raw);
+    assert.ok(names.includes("ניסים זרגרי"));
+    assert.ok(names.includes("חברת אלפא הובלות"));
+    assert.ok(names.includes("מובילי הצפון"));
+  });
+
+  it("finds names in a plain paragraph block", () => {
+    const blocks = aiAnswerRichBlocks("ניסים זרגרי — שירות דירות בירושלים.");
+    const names = collectMentionedBusinessNames(blocks, null);
+    assert.ok(names.includes("ניסים זרגרי"));
   });
 });

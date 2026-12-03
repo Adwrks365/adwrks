@@ -161,7 +161,7 @@ function normKey(text: string): string {
   return text.replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
 }
 
-function listLineMeta(body: string): { name: string | null; links: string[] } {
+export function listLineMeta(body: string): { name: string | null; links: string[] } {
   let name: string | null = null;
   for (const re of LEADING_NAME) {
     const m = body.match(re);
@@ -192,6 +192,25 @@ function toEntry(item: string, meta: { name: string | null; links: string[] } | 
  * Like aiAnswerBlocks, but list items keep the business name (bold / linked in the answer) and the
  * links that appeared on that line, so each business can be shown on its own line with its source.
  */
+/** Business names from markdown lines (lists, bold labels) before display cleanup. */
+export function businessNamesInMarkdownSource(text: string): string[] {
+  const names = new Set<string>();
+  const add = (value: string | null | undefined) => {
+    const t = value?.trim().replace(/[:\s]+$/, "").trim();
+    if (!t || t.replace(/[^\p{L}\p{N}]/gu, "").length < 2) return;
+    if (t.length > 52 || /(?:הנה|להלן|כמה|here are).*(?:חברות|companies)/iu.test(t)) return;
+    names.add(t);
+  };
+  const source = text.replace(/\r\n/g, "\n");
+  for (const line of source.split("\n")) {
+    add(listLineMeta(line).name);
+    for (const m of line.matchAll(/\*\*([^*\n]{2,80})\*\*/g)) add(cleanAiText(m[1]!));
+    const sep = line.match(NAME_SEPARATOR);
+    if (sep && sep[1]!.split(/\s+/).length <= 6) add(cleanAiText(sep[1]!));
+  }
+  return [...names].sort((a, b) => b.length - a.length);
+}
+
 export function aiAnswerRichBlocks(text: string): AiRichBlock[] {
   const meta = new Map<string, { name: string | null; links: string[] }>();
   for (const line of text.replace(/\r\n/g, "\n").split("\n")) {

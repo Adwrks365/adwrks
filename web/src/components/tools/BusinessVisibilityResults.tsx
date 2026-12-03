@@ -29,6 +29,7 @@ import { ReportEmailOffer } from "@/components/tools/ReportEmailOffer";
 import { displayCitations } from "@/lib/business-visibility/citation-label";
 import { aiAnswerRichBlocks, aiAnswerTeaser } from "@/lib/display/strip-markdown";
 import {
+  businessNameIsSubject,
   collectMentionedBusinessNames,
   segmentBusinessNames,
 } from "@/lib/display/highlight-business-names";
@@ -862,7 +863,7 @@ function AiQueryCard({
   const noAnswer = Boolean(row.rawError);
   const teaser = suppressTeaser ? "" : aiAnswerTeaser(row.summary || "", 2);
   const blocks = noAnswer ? [] : aiAnswerRichBlocks(row.summary || "");
-  const mentionedNames = collectMentionedBusinessNames(blocks, businessName);
+  const mentionedNames = collectMentionedBusinessNames(blocks, businessName, row.summary || "");
   const subjectKey = businessName ? normBusinessKey(businessName) : "";
   const citations = displayCitations(row.citations, { domain, locale });
   const labelFor = (url: string) =>
@@ -920,7 +921,7 @@ function AiQueryCard({
                         <li key={j} className="site-check-ai-entry">
                           {it.name ? (
                             <strong
-                              className={`site-check-ai-entry-name${normBusinessKey(it.name) === subjectKey ? " site-check-ai-entry-name--subject" : ""}`}
+                              className={`site-check-ai-entry-name${businessNameIsSubject(it.name, businessName) ? " site-check-ai-entry-name--subject" : ""}`}
                             >
                               {it.name}
                             </strong>

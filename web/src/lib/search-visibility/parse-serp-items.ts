@@ -9,6 +9,8 @@ export type SerpItem = {
   rank_absolute?: number;
   url?: string;
   domain?: string;
+  /** When `resolve_poisoned_results` is on, corrected listings include `from_web`. */
+  checks?: string[];
   asynchronous_ai_overview?: boolean;
   references?: Array<{ url?: string; domain?: string; title?: string }>;
   items?: Array<{
@@ -73,21 +75,31 @@ export function countOrganicResultsChecked(items: SerpItem[]): number {
   return Math.min(withinDepth.length || organic.length, ORGANIC_DEPTH);
 }
 
+export function serpItemRestoredFromWeb(item: SerpItem): boolean {
+  return Array.isArray(item.checks) && item.checks.includes("from_web");
+}
+
+export function countPoisonedCorrections(items: SerpItem[]): number {
+  return items.filter((i) => i.type === "organic" && serpItemRestoredFromWeb(i)).length;
+}
+
 export function topOrganicForTrace(
   items: SerpItem[],
   limit = ORGANIC_DEPTH,
-): Array<{ rankGroup: number; domain: string; url: string; unresolved?: boolean }> {
+): Array<{ rankGroup: number; domain: string; url: string; unresolved?: boolean; fromWeb?: boolean }> {
   return items
     .filter((i) => i.type === "organic" && organicRank(i) != null && (i.url || i.domain))
     .slice(0, limit)
     .map((i) => {
       const resolved = i.url ? resolveSerpUrl(i.url) : { url: "", unresolved: true };
       const host = serpResultHost(i);
+      const fromWeb = serpItemRestoredFromWeb(i);
       return {
         rankGroup: organicRank(i)!,
         domain: host ?? i.domain ?? "",
         url: resolved.url,
         ...(host == null ? { unresolved: true } : {}),
+        ...(fromWeb ? { fromWeb: true } : {}),
       };
     });
 }
