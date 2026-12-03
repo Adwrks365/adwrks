@@ -41,8 +41,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname === "/visibility-mock-report" || pathname.startsWith("/visibility-mock-report/")) {
-    return NextResponse.next();
+  if (
+    pathname === "/visibility-mock-report" ||
+    pathname.startsWith("/visibility-mock-report/") ||
+    pathname === "/en/visibility-mock-report" ||
+    pathname.startsWith("/en/visibility-mock-report/")
+  ) {
+    const response = intlMiddleware(request);
+    return applyProductionRobots(request, response);
   }
 
   if (isRoutablePathname(pathname)) {

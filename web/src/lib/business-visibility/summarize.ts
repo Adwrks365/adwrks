@@ -123,7 +123,7 @@ export function brandAnswerIsWeak(
 ): boolean {
   if (!brand.businessMentioned) return true;
   if (brand.verdict === "unverified") return true;
-  if (brand.webSearchUsed !== true || brand.webSearchCompleted === false) return true;
+  if (brand.webSearchCompleted !== true) return true;
   const s = brand.summary.trim();
   if (s.length < 40) return true;
   const q = brand.query.trim();

@@ -23,7 +23,8 @@ async function captureReport(browser, locale, mode, device) {
   const ctx = await browser.newContext(device ?? {});
   const page = await ctx.newPage();
   try {
-    await page.goto(`${BASE}/visibility-mock-report/?locale=${locale}`, {
+    const reportPath = locale === "en" ? "/en/visibility-mock-report/" : "/visibility-mock-report/";
+    await page.goto(`${BASE}${reportPath}`, {
       waitUntil: "domcontentloaded",
       timeout: 120_000,
     });

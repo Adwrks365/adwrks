@@ -8,11 +8,12 @@
 | # | Item | Implementation |
 |---|------|----------------|
 | 1 | Domain authority cache | **Success-only**: Next.js `unstable_cache` → Vercel **Data Cache** (24h) + in-flight dedup; **failures not cached**. `DOMAIN_AUTHORITY_CACHE=memory` = per-instance only (documented). |
-| 2 | Nofollow metrics | `nofollow` = backlink count from summary only; `referring_domains_nofollow` → separate **“Nofollow-only referring domains”** label (not backlink count). |
+| 2 | Nofollow metrics | `nofollow` = backlink count from summary only; `referring_domains_nofollow` → **“דומיינים עם קישור Nofollow אחד לפחות”** / EN equivalent (DataForSEO meaning). |
 | 3 | Backlink samples | Optional live `backlinks/backlinks/live` (5 rows, `url_from`, `url_to`, `dofollow`); mock samples in demo; UI + email list. Extra ~$0.02/domain when live (`BUSINESS_VISIBILITY_BACKLINKS_SAMPLES=false` to skip). |
 | 4 | External presence | **Verified** only when **name + (domain in URL or offering match)** — name + city insufficient. |
-| 5 | AI verified metric | `webSearchUsed` + `webSearchCompleted`; answers without completed search excluded from discovery score/summary/recommendations. |
-| 6 | Visual QA (mock) | `npm run build` + `node web/scripts/qa-pr48-visibility-visual.mjs` → `migration-audit/site-check/qa-pr48/` (HE/EN, desktop/mobile, report + email). |
+| 5 | AI verified metric | **`webSearchCompleted === true` only** for web-search questions; otherwise excluded from score/summary/recommendations. |
+| 6 | Visual QA (mock) | Fixture at `/[locale]/visibility-mock-report` (site-check layout + `globals.css`); `QA_VISIBILITY_FIXTURE_PAGE=true` + `node web/scripts/qa-pr48-visibility-visual.mjs` → `migration-audit/site-check/qa-pr48/`. |
+| 7 | Email §5 parity | Domain authority nested under **“נוכחות העסק ברשת וסמכות האתר”** (same as on-site §5); mock backlink rows labeled **דמו — לא מאומת**. |
 
 ## Commands
 

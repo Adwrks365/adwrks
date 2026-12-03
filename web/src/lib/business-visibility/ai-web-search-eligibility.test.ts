@@ -23,7 +23,13 @@ function row(partial: Partial<AiQueryResult> & Pick<AiQueryResult, "kind">): AiQ
 test("excludes discovery answers when web search did not complete", () => {
   assert.equal(
     aiAnswerCountsTowardVerifiedVisibility(
-      row({ kind: "discovery_problem", webSearchUsed: false, webSearchCompleted: false }),
+      row({ kind: "discovery_problem", webSearchUsed: true, webSearchCompleted: false }),
+    ),
+    false,
+  );
+  assert.equal(
+    aiAnswerCountsTowardVerifiedVisibility(
+      row({ kind: "discovery_problem", webSearchUsed: false, webSearchCompleted: undefined }),
     ),
     false,
   );

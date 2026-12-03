@@ -245,7 +245,7 @@ export async function runModelAnswers(input: {
           ? "site_cited"
           : "mentioned"
         : "competitor_cited";
-      if ((!webSearchUsed || !webSearchCompleted) && q.kind === "brand_recognition") verdict = "unverified";
+      if (webSearchCompleted !== true && q.kind === "brand_recognition") verdict = "unverified";
     } else if (parsed.officialSiteCited && (parsed.businessRecommended || parsed.businessMentioned)) {
       verdict = "site_cited";
     } else if (parsed.businessRecommended) verdict = "mentioned";
@@ -255,7 +255,7 @@ export async function runModelAnswers(input: {
 
     let businessMentioned: boolean | null = parsed.businessMentioned;
     let businessRecommended: boolean | null = parsed.businessRecommended;
-    if (withWebSearch && (!webSearchUsed || !webSearchCompleted)) {
+    if (withWebSearch && webSearchCompleted !== true) {
       verdict = "unverified";
       businessMentioned = null;
       businessRecommended = null;

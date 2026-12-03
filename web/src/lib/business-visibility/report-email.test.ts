@@ -44,6 +44,7 @@ const SNAP: ReportEmailSnapshot = {
   domainAuthority: {
     available: true,
     note: "mock",
+    provider: "mock",
     rank: 41,
     backlinks: 10,
     referringDomains: 4,

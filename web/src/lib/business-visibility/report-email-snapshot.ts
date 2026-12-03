@@ -51,6 +51,7 @@ export type ReportEmailSnapshot = {
   domainAuthority: {
     available: boolean;
     note: string;
+    provider: "dataforseo" | "mock" | "unavailable" | null;
     rank: number | null;
     backlinks: number | null;
     referringDomains: number | null;
@@ -186,6 +187,7 @@ export function buildReportEmailSnapshot(
       ? {
           available: report.domainAuthority.available,
           note: report.domainAuthority.note,
+          provider: report.domainAuthority.provider ?? null,
           rank: report.domainAuthority.rank ?? null,
           backlinks: report.domainAuthority.backlinks ?? null,
           referringDomains: report.domainAuthority.referringDomains ?? null,
