@@ -19,6 +19,7 @@ import {
 } from "./summarize";
 import { organicHeadline } from "./report-summary";
 import { cleanBusinessName } from "./clean-business-name";
+import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
 import { signVisibilityLeadContext } from "./lead-context-token";
 import { visibilityDemoAllowed } from "./visibility-demo-env";
@@ -181,16 +182,17 @@ export async function runBusinessVisibilitySuite(input: {
       ? `We checked ${input.siteReport.pagesScanned} pages on the site`
       : `בדקנו ${input.siteReport.pagesScanned} עמודים באתר`;
 
+  const checkId = randomUUID();
   const report: BusinessVisibilityReport = {
     ok: true,
-    checkId: randomUUID(),
+    checkId,
     partial: partial || Boolean(googleSearch?.partial),
     isDemoData: allowDemo && (isAiDemo || Boolean(googleSearch?.isDemoData)),
     profile,
     aiDiscovery,
     aiBrand,
     aiQueries,
-    googleSearch,
+    googleSearch: googleSearch ? logAndStripProviderTraces(googleSearch, { checkId, scope: "business-visibility" }) : null,
     googlePhrasesChecked: googleQueries,
     visibilityUsage: input.visibilityUsage ?? null,
     profiles,

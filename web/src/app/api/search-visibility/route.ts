@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
 import { visibilityCostEstimate } from "@/lib/search-visibility/cost-estimate";
 import { runVisibilityCheck, visibilityProviderMode } from "@/lib/search-visibility/run-visibility-check";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
@@ -102,8 +104,10 @@ export async function POST(request: Request) {
 
   await consumeVisibilityReport();
   const usageAfter = await readVisibilityUsage();
+  const checkId = randomUUID();
   return NextResponse.json({
-    ...report,
+    ...logAndStripProviderTraces(report, { checkId, scope: "search-visibility" }),
+    checkId,
     usage: usageAfter ?? usageBefore,
   });
 }

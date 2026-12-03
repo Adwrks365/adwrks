@@ -58,6 +58,7 @@ const SCENARIOS = [
 
 const report = { at: new Date().toISOString(), scenarios: {} };
 let current = null;
+let serverLog = "";
 
 function ok(id) {
   current.asserts.push(id);
@@ -80,8 +81,11 @@ async function startServer(s) {
     cwd: WEB,
     env: { ...process.env, ...BASE_ENV, ...s.env },
     shell: true,
-    stdio: "ignore",
+    stdio: ["ignore", "pipe", "pipe"],
   });
+  serverLog = "";
+  child.stdout.on("data", (d) => (serverLog += d.toString()));
+  child.stderr.on("data", (d) => (serverLog += d.toString()));
   const base = `http://localhost:${s.port}`;
   for (let i = 0; i < 90; i += 1) {
     try {
@@ -192,8 +196,21 @@ async function liveHebrew(page, viewport, base) {
     checkId: body.checkId,
     phrases: body.googlePhrasesChecked,
     questions: body.aiQueries?.map((q) => q.query),
-    trace: body.googleSearch?.rows?.map((r) => r.providerTrace),
   };
+  assertTrue(
+    Array.isArray(body.googleSearch?.rows) && body.googleSearch.rows.every((r) => !("providerTrace" in r)),
+    `${viewport}_no_provider_trace_in_api`,
+  );
+  await new Promise((r) => setTimeout(r, 300));
+  const traceLines = serverLog
+    .split(/\r?\n/)
+    .filter((l) => l.includes("[visibility-provider-trace]") && l.includes(body.checkId));
+  assertTrue(traceLines.length === 3, `${viewport}_trace_logged_by_check_id`, String(traceLines.length));
+  const entry = JSON.parse(traceLines[0].slice(traceLines[0].indexOf("{")));
+  assertTrue(
+    entry.trace?.taskId === "demo-1" && entry.providerLocationCode > 0 && entry.trace.topOrganic.length > 0,
+    `${viewport}_trace_has_search_details_and_positions`,
+  );
 
   const hero = await page.locator(".site-check-visibility-hero").innerText();
   const stack = await page.locator(".site-check-visibility-stack").innerText();

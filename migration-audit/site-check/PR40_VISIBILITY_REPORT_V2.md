@@ -16,7 +16,13 @@
 - **מועד:** הקובץ נוצר ב־2.12.2026 בשעה 10:10. הדוח החי רץ בשעה 16:35.
 - **עומק:** הבדיקה שולפת 20 תוצאות אורגניות, וההתאמה לפי `rank_group`. בביטוי הראשון התקבלו 19 תוצאות.
 
-**מה השתנה כדי שההרצה החיה הבאה תסביר פערים כאלה:** לכל שורת גוגל בתגובת ה־API נשמר עכשיו `providerTrace`, עם השדות `taskId`, `keyword`, `locationCode`, `languageCode`, `device`, `checkUrl`, ו־`topOrganic` (רשימת `rankGroup`, `domain`, `url`). השדה לא מוצג בממשק.
+**מה השתנה כדי שההרצה החיה הבאה תסביר פערים כאלה:** לכל ביטוי נכתבת שורה בלוג השרת, לפי מזהה הדוח (`checkId`). התגית היא `[visibility-provider-trace]`. השורה כוללת:
+
+- המיקום שנשלח (`providerLocationCode`, `locationLabel`, רמת מיקום), שפה, מכשיר ומועד.
+- מה שהדוח הציג: מקום, URL, עומק ומצב סקירת AI.
+- מה שהספק החזיר: `taskId`, `keyword`, `locationCode`, `languageCode`, `device`, `checkUrl`, ו־`topOrganic` (רשימת `rankGroup`, `domain`, `url` של 20 התוצאות הראשונות).
+
+`providerTrace` לא נשלח בתגובת ה־API הציבורית: לא ב־`/api/business-visibility` ולא ב־`/api/search-visibility`. גם האחרון מחזיר עכשיו `checkId`, כדי שאפשר יהיה להצליב מולו את הלוג.
 
 ## 2. מה תוקן
 
