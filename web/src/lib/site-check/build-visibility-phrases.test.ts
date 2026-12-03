@@ -82,6 +82,24 @@ function spaProfile(offerings: string[]): BusinessProfile {
 }
 
 describe("buildVisibilityPhrases spa brand", () => {
+  it("prefers concrete treatments over menu marketing lines", () => {
+    const phrases = buildVisibilityPhrases({
+      pages: [minimalPage("SOV BEAUTY SPA")],
+      siteKind: "service",
+      locale: "he",
+      profile: spaProfile([
+        "הטיפולים שלנו",
+        "עיסוי ראש יפני",
+        "ספא ראש יפני",
+        "טיפולי פנים",
+      ]),
+    });
+    assert.equal(phrases.length, 3);
+    assert.ok(!phrases.some((p) => /שלנו|מומלצות|חברות/i.test(p.text)));
+    assert.match(phrases[0]!.text, /עיסוי|ספא|פנים/i);
+    assert.match(phrases[1]!.text, /תל אביב|עיסוי|ספא|פנים/i);
+  });
+
   it("does not use business name or contact as search phrases", () => {
     const phrases = buildVisibilityPhrases({
       pages: [
@@ -117,8 +135,9 @@ describe("buildVisibilityPhrases local mover", () => {
     });
     assert.equal(phrases.length, 3);
     assert.match(phrases[0]!.text, /הובלות/);
-    assert.match(phrases[1]!.text, /מומלצות/);
-    assert.match(phrases[2]!.text, /ירושלים/);
+    assert.match(phrases[1]!.text, /הובלות|ירושלים/);
+    assert.match(phrases[2]!.text, /הובלות|ירושלים/);
+    assert.ok(!phrases.some((p) => /מומלצות|חברות/i.test(p.text)));
     assert.ok(!phrases.some((p) => /\b20\d{2}\b/.test(p.text)));
   });
 });

@@ -229,9 +229,9 @@ const HE: SiteCheckCopy = {
     "אין בבדיקה הזו דירוג או מיקום בגוגל. בשיחה נמליץ במה להתמקד לפי השירותים או המוצרים שחשובים לכם למכור — לפי ההזדמנויות שעלו מהסריקה.",
   pageTypeHeading: "סיכום לפי סוגי עמודים",
   businessInsightsHeading: "ממצאים נוספים",
-  visibilityCardTitle: "איך האתר נראה בחיפוש?",
+  visibilityCardTitle: "שלב 2 — בדיקת נראות בגוגל וב־AI",
   visibilityCardLead:
-    "על בסיס העמודים שנפתחו בסריקה — עד שלושה ביטויי חיפוש לעריכה. בדיקת נראות משלימה את השאלה «מה לשפר»; זו לא תחליף לסריקה הראשונית.",
+    "כבר בדקנו את מבנה האתר. כאן בודקים איך העסק מופיע בשלושה ביטויי חיפוש. ערכו כך שישקפו מה לקוחות מקלידים בגוגל (שם טיפול או שירות, ובאזור מקומי — גם שם עיר).",
   visibilityQueryLabel1: "ביטוי 1",
   visibilityQueryLabel2: "ביטוי 2",
   visibilityQueryLabel3: "ביטוי 3 (אופציונלי)",
@@ -435,9 +435,9 @@ const EN: SiteCheckCopy = {
     "This check does not include Google rankings or positions. On a call we'll suggest where to focus based on the products or services you want to sell — using the opportunities from this scan.",
   pageTypeHeading: "Summary by page types",
   businessInsightsHeading: "Additional findings",
-  visibilityCardTitle: "How does your site show in search?",
+  visibilityCardTitle: "Step 2 — visibility in Google and AI",
   visibilityCardLead:
-    "Based on pages we opened — up to three phrases you can edit. Visibility complements the site scan; it is not a replacement.",
+    "We already scanned the site structure. Here we check how the business shows up for three search phrases. Edit them to match what customers actually type (service or treatment name, plus city when you serve a local area).",
   visibilityQueryLabel1: "Phrase 1",
   visibilityQueryLabel2: "Phrase 2",
   visibilityQueryLabel3: "Phrase 3 (optional)",
