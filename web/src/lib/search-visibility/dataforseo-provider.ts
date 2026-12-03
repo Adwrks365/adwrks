@@ -1,14 +1,21 @@
 import type { ProviderTrace, VisibilityRow } from "./types";
-import { ORGANIC_DEPTH, parseSerpItems, topOrganicForTrace, type SerpItem } from "./parse-serp-items";
+import {
+  countPoisonedCorrections,
+  ORGANIC_DEPTH,
+  parseSerpItems,
+  topOrganicForTrace,
+  type SerpItem,
+} from "./parse-serp-items";
+import {
+  DATAFORSEO_REQUEST_TIMEOUT_MS,
+  dataforSeoOrganicTaskBase,
+  dataforSeoResolveGotoUrls,
+  dataforSeoResolvePoisonedResults,
+} from "./dataforseo-request-options";
+
+export { DATAFORSEO_REQUEST_TIMEOUT_MS } from "./dataforseo-request-options";
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
-
-/**
- * `resolve_goto_urls` adds up to 40s to the provider turnaround (max 260s per DataForSEO docs).
- * Requests run in parallel, so this bounds the Google part of the report; the route's
- * maxDuration must stay above it.
- */
-export const DATAFORSEO_REQUEST_TIMEOUT_MS = 150_000;
 
 async function fetchOneQuery(input: {
   query: string;
@@ -26,6 +33,11 @@ async function fetchOneQuery(input: {
   }
 
   const auth = Buffer.from(`${login}:${password}`).toString("base64");
+  const resolvePoisoned = dataforSeoResolvePoisonedResults();
+  const traceFlags = {
+    resolveGotoUrls: dataforSeoResolveGotoUrls(),
+    resolvePoisonedResults: resolvePoisoned,
+  };
 
   const response = await fetch(API_URL, {
     method: "POST",
@@ -34,16 +46,14 @@ async function fetchOneQuery(input: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify([
-      {
+      dataforSeoOrganicTaskBase({
         keyword: input.query,
         location_code: input.locationCode,
         language_code: input.language,
         device: input.device,
         depth: ORGANIC_DEPTH,
-        os: input.device === "mobile" ? "android" : "windows",
         load_async_ai_overview: true,
-        resolve_goto_urls: true,
-      },
+      }),
     ]),
     signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
   });
@@ -111,7 +121,7 @@ async function fetchOneQuery(input: {
           device: input.device,
           checkUrl: null,
           topOrganic: [],
-          resolveGotoUrls: true,
+          ...traceFlags,
           taskStatusCode: task?.status_code,
           taskStatusMessage: task?.status_message,
         },
@@ -121,6 +131,7 @@ async function fetchOneQuery(input: {
 
   const result = task.result?.[0];
   const items = result?.items ?? [];
+  const poisonedCorrectedCount = countPoisonedCorrections(items);
   const parsed = parseSerpItems(items, input.domain, input.homeUrl, input.serviceUrl);
   const providerTrace: ProviderTrace = {
     taskId: task.id ?? null,
@@ -130,9 +141,10 @@ async function fetchOneQuery(input: {
     device: input.device,
     checkUrl: result?.check_url ?? null,
     topOrganic: topOrganicForTrace(items),
-    resolveGotoUrls: true,
+    ...traceFlags,
     taskStatusCode: task.status_code,
     taskStatusMessage: task.status_message,
+    poisonedCorrectedCount,
   };
 
   return {

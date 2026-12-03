@@ -16300,7 +16300,20 @@ body.contextual-popup-open {
   color: inherit;
 }
 
-.site-check-report-accordion-trigger:hover .site-check-report-accordion-title,
+.site-check-report-accordion-trigger:hover .site-check-report-accordion-title {
+  color: var(--brand-primary-dark);
+}
+
+.site-check-report-accordion-trigger:focus {
+  outline: none;
+}
+
+.site-check-report-accordion-trigger:focus-visible {
+  outline: none;
+  border-radius: 0.65rem;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--brand-primary);
+}
+
 .site-check-report-accordion-trigger:focus-visible .site-check-report-accordion-title {
   color: var(--brand-primary-dark);
 }

@@ -2,7 +2,10 @@ import { isGoogleMapsProfileUrl } from "../site-check/google-maps-profile";
 import type { BusinessProfile, PublicProfileFinding } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
-import { DATAFORSEO_REQUEST_TIMEOUT_MS } from "@/lib/search-visibility/dataforseo-provider";
+import {
+  DATAFORSEO_REQUEST_TIMEOUT_MS,
+  dataforSeoOrganicTaskBase,
+} from "@/lib/search-visibility/dataforseo-request-options";
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 
@@ -81,14 +84,13 @@ export async function searchPublicProfiles(input: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify([
-            {
+            dataforSeoOrganicTaskBase({
               keyword: query,
               location_code: location,
               language_code: input.profile.targetMarket.searchLanguage === "en" ? "en" : "he",
               device: "mobile",
               depth: 10,
-              resolve_goto_urls: true,
-            },
+            }),
           ]),
           signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
         });

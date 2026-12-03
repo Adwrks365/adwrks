@@ -33,8 +33,11 @@ export type ProviderTrace = {
   languageCode: string;
   device: "mobile" | "desktop";
   checkUrl: string | null;
-  topOrganic: Array<{ rankGroup: number; domain: string; url: string; unresolved?: boolean }>;
+  topOrganic: Array<{ rankGroup: number; domain: string; url: string; unresolved?: boolean; fromWeb?: boolean }>;
   resolveGotoUrls: boolean;
+  resolvePoisonedResults?: boolean;
+  /** Organic rows whose `checks` include `from_web` after poisoned-SERP correction. */
+  poisonedCorrectedCount?: number;
   /** DataForSEO task envelope when the API answers (including provider_task_error). */
   taskStatusCode?: number;
   taskStatusMessage?: string;
