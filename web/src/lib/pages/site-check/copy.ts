@@ -231,7 +231,7 @@ const HE: SiteCheckCopy = {
   businessInsightsHeading: "ממצאים נוספים",
   visibilityCardTitle: "שלב 2 — בדיקת נראות בגוגל וב־AI",
   visibilityCardLead:
-    "כבר בדקנו את מבנה האתר. כאן בודקים איך העסק מופיע בשלושה ביטויי חיפוש. ערכו כך שישקפו מה לקוחות מקלידים בגוגל (שם טיפול או שירות, ובאזור מקומי — גם שם עיר).",
+    "כבר בדקנו את מבנה האתר. כאן בודקים איך העסק מופיע בשלושה ביטויי חיפוש. ערכו כך שישקפו מה לקוחות מקלידים בגוגל (מוצר, שירות או נושא שקשור לעסק; לעסק מקומי אפשר לשלב גם שם עיר).",
   visibilityQueryLabel1: "ביטוי 1",
   visibilityQueryLabel2: "ביטוי 2",
   visibilityQueryLabel3: "ביטוי 3 (אופציונלי)",
@@ -437,7 +437,7 @@ const EN: SiteCheckCopy = {
   businessInsightsHeading: "Additional findings",
   visibilityCardTitle: "Step 2 — visibility in Google and AI",
   visibilityCardLead:
-    "We already scanned the site structure. Here we check how the business shows up for three search phrases. Edit them to match what customers actually type (service or treatment name, plus city when you serve a local area).",
+    "We already scanned the site structure. Here we check how the business shows up for three search phrases. Edit them to match what customers actually type (product, service, or topic related to the business; add a city for local businesses when relevant).",
   visibilityQueryLabel1: "Phrase 1",
   visibilityQueryLabel2: "Phrase 2",
   visibilityQueryLabel3: "Phrase 3 (optional)",
