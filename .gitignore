@@ -34,3 +34,4 @@ geo-measurement/case-study-sources/*.pdf
 .DS_Store
 Thumbs.db
 *.pem
+/migration-audit/site-check/email-mock/

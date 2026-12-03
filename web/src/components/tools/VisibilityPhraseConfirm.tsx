@@ -1,5 +1,6 @@
 "use client";
 
+import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessProfile } from "@/lib/business-visibility/types";
@@ -66,7 +67,7 @@ export function VisibilityPhraseConfirm({
 }: Props) {
   const seeds = siteReport.suggestedSearchPhrases;
   const [businessName, setBusinessName] = useState(profile.businessName ?? "");
-  const [offeringLine, setOfferingLine] = useState(profile.offerings.join(", "));
+  const [offeringLine, setOfferingLine] = useState(servicesForDisplay(profile.offerings).join(", "));
   const [areaLine, setAreaLine] = useState(profile.serviceAreas.join(", "));
   const [marketLabel, setMarketLabel] = useState(profile.targetMarket.label);
   const [marketCode, setMarketCode] = useState(profile.targetMarket.countryCode);
@@ -81,7 +82,7 @@ export function VisibilityPhraseConfirm({
     if (confirmDraft) {
       const patch = confirmDraft.profilePatch;
       setBusinessName(patch.businessName ?? "");
-      setOfferingLine(patch.offerings.join(", "));
+      setOfferingLine(servicesForDisplay(patch.offerings).join(", "));
       setAreaLine(patch.serviceAreas.join(", "));
       setMarketLabel(patch.targetMarket.label);
       setMarketCode(patch.targetMarket.countryCode);
@@ -96,7 +97,7 @@ export function VisibilityPhraseConfirm({
       return;
     }
     setBusinessName(profile.businessName ?? "");
-    setOfferingLine(profile.offerings.join(", "));
+    setOfferingLine(servicesForDisplay(profile.offerings).join(", "));
     setAreaLine(profile.serviceAreas.join(", "));
     setMarketLabel(profile.targetMarket.label);
     setMarketCode(profile.targetMarket.countryCode);
@@ -175,7 +176,10 @@ export function VisibilityPhraseConfirm({
       searchLocation: effectiveSelection,
       profilePatch: {
         businessName: businessName.trim() || null,
-        offerings: offerings.length ? offerings : profile.offerings,
+        offerings:
+          offerings.length && offeringLine !== servicesForDisplay(profile.offerings).join(", ")
+            ? offerings
+            : profile.offerings,
         serviceAreas: serviceAreas.length ? serviceAreas : profile.serviceAreas,
         targetMarket: {
           ...profile.targetMarket,

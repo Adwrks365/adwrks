@@ -143,6 +143,68 @@ export function aiAnswerBlocks(text: string): AiAnswerBlock[] {
   return blocks;
 }
 
+export type AiListEntry = { name: string | null; detail: string; links: string[] };
+export type AiRichBlock = { type: "p"; text: string } | { type: "ol" | "ul"; items: AiListEntry[] };
+
+const LEADING_NAME = [
+  /^\s*\*\*\s*\[([^\]\n]{2,80})\]\([^)\n]*\)\s*\*\*/,
+  /^\s*\[\s*\*\*([^*\n]{2,80})\*\*\s*\]\([^)\n]*\)/,
+  /^\s*\*\*([^*\n]{2,80})\*\*/,
+  /^\s*\[([^\]\n]{2,80})\]\([^)\n]*\)/,
+  /^\s*__([^_\n]{2,80})__/,
+  /^\s*_([^_\n]{2,80})_(?=[\s(—–:-]|$)/,
+];
+const MD_LINK_URL = /\]\((https?:\/\/[^)\s]+)\)/g;
+const NAME_SEPARATOR = /^([^—–:]{2,60}?)\s+[—–-]\s+(.+)$/;
+
+function normKey(text: string): string {
+  return text.replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
+}
+
+function listLineMeta(body: string): { name: string | null; links: string[] } {
+  let name: string | null = null;
+  for (const re of LEADING_NAME) {
+    const m = body.match(re);
+    if (m?.[1]) {
+      name = cleanAiText(m[1]).replace(/[:\s]+$/, "").trim() || null;
+      break;
+    }
+  }
+  const links = new Set<string>();
+  for (const m of body.matchAll(MD_LINK_URL)) links.add(m[1]!);
+  for (const m of body.replace(MD_LINK_URL, "]").matchAll(URL_IN_TEXT)) links.add(m[0]!.replace(/[.,;]+$/, ""));
+  return { name, links: [...links] };
+}
+
+function toEntry(item: string, meta: { name: string | null; links: string[] } | undefined): AiListEntry {
+  const links = meta?.links ?? [];
+  const name = meta?.name;
+  if (name && normKey(item).startsWith(normKey(name))) {
+    const detail = item.slice(name.length).replace(/^[\s—–\-:,.]+/, "").trim();
+    return { name, detail, links };
+  }
+  const sep = item.match(NAME_SEPARATOR);
+  if (sep && sep[1]!.split(/\s+/).length <= 6) return { name: sep[1]!.trim(), detail: sep[2]!.trim(), links };
+  return { name: null, detail: item, links };
+}
+
+/**
+ * Like aiAnswerBlocks, but list items keep the business name (bold / linked in the answer) and the
+ * links that appeared on that line, so each business can be shown on its own line with its source.
+ */
+export function aiAnswerRichBlocks(text: string): AiRichBlock[] {
+  const meta = new Map<string, { name: string | null; links: string[] }>();
+  for (const line of text.replace(/\r\n/g, "\n").split("\n")) {
+    const m = line.match(LIST_LINE);
+    if (!m) continue;
+    const key = normKey(cleanAiText(m[2]!));
+    if (key && !meta.has(key)) meta.set(key, listLineMeta(m[2]!));
+  }
+  return aiAnswerBlocks(text).map((b) =>
+    b.type === "p" ? b : { type: b.type, items: b.items.map((item) => toEntry(item, meta.get(normKey(item)))) },
+  );
+}
+
 /** Plain text of the detail body (paragraphs and list items on their own lines). */
 export function aiAnswerBodyForDisplay(text: string): string {
   return aiAnswerBlocks(text)

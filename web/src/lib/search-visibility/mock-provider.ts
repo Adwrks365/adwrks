@@ -1,5 +1,5 @@
 import type { AiOverviewStatus, VisibilityRow } from "./types";
-import { mockExpressHovalotSerp, mockExpressLiveSerp, mockExpressRegressionSerp } from "./mock-express-hovalot";
+import { mockExpressHovalotSerp, mockExpressLiveSerp, mockExpressGotoSerp, mockExpressRegressionSerp } from "./mock-express-hovalot";
 
 function hash(s: string): number {
   let h = 0;
@@ -88,6 +88,9 @@ export function mockScenario(input: {
   }
   if (scenario === "express_live") {
     return mockExpressLiveSerp({ queries: input.queries });
+  }
+  if (scenario === "express_goto") {
+    return mockExpressGotoSerp({ queries: input.queries, domain: input.domain, homeUrl: input.homeUrl });
   }
   if (scenario === "failure") {
     return {

@@ -6,6 +6,16 @@ const HE_LEADING_FILLER = /^(?:שירותי|שירות|חברת|חברות|הכ�
 const EN_LEADING_FILLER = /^(?:best|top|professional|recommended|the)\s+/i;
 const HE_TRAILING_FILLER = /\s+(?:מקצועי\S*|מומלצ\S*|בזול|במחיר\s+\S+|24\/7)$/;
 
+/** City names that turn a service into a location variant of it ("הובלות בתל אביב" ≈ "הובלות"). */
+const COMMON_AREAS_HE = [
+  "ראשון לציון", "פתח תקווה", "פתח תקוה", "תל אביב", "באר שבע", "בני ברק", "רמת גן", "בת ים", "כפר סבא",
+  "בית שמש", "הוד השרון", "רמת השרון", "קריית גת", "נס ציונה", "ראש העין", "אור יהודה", "כל הארץ",
+  "ירושלים", "חיפה", "נתניה", "אשדוד", "חולון", "רחובות", "אשקלון", "הרצליה", "רעננה", "מודיעין",
+  "חדרה", "נהריה", "עפולה", "אילת", "גבעתיים", "לוד", "רמלה", "יבנה", "טבריה", "צפת", "כרמיאל",
+];
+
+export const MAX_SERVICES = 6;
+
 function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -76,17 +86,31 @@ export function cleanServicePhrases(input: {
   serviceAreas: readonly string[];
 }): string[] {
   const aliases = businessMentionAliases(input.businessName, input.domain);
+  const areas = [...input.serviceAreas, ...COMMON_AREAS_HE];
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of input.offerings) {
-    for (const phrase of cleanOne(raw, { aliases, areas: input.serviceAreas })) {
+    for (const phrase of cleanOne(raw, { aliases, areas })) {
       const key = serviceKey(phrase);
       if (!key || seen.has(key)) continue;
       seen.add(key);
       out.push(phrase);
     }
   }
-  return out;
+  return out.slice(0, MAX_SERVICES);
+}
+
+/**
+ * List shown as "what the business offers": a one-word category ("הובלות", "Moving") is dropped
+ * when more specific services built on it are listed.
+ */
+export function servicesForDisplay(services: readonly string[]): string[] {
+  const keys = services.map(serviceKey);
+  return services.filter((s, i) => {
+    const key = keys[i]!;
+    if (key.includes(" ")) return true;
+    return !keys.some((other, j) => j !== i && other.startsWith(`${key} `));
+  });
 }
 
 /** "מהעיר" phrases describe leaving the area — a different intent from "בעיר". */

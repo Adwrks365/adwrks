@@ -8,7 +8,7 @@ import type { SearchLocationSelection } from "@/lib/search-visibility/provider-s
 import type { SearchVisibilityLocale } from "@/lib/search-visibility/types";
 import type { SiteKind } from "@/lib/site-check/site-kind";
 
-export const maxDuration = 30;
+export const maxDuration = 300;
 export const runtime = "nodejs";
 
 const MAX_QUERIES = 3;

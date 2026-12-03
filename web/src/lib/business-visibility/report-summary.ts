@@ -1,4 +1,5 @@
 import type { VisibilityRow } from "@/lib/search-visibility/types";
+import { organicRowState } from "@/lib/search-visibility/organic-row-label";
 import type { AiQueryResult, BusinessVisibilityLocale, RichResultsFinding, VisibilityRecommendation } from "./types";
 
 type L = BusinessVisibilityLocale;
@@ -33,13 +34,21 @@ export function organicHeadline(input: {
   if (!input.rows || input.rows.length === 0) {
     return locale === "en" ? "Google results were not available in this check." : "בדיקת גוגל לא הייתה זמינה בהרצה הזו.";
   }
-  const usable = input.rows.filter((r) => !r.partialError);
-  const missing = input.rows.length - usable.length;
+  const usable = input.rows.filter((r) => {
+    const s = organicRowState(r);
+    return s === "found" || s === "not_found";
+  });
+  const unverified = input.rows.filter((r) => organicRowState(r) === "unverified").length;
+  const missing = input.rows.length - usable.length - unverified;
   const found = usable.filter((r) => r.organicPosition != null);
   const best = found.reduce<number | null>((m, r) => (m == null || r.organicPosition! < m ? r.organicPosition! : m), null);
 
   let sentence: string;
-  if (usable.length === 0) {
+  if (usable.length === 0 && unverified > 0) {
+    return locale === "en"
+      ? `${lead}, Google returned redirect links whose destination could not be identified, so the site's ranking could not be verified.`
+      : `${lead}, גוגל החזיר קישורי הפניה שלא ניתן היה לזהות את יעדם, ולכן לא ניתן היה לאמת את מיקום האתר.`;
+  } else if (usable.length === 0) {
     sentence =
       locale === "en"
         ? `${lead}, the provider returned no result for any phrase.`
@@ -59,6 +68,12 @@ export function organicHeadline(input: {
       locale === "en"
         ? `${lead}, the site was found for ${found.length} of ${usable.length} phrases — best position ${best}.`
         : `${lead}, האתר נמצא ב־${found.length} מתוך ${usable.length} ביטויים — הגבוה ביותר במקום ${best}.`;
+  }
+  if (unverified > 0) {
+    sentence +=
+      locale === "en"
+        ? ` For ${unverified === 1 ? "one phrase" : `${unverified} phrases`} the ranking could not be verified (redirect links with no identifiable destination).`
+        : ` עבור ${unverified === 1 ? "ביטוי אחד" : `${unverified} ביטויים`} לא ניתן היה לאמת את המיקום (קישורי הפניה שלא ניתן לזהות את יעדם).`;
   }
   if (missing > 0 && usable.length > 0) {
     sentence +=
@@ -156,13 +171,12 @@ export function buildVisibilityRecommendations(input: {
   const { locale } = input;
   const recs: VisibilityRecommendation[] = [];
   const rows = input.googleRows ?? [];
-  const usable = rows.filter((r) => !r.partialError);
-  const found = usable.filter((r) => r.organicPosition != null);
-  const notFound = usable.filter((r) => r.organicPosition == null);
+  const found = rows.filter((r) => organicRowState(r) === "found");
+  const notFound = rows.filter((r) => organicRowState(r) === "not_found");
 
-  if (usable.length > 0 && found.length === 0) {
+  if (notFound.length > 0 && found.length === 0) {
     const first = notFound[0]!;
-    const others = usable.length - 1;
+    const others = notFound.length - 1;
     recs.push({
       title: locale === "en" ? "Compare with your rank tracking" : "להשוות מול מעקב הדירוגים",
       saw:

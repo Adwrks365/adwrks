@@ -1,6 +1,7 @@
 import type { AiQueryResult } from "./types";
 import type { VisibilityRow } from "@/lib/search-visibility/types";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
+import { organicRowState } from "@/lib/search-visibility/organic-row-label";
 
 export type ChannelScore = {
   found: number;
@@ -11,7 +12,10 @@ export type ChannelScore = {
 };
 
 export function scoreGoogleOrganic(rows: VisibilityRow[], locale: "he" | "en"): ChannelScore {
-  const usable = rows.filter((r) => !r.partialError);
+  const usable = rows.filter((r) => {
+    const s = organicRowState(r);
+    return s === "found" || s === "not_found";
+  });
   const found = usable.filter((r) => r.organicPosition != null).length;
   return {
     found,

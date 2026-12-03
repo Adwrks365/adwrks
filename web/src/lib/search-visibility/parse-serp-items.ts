@@ -1,4 +1,5 @@
 import type { AiOverviewStatus } from "./types";
+import { resolveSerpUrl } from "./goto-url";
 
 export const ORGANIC_DEPTH = 20;
 
@@ -26,17 +27,39 @@ export function hostMatchesDomain(url: string, domain: string): boolean {
   }
 }
 
-function collectReferenceUrls(overview: SerpItem): string[] {
-  const urls: string[] = [];
-  const push = (u?: string) => {
-    if (u?.trim()) urls.push(u.trim());
+/** Host to match against the checked domain, or null when the destination cannot be identified. */
+export function serpResultHost(item: { url?: string; domain?: string }): string | null {
+  if (item.url) {
+    const resolved = resolveSerpUrl(item.url);
+    if (!resolved.unresolved) {
+      try {
+        return new URL(resolved.url).hostname.replace(/^www\./i, "").toLowerCase();
+      } catch {
+        /* fall through to domain */
+      }
+    }
+  }
+  const d = item.domain?.trim().replace(/^www\./i, "").toLowerCase();
+  if (d && !/(^|\.)google\.[a-z.]+$/i.test(d)) return d;
+  return null;
+}
+
+function hostIs(host: string, domain: string): boolean {
+  const target = domain.replace(/^www\./i, "").toLowerCase();
+  return host === target || host.endsWith(`.${target}`);
+}
+
+function collectReferences(overview: SerpItem): Array<{ url?: string; domain?: string }> {
+  const refs: Array<{ url?: string; domain?: string }> = [];
+  const push = (r?: { url?: string; domain?: string }) => {
+    if (r && (r.url?.trim() || r.domain?.trim())) refs.push(r);
   };
-  overview.references?.forEach((r) => push(r.url));
+  overview.references?.forEach(push);
   overview.items?.forEach((el) => {
-    el.references?.forEach((r) => push(r.url));
-    el.links?.forEach((l) => push(l.url));
+    el.references?.forEach(push);
+    el.links?.forEach(push);
   });
-  return urls;
+  return refs;
 }
 
 function organicRank(row: SerpItem): number | null {
@@ -50,37 +73,43 @@ export function countOrganicResultsChecked(items: SerpItem[]): number {
   return Math.min(withinDepth.length || organic.length, ORGANIC_DEPTH);
 }
 
-export function topOrganicForTrace(items: SerpItem[], limit = ORGANIC_DEPTH): Array<{ rankGroup: number; domain: string; url: string }> {
+export function topOrganicForTrace(
+  items: SerpItem[],
+  limit = ORGANIC_DEPTH,
+): Array<{ rankGroup: number; domain: string; url: string; unresolved?: boolean }> {
   return items
-    .filter((i) => i.type === "organic" && organicRank(i) != null && i.url)
+    .filter((i) => i.type === "organic" && organicRank(i) != null && (i.url || i.domain))
     .slice(0, limit)
     .map((i) => {
-      let domain = i.domain ?? "";
-      if (!domain) {
-        try {
-          domain = new URL(i.url!).hostname;
-        } catch {
-          /* keep empty */
-        }
-      }
-      return { rankGroup: organicRank(i)!, domain, url: i.url! };
+      const resolved = i.url ? resolveSerpUrl(i.url) : { url: "", unresolved: true };
+      const host = serpResultHost(i);
+      return {
+        rankGroup: organicRank(i)!,
+        domain: host ?? i.domain ?? "",
+        url: resolved.url,
+        ...(host == null ? { unresolved: true } : {}),
+      };
     });
 }
+
+export type ParsedSerp = {
+  position: number | null;
+  organicPageNumber: number | null;
+  url: string | null;
+  pageLabel: string | null;
+  organicCount: number;
+  /** Organic results within depth whose destination could not be identified. */
+  unresolvedOrganic: number;
+  aiStatus: AiOverviewStatus;
+  aiCitationUrl: string | null;
+};
 
 export function parseSerpItems(
   items: SerpItem[],
   domain: string,
   homeUrl: string,
   serviceUrl?: string | null,
-): {
-  position: number | null;
-  organicPageNumber: number | null;
-  url: string | null;
-  pageLabel: string | null;
-  organicCount: number;
-  aiStatus: AiOverviewStatus;
-  aiCitationUrl: string | null;
-} {
+): ParsedSerp {
   const organic = items.filter((i) => i.type === "organic" && organicRank(i) != null);
   const organicCount = countOrganicResultsChecked(items);
 
@@ -88,15 +117,22 @@ export function parseSerpItems(
   let organicPageNumber: number | null = null;
   let url: string | null = null;
   let pageLabel: string | null = null;
+  let unresolvedOrganic = 0;
 
   for (const row of organic) {
     const rank = organicRank(row);
-    if (!row.url || rank == null || rank > ORGANIC_DEPTH) continue;
-    if (!hostMatchesDomain(row.url, domain)) continue;
+    if (rank == null || rank > ORGANIC_DEPTH) continue;
+    const host = serpResultHost(row);
+    if (host == null) {
+      unresolvedOrganic += 1;
+      continue;
+    }
+    if (position != null || !hostIs(host, domain)) continue;
     position = rank;
     organicPageNumber = Math.max(1, Math.ceil(rank / 10));
-    url = row.url;
-    const normalizedHit = row.url.replace(/\/$/, "");
+    const resolved = row.url ? resolveSerpUrl(row.url) : null;
+    url = resolved && !resolved.unresolved ? resolved.url : row.url ?? `https://${host}/`;
+    const normalizedHit = url.replace(/\/$/, "");
     const normalizedHome = homeUrl.replace(/\/$/, "");
     const normalizedService = serviceUrl?.split("?")[0]?.replace(/\/$/, "");
     if (normalizedService && normalizedHit.startsWith(normalizedService)) {
@@ -106,56 +142,28 @@ export function parseSerpItems(
     } else {
       pageLabel = null;
     }
-    break;
   }
 
+  const base = { position, organicPageNumber, url, pageLabel, organicCount, unresolvedOrganic };
   const overview = items.find((i) => i.type === "ai_overview");
-  if (!overview) {
+  if (!overview) return { ...base, aiStatus: "not_shown", aiCitationUrl: null };
+  if (overview.asynchronous_ai_overview === true) return { ...base, aiStatus: "unverified", aiCitationUrl: null };
+
+  const refs = collectReferences(overview);
+  if (refs.length === 0) return { ...base, aiStatus: "unverified", aiCitationUrl: null };
+
+  const cited = refs.find((r) => {
+    const host = serpResultHost(r);
+    return host != null && hostIs(host, domain);
+  });
+  if (cited) {
+    const resolved = cited.url ? resolveSerpUrl(cited.url) : null;
     return {
-      position,
-      organicPageNumber,
-      url,
-      pageLabel,
-      organicCount,
-      aiStatus: "not_shown",
-      aiCitationUrl: null,
+      ...base,
+      aiStatus: "shown_site_cited",
+      aiCitationUrl: resolved && !resolved.unresolved ? resolved.url : cited.url ?? null,
     };
   }
-
-  if (overview.asynchronous_ai_overview === true) {
-    return {
-      position,
-      organicPageNumber,
-      url,
-      pageLabel,
-      organicCount,
-      aiStatus: "unverified",
-      aiCitationUrl: null,
-    };
-  }
-
-  const refUrls = collectReferenceUrls(overview);
-  if (refUrls.length === 0) {
-    return {
-      position,
-      organicPageNumber,
-      url,
-      pageLabel,
-      organicCount,
-      aiStatus: "unverified",
-      aiCitationUrl: null,
-    };
-  }
-
-  const citedUrl = refUrls.find((u) => hostMatchesDomain(u, domain)) ?? null;
-  const cited = Boolean(citedUrl);
-  return {
-    position,
-    organicPageNumber,
-    url,
-    pageLabel,
-    organicCount,
-    aiStatus: cited ? "shown_site_cited" : "shown_site_not_cited",
-    aiCitationUrl: citedUrl,
-  };
+  const anyUnresolved = refs.some((r) => serpResultHost(r) == null);
+  return { ...base, aiStatus: anyUnresolved ? "unverified" : "shown_site_not_cited", aiCitationUrl: null };
 }

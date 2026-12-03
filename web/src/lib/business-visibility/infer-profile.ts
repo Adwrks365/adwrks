@@ -9,6 +9,7 @@ import {
 import { cleanBusinessName } from "./clean-business-name";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import { cleanServicePhrases } from "./service-phrases";
+import { isArticleUrl, isServiceCandidate, navServiceCandidates, structuredServiceNames } from "./service-candidates";
 import type { BusinessModel, BusinessProfile, EvidenceRef } from "./types";
 
 const COUNTRY_HINTS: { pattern: RegExp; code: string; labelHe: string; labelEn: string }[] = [
@@ -35,7 +36,7 @@ function businessModelFrom(siteKind: SiteKind, offerings: string[], localSignals
   return "services";
 }
 
-function offeringsFromPages(pages: readonly AnalyzablePage[], locale: SiteCheckLocale): string[] {
+function offeringsFromPages(pages: readonly AnalyzablePage[]): string[] {
   const out: string[] = [];
   const push = (text: string) => {
     const t = text.replace(/\s+/g, " ").trim();
@@ -44,22 +45,23 @@ function offeringsFromPages(pages: readonly AnalyzablePage[], locale: SiteCheckL
   const home = pages.find((p) => p.role === "home" && p.readable);
   if (home) {
     const h1 = home.parsed.h1[0];
-    if (h1) push(h1);
+    if (h1 && isServiceCandidate(h1.split(/\s+[-–|]\s+/)[0] ?? h1)) push(h1);
     else if (home.parsed.title) push(home.parsed.title.replace(/\s+[-–|].*$/, ""));
   }
   for (const page of pages) {
-    if (page.role !== "inner" || !page.readable) continue;
-    if (page.commerceKind === "product" || page.commerceKind === "category") {
-      push(page.parsed.h1[0] || page.label);
-    } else if (page.intent?.service || /שירות|service|פתרון|solution/i.test(`${page.label} ${page.url}`)) {
-      push(page.parsed.h1[0] || page.label);
-    }
+    if (page.role !== "inner" || !page.readable || isArticleUrl(page.url)) continue;
+    const heading = page.parsed.h1[0] || page.label;
+    const isOffer =
+      page.commerceKind === "product" ||
+      page.commerceKind === "category" ||
+      page.intent?.service ||
+      /שירות|service|פתרון|solution/i.test(`${page.label} ${page.url}`);
+    if (isOffer && isServiceCandidate(heading)) push(heading);
     if (out.length >= 5) break;
   }
   if (out.length === 0 && home?.parsed.title) push(home.parsed.title.split(/\s[-–|]/)[0] ?? home.parsed.title);
   return out.slice(0, 5);
 }
-
 function inferName(input: {
   pages: readonly AnalyzablePage[];
   jsonLdName: string | null;
@@ -161,7 +163,7 @@ export function inferBusinessProfile(input: {
     }
   }
 
-  const offerings = offeringsFromPages(input.pages, input.locale);
+  const offerings = offeringsFromPages(input.pages);
   if (offerings[0] && home) {
     evidence.push({
       label: input.locale === "en" ? "Homepage / service wording" : "ניסוח בדף הבית או בשירות",
@@ -191,7 +193,7 @@ export function inferBusinessProfile(input: {
 
   const nameResult = inferName({ pages: input.pages, jsonLdName, homeHtml });
   const services = cleanServicePhrases({
-    offerings,
+    offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values()), ...navServiceCandidates(home)],
     businessName: nameResult.name,
     domain: input.domain,
     serviceAreas,

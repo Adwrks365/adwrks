@@ -120,6 +120,10 @@ export type SiteCheckCopy = {
   visibilityConsultBridge: string;
   visibilityProviderCost: string;
   formTitleAfterVisibility: string;
+  /** Consult form after a report (not the manual-check or scan-failure variants). */
+  formTitleConsult: string;
+  formBodyConsult: string;
+  formSubmitConsult: string;
   formSubmit: string;
   speedButton: string;
   speedRunning: string;
@@ -243,7 +247,7 @@ const HE: SiteCheckCopy = {
   visibilityButton: "בדקו את הביטויים האלה",
   visibilityRunning: "בודקים נראות…",
   visibilityRunningMain: "בודקים איפה העסק מופיע בגוגל ובתשובות AI…",
-  visibilityRunningEta: "הבדיקה עשויה להימשך כדקה עד שתיים.",
+  visibilityRunningEta: "הבדיקה נמשכת בדרך כלל בין דקה לארבע דקות. אפשר להשאיר את העמוד פתוח.",
   visibilityManualCheckButton: "בקשו בדיקה ידנית",
   visibilityConfirmRecapTitle: "לפני הבדיקה — וודאו שהפרטים נכונים",
   visibilityGenericNameWarning:
@@ -284,6 +288,10 @@ const HE: SiteCheckCopy = {
   visibilityConsultBridge: "רוצים לדעת מה כדאי לקדם קודם?",
   visibilityProviderCost: "עלות API בפועל לדוח:",
   formTitleAfterVisibility: "רוצים לדעת איזה עמוד כדאי לקדם כדי לקבל יותר פניות?",
+  formTitleConsult: "רוצים שיותר לקוחות ימצאו את העסק שלכם בגוגל וב־AI?",
+  formBodyConsult:
+    "נעזור לכם להבין את תוצאות הבדיקה, לזהות הזדמנויות לקידום העסק ולבנות עבורכם דרך פעולה שתתאים למטרות שלכם.",
+  formSubmitConsult: "קבלו ייעוץ והמלצות לקידום העסק",
   formSubmit: "חזרו אליי עם המלצה",
   speedButton: "בדקו מהירות",
   speedRunning: "בודקים מהירות במובייל…",
@@ -445,7 +453,7 @@ const EN: SiteCheckCopy = {
   visibilityButton: "Check these phrases",
   visibilityRunning: "Checking visibility…",
   visibilityRunningMain: "Checking where the business shows up in Google and AI answers…",
-  visibilityRunningEta: "This can take about one to two minutes.",
+  visibilityRunningEta: "This usually takes one to four minutes. You can keep this page open.",
   visibilityManualCheckButton: "Request a manual check",
   visibilityConfirmRecapTitle: "Before we run — confirm these details",
   visibilityGenericNameWarning:
@@ -488,6 +496,10 @@ const EN: SiteCheckCopy = {
     "Want to know which page to strengthen first and which searches to focus on?",
   visibilityProviderCost: "Actual API cost for this report:",
   formTitleAfterVisibility: "Want to know which page to promote for more leads?",
+  formTitleConsult: "Want more customers to find your business on Google and AI?",
+  formBodyConsult:
+    "We'll help you understand the results, spot opportunities to grow the business and build a plan of action that fits your goals.",
+  formSubmitConsult: "Get advice and recommendations for your business",
   formSubmit: "Call me back with a recommendation",
   speedButton: "Check speed",
   speedRunning: "Checking mobile speed…",

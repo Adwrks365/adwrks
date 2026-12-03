@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import { aiAnswersUnavailable } from "@/lib/business-visibility/availability";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
@@ -7,6 +8,7 @@ import type { SiteCheckReport } from "@/lib/site-check/types";
 import {
   formatAiOverviewStatus,
   formatOrganicRowDisplay,
+  organicRowState,
 } from "@/lib/search-visibility/organic-row-label";
 import {
   scoreGoogleAi,
@@ -15,9 +17,17 @@ import {
 } from "@/lib/business-visibility/visibility-summary-scores";
 import { describeGoogleAiOverviews } from "@/lib/business-visibility/report-summary";
 import { cleanBusinessName } from "@/lib/business-visibility/clean-business-name";
+import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
+import {
+  aiOverviewTone,
+  mentionTone,
+  organicTone,
+  type FindingTone,
+} from "@/lib/business-visibility/report-email-snapshot";
 import { VisibilityPhraseConfirm, type VisibilityRunInput } from "@/components/tools/VisibilityPhraseConfirm";
+import { ReportEmailOffer } from "@/components/tools/ReportEmailOffer";
 import { displayCitations } from "@/lib/business-visibility/citation-label";
-import { aiAnswerBlocks, aiAnswerTeaser } from "@/lib/display/strip-markdown";
+import { aiAnswerRichBlocks, aiAnswerTeaser } from "@/lib/display/strip-markdown";
 
 type Props = {
   locale: "he" | "en";
@@ -32,13 +42,65 @@ type Props = {
   onRetry?: () => void;
   onRequestManualCheck?: () => void;
   confirmDraft?: VisibilityRunInput | null;
+  /** Site-health details rendered as section 6 of the report. */
+  siteHealth?: ReactNode;
 };
 
 const SECTION_IDS = {
+  summary: "site-check-summary-title",
   google: "site-check-google-title",
   googleAi: "site-check-google-ai",
   openai: "site-check-ai-title",
+  profiles: "site-check-profiles-title",
+  health: "site-check-health-title",
+  recs: "site-check-recs-title",
 } as const;
+
+function toneLabel(tone: FindingTone, en: boolean): string {
+  switch (tone) {
+    case "positive":
+      return en ? "Positive" : "ממצא חיובי";
+    case "opportunity":
+      return en ? "Opportunity" : "הזדמנות לשיפור";
+    case "unverified":
+      return en ? "Not verifiable" : "לא ניתן לאמת";
+    default:
+      return en ? "Info" : "מידע";
+  }
+}
+
+function StatusBadge({ tone, en }: { tone: FindingTone; en: boolean }) {
+  return <span className={`site-check-status site-check-status--${tone}`}>{toneLabel(tone, en)}</span>;
+}
+
+function ReportSection({
+  id,
+  index,
+  title,
+  intro,
+  className,
+  children,
+}: {
+  id: string;
+  index: number;
+  title: string;
+  intro?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={`site-check-report-section${className ? ` ${className}` : ""}`} aria-labelledby={id}>
+      <header className="site-check-report-section-head">
+        <span className="site-check-report-section-num" aria-hidden="true">
+          {index}
+        </span>
+        <h3 id={id}>{title}</h3>
+      </header>
+      {intro ? <div className="site-check-report-section-intro">{intro}</div> : null}
+      {children}
+    </section>
+  );
+}
 
 function HealthRing({ score, label }: { score: number; label: string }) {
   const r = 26;
@@ -65,6 +127,48 @@ function HealthRing({ score, label }: { score: number; label: string }) {
   );
 }
 
+function VisibilityRunning({ copy, locale }: { copy: SiteCheckCopy; locale: "he" | "en" }) {
+  const en = locale === "en";
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const t = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const mm = Math.floor(elapsed / 60);
+  const ss = String(elapsed % 60).padStart(2, "0");
+  const steps = en
+    ? ["Google organic results", "Google AI overviews", "OpenAI answers", "Public business profiles"]
+    : ["תוצאות אורגניות בגוגל", "סקירות AI בגוגל", "תשובות OpenAI", "פרופילים ציבוריים של העסק"];
+  return (
+    <div className="site-check-running site-check-running--visibility" role="status" aria-live="polite">
+      <span className="site-check-spinner" aria-hidden="true" />
+      <p className="site-check-running-main">{copy.visibilityRunningMain}</p>
+      <ul className="site-check-running-steps">
+        {steps.map((s) => (
+          <li key={s}>
+            <span className="site-check-running-dot" aria-hidden="true" />
+            {s}
+          </li>
+        ))}
+      </ul>
+      <p className="site-check-running-eta">
+        {copy.visibilityRunningEta}{" "}
+        <span className="site-check-running-elapsed" dir="ltr">
+          {mm}:{ss}
+        </span>
+      </p>
+      {elapsed >= 90 ? (
+        <p className="site-check-running-slow">
+          {en
+            ? "Google results are taking longer than usual — the provider is still resolving result links. Please keep this page open."
+            : "תוצאות גוגל לוקחות יותר זמן מהרגיל — הספק עדיין מזהה את יעדי הקישורים בתוצאות. נא להשאיר את העמוד פתוח."}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function BusinessVisibilityResults({
   locale,
   copy,
@@ -78,7 +182,9 @@ export function BusinessVisibilityResults({
   onRetry,
   onRequestManualCheck,
   confirmDraft,
+  siteHealth,
 }: Props) {
+  const reportEndRef = useRef<HTMLDivElement>(null);
   const quotaExhausted = visibilityStatus === "error" && visibilityError === copy.visibilityLimit;
 
   if (profile.needsMarketConfirmation && visibilityStatus === "idle") {
@@ -115,13 +221,7 @@ export function BusinessVisibilityResults({
   }
 
   if (visibilityStatus === "running") {
-    return (
-      <div className="site-check-running site-check-running--visibility" role="status">
-        <span className="site-check-spinner" aria-hidden="true" />
-        <p>{copy.visibilityRunningMain}</p>
-        <p className="site-check-running-eta">{copy.visibilityRunningEta}</p>
-      </div>
-    );
+    return <VisibilityRunning copy={copy} locale={locale} />;
   }
 
   if (visibilityStatus === "error" && !visibility) {
@@ -143,13 +243,13 @@ export function BusinessVisibilityResults({
   const en = locale === "en";
   const vProfile = visibility.profile ?? profile;
   const reportTitle = cleanBusinessName(vProfile.businessName ?? profile.businessName) ?? siteReport.inputLabel;
-  const visibilityErrorBanner =
-    visibilityStatus === "error" ? visibilityError || copy.errorGeneric : null;
+  const visibilityErrorBanner = visibilityStatus === "error" ? visibilityError || copy.errorGeneric : null;
 
   const aiUnavailable = aiAnswersUnavailable(visibility.aiQueries);
   const google = visibility.googleSearch;
   const googleRows = google?.rows ?? [];
   const organicScore = googleRows.length ? scoreGoogleOrganic(googleRows, locale) : null;
+  const unverifiedOrganic = googleRows.filter((r) => organicRowState(r) === "unverified").length;
   const aiOverviewScore = googleRows.length ? scoreGoogleAi(googleRows, locale) : null;
   const aiOverviewSentence = googleRows.length ? describeGoogleAiOverviews(googleRows, locale) : "";
   const openAiScore = !aiUnavailable
@@ -159,11 +259,11 @@ export function BusinessVisibilityResults({
       })
     : null;
   const shownProfiles = visibility.profiles.filter((p) => p.status !== "not_found");
-  const [firstStep, ...moreSteps] = visibility.recommendations;
   const discoveryRows = visibility.aiQueries.filter((r) => r.kind !== "brand_recognition");
   const brandRow = visibility.aiQueries.find((r) => r.kind === "brand_recognition");
   const missingGoogle = googleRows.filter((r) => r.partialError);
   const missingAi = visibility.aiQueries.filter((r) => r.rawError);
+  const services = servicesForDisplay(vProfile.offerings);
   const checkedAt = google
     ? new Date(google.checkedAt).toLocaleString(en ? "en-IL" : "he-IL", {
         dateStyle: "short",
@@ -179,21 +279,60 @@ export function BusinessVisibilityResults({
       ? "שאלנו שאלה אחת של לקוח פוטנציאלי, בלי לציין את שם העסק."
       : `שאלנו ${discoveryRows.length === 2 ? "שתי" : discoveryRows.length} שאלות של לקוחות פוטנציאליים, בלי לציין את שם העסק.`;
 
-  const organicCardValue =
-    organicScore && organicScore.total > 0 ? `${organicScore.found}/${organicScore.total}` : null;
-  const organicCardText = !organicScore
-    ? copy.visibilityGoogleUnavailable
-    : organicScore.total === 0
-      ? en
-        ? "No result from the provider"
-        : "לא התקבלה תוצאה מהספק"
-      : organicScore.found === 0
-        ? en
-          ? "Not found in the results received"
-          : "לא נמצא בתוצאות שהתקבלו"
-        : en
-          ? "Phrases where the site was found"
-          : "ביטויים שבהם האתר נמצא";
+  const organicTotal = organicScore?.total ?? 0;
+  const organicCard: { tone: FindingTone; value: string | null; text: string } = !organicScore
+    ? { tone: "unverified", value: null, text: copy.visibilityGoogleUnavailable }
+    : organicTotal === 0
+      ? {
+          tone: "unverified",
+          value: null,
+          text:
+            unverifiedOrganic > 0
+              ? en
+                ? "Could not be verified — redirect links"
+                : "לא ניתן היה לאמת — קישורי הפניה"
+              : en
+                ? "No result from the provider"
+                : "לא התקבלה תוצאה מהספק",
+        }
+      : {
+          tone: organicScore.found > 0 ? "positive" : "opportunity",
+          value: `${organicScore.found}/${organicTotal}`,
+          text:
+            organicScore.found === 0
+              ? en
+                ? "Not found in the results received"
+                : "לא נמצא בתוצאות שהתקבלו"
+              : en
+                ? "Phrases where the site was found"
+                : "ביטויים שבהם האתר נמצא",
+        };
+  const aiOverviewCard: { tone: FindingTone; value: string | null; text: string } =
+    aiOverviewScore && aiOverviewScore.total > 0
+      ? {
+          tone: aiOverviewScore.found > 0 ? "positive" : "opportunity",
+          value: `${aiOverviewScore.found}/${aiOverviewScore.total}`,
+          text: aiOverviewSentence,
+        }
+      : { tone: googleRows.length ? "neutral" : "unverified", value: null, text: aiOverviewSentence || copy.visibilityGoogleUnavailable };
+  const openAiCard: { tone: FindingTone; value: string | null; text: string; sub?: string } =
+    openAiScore && openAiScore.total > 0
+      ? {
+          tone: openAiScore.found > 0 ? "positive" : "opportunity",
+          value: `${openAiScore.found}/${openAiScore.total}`,
+          text: en ? "Answers that mentioned the business" : "תשובות שבהן העסק הוזכר",
+          sub: en
+            ? `Site cited in ${openAiScore.cited ?? 0} of ${openAiScore.total}`
+            : `האתר צוטט ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total}`,
+        }
+      : {
+          tone: "unverified",
+          value: null,
+          text: openAiScore ? (en ? "Could not be verified" : "לא ניתן היה לאמת") : copy.visibilityAiUnavailable,
+        };
+
+  let sectionIndex = 0;
+  const next = () => ++sectionIndex;
 
   return (
     <div className="site-check-visibility-stack">
@@ -203,268 +342,289 @@ export function BusinessVisibilityResults({
         </p>
       ) : null}
 
-      <header className="site-check-visibility-hero">
-        <div className="site-check-visibility-hero-main">
-          <p className="site-check-visibility-hero-kicker">{en ? "Visibility report" : "דוח נראות"}</p>
-          <h2 className="site-check-report-title" dir="auto">
-            {reportTitle}
-          </h2>
-          <p className="site-check-visibility-hero-meta">
-            <span dir="ltr">{vProfile.domain}</span>
-            {google ? (
-              <>
-                {" · "}
-                {en ? "Searched from " : "חיפוש מ"}
-                {google.locationLabel}
-              </>
+      <ReportSection
+        id={SECTION_IDS.summary}
+        index={next()}
+        title={en ? "Visibility summary" : "סיכום הנראות של העסק"}
+        className="site-check-report-section--summary"
+      >
+        <div className="site-check-visibility-hero">
+          <div className="site-check-visibility-hero-main">
+            <p className="site-check-visibility-hero-kicker">{en ? "Visibility report" : "דוח נראות"}</p>
+            <h2 className="site-check-report-title" dir="auto">
+              {reportTitle}
+            </h2>
+            <p className="site-check-visibility-hero-meta">
+              <span dir="ltr">{vProfile.domain}</span>
+              {google ? (
+                <>
+                  {" · "}
+                  {en ? "Searched from " : "חיפוש מ"}
+                  {google.locationLabel}
+                </>
+              ) : null}
+              {checkedAt ? (
+                <>
+                  {" · "}
+                  <span dir="ltr">{checkedAt}</span>
+                </>
+              ) : null}
+            </p>
+            <p className="site-check-visibility-hero-summary">{visibility.primaryInsight.headline}</p>
+            {services.length > 0 ? (
+              <p className="site-check-visibility-services">
+                <span>{en ? "What the business offers:" : "מה העסק מציע:"}</span>{" "}
+                {services.map((s) => (
+                  <span key={s} className="site-check-service-chip" dir="auto">
+                    {s}
+                  </span>
+                ))}
+              </p>
             ) : null}
-          </p>
-          <p className="site-check-visibility-hero-summary">{visibility.primaryInsight.headline}</p>
+          </div>
+          {typeof healthScore === "number" ? (
+            <HealthRing score={healthScore} label={en ? "Site health" : "תקינות האתר"} />
+          ) : null}
         </div>
-        {typeof healthScore === "number" ? (
-          <HealthRing score={healthScore} label={en ? "Site health" : "תקינות האתר"} />
+
+        {visibility.isDemoData && <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p>}
+
+        <nav className="site-check-visibility-score-cards" aria-label={en ? "Result summary" : "סיכום התוצאות"}>
+          <ScoreCard href={`#${SECTION_IDS.google}`} title={en ? "Google organic" : "גוגל אורגני"} card={organicCard} en={en} />
+          <ScoreCard
+            href={`#${SECTION_IDS.googleAi}`}
+            title={en ? "Google AI overviews" : "סקירות AI בגוגל"}
+            card={aiOverviewCard}
+            en={en}
+          />
+          <ScoreCard href={`#${SECTION_IDS.openai}`} title={en ? "OpenAI answers" : "תשובות OpenAI"} card={openAiCard} en={en} />
+        </nav>
+
+        <p className="site-check-status-legend">
+          <span>{en ? "Labels in this report:" : "סימונים בדוח:"}</span> <StatusBadge tone="positive" en={en} />{" "}
+          <StatusBadge tone="opportunity" en={en} /> <StatusBadge tone="unverified" en={en} />
+        </p>
+
+        {visibility.partial && (missingGoogle.length > 0 || missingAi.length > 0) ? (
+          <div className="site-check-partial-missing" role="status">
+            <p>
+              <strong>{en ? "Results not received (excluded from the counts):" : "תוצאות שלא התקבלו (לא נספרו):"}</strong>
+            </p>
+            <ul>
+              {missingGoogle.map((row) => (
+                <li key={row.query} dir="auto">
+                  {en ? `Google: “${row.query}” — no result from the provider` : `גוגל: "${row.query}" — לא התקבלה תוצאה מהספק`}
+                </li>
+              ))}
+              {missingAi.map((row) => (
+                <li key={row.id} dir="auto">
+                  {en ? `OpenAI: “${row.query}” — no answer received` : `OpenAI: "${row.query}" — לא התקבלה תשובה`}
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
-      </header>
 
-      {visibility.isDemoData && <p className="site-check-demo-flag">{copy.visibilityDemoNote}</p>}
+        {visibility.emailSnapshot && visibility.emailToken ? (
+          <ReportEmailOffer
+            locale={locale}
+            snapshot={visibility.emailSnapshot}
+            token={visibility.emailToken}
+            endRef={reportEndRef}
+          />
+        ) : null}
+      </ReportSection>
 
-      <nav className="site-check-visibility-score-cards" aria-label={en ? "Result summary" : "סיכום התוצאות"}>
-        <a href={`#${SECTION_IDS.google}`} className="site-check-score-card">
-          <span className="site-check-score-card-title">{en ? "Google organic" : "גוגל אורגני"}</span>
-          {organicCardValue ? (
-            <span className="site-check-score-card-value" dir="ltr">
-              {organicCardValue}
-            </span>
-          ) : null}
-          <span className="site-check-score-card-text">{organicCardText}</span>
-        </a>
-        <a href={`#${SECTION_IDS.googleAi}`} className="site-check-score-card">
-          <span className="site-check-score-card-title">{en ? "Google AI overviews" : "סקירות AI בגוגל"}</span>
-          {aiOverviewScore && aiOverviewScore.total > 0 ? (
-            <span className="site-check-score-card-value" dir="ltr">
-              {aiOverviewScore.found}/{aiOverviewScore.total}
-            </span>
-          ) : null}
-          <span className="site-check-score-card-text">{aiOverviewSentence || copy.visibilityGoogleUnavailable}</span>
-        </a>
-        <a href={`#${SECTION_IDS.openai}`} className="site-check-score-card">
-          <span className="site-check-score-card-title">{en ? "OpenAI answers" : "תשובות OpenAI"}</span>
-          {openAiScore && openAiScore.total > 0 ? (
-            <>
-              <span className="site-check-score-card-value" dir="ltr">
-                {openAiScore.found}/{openAiScore.total}
-              </span>
-              <span className="site-check-score-card-text">
-                {en ? "Answers that mentioned the business" : "תשובות שבהן העסק הוזכר"}
-                <br />
-                {en
-                  ? `Site cited in ${openAiScore.cited ?? 0} of ${openAiScore.total}`
-                  : `האתר צוטט ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total}`}
-              </span>
-            </>
-          ) : (
-            <span className="site-check-score-card-text">
-              {openAiScore ? (en ? "Could not be verified" : "לא ניתן היה לאמת") : copy.visibilityAiUnavailable}
-            </span>
-          )}
-        </a>
-      </nav>
-
-      {firstStep ? (
-        <section className="site-check-first-step" aria-labelledby="site-check-first-step-title">
-          <h3 id="site-check-first-step-title">{en ? "First step" : "צעד ראשון"}</h3>
-          <p className="site-check-first-step-action">{firstStep.action}</p>
-          <p className="site-check-first-step-why">{firstStep.saw}</p>
-          {firstStep.pageUrl ? (
-            <a href={firstStep.pageUrl} className="site-check-finding-example">
-              {firstStep.where}
-            </a>
-          ) : null}
-        </section>
-      ) : null}
-
-      {visibility.partial && (missingGoogle.length > 0 || missingAi.length > 0) ? (
-        <div className="site-check-partial-missing" role="status">
-          <p>
-            <strong>{en ? "Results not received (excluded from the counts):" : "תוצאות שלא התקבלו (לא נספרו):"}</strong>
-          </p>
-          <ul>
-            {missingGoogle.map((row) => (
-              <li key={row.query} dir="auto">
-                {en ? `Google: “${row.query}” — no result from the provider` : `גוגל: "${row.query}" — לא התקבלה תוצאה מהספק`}
-              </li>
-            ))}
-            {missingAi.map((row) => (
-              <li key={row.id} dir="auto">
-                {en ? `OpenAI: “${row.query}” — no answer received` : `OpenAI: "${row.query}" — לא התקבלה תשובה`}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {google ? (
-        <section className="site-check-google-visibility" aria-labelledby={SECTION_IDS.google}>
-          <h3 id={SECTION_IDS.google}>{copy.visibilitySectionGoogle}</h3>
-          <p className="site-check-visibility-meta-line">
-            {copy.visibilitySearchLocationLabel}: {google.locationLabel}
-            {" · "}
-            {google.languageLabel}
-            {" · "}
-            {google.device === "mobile" ? copy.visibilityDeviceMobile : copy.visibilityDeviceDesktop}
-            {checkedAt ? (
-              <>
-                {" · "}
-                {copy.visibilityCheckedAt}: <span dir="ltr">{checkedAt}</span>
-              </>
-            ) : null}
-          </p>
-          <ul className="site-check-google-organic-list site-check-detail-cards">
+      <ReportSection
+        id={SECTION_IDS.google}
+        index={next()}
+        title={copy.visibilitySectionGoogle}
+        intro={
+          google ? (
+            <p className="site-check-visibility-meta-line">
+              {copy.visibilitySearchLocationLabel}: {google.locationLabel}
+              {" · "}
+              {google.languageLabel}
+              {" · "}
+              {google.device === "mobile" ? copy.visibilityDeviceMobile : copy.visibilityDeviceDesktop}
+            </p>
+          ) : null
+        }
+      >
+        {google ? (
+          <ul className="site-check-finding-rows">
             {google.rows.map((row) => {
               const organic = formatOrganicRowDisplay(row, locale);
               return (
-                <li key={row.query} className="site-check-detail-card">
-                  <p className="site-check-google-query" dir="auto">
-                    <strong>{row.query}</strong>
+                <li key={row.query} className="site-check-finding-row">
+                  <p className="site-check-finding-row-query" dir="auto">
+                    {row.query}
                   </p>
-                  <p className={organic.unusable ? "site-check-row-missing" : undefined}>
-                    {organic.text}
+                  <p className="site-check-finding-row-status">
+                    <StatusBadge tone={organicTone(organicRowState(row))} en={en} />
+                    <span>{organic.text}</span>
                     {organic.url ? (
-                      <>
-                        {" · "}
-                        <a href={organic.url} className="site-check-finding-example">
-                          {en ? "View page" : "לעמוד"}
-                        </a>
-                      </>
+                      <a href={organic.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
+                        {en ? "View page" : "לעמוד"}
+                      </a>
                     ) : null}
                   </p>
                 </li>
               );
             })}
           </ul>
-          <h4 id={SECTION_IDS.googleAi} className="site-check-ai-subsection">
-            {en ? "Google AI overviews" : "סקירות AI בגוגל"}
-          </h4>
-          <p>{aiOverviewSentence}</p>
-          <ul className="site-check-ai-overview-rows">
+        ) : (
+          <p className="site-check-visibility-meta-line">{copy.visibilityGoogleUnavailable}</p>
+        )}
+      </ReportSection>
+
+      <ReportSection
+        id={SECTION_IDS.googleAi}
+        index={next()}
+        title={en ? "Google AI overviews" : "סקירות AI בגוגל"}
+        intro={aiOverviewSentence ? <p>{aiOverviewSentence}</p> : null}
+      >
+        {google ? (
+          <ul className="site-check-finding-rows">
             {google.rows.map((row) => (
-              <li key={row.query}>
-                <span dir="auto">{row.query}</span>
-                {": "}
-                {row.partialError ? (en ? "No result from the provider" : "לא התקבלה תוצאה מהספק") : formatAiOverviewStatus(row.aiStatus, locale)}
-                {row.aiCitationUrl ? (
-                  <>
-                    {" · "}
-                    <a href={row.aiCitationUrl} className="site-check-finding-example">
+              <li key={row.query} className="site-check-finding-row">
+                <p className="site-check-finding-row-query" dir="auto">
+                  {row.query}
+                </p>
+                <p className="site-check-finding-row-status">
+                  <StatusBadge tone={aiOverviewTone(row.aiStatus, Boolean(row.partialError))} en={en} />
+                  <span>
+                    {row.partialError
+                      ? en
+                        ? "No result from the provider"
+                        : "לא התקבלה תוצאה מהספק"
+                      : formatAiOverviewStatus(row.aiStatus, locale)}
+                  </span>
+                  {row.aiCitationUrl ? (
+                    <a href={row.aiCitationUrl} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
                       {en ? "Cited page" : "העמוד שצוטט"}
                     </a>
-                  </>
-                ) : null}
+                  ) : null}
+                </p>
               </li>
             ))}
           </ul>
-        </section>
-      ) : (
-        <p id={SECTION_IDS.google} className="site-check-visibility-meta-line">
-          {copy.visibilityGoogleUnavailable}
-          <span id={SECTION_IDS.googleAi} />
-        </p>
-      )}
+        ) : (
+          <p className="site-check-visibility-meta-line">{copy.visibilityGoogleUnavailable}</p>
+        )}
+      </ReportSection>
 
-      {!aiUnavailable ? (
-        <section className="site-check-visibility-ai" aria-labelledby={SECTION_IDS.openai}>
-          <h3 id={SECTION_IDS.openai}>{copy.visibilitySectionOpenAi}</h3>
-          <h4 className="site-check-ai-subsection">{copy.visibilityDiscoveryTitle}</h4>
-          <p className="site-check-ai-discovery-note">{discoveryExplainer}</p>
-          <p className="site-check-ai-discovery">{visibility.aiDiscovery.headline}</p>
-          {visibility.aiDiscovery.detail ? (
-            <p className="site-check-ai-discovery-note">{visibility.aiDiscovery.detail}</p>
-          ) : null}
-          <ul className="site-check-ai-query-list site-check-detail-cards">
-            {discoveryRows.map((row) => (
-              <AiQueryCard key={row.id} row={row} locale={locale} domain={vProfile.domain} isDiscovery />
+      <ReportSection id={SECTION_IDS.openai} index={next()} title={copy.visibilitySectionOpenAi}>
+        {!aiUnavailable ? (
+          <>
+            <h4 className="site-check-ai-subsection">{copy.visibilityDiscoveryTitle}</h4>
+            <p className="site-check-ai-discovery-note">{discoveryExplainer}</p>
+            <p className="site-check-ai-discovery">{visibility.aiDiscovery.headline}</p>
+            {visibility.aiDiscovery.detail ? (
+              <p className="site-check-ai-discovery-note">{visibility.aiDiscovery.detail}</p>
+            ) : null}
+            <ul className="site-check-ai-query-list site-check-detail-cards">
+              {discoveryRows.map((row) => (
+                <AiQueryCard key={row.id} row={row} locale={locale} domain={vProfile.domain} isDiscovery />
+              ))}
+            </ul>
+            {brandRow ? (
+              <div className="site-check-visibility-ai-brand">
+                <h4 className="site-check-ai-subsection">{copy.visibilitySectionBrandTitle}</h4>
+                <p className="site-check-ai-discovery-note">
+                  {en
+                    ? "Here we asked about the business by name. The answer is shown separately."
+                    : "כאן שאלנו על העסק לפי שמו. התשובה מוצגת בנפרד."}
+                </p>
+                <p className="site-check-ai-brand-headline">
+                  {visibility.aiBrand.recognized ? visibility.aiBrand.headline : copy.visibilityBrandNotVerified}
+                </p>
+                <ul className="site-check-ai-query-list site-check-detail-cards">
+                  <AiQueryCard
+                    row={brandRow}
+                    locale={locale}
+                    domain={vProfile.domain}
+                    isDiscovery={false}
+                    suppressTeaser={!visibility.aiBrand.recognized}
+                  />
+                </ul>
+              </div>
+            ) : null}
+            {visibility.nameConfusionNote ? (
+              <p className="site-check-name-confusion" role="status">
+                {visibility.nameConfusionNote}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <p className="site-check-visibility-meta-line">{copy.visibilityAiUnavailable}</p>
+        )}
+      </ReportSection>
+
+      <ReportSection
+        id={SECTION_IDS.profiles}
+        index={next()}
+        title={en ? "Business profiles and web presence" : "פרופילים ונוכחות ברשת"}
+        intro={
+          vProfile.businessModel === "local" || vProfile.businessModel === "mixed" ? (
+            <p className="site-check-profiles-note">
+              {en ? "Maps ranking was not measured in this check." : "דירוג במפות לא נמדד בבדיקה זו."}
+            </p>
+          ) : null
+        }
+      >
+        {shownProfiles.length > 0 ? (
+          <ul className="site-check-finding-rows">
+            {shownProfiles.map((p) => (
+              <li key={p.platform} className="site-check-finding-row">
+                <p className="site-check-finding-row-query">{p.platform}</p>
+                <p className="site-check-finding-row-status">
+                  <StatusBadge tone={p.status === "verified" ? "positive" : "unverified"} en={en} />
+                  <span>
+                    {p.status === "needs_verification"
+                      ? en
+                        ? "Possible public match — not verified"
+                        : "התאמה ציבורית אפשרית — לא אומתה"
+                      : p.evidence}
+                  </span>
+                  {p.url && p.status === "verified" ? (
+                    <a href={p.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
+                      {en ? "Open profile" : "פתיחת פרופיל"}
+                    </a>
+                  ) : null}
+                </p>
+              </li>
             ))}
           </ul>
-        </section>
-      ) : (
-        <p id={SECTION_IDS.openai} className="site-check-visibility-meta-line">
-          {copy.visibilityAiUnavailable}
-        </p>
-      )}
-
-      {brandRow && !aiUnavailable ? (
-        <section className="site-check-visibility-ai-brand" aria-labelledby="site-check-ai-brand-title">
-          <h3 id="site-check-ai-brand-title">{copy.visibilitySectionBrandTitle}</h3>
-          <p className="site-check-ai-discovery-note">
-            {en
-              ? "Here we asked about the business by name. The answer is shown separately."
-              : "כאן שאלנו על העסק לפי שמו. התשובה מוצגת בנפרד."}
-          </p>
-          <p className="site-check-ai-brand-headline">
-            {visibility.aiBrand.recognized ? visibility.aiBrand.headline : copy.visibilityBrandNotVerified}
-          </p>
-          <ul className="site-check-ai-query-list site-check-detail-cards">
-            <AiQueryCard
-              row={brandRow}
-              locale={locale}
-              domain={vProfile.domain}
-              isDiscovery={false}
-              suppressTeaser={!visibility.aiBrand.recognized}
-            />
-          </ul>
-        </section>
-      ) : null}
-
-      {visibility.nameConfusionNote ? (
-        <p className="site-check-name-confusion" role="status">
-          {visibility.nameConfusionNote}
-        </p>
-      ) : null}
-
-      <section className="site-check-profiles" aria-labelledby="site-check-profiles-title">
-        <h3 id="site-check-profiles-title">{copy.visibilitySectionProfiles}</h3>
-        {vProfile.businessModel === "local" || vProfile.businessModel === "mixed" ? (
-          <p className="site-check-profiles-note">
-            {en ? "Maps ranking was not measured in this check." : "דירוג במפות לא נמדד בבדיקה זו."}
-          </p>
-        ) : null}
-        <ul className="site-check-detail-cards">
-          {shownProfiles.map((p) => (
-            <li key={p.platform} className="site-check-detail-card">
-              <strong>{p.platform}</strong>
-              <p>
-                {p.status === "needs_verification"
-                  ? en
-                    ? "Possible public match — not verified"
-                    : "התאמה ציבורית אפשרית — לא אומתה"
-                  : p.evidence}
-              </p>
-              {p.url && p.status === "verified" ? (
-                <a href={p.url} className="site-check-finding-example" dir="ltr">
-                  {en ? "Open profile" : "פתיחת פרופיל"}
-                </a>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        {shownProfiles.length === 0 && (
+        ) : (
           <p>{en ? "No profile links were verified in this check." : "לא אומתו פרופילים בבדיקה הזו."}</p>
         )}
         <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
-      </section>
+      </ReportSection>
 
-      {moreSteps.length > 0 ? (
-        <section className="site-check-recs" aria-labelledby="site-check-recs-title">
-          <h3 id="site-check-recs-title">{copy.visibilitySectionPromote}</h3>
+      {siteHealth ? (
+        <ReportSection id={SECTION_IDS.health} index={next()} title={en ? "Site health" : "תקינות האתר"}>
+          {siteHealth}
+        </ReportSection>
+      ) : null}
+
+      {visibility.recommendations.length > 0 ? (
+        <ReportSection
+          id={SECTION_IDS.recs}
+          index={next()}
+          title={en ? "Improvement opportunities" : "הזדמנויות לשיפור"}
+          className="site-check-report-section--recs"
+        >
           <ol className="site-check-rec-steps">
-            {moreSteps.map((rec) => (
-              <li key={rec.title}>
+            {visibility.recommendations.map((rec, i) => (
+              <li key={rec.title} className={i === 0 ? "site-check-rec-step--first" : undefined}>
+                {i === 0 ? <p className="site-check-rec-first-label">{en ? "First step" : "הצעד הראשון"}</p> : null}
                 <p className="site-check-finding-headline">{rec.title}</p>
-                <p>{rec.saw}</p>
+                <p className="site-check-rec-saw">{rec.saw}</p>
                 <p>{rec.action}</p>
                 {rec.pageUrl ? (
                   <p>
-                    <a href={rec.pageUrl} className="site-check-finding-example">
+                    <a href={rec.pageUrl} className="site-check-inline-link">
                       {rec.where}
                     </a>
                   </p>
@@ -472,17 +632,43 @@ export function BusinessVisibilityResults({
               </li>
             ))}
           </ol>
-        </section>
+        </ReportSection>
       ) : null}
+      <div ref={reportEndRef} className="site-check-report-end" aria-hidden="true" />
     </div>
   );
 }
 
-function Chip({ label, value }: { label: string; value: string }) {
+function ScoreCard({
+  href,
+  title,
+  card,
+  en,
+}: {
+  href: string;
+  title: string;
+  card: { tone: FindingTone; value: string | null; text: string; sub?: string };
+  en: boolean;
+}) {
   return (
-    <span className="site-check-ai-chip">
-      {label}: <strong>{value}</strong>
-    </span>
+    <a href={href} className={`site-check-score-card site-check-score-card--${card.tone}`}>
+      <span className="site-check-score-card-title">{title}</span>
+      {card.value ? (
+        <span className="site-check-score-card-value" dir="ltr">
+          {card.value}
+        </span>
+      ) : null}
+      <span className="site-check-score-card-text">
+        {card.text}
+        {card.sub ? (
+          <>
+            <br />
+            {card.sub}
+          </>
+        ) : null}
+      </span>
+      <StatusBadge tone={card.tone} en={en} />
+    </a>
   );
 }
 
@@ -502,35 +688,41 @@ function AiQueryCard({
   const en = locale === "en";
   const noAnswer = Boolean(row.rawError);
   const teaser = suppressTeaser ? "" : aiAnswerTeaser(row.summary || "", 2);
-  const blocks = noAnswer ? [] : aiAnswerBlocks(row.summary || "");
+  const blocks = noAnswer ? [] : aiAnswerRichBlocks(row.summary || "");
   const citations = displayCitations(row.citations, { domain, locale });
-  const sources = citations.filter((c) => c.kind !== "maps");
-  const maps = citations.filter((c) => c.kind === "maps");
+  const labelFor = (url: string) =>
+    citations.find((c) => c.url === url)?.label ?? displayCitations([{ title: "", url }], { domain, locale })[0]?.label ?? url;
+  const inlineUrls = new Set(blocks.flatMap((b) => (b.type === "p" ? [] : b.items.flatMap((it) => it.links))));
+  const sources = citations.filter((c) => c.kind !== "maps" && !inlineUrls.has(c.url));
+  const maps = citations.filter((c) => c.kind === "maps" && !inlineUrls.has(c.url));
   const yes = en ? "yes" : "כן";
   const no = en ? "no" : "לא";
   const unverified = en ? "could not be verified" : "לא ניתן היה לאמת";
   return (
     <li className="site-check-detail-card site-check-ai-query-item">
-      {isDiscovery ? (
-        <p className="site-check-ai-query-kind">{en ? "Customer question" : "שאלת לקוח"}</p>
-      ) : null}
-      <p dir="auto">
-        <strong>{row.query}</strong>
+      <p className="site-check-ai-query-kind">
+        {isDiscovery ? (en ? "Customer question" : "שאלת לקוח") : en ? "Question by business name" : "שאלה לפי שם העסק"}
+      </p>
+      <p className="site-check-ai-query-text" dir="auto">
+        {row.query}
       </p>
       {noAnswer ? (
-        <p role="status">{en ? "No answer received" : "לא התקבלה תשובה"}</p>
+        <p className="site-check-finding-row-status" role="status">
+          <StatusBadge tone="unverified" en={en} />
+          <span>{en ? "No answer received" : "לא התקבלה תשובה"}</span>
+        </p>
       ) : (
         <>
           {isDiscovery ? (
-            <p className="site-check-ai-query-flags">
-              <Chip
-                label={en ? "Business mentioned" : "העסק הוזכר"}
-                value={row.businessMentioned === null ? unverified : row.businessMentioned ? yes : no}
-              />
-              <Chip
-                label={en ? "Site cited" : "האתר צוטט"}
-                value={row.officialSiteCited === null ? unverified : row.officialSiteCited ? yes : no}
-              />
+            <p className="site-check-finding-row-status">
+              <StatusBadge tone={mentionTone(row.businessMentioned, false)} en={en} />
+              <span>
+                {en ? "Business mentioned" : "העסק הוזכר"}:{" "}
+                <strong>{row.businessMentioned === null ? unverified : row.businessMentioned ? yes : no}</strong>
+                {" · "}
+                {en ? "Site cited" : "האתר צוטט"}:{" "}
+                <strong>{row.officialSiteCited === null ? unverified : row.officialSiteCited ? yes : no}</strong>
+              </span>
             </p>
           ) : null}
           {teaser ? (
@@ -545,52 +737,43 @@ function AiQueryCard({
                 {blocks.map((b, i) =>
                   b.type === "p" ? (
                     <p key={i}>{b.text}</p>
-                  ) : b.type === "ol" ? (
-                    <ol key={i}>
-                      {b.items.map((it, j) => (
-                        <li key={j}>{it}</li>
-                      ))}
-                    </ol>
                   ) : (
-                    <ul key={i}>
+                    <ul key={i} className="site-check-ai-entries">
                       {b.items.map((it, j) => (
-                        <li key={j}>{it}</li>
+                        <li key={j} className="site-check-ai-entry">
+                          {it.name ? <strong className="site-check-ai-entry-name">{it.name}</strong> : null}
+                          {it.detail ? <span className="site-check-ai-entry-detail">{it.detail}</span> : null}
+                          {it.links.length > 0 ? (
+                            <span className="site-check-ai-entry-links">
+                              {it.links.slice(0, 2).map((url) => (
+                                <a
+                                  key={url}
+                                  href={url}
+                                  className="site-check-inline-link"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  dir="auto"
+                                >
+                                  {labelFor(url)}
+                                </a>
+                              ))}
+                            </span>
+                          ) : null}
+                        </li>
                       ))}
                     </ul>
                   ),
                 )}
               </div>
-              {sources.length > 0 ? (
+              {sources.length > 0 || maps.length > 0 ? (
                 <>
-                  <p className="site-check-ai-citations-title">{en ? "Sources in the answer" : "מקורות בתשובה"}</p>
+                  <p className="site-check-ai-citations-title">{en ? "More sources in the answer" : "מקורות נוספים בתשובה"}</p>
                   <ul className="site-check-ai-citations">
-                    {sources.map((c) => (
+                    {[...sources, ...maps].map((c) => (
                       <li key={c.url}>
                         <a
                           href={c.url}
-                          className="site-check-ai-source-link"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          dir="auto"
-                        >
-                          {c.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-              {maps.length > 0 ? (
-                <>
-                  <p className="site-check-ai-citations-title">
-                    {en ? "Map links that appeared in the model's answer" : "קישורי מפות שהופיעו בתשובת המודל"}
-                  </p>
-                  <ul className="site-check-ai-citations">
-                    {maps.map((c) => (
-                      <li key={c.url}>
-                        <a
-                          href={c.url}
-                          className="site-check-ai-source-link site-check-ai-source-link--maps"
+                          className="site-check-inline-link"
                           target="_blank"
                           rel="noopener noreferrer"
                           dir="auto"
@@ -634,16 +817,12 @@ function ButtonRetry({
       </p>
       <div className="site-check-error-actions">
         {showManualCheck && onManualCheck ? (
-          <button
-            type="button"
-            className="btn btn-primary btn-lg site-check-visibility-btn"
-            onClick={onManualCheck}
-          >
+          <button type="button" className="btn btn-primary site-check-action-btn" onClick={onManualCheck}>
             {copy.visibilityManualCheckButton}
           </button>
         ) : null}
         {showRetry && onRetry ? (
-          <button type="button" className="btn btn-secondary" onClick={onRetry}>
+          <button type="button" className="btn btn-secondary site-check-action-btn" onClick={onRetry}>
             {locale === "en" ? "Try again" : "נסו שוב"}
           </button>
         ) : null}

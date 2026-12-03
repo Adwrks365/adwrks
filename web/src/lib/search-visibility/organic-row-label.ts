@@ -8,10 +8,31 @@ export type OrganicRowDisplay = {
   unusable: boolean;
 };
 
+export type OrganicRowState = "found" | "not_found" | "unverified" | "missing";
+
+/** Single source of truth for counting a phrase in summaries and cards. */
+export function organicRowState(row: VisibilityRow): OrganicRowState {
+  if (row.partialError) return "missing";
+  if (row.organicPosition != null) return "found";
+  if (row.organicUnverified) return "unverified";
+  return "not_found";
+}
+
 export function formatOrganicRowDisplay(
   row: VisibilityRow,
   locale: SearchVisibilityLocale,
 ): OrganicRowDisplay {
+  if (organicRowState(row) === "unverified") {
+    const n = row.unresolvedOrganic ?? 0;
+    return {
+      text:
+        locale === "en"
+          ? `Could not be verified — ${n === 1 ? "one result was a redirect" : `${n} results were redirects`} with no identifiable destination`
+          : `לא ניתן היה לאמת — ${n === 1 ? "תוצאה אחת הגיעה כקישור הפניה" : `${n} תוצאות הגיעו כקישורי הפניה`} שלא ניתן לזהות את יעדם`,
+      url: null,
+      unusable: true,
+    };
+  }
   if (row.partialError) {
     return {
       text: locale === "en" ? "No result from the provider" : "לא התקבלה תוצאה מהספק",

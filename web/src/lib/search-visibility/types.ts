@@ -16,6 +16,12 @@ export type VisibilityRow = {
   organicDepthChecked: number;
   aiCitationUrl?: string | null;
   partialError?: string;
+  /**
+   * Site not matched, but some results within depth were redirects with no identifiable
+   * destination — "not found" cannot be concluded.
+   */
+  organicUnverified?: boolean;
+  unresolvedOrganic?: number;
   providerTrace?: ProviderTrace;
 };
 
@@ -27,7 +33,8 @@ export type ProviderTrace = {
   languageCode: string;
   device: "mobile" | "desktop";
   checkUrl: string | null;
-  topOrganic: Array<{ rankGroup: number; domain: string; url: string }>;
+  topOrganic: Array<{ rankGroup: number; domain: string; url: string; unresolved?: boolean }>;
+  resolveGotoUrls: boolean;
 };
 
 export type VisibilityInsight = {

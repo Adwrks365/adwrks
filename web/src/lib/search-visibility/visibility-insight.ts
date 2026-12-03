@@ -117,7 +117,11 @@ export function formatLeadAppendix(input: {
     const pos =
       row.organicPosition != null
         ? `${row.organicPosition}`
-        : locale === "en"
+        : row.organicUnverified
+          ? locale === "en"
+            ? "could not verify (unresolved redirect links)"
+            : "לא ניתן לאמת (קישורי הפניה לא מזוהים)"
+          : locale === "en"
           ? `not in top ${row.organicDepthChecked}`
           : `לא ב־${row.organicDepthChecked} אורגניות שנבדקו`;
     const ai =

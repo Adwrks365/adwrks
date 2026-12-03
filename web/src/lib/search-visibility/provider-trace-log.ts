@@ -14,7 +14,10 @@ export type ProviderTraceLogEntry = {
   language: string;
   device: SearchVisibilityReport["device"];
   query: string;
-  reported: Pick<VisibilityRow, "organicPosition" | "organicUrl" | "organicDepthChecked" | "aiStatus" | "partialError">;
+  reported: Pick<
+    VisibilityRow,
+    "organicPosition" | "organicUrl" | "organicDepthChecked" | "aiStatus" | "partialError" | "organicUnverified" | "unresolvedOrganic"
+  >;
   trace: VisibilityRow["providerTrace"] | null;
 };
 
@@ -40,6 +43,8 @@ export function providerTraceLogEntries(
       organicDepthChecked: row.organicDepthChecked,
       aiStatus: row.aiStatus,
       partialError: row.partialError,
+      organicUnverified: row.organicUnverified,
+      unresolvedOrganic: row.unresolvedOrganic,
     },
     trace: row.providerTrace ?? null,
   }));

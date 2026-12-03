@@ -1,5 +1,6 @@
 import type { SiteKind } from "@/lib/site-check/site-kind";
 import type { SearchVisibilityReport } from "@/lib/search-visibility/types";
+import type { ReportEmailSnapshot } from "./report-email-snapshot";
 
 export type BusinessVisibilityLocale = "he" | "en";
 
@@ -149,6 +150,9 @@ export type BusinessVisibilityReport = {
   recommendations: VisibilityRecommendation[];
   leadAppendix: string;
   technicalPagesLine: string;
+  /** Report as emailed — fixed at generation; sending requires the matching signed token. */
+  emailSnapshot: ReportEmailSnapshot | null;
+  emailToken: string | null;
 };
 
 export type BusinessVisibilityError = {
