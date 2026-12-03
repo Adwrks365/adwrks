@@ -44,7 +44,6 @@ type Props = {
   visibilityStatus: "idle" | "confirm" | "running" | "ready" | "error";
   visibilityError: string;
   onRunVisibility: (input: VisibilityRunInput) => void;
-  onConfirmMarket?: (market: { countryCode: string; countryLabel: string }) => void;
   onRetry?: () => void;
   onRequestManualCheck?: () => void;
   confirmDraft?: VisibilityRunInput | null;
@@ -261,7 +260,6 @@ export function BusinessVisibilityResults({
   visibilityStatus,
   visibilityError,
   onRunVisibility,
-  onConfirmMarket,
   onRetry,
   onRequestManualCheck,
   confirmDraft,
@@ -296,20 +294,6 @@ export function BusinessVisibilityResults({
       document.getElementById(SECTION_IDS[key])?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   };
-
-  if (profile.needsMarketConfirmation && visibilityStatus === "idle") {
-    return (
-      <VisibilityPhraseConfirm
-        locale={locale}
-        copy={copy}
-        siteReport={siteReport}
-        profile={profile}
-        needsMarketPick
-        onConfirmMarket={onConfirmMarket}
-        onRun={onRunVisibility}
-      />
-    );
-  }
 
   if (
     visibilityStatus === "confirm" ||

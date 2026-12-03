@@ -15403,6 +15403,7 @@ body.contextual-popup-open {
   margin: 0.15rem 0 0;
 }
 
+#site-check-visibility-confirm,
 #site-check-visibility-running,
 #site-check-visibility-report {
   scroll-margin-top: 5.5rem;
