@@ -15403,6 +15403,11 @@ body.contextual-popup-open {
   margin: 0.15rem 0 0;
 }
 
+#site-check-visibility-running,
+#site-check-visibility-report {
+  scroll-margin-top: 5.5rem;
+}
+
 .site-check-running--visibility {
   flex-direction: column;
   align-items: flex-start;
@@ -15996,7 +16001,15 @@ body.contextual-popup-open {
   background: #fff;
   color: #0f172a;
   text-decoration: none;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-check-score-card:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
 }
 
 .site-check-score-card:hover,
@@ -16268,8 +16281,74 @@ body.contextual-popup-open {
 
 .site-check-report-section-head {
   display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.site-check-report-accordion-trigger {
+  display: flex;
   align-items: center;
   gap: 0.6rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.site-check-report-accordion-trigger:hover .site-check-report-accordion-title,
+.site-check-report-accordion-trigger:focus-visible .site-check-report-accordion-title {
+  color: var(--brand-primary-dark);
+}
+
+.site-check-report-accordion-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.site-check-report-accordion-title {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.site-check-report-accordion-preview {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.site-check-report-accordion-chevron {
+  flex: 0 0 auto;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-inline-start: auto;
+  border-inline-end: 2px solid #64748b;
+  border-bottom: 2px solid #64748b;
+  transform: rotate(45deg);
+  translate: 0 -0.15rem;
+  transition: transform 0.15s ease;
+}
+
+.site-check-report-accordion--open .site-check-report-accordion-chevron {
+  transform: rotate(-135deg);
+  translate: 0 0.1rem;
+}
+
+.site-check-report-accordion-panel {
+  display: grid;
+  gap: 0.65rem;
 }
 
 .site-check-report-section-head h3 {
@@ -16464,6 +16543,11 @@ body.contextual-popup-open {
 
 .site-check-ai-entry-name {
   color: #0f172a;
+  font-weight: 800;
+}
+
+.site-check-ai-entry-name--subject {
+  color: var(--brand-primary-dark);
 }
 
 .site-check-ai-entry-detail {

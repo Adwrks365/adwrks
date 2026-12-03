@@ -39,7 +39,16 @@ const SECTION = {
   health: "site-check-health-title",
   recs: "site-check-recs-title",
 };
-const sec = (id) => `section[aria-labelledby="${id}"]`;
+const sec = (id) => `#${id}`;
+const secPanel = (id) => `#${id}-panel`;
+
+async function openReportSection(page, id) {
+  const panel = page.locator(secPanel(id));
+  if ((await panel.count()) === 0) {
+    await page.locator(`button[aria-controls="${id}-panel"]`).click();
+    await panel.waitFor({ timeout: 5000 });
+  }
+}
 
 const SCENARIOS = [
   {
@@ -196,11 +205,13 @@ async function noHorizontalOverflow(page) {
 
 async function cardNavigates(page, index, targetId) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator(".site-check-visibility-score-cards a").nth(index).click();
+  await page.locator(".site-check-visibility-score-cards button.site-check-score-card").nth(index).click();
   await page.waitForTimeout(700);
   return page.evaluate((id) => {
     const el = document.getElementById(id);
     if (!el) return false;
+    const panel = document.getElementById(`${id}-panel`);
+    if (!panel) return false;
     const r = el.getBoundingClientRect();
     return r.top >= -2 && r.top < window.innerHeight * 0.6;
   }, targetId);
@@ -265,16 +276,26 @@ async function liveReportAsserts(page, viewport, body) {
   const traceLines = serverLog
     .split(/\r?\n/)
     .filter((l) => l.includes("[visibility-provider-trace]") && l.includes(body.checkId));
-  assertTrue(traceLines.length === 3, `${viewport}_trace_logged_by_check_id`, String(traceLines.length));
+  assertTrue(traceLines.length >= 3, `${viewport}_trace_logged_by_check_id`, String(traceLines.length));
   const entry = JSON.parse(traceLines[0].slice(traceLines[0].indexOf("{")));
+  assertTrue(entry.kind === "phrase", `${viewport}_trace_phrase_kind`);
   assertTrue(entry.trace?.resolveGotoUrls === true, `${viewport}_trace_resolve_goto_flag`);
+  const organicTrace = traceLines.filter((l) => l.includes('"kind":"organic_result"'));
+  assertTrue(organicTrace.length >= 2, `${viewport}_trace_organic_lines`, String(organicTrace.length));
   assertTrue(Boolean(body.emailSnapshot && body.emailToken), `${viewport}_email_snapshot_signed`);
 
-  const summary = await page.locator(sec(SECTION.summary)).innerText();
+  const summary = await page.locator(".site-check-report-section--summary").innerText();
   const cards = await page.locator(".site-check-visibility-score-cards").innerText();
-  const google = await page.locator(sec(SECTION.google)).innerText();
-  const googleAi = await page.locator(sec(SECTION.googleAi)).innerText();
-  const ai = await page.locator(sec(SECTION.openai)).innerText();
+  assertTrue((await page.locator(secPanel(SECTION.summary)).count()) === 1, `${viewport}_summary_open_default`);
+  assertTrue((await page.locator(secPanel(SECTION.google)).count()) === 0, `${viewport}_google_closed_default`);
+
+  await openReportSection(page, SECTION.google);
+  await openReportSection(page, SECTION.googleAi);
+  await openReportSection(page, SECTION.openai);
+  await openReportSection(page, SECTION.recs);
+  const google = await page.locator(secPanel(SECTION.google)).innerText();
+  const googleAi = await page.locator(secPanel(SECTION.googleAi)).innerText();
+  const ai = await page.locator(secPanel(SECTION.openai)).innerText();
 
   assertHas(summary, "אקספרס הובלות לדירות", `${viewport}_clean_name`);
   assertNot(summary, "הובלות בירושלים –", `${viewport}_seo_title_in_header`);
@@ -299,12 +320,12 @@ async function liveReportAsserts(page, viewport, body) {
   assertHas(googleAi, "הוצגה סקירה אחת והאתר לא צוטט בה.", `${viewport}_ai_overview_sentence`);
   assertHas(googleAi, "לא ניתן לאמת", `${viewport}_ai_overview_unverified_badge`);
 
-  const questions = await page.locator(`${sec(SECTION.openai)} .site-check-ai-query-text`).allInnerTexts();
+  const questions = await page.locator(`${secPanel(SECTION.openai)} .site-check-ai-query-text`).allInnerTexts();
   assertTrue(questions.length === 3, `${viewport}_questions_incl_brand`, JSON.stringify(questions));
   assertHas(ai, "העסק הוזכר: לא", `${viewport}_chip_mention_no`);
   assertHas(ai, "כאן שאלנו על העסק לפי שמו. התשובה מוצגת בנפרד.", `${viewport}_brand_note`);
 
-  const firstDetails = page.locator(`${sec(SECTION.openai)} details.site-check-ai-details`).first();
+  const firstDetails = page.locator(`${secPanel(SECTION.openai)} details.site-check-ai-details`).first();
   await firstDetails.locator("summary").click();
   await page.waitForTimeout(300);
   const names = await firstDetails.locator(".site-check-ai-entry-name").allInnerTexts();
@@ -420,7 +441,14 @@ try {
           await fillTrackingPhrases(page);
           const body = await runVisibility(page, {
             onRunning: async () => {
-              await page.locator(".site-check-running--visibility").waitFor({ timeout: 5000 });
+              await page.locator("#site-check-visibility-running").waitFor({ timeout: 5000 });
+              await page.waitForTimeout(250);
+              const runTop = await page.evaluate(() => {
+                const el = document.getElementById("site-check-visibility-running");
+                if (!el) return -1;
+                return el.getBoundingClientRect().top;
+              });
+              assertTrue(runTop >= -4 && runTop < 400, "scroll_to_running", String(runTop));
               const running = await page.locator(".site-check-running--visibility").innerText();
               assertHas(running, "בין דקה לארבע דקות", "running_eta");
               assertHas(running, "סקירות AI בגוגל", "running_steps");
@@ -430,6 +458,13 @@ try {
             },
           });
           current.api = { checkId: body.checkId, phrases: body.googlePhrasesChecked };
+          let reportTop = -1;
+          for (let i = 0; i < 12; i += 1) {
+            reportTop = await page.evaluate(() => document.getElementById("site-check-visibility-report")?.getBoundingClientRect().top ?? -1);
+            if (reportTop >= -4 && reportTop < 200) break;
+            await page.waitForTimeout(250);
+          }
+          assertTrue(reportTop >= -4 && reportTop < 200, "scroll_to_report_after_run", String(reportTop));
           const shownAt = Date.now();
 
           await scrollToReportEnd(page);
@@ -446,10 +481,11 @@ try {
           await shootRange(page, sec(SECTION.summary), sec(SECTION.summary), "R3_live_he_mobile_summary.png");
           await shootRange(
             page,
-            `${sec(SECTION.openai)} .site-check-ai-query-item`,
-            `${sec(SECTION.openai)} .site-check-ai-query-item`,
+            `${secPanel(SECTION.openai)} .site-check-ai-query-item`,
+            `${secPanel(SECTION.openai)} .site-check-ai-query-item`,
             "R3_live_he_mobile_ai_detail.png",
           );
+          await openReportSection(page, SECTION.health);
           await shootRange(page, sec(SECTION.health), sec(SECTION.recs), "R3_live_he_mobile_health_recs.png");
           await shootRange(page, ".site-check-offer--in-report", ".site-check-offer--in-report", "R3_consult_form_he_mobile.png");
 
@@ -562,13 +598,13 @@ try {
           await runToConfirm(page, base, "en");
           await setJerusalem(page, "en");
           await runVisibility(page);
-          const summary = await page.locator(sec(SECTION.summary)).innerText();
+          const summary = await page.locator(".site-check-report-section--summary").innerText();
           assertHas(summary, "Get the report by email", "en_email_button");
           assertHas(summary, "Not verifiable", "en_legend");
           const offer = await page.locator(".site-check-offer--in-report").innerText();
           assertHas(offer, "Want more customers to find your business on Google and AI?", "en_consult_title");
           assertHas(offer, "Get advice and recommendations for your business", "en_consult_button");
-          await shootRange(page, sec(SECTION.summary), sec(SECTION.summary), "R3_live_en_mobile_summary.png");
+          await shootRange(page, ".site-check-report-section--summary", ".site-check-report-section--summary", "R3_live_en_mobile_summary.png");
           await ctx.close();
         }
 
@@ -597,17 +633,24 @@ try {
         const body = await runVisibility(page);
         const states = body.googleSearch.rows.map((r) => (r.organicPosition != null ? "found" : r.organicUnverified ? "unverified" : "not_found"));
         assertTrue(states.join(",") === "found,unverified,not_found", "goto_row_states", states.join(","));
-        const google = await page.locator(sec(SECTION.google)).innerText();
+        await openReportSection(page, SECTION.google);
+        await openReportSection(page, SECTION.googleAi);
+        const google = await page.locator(secPanel(SECTION.google)).innerText();
         assertHas(google, "נמצא במקום 4", "goto_resolved_redirect_found");
         assertHas(google, "לא ניתן היה לאמת — 2 תוצאות הגיעו כקישורי הפניה שלא ניתן לזהות את יעדם", "goto_unverified_row");
         const summary = await page.locator(".site-check-visibility-hero-summary").innerText();
         assertHas(summary, "האתר נמצא ב־1 מתוך 2 ביטויים", "goto_headline_counts_exclude_unverified");
         assertHas(summary, "לא ניתן היה לאמת את המיקום", "goto_headline_mentions_unverified");
         assertHas(await page.locator(".site-check-visibility-score-cards").innerText(), "1/2", "goto_card_count");
-        assertHas(await page.locator(sec(SECTION.googleAi)).innerText(), "לא ניתן לאמת", "goto_ai_overview_unverified");
+        assertHas(await page.locator(secPanel(SECTION.googleAi)).innerText(), "לא ניתן לאמת", "goto_ai_overview_unverified");
         const traceLines = serverLog.split(/\r?\n/).filter((l) => l.includes("[visibility-provider-trace]") && l.includes(body.checkId));
-        const second = JSON.parse(traceLines[1].slice(traceLines[1].indexOf("{")));
-        assertTrue(second.reported.organicUnverified === true && second.trace.topOrganic.filter((t) => t.unresolved).length === 2, "goto_trace_marks_unresolved");
+        const phraseLines = traceLines.filter((l) => l.includes('"kind":"phrase"'));
+        const second = JSON.parse(phraseLines[1].slice(phraseLines[1].indexOf("{")));
+        const unresolvedOrganic = traceLines
+          .filter((l) => l.includes('"kind":"organic_result"'))
+          .map((l) => JSON.parse(l.slice(l.indexOf("{"))))
+          .filter((row) => row.unresolved).length;
+        assertTrue(second.reported.organicUnverified === true && unresolvedOrganic >= 2, "goto_trace_marks_unresolved");
         await shootRange(page, sec(SECTION.google), sec(SECTION.googleAi), "R3_goto_he_mobile_google.png");
         await ctx.close();
       } else {
