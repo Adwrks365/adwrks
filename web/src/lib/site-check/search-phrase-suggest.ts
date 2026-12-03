@@ -1,3 +1,4 @@
+import { isServiceCandidate } from "@/lib/business-visibility/service-candidates";
 import type { AnalyzablePage } from "./findings";
 import type { SiteKind } from "./site-kind";
 import type { SiteCheckLocale } from "./types";
@@ -41,7 +42,7 @@ export function suggestSearchPhrases(
 
   const push = (text: string, source: string, score: number) => {
     const t = cleanPhrase(text);
-    if (!t) return;
+    if (!t || !isServiceCandidate(t)) return;
     candidates.push({ text: t, source, score });
   };
 
@@ -74,11 +75,6 @@ export function suggestSearchPhrases(
       continue;
     }
     if (page.intent?.contact) {
-      push(
-        locale === "en" ? "contact" : "יצירת קשר",
-        locale === "en" ? "Contact intent" : "עמוד יצירת קשר",
-        2,
-      );
       continue;
     }
     if (page.intent?.service || /שירות|service/i.test(`${page.url} ${label}`)) {

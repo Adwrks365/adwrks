@@ -37,7 +37,13 @@ export function businessMentionAliases(businessName: string | null, domain: stri
     }
   }
   const bare = domain.replace(/^www\./i, "").split(".")[0];
-  if (bare && bare.length >= 3) aliases.add(bare);
+  if (bare) {
+    if (bare.length >= 2) aliases.add(bare);
+    for (const part of bare.split(/[-_]/)) {
+      const p = part.trim();
+      if (p.length >= 3) aliases.add(p);
+    }
+  }
   return [...aliases].filter((a) => a.length >= 2);
 }
 
