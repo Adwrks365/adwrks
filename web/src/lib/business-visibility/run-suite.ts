@@ -20,6 +20,8 @@ import {
 import { organicHeadline } from "./report-summary";
 import { cleanBusinessName } from "./clean-business-name";
 import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
+import { fetchDomainAuthority } from "./domain-authority";
+import { mockPublicProfileSearch } from "./mock-public-search";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
 import { signVisibilityLeadContext } from "./lead-context-token";
 import { buildReportEmailSnapshot, signReportEmail } from "./report-email-snapshot";
@@ -46,7 +48,7 @@ export async function runBusinessVisibilitySuite(input: {
     : input.profile;
   const profile = { ...marketProfile, businessName: cleanBusinessName(marketProfile.businessName) };
 
-  const queries = buildAiQueries(profile, input.locale);
+  const queries = buildAiQueries(profile, input.locale, input.googleQueries);
   const aiMode = businessAiProviderMode();
   const allowDemo = visibilityDemoAllowed();
   const isAiDemo = aiMode === "mock" && allowDemo;
@@ -59,7 +61,13 @@ export async function runBusinessVisibilitySuite(input: {
       const rows = isAiDemo
         ? await mockAiAnswers(profile.domain, queries)
         : aiMode === "live"
-          ? await runModelAnswers({ domain: profile.domain, businessName: profile.businessName, queries })
+          ? await runModelAnswers({
+              domain: profile.domain,
+              businessName: profile.businessName,
+              queries,
+              locale: input.locale,
+              profile,
+            })
           : queries.map((q) => ({
               id: q.id,
               kind: q.kind,
@@ -116,6 +124,9 @@ export async function runBusinessVisibilitySuite(input: {
   };
 
   const runProfiles = async (): Promise<{ result: Awaited<ReturnType<typeof searchPublicProfiles>>; failed: boolean }> => {
+    if (isAiDemo) {
+      return { result: mockPublicProfileSearch(profile, input.locale), failed: false };
+    }
     try {
       return { result: await searchPublicProfiles({ locale: input.locale, profile }), failed: false };
     } catch {
@@ -134,7 +145,15 @@ export async function runBusinessVisibilitySuite(input: {
     }
   };
 
-  const [ai, google, publicProfiles] = await Promise.all([runAi(), runGoogle(), runProfiles()]);
+  const runAuthority = async () =>
+    fetchDomainAuthority({ domain: profile.domain, locale: input.locale, useMock: isAiDemo });
+
+  const [ai, google, publicProfiles, domainAuthority] = await Promise.all([
+    runAi(),
+    runGoogle(),
+    runProfiles(),
+    runAuthority(),
+  ]);
   const aiQueries = ai.rows;
   const googleSearch = google.report;
   const publicSearch = publicProfiles.result;
@@ -164,7 +183,7 @@ export async function runBusinessVisibilitySuite(input: {
     businessName: profile.businessName,
     domain: profile.domain,
   });
-  const aiBrand = summarizeAiBrand(aiQueries, input.locale);
+  const aiBrand = summarizeAiBrand(aiQueries, input.locale, profile);
   const discoveryRows = countableDiscoveryRows(aiQueries, { businessName: profile.businessName, domain: profile.domain });
   const recommendations = buildRecommendations({
     locale: input.locale,
@@ -210,6 +229,7 @@ export async function runBusinessVisibilitySuite(input: {
     visibilityUsage: input.visibilityUsage ?? null,
     profiles,
     profilesCoverageNote,
+    domainAuthority,
     nameConfusionNote,
     richResults,
     opportunities,

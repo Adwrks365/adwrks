@@ -11,7 +11,9 @@ export type PlannedAiQuery = {
 };
 
 function activityPlace(profile: BusinessProfile): string {
-  return profile.serviceAreas[0]?.trim() || profile.targetMarket.countryLabel;
+  const area = profile.serviceAreas[0]?.trim();
+  if (area && area !== profile.targetMarket.countryLabel) return area;
+  return profile.targetMarket.countryLabel;
 }
 
 /** Same question for measurement purposes: "איזה חברות…" ≈ "אילו חברות…". */
@@ -25,48 +27,51 @@ export function questionKey(query: string): string {
     .trim();
 }
 
-function discoveryTemplates(
+function asCustomerQuestion(phrase: string, locale: BusinessVisibilityLocale): string {
+  const t = phrase.replace(/\s+/g, " ").trim();
+  if (!t) return t;
+  if (/[?؟]$/.test(t)) return t;
+  if (locale === "en") {
+    if (/^(how|what|where|which|who|when)\b/i.test(t)) return `${t}?`;
+    return `Where can I find ${t}?`;
+  }
+  if (/^(איך|מה|איפה|מי|האם)\b/.test(t)) return `${t}?`;
+  return `איפה אפשר למצוא ${t}?`;
+}
+
+function naturalFallbackQuestion(
   profile: BusinessProfile,
   locale: BusinessVisibilityLocale,
   offering: string,
   slot: 0 | 1,
 ): string {
   const place = activityPlace(profile);
-  const market = profile.targetMarket.countryLabel;
   const model = profile.businessModel;
   if (locale === "en") {
     if (model === "local" || model === "mixed") {
-      return slot === 0
-        ? `Which companies are recommended for ${offering} in ${place}?`
-        : `Who offers ${offering} in ${place}?`;
+      return slot === 0 ? `How much does ${offering} cost in ${place}?` : `${offering} ${place}`;
     }
-    if (model === "store") {
-      return slot === 0 ? `Where can I buy ${offering} in ${market}?` : `Which stores sell ${offering} online?`;
-    }
-    if (model === "saas") {
-      return slot === 0 ? `What is the best ${offering} software for small businesses?` : `Which tools offer ${offering}?`;
-    }
-    return slot === 0
-      ? `Who can help with ${offering} in ${market}?`
-      : `Which providers offer ${offering} in ${place}?`;
+    if (model === "store") return slot === 0 ? `${offering} online` : `buy ${offering}`;
+    if (model === "saas") return slot === 0 ? `${offering} software` : `tools for ${offering}`;
+    return slot === 0 ? `${offering} ${place}` : `hire ${offering} ${place}`;
   }
   if (model === "local" || model === "mixed") {
-    return slot === 0 ? `אילו חברות מומלצות ל${offering} ב${place}?` : `מי מציע ${offering} ב${place}?`;
+    return slot === 0 ? `כמה עולה ${offering} ב${place}?` : `${offering} ב${place}`;
   }
-  if (model === "store") {
-    return slot === 0 ? `איפה כדאי לקנות ${offering} ב${market}?` : `אילו חנויות מוכרות ${offering} באינטרנט?`;
-  }
-  if (model === "saas") {
-    return slot === 0 ? `מה התוכנה המומלצת ל${offering} לעסקים קטנים?` : `אילו כלים מציעים ${offering}?`;
-  }
-  return slot === 0 ? `מי יכול לעזור עם ${offering} ב${market}?` : `אילו ספקים מציעים ${offering} ב${place}?`;
+  if (model === "store") return slot === 0 ? `${offering} לקנייה באינטרנט` : `קניית ${offering}`;
+  if (model === "saas") return slot === 0 ? `תוכנת ${offering}` : `כלים ל${offering}`;
+  return slot === 0 ? `${offering} ב${place}` : `${offering} בעסקים קטנים`;
 }
 
 /**
- * Up to two customer questions with different intents, each built from a different
- * service the site actually offers. One service → one question.
+ * Up to two customer discovery questions from user-approved phrases, then services, then templates.
+ * Brand question always last (with web search in runner).
  */
-export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibilityLocale): PlannedAiQuery[] {
+export function buildAiQueries(
+  profile: BusinessProfile,
+  locale: BusinessVisibilityLocale,
+  userPhrases?: readonly string[],
+): PlannedAiQuery[] {
   const businessName = cleanBusinessName(profile.businessName);
   const services = cleanServicePhrases({
     offerings: profile.offerings,
@@ -78,28 +83,40 @@ export function buildAiQueries(profile: BusinessProfile, locale: BusinessVisibil
   const discovery: PlannedAiQuery[] = [];
   const seen = new Set<string>();
   const kinds: AiQueryKind[] = ["discovery_problem", "discovery_commercial"];
+
+  const tryAdd = (raw: string, kind: AiQueryKind) => {
+    const query = asCustomerQuestion(raw, locale);
+    const key = questionKey(query);
+    if (!query || seen.has(key)) return;
+    if (discoveryQueryIncludesBrand(query, businessName, profile.domain)) return;
+    seen.add(key);
+    discovery.push({ id: `q${discovery.length + 1}`, kind, query });
+  };
+
+  for (const phrase of (userPhrases ?? []).map((p) => p.trim()).filter(Boolean)) {
+    if (discovery.length >= 2) break;
+    tryAdd(phrase, kinds[discovery.length]!);
+  }
+
   for (const offering of services) {
     if (discovery.length >= 2) break;
-    const slot = discovery.length as 0 | 1;
-    const query = discoveryTemplates(profile, locale, offering, slot);
-    const key = questionKey(query);
-    if (seen.has(key)) continue;
-    if (discoveryQueryIncludesBrand(query, businessName, profile.domain)) continue;
-    seen.add(key);
-    discovery.push({ id: `q${discovery.length + 1}`, kind: kinds[slot]!, query });
+    tryAdd(naturalFallbackQuestion(profile, locale, offering, discovery.length as 0 | 1), kinds[discovery.length]!);
   }
+
+  const displayName = businessName ?? profile.domain.replace(/^www\./, "");
+  const brandQuery =
+    locale === "en"
+      ? displayName
+        ? `What does ${displayName} offer, where do they operate, and who is it for?`
+        : `What does the website ${profile.domain} offer and who is it for?`
+      : displayName
+        ? `מה ${displayName} מציעים, באילו אזורים הם פועלים ולמי השירות מתאים?`
+        : `מה האתר ${profile.domain} מציע ולמי זה מתאים?`;
 
   const brand: PlannedAiQuery = {
     id: `q${discovery.length + 1}`,
     kind: "brand_recognition",
-    query:
-      locale === "en"
-        ? businessName
-          ? `What does ${businessName} do and who is it for?`
-          : `What is ${profile.domain} and what do they offer?`
-        : businessName
-          ? `מה ${businessName} מציעים ולמי זה מתאים?`
-          : `מה האתר ${profile.domain} עושה?`,
+    query: brandQuery,
   };
 
   return [...discovery, brand];

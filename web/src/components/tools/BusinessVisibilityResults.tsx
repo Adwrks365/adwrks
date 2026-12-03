@@ -746,6 +746,33 @@ export function BusinessVisibilityResults({
           <p>{en ? "No profile links were verified in this check." : "לא אומתו פרופילים בבדיקה הזו."}</p>
         )}
         <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
+        {visibility.domainAuthority ? (
+          <div className="site-check-domain-authority">
+            <p className="site-check-profiles-note" dir="auto">
+              {visibility.domainAuthority.note}
+            </p>
+            {visibility.domainAuthority.available &&
+            visibility.domainAuthority.rank != null ? (
+              <ul className="site-check-domain-authority-metrics">
+                <li>
+                  Rank: <strong dir="ltr">{visibility.domainAuthority.rank}</strong> / 100
+                </li>
+                {visibility.domainAuthority.backlinks != null ? (
+                  <li>
+                    {en ? "Backlinks" : "קישורים חיצוניים"}:{" "}
+                    <strong dir="ltr">{visibility.domainAuthority.backlinks}</strong>
+                  </li>
+                ) : null}
+                {visibility.domainAuthority.referringDomains != null ? (
+                  <li>
+                    {en ? "Referring domains" : "דומיינים מקשרים"}:{" "}
+                    <strong dir="ltr">{visibility.domainAuthority.referringDomains}</strong>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
       </ReportSection>
 
       {siteHealth ? (
@@ -880,9 +907,32 @@ function AiQueryCard({
                 {en ? "Business mentioned" : "העסק הוזכר"}:{" "}
                 <strong>{row.businessMentioned === null ? unverified : row.businessMentioned ? yes : no}</strong>
                 {" · "}
+                {en ? "Recommended" : "הומלץ"}:{" "}
+                <strong>
+                  {row.businessRecommended === null || row.businessRecommended === undefined
+                    ? unverified
+                    : row.businessRecommended
+                      ? yes
+                      : no}
+                </strong>
+                {" · "}
                 {en ? "Site cited" : "האתר צוטט"}:{" "}
                 <strong>{row.officialSiteCited === null ? unverified : row.officialSiteCited ? yes : no}</strong>
               </span>
+            </p>
+          ) : null}
+          {row.verdictReason ? (
+            <p className="site-check-ai-verdict-reason" dir="auto">
+              {row.verdictReason}
+            </p>
+          ) : null}
+          {row.webSearchUsed === false ? (
+            <p className="site-check-ai-verdict-reason">
+              {en ? "Web search was not used for this question." : "חיפוש ברשת לא בוצע לשאלה זו."}
+            </p>
+          ) : row.webSearchUsed ? (
+            <p className="site-check-ai-verdict-reason site-check-ai-verdict-reason--muted">
+              {en ? "Answer used web search." : "התשובה השתמשה בחיפוש ברשת."}
             </p>
           ) : null}
           {teaser ? (

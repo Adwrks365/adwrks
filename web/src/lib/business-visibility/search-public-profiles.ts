@@ -41,7 +41,16 @@ function classifyUrl(url: string): string | null {
   if (/instagram\.com\//i.test(url)) return "Instagram";
   if (/g2\.com\//i.test(url)) return "G2";
   if (/youtube\.com\//i.test(url)) return "YouTube";
-  return null;
+  if (/yelp\.com\//i.test(url)) return "Yelp";
+  if (/tripadvisor\./i.test(url)) return "Tripadvisor";
+  if (/b144\.co\.il\//i.test(url)) return "b144";
+  if (/zap\.co\.il\//i.test(url)) return "Zap";
+  if (/wikipedia\.org\//i.test(url)) return "Wikipedia";
+  if (/crunchbase\.com\//i.test(url)) return "Crunchbase";
+  if (/trustpilot\.com\//i.test(url)) return "Trustpilot";
+  if (/tiktok\.com\/@/i.test(url)) return "TikTok";
+  if (/x\.com\/|twitter\.com\//i.test(url)) return "X";
+  return "Web";
 }
 
 export type PublicProfileSearchResult = {
@@ -125,6 +134,8 @@ export async function searchPublicProfiles(input: {
         platform,
         url: resolved.url,
         status: domainMatch ? "verified" : "needs_verification",
+        presenceKind: domainMatch ? "inbound_link" : "unverified_match",
+        sourceType: platform,
         evidence:
           input.locale === "en"
             ? `Public search (“${query}”) — ${domainMatch ? "domain match" : "name/field match only"}`
