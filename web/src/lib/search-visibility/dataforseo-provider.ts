@@ -2,6 +2,7 @@ import type { ProviderTrace, VisibilityRow } from "./types";
 import {
   countPoisonedCorrections,
   ORGANIC_DEPTH,
+  organicDepthCheckedFromItems,
   parseSerpItems,
   topOrganicForTrace,
   type SerpItem,
@@ -68,7 +69,7 @@ async function fetchOneQuery(input: {
         organicPageLabel: null,
         organicPageNumber: null,
         aiStatus: "unverified",
-        organicDepthChecked: ORGANIC_DEPTH,
+        organicDepthChecked: 0,
         aiCitationUrl: null,
         partialError: `http_${response.status}`,
       },
@@ -110,7 +111,7 @@ async function fetchOneQuery(input: {
         organicPageLabel: null,
         organicPageNumber: null,
         aiStatus: "unverified",
-        organicDepthChecked: ORGANIC_DEPTH,
+        organicDepthChecked: 0,
         aiCitationUrl: null,
         partialError: "provider_task_error",
         providerTrace: {
@@ -156,7 +157,7 @@ async function fetchOneQuery(input: {
       organicPageLabel: parsed.pageLabel,
       organicPageNumber: parsed.organicPageNumber,
       aiStatus: parsed.aiStatus,
-      organicDepthChecked: parsed.organicCount > 0 ? parsed.organicCount : ORGANIC_DEPTH,
+      organicDepthChecked: organicDepthCheckedFromItems(items),
       aiCitationUrl: parsed.aiCitationUrl,
       ...(parsed.position == null && parsed.unresolvedOrganic > 0
         ? { organicUnverified: true, unresolvedOrganic: parsed.unresolvedOrganic }
@@ -189,7 +190,7 @@ export async function fetchDataForSeoVisibility(input: {
             organicPageLabel: null,
             organicPageNumber: null,
             aiStatus: "unverified",
-            organicDepthChecked: ORGANIC_DEPTH,
+            organicDepthChecked: 0,
             aiCitationUrl: null,
             partialError: error instanceof Error && error.name === "TimeoutError" ? "provider_timeout" : "provider_error",
           },

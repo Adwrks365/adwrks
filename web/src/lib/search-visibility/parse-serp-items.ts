@@ -72,7 +72,13 @@ function organicRank(row: SerpItem): number | null {
 export function countOrganicResultsChecked(items: SerpItem[]): number {
   const organic = items.filter((i) => i.type === "organic" && organicRank(i) != null);
   const withinDepth = organic.filter((row) => (organicRank(row) ?? 99) <= ORGANIC_DEPTH);
-  return Math.min(withinDepth.length || organic.length, ORGANIC_DEPTH);
+  if (withinDepth.length === 0) return 0;
+  return Math.min(withinDepth.length, ORGANIC_DEPTH);
+}
+
+/** Depth to store on a visibility row — never substitute requested depth when nothing was returned. */
+export function organicDepthCheckedFromItems(items: SerpItem[]): number {
+  return countOrganicResultsChecked(items);
 }
 
 export function serpItemRestoredFromWeb(item: SerpItem): boolean {
@@ -159,10 +165,11 @@ export function parseSerpItems(
   const base = { position, organicPageNumber, url, pageLabel, organicCount, unresolvedOrganic };
   const overview = items.find((i) => i.type === "ai_overview");
   if (!overview) return { ...base, aiStatus: "not_shown", aiCitationUrl: null };
-  if (overview.asynchronous_ai_overview === true) return { ...base, aiStatus: "unverified", aiCitationUrl: null };
 
   const refs = collectReferences(overview);
-  if (refs.length === 0) return { ...base, aiStatus: "unverified", aiCitationUrl: null };
+  if (refs.length === 0) {
+    return { ...base, aiStatus: "unverified", aiCitationUrl: null };
+  }
 
   const cited = refs.find((r) => {
     const host = serpResultHost(r);
