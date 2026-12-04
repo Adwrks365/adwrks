@@ -2,92 +2,20 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildAiQueries } from "./build-ai-queries";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
-import type { BusinessProfile } from "./types";
+import {
+  phrasesFromFixture,
+  profileFromFixture,
+} from "@/lib/site-check/fixtures/visibility-regression-pages";
+import { REGRESSION_SITE_FIXTURES } from "@/lib/site-check/fixtures/visibility-regression-html";
 
-function baseProfile(partial: Partial<BusinessProfile> & Pick<BusinessProfile, "businessName" | "domain" | "offerings" | "businessModel">): BusinessProfile {
-  return {
-    homeUrl: `https://${partial.domain}/`,
-    audience: null,
-    siteLanguages: ["he"],
-    serviceAreas: partial.serviceAreas ?? [],
-    targetMarket: {
-      countryCode: "IL",
-      countryLabel: "ישראל",
-      searchLanguage: "he",
-      label: "ישראל",
-    },
-    alternateMarkets: [],
-    needsMarketConfirmation: false,
-    marketQuestion: null,
-    confidence: "medium",
-    evidence: [],
-    ...partial,
-  };
-}
-
-const SCENARIOS: { id: string; locale: "he" | "en"; phrases: string[]; profile: BusinessProfile }[] = [
-  {
-    id: "sov-spa",
-    locale: "he",
-    phrases: ["עיסוי ראש יפני", "ספא ראש יפני תל אביב", "טיפולי פנים"],
-    profile: baseProfile({
-      businessName: "SOV BEAUTY SPA",
-      domain: "sov-spa.co.il",
-      businessModel: "local",
-      offerings: ["עיסוי ראש יפני", "טיפולי פנים"],
-      serviceAreas: ["תל אביב"],
-    }),
-  },
-  {
-    id: "express-hovalot",
-    locale: "he",
-    phrases: ["הובלות קטנות בירושלים", "הובלות דירה בירושלים"],
-    profile: baseProfile({
-      businessName: "אקספרס הובלות לדירות",
-      domain: "express-hovalot.co.il",
-      businessModel: "local",
-      offerings: ["הובלות דירה", "הובלות קטנות"],
-      serviceAreas: ["ירושלים"],
-    }),
-  },
-  {
-    id: "adwrks",
-    locale: "he",
-    phrases: ["קידום אתרים", "שיווק דיגיטלי"],
-    profile: baseProfile({
-      businessName: "Adwrks",
-      domain: "adwrks.co.il",
-      businessModel: "services",
-      offerings: ["קידום אתרים", "שיווק בגוגל"],
-      serviceAreas: [],
-    }),
-  },
-  {
-    id: "store",
-    locale: "he",
-    phrases: ["אוזניות אלחוטיות", "מחיר אוזניות"],
-    profile: baseProfile({
-      businessName: "חנות דמו",
-      domain: "demo-store.co.il",
-      businessModel: "store",
-      offerings: ["אוזניות אלחוטיות", "רמקולים"],
-      serviceAreas: [],
-    }),
-  },
-  {
-    id: "saas",
-    locale: "en",
-    phrases: ["CRM software", "project management tool"],
-    profile: baseProfile({
-      businessName: "Demo SaaS",
-      domain: "demo-saas.io",
-      businessModel: "saas",
-      offerings: ["CRM", "project management"],
-      serviceAreas: [],
-      targetMarket: { countryCode: "US", countryLabel: "United States", searchLanguage: "en", label: "United States" },
-    }),
-  },
-];
+const SCENARIOS = REGRESSION_SITE_FIXTURES.filter((f) =>
+  ["sov-spa", "express-hovalot", "adwrks", "store", "saas"].includes(f.id),
+).map((fixture) => ({
+  id: fixture.id,
+  locale: fixture.locale,
+  profile: profileFromFixture(fixture),
+  phrases: phrasesFromFixture(fixture).map((p) => p.text),
+}));
 
 describe("business visibility AI regression (mock-safe)", () => {
   for (const scenario of SCENARIOS) {

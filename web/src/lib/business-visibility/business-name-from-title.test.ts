@@ -10,10 +10,13 @@ describe("businessNameFromPageTitle", () => {
     assert.equal(r!.certain, true);
   });
 
-  it("flags uncertain when only service line", () => {
+  it("returns null when only a service–location line", () => {
     const r = businessNameFromPageTitle("הובלות בירושלים");
-    assert.ok(r);
-    assert.equal(r!.certain, false);
+    assert.equal(r, null);
+  });
+
+  it("returns null for spa SEO headline without brand segment", () => {
+    assert.equal(businessNameFromPageTitle("עיסוי ראש יפני ברמת גן"), null);
   });
 });
 

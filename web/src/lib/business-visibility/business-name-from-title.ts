@@ -1,16 +1,9 @@
 const TITLE_SEP = /\s+[-–|]\s+/;
 
-const CITY_HINT =
-  /ירושלים|תל[- ]?אביב|חיפה|באר[- ]?שבע|נתניה|הרצליה|אשדוד|רעננה|פתח[- ]?תקווה|jerusalem|tel aviv|haifa/i;
+import { looksLikeServiceOrSeoHeadline } from "./business-name-headline";
 
-/** Segment that reads like a service + location line in the title, not a brand name. */
 function looksLikeServiceLocationLine(segment: string): boolean {
-  const s = segment.trim();
-  if (s.length < 4) return false;
-  const hasCity = CITY_HINT.test(s);
-  const hasService =
-    /הובל|שירות|קידום|פרסום|בניית|ניקיון|שיפוצ|עו"ד|רופא|מסעד|חנות|moving|plumbing|seo|ads/i.test(s);
-  return hasCity && hasService;
+  return looksLikeServiceOrSeoHeadline(segment);
 }
 
 function titleSegments(title: string): string[] {
@@ -43,7 +36,7 @@ export function businessNameFromPageTitle(title: string): { name: string; certai
 
   const single = parts[0] ?? raw;
   if (looksLikeServiceLocationLine(single)) {
-    return { name: single, certain: false };
+    return null;
   }
   return { name: single.replace(TITLE_SEP, "").trim(), certain: false };
 }
@@ -56,6 +49,11 @@ export function serviceAreaFromCorpus(text: string): string[] {
     { re: /חיפה/, label: "חיפה" },
     { re: /באר[- ]?שבע/, label: "באר שבע" },
     { re: /נתניה/, label: "נתניה" },
+    { re: /רמת גן/, label: "רמת גן" },
+    { re: /גבעתיים/, label: "גבעתיים" },
+    { re: /חולון/, label: "חולון" },
+    { re: /בת ים/, label: "בת ים" },
+    { re: /ramat gan/i, label: "Ramat Gan" },
   ];
   for (const { re, label } of patterns) {
     if (re.test(text) && !areas.includes(label)) areas.push(label);

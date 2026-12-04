@@ -25,6 +25,7 @@ import type { FetchFailureReason } from "./fetch-page";
 import { fetchPublicHtml } from "./fetch-page";
 import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
 import { buildExpressHovalotDemoReport, expressHovalotDemoEnabledForUrl } from "./demo-express-hovalot";
+import { buildSovSpaDemoReport, sovSpaDemoEnabledForUrl } from "./demo-sov-spa";
 
 const READABLE_MIN = 120;
 const MAX_PAGES = 20;
@@ -82,6 +83,14 @@ export async function runSiteCheck(
   const origin = siteOrigin(inputUrl);
   if (!entryCanonical || !origin) return { ok: false, reason: "invalid_url" };
   const homeUrl = origin;
+
+  if (sovSpaDemoEnabledForUrl(inputUrl)) {
+    return buildSovSpaDemoReport({
+      locale,
+      inputUrl: entryCanonical,
+      homeUrl: `${origin.replace(/\/$/, "")}/`,
+    });
+  }
 
   if (expressHovalotDemoEnabledForUrl(inputUrl)) {
     return buildExpressHovalotDemoReport({

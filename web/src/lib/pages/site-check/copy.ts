@@ -68,6 +68,8 @@ export type SiteCheckCopy = {
   businessInsightsHeading: string;
   visibilityCardTitle: string;
   visibilityCardLead: string;
+  visibilityPhraseDiscoveryHint: string;
+  visibilityPhraseBrandError: string;
   visibilityQueryLabel1: string;
   visibilityQueryLabel2: string;
   visibilityQueryLabel3: string;
@@ -187,13 +189,13 @@ const HE: SiteCheckCopy = {
   unverifiedImages: "בדקנו כתובות של תמונות, אך לא קיבלנו תשובה שמאפשרת לאמת את הטעינה.",
   auditMetricLabels: {
     title: "עמודים עם תגית כותרת ייחודית",
-    description: "עמודים עם תיאור מטא ייחודי",
+    description: "עמודים עם תיאור ייחודי לתוצאות החיפוש",
     h1: "עמודים עם כותרת ראשית (H1)",
-    indexing: "עמודים ללא סימון noindex",
-    links: "קישורים שהגיבו בהצלחה",
-    images: "תמונות שהגיבו בהצלחה",
+    indexing: "עמודים ללא חסימת אינדוקס מסוג noindex",
+    links: "קישורים תקינים מתוך הקישורים שנבדקו",
+    images: "תמונות זמינות מתוך התמונות שנבדקו",
     purchase: "מוצרים עם אפשרות רכישה שזוהתה",
-    contact: "עמודים מרכזיים עם דרך לפנות",
+    contact: "עמודים מרכזיים עם אפשרות ליצירת קשר",
   },
   whatWeCheckedHeading: "מה נבדק באתר?",
   pagesScannedUnit: "עמודים",
@@ -231,7 +233,11 @@ const HE: SiteCheckCopy = {
   businessInsightsHeading: "ממצאים נוספים",
   visibilityCardTitle: "שלב 2 — בדיקת נראות בגוגל וב־AI",
   visibilityCardLead:
-    "כבר בדקנו את מבנה האתר. כאן בודקים איך העסק מופיע בשלושה ביטויי חיפוש. ערכו כך שישקפו מה לקוחות מקלידים בגוגל (מוצר, שירות או נושא שקשור לעסק; לעסק מקומי אפשר לשלב גם שם עיר).",
+    "סיימנו לסרוק את האתר שלכם. תוצאות הבדיקה הראשונית מופיעות בהמשך העמוד.\n\nעכשיו נבדוק כיצד לקוחות פוטנציאליים מוצאים את העסק שלכם בגוגל ובתשובות AI. ודאו שהפרטים נכונים ובחרו עד שלושה ביטויי חיפוש רלוונטיים.",
+  visibilityPhraseDiscoveryHint:
+    "בחרו ביטויים שלקוחות עשויים לחפש כשהם עדיין לא מכירים את העסק שלכם. אין לכלול את שם העסק בביטויים.",
+  visibilityPhraseBrandError:
+    "הביטוי כולל את שם העסק או הדומיין. ערכו לביטוי גילוי שלקוחות מקלידים לפני שהם מכירים את העסק.",
   visibilityQueryLabel1: "ביטוי 1",
   visibilityQueryLabel2: "ביטוי 2",
   visibilityQueryLabel3: "ביטוי 3 (אופציונלי)",
@@ -393,13 +399,13 @@ const EN: SiteCheckCopy = {
   unverifiedImages: "We checked image URLs but did not get a response that confirmed loading.",
   auditMetricLabels: {
     title: "Pages with a unique title tag",
-    description: "Pages with a unique meta description",
+    description: "Pages with a unique search-result description",
     h1: "Pages with a main heading (H1)",
-    indexing: "Pages without a noindex directive",
-    links: "Links that responded successfully",
-    images: "Images that responded successfully",
+    indexing: "Pages without a noindex indexing block",
+    links: "Valid links out of links probed",
+    images: "Available images out of images probed",
     purchase: "Products with a detected purchase option",
-    contact: "Key pages with a contact option",
+    contact: "Key pages with a way to contact you",
   },
   whatWeCheckedHeading: "What did we check on the site?",
   pagesScannedUnit: "pages",
@@ -437,7 +443,11 @@ const EN: SiteCheckCopy = {
   businessInsightsHeading: "Additional findings",
   visibilityCardTitle: "Step 2 — visibility in Google and AI",
   visibilityCardLead:
-    "We already scanned the site structure. Here we check how the business shows up for three search phrases. Edit them to match what customers actually type (product, service, or topic related to the business; add a city for local businesses when relevant).",
+    "We finished scanning your site. The initial check results appear further down this page.\n\nNext we will check how potential customers find your business in Google and AI answers. Confirm the details below and choose up to three relevant search phrases.",
+  visibilityPhraseDiscoveryHint:
+    "Choose phrases customers might search before they know your business. Do not include the business name in these phrases.",
+  visibilityPhraseBrandError:
+    "This phrase includes the business name or domain. Edit it to a discovery phrase customers type before they know you.",
   visibilityQueryLabel1: "Phrase 1",
   visibilityQueryLabel2: "Phrase 2",
   visibilityQueryLabel3: "Phrase 3 (optional)",

@@ -1,17 +1,14 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import type { SiteKind } from "@/lib/site-check/site-kind";
 import type { SiteCheckLocale } from "@/lib/site-check/types";
-import {
-  businessNameFromPageTitle,
-  metaContentFromHtml,
-  serviceAreaFromCorpus,
-} from "./business-name-from-title";
-import { cleanBusinessName } from "./clean-business-name";
+import { inferBusinessNameFromSite } from "./business-name-inference";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
+import { offeringsFromSite } from "./offerings-from-site";
 import { cleanServicePhrases } from "./service-phrases";
-import { isArticleUrl, isServiceCandidate, navServiceCandidates, structuredServiceNames } from "./service-candidates";
-import type { BusinessModel, BusinessProfile, EvidenceRef } from "./types";
+import { structuredServiceNames } from "./service-candidates";
+import { inferBusinessScope } from "./business-scope";
+import type { BusinessProfile, EvidenceRef } from "./types";
 
 const COUNTRY_HINTS: { pattern: RegExp; code: string; labelHe: string; labelEn: string }[] = [
   { pattern: /\bisrael\b|ישראל|תל[- ]?אביב|חיפה|ירושלים|נתניה/i, code: "IL", labelHe: "ישראל", labelEn: "Israel" },
@@ -27,72 +24,6 @@ function detectHtmlLang(html: string): string[] {
   const hreflang = html.matchAll(/\bhreflang\s*=\s*["']([^"']+)["']/gi);
   for (const m of hreflang) langs.add(m[1]!.split("-")[0]!.toLowerCase());
   return [...langs];
-}
-
-function businessModelFrom(siteKind: SiteKind, offerings: string[], localSignals: boolean): BusinessModel {
-  if (siteKind === "store") return "store";
-  if (localSignals) return "local";
-  if (offerings.some((o) => /software|saas|platform|app|מערכת|תוכנה/i.test(o))) return "saas";
-  if (offerings.length > 2 || siteKind === "general") return "mixed";
-  return "services";
-}
-
-function offeringsFromPages(pages: readonly AnalyzablePage[]): string[] {
-  const out: string[] = [];
-  const push = (text: string) => {
-    const t = text.replace(/\s+/g, " ").trim();
-    if (t.length >= 3 && t.length <= 80 && !out.includes(t)) out.push(t);
-  };
-  const home = pages.find((p) => p.role === "home" && p.readable);
-  if (home) {
-    const h1 = home.parsed.h1[0];
-    if (h1 && isServiceCandidate(h1.split(/\s+[-–|]\s+/)[0] ?? h1)) push(h1);
-    else if (home.parsed.title) push(home.parsed.title.replace(/\s+[-–|].*$/, ""));
-  }
-  for (const page of pages) {
-    if (page.role !== "inner" || !page.readable || isArticleUrl(page.url)) continue;
-    const heading = page.parsed.h1[0] || page.label;
-    const isOffer =
-      page.commerceKind === "product" ||
-      page.commerceKind === "category" ||
-      page.intent?.service ||
-      /שירות|service|פתרון|solution/i.test(`${page.label} ${page.url}`);
-    if (isOffer && isServiceCandidate(heading)) push(heading);
-    if (out.length >= 5) break;
-  }
-  if (out.length === 0 && home?.parsed.title) push(home.parsed.title.split(/\s[-–|]/)[0] ?? home.parsed.title);
-  return out.slice(0, 5);
-}
-function inferName(input: {
-  pages: readonly AnalyzablePage[];
-  jsonLdName: string | null;
-  homeHtml?: string;
-}): { name: string | null; certain: boolean } {
-  if (input.jsonLdName?.trim()) {
-    const name = cleanBusinessName(input.jsonLdName);
-    return { name, certain: name === input.jsonLdName.trim() };
-  }
-  if (input.homeHtml) {
-    const ogSite = metaContentFromHtml(input.homeHtml, "og:site_name");
-    if (ogSite?.trim()) {
-      const name = cleanBusinessName(ogSite);
-      return { name, certain: name === ogSite.trim() };
-    }
-  }
-  const contact = input.pages.find(
-    (p) => p.readable && (/contact|יצירת|צור[- ]קשר/i.test(p.url) || /contact|יצירת קשר/i.test(p.label)),
-  );
-  if (contact?.parsed.title) {
-    const fromContact = businessNameFromPageTitle(contact.parsed.title);
-    if (fromContact?.certain) {
-      return { name: fromContact.name, certain: true };
-    }
-  }
-  const home = input.pages.find((p) => p.role === "home");
-  if (!home?.parsed.title) return { name: null, certain: false };
-  const fromTitle = businessNameFromPageTitle(home.parsed.title);
-  if (fromTitle) return fromTitle;
-  return { name: home.parsed.title.trim() || null, certain: false };
 }
 
 function marketCandidatesFromText(text: string, locale: SiteCheckLocale): { code: string; label: string }[] {
@@ -128,8 +59,6 @@ export function inferBusinessProfile(input: {
   const homeHtml = home ? input.pageHtml.get(home.url) ?? input.pageHtml.get(home.url.replace(/\/$/, "")) : undefined;
 
   let jsonLdName: string | null = null;
-  let areaFromStructured = false;
-  const serviceAreas: string[] = [];
   if (homeHtml) {
     const nodes = extractJsonLdObjects(homeHtml);
     for (const node of nodes) {
@@ -143,33 +72,20 @@ export function inferBusinessProfile(input: {
             pageUrl: input.homeUrl,
           });
         }
-        const area = node["areaServed"];
-        if (typeof area === "string") {
-          serviceAreas.push(area);
-          areaFromStructured = true;
-        }
-        if (Array.isArray(area)) {
-          for (const a of area) {
-            if (typeof a === "string") {
-              serviceAreas.push(a);
-              areaFromStructured = true;
-            }
-            if (a && typeof a === "object" && typeof (a as { name?: string }).name === "string") {
-              serviceAreas.push((a as { name: string }).name);
-              areaFromStructured = true;
-            }
-          }
-        }
       }
     }
   }
 
-  const offeringsRaw = offeringsFromPages(input.pages);
+  const offeringsRaw = offeringsFromSite({
+    pages: input.pages,
+    pageHtml: input.pageHtml.values(),
+    home,
+  });
 
   const siteLanguages = homeHtml ? detectHtmlLang(homeHtml) : [];
   if (siteLanguages.length === 0) siteLanguages.push(input.locale);
 
-  const nameResult = inferName({ pages: input.pages, jsonLdName, homeHtml });
+  const nameResult = inferBusinessNameFromSite({ pages: input.pages, jsonLdName, homeHtml });
   const offerings = offeringsRaw.filter(
     (o) => !discoveryQueryIncludesBrand(o, nameResult.name, input.domain),
   );
@@ -185,24 +101,10 @@ export function inferBusinessProfile(input: {
     home?.parsed.metaDescription,
     home?.parsed.h1.join(" "),
     ...offerings,
-    ...serviceAreas,
     home?.parsed.visibleTextLength ? visibleSnippet(homeHtml) : "",
   ]
     .filter(Boolean)
     .join("\n");
-
-  if (!areaFromStructured && corpus) {
-    for (const city of serviceAreaFromCorpus(corpus)) {
-      if (!serviceAreas.includes(city)) serviceAreas.push(city);
-    }
-  }
-
-  const services = cleanServicePhrases({
-    offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values()), ...navServiceCandidates(home)],
-    businessName: nameResult.name,
-    domain: input.domain,
-    serviceAreas,
-  });
 
   const markets = marketCandidatesFromText(corpus, input.locale);
   const defaultMarket =
@@ -210,6 +112,25 @@ export function inferBusinessProfile(input: {
     (input.locale === "en"
       ? { code: "US", label: "United States" }
       : { code: "IL", label: "ישראל" });
+
+  const services = cleanServicePhrases({
+    offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values())],
+    businessName: nameResult.name,
+    domain: input.domain,
+    serviceAreas: [],
+  });
+
+  const scope = inferBusinessScope({
+    siteKind: input.siteKind,
+    pages: input.pages,
+    homeHtml,
+    home: home ?? undefined,
+    offerings: services,
+    corpus,
+    defaultCountryLabel: defaultMarket.label,
+  });
+
+  const serviceAreas = scope.serviceAreas;
 
   const alternateMarkets = markets.slice(1).map((m) => ({
     countryCode: m.code,
@@ -220,16 +141,8 @@ export function inferBusinessProfile(input: {
         : "אוזכר בעמודים שנסרקו",
   }));
 
-  const localSignals =
-    serviceAreas.length > 0 ||
-    input.pages.some(
-      (p) =>
-        p.parsed.contactPhones.length > 0 ||
-        /maps\.google|waze|כתובת|address/i.test(
-          `${p.parsed.title} ${p.parsed.metaDescription} ${p.parsed.links.map((l) => l.href).join(" ")}`,
-        ),
-    );
-  const needsMarketConfirmation = markets.length > 1 || (localSignals && markets.length === 0);
+  const localSignals = scope.businessModel === "local";
+  const needsMarketConfirmation = markets.length > 1;
   const searchLanguage = siteLanguages.includes("he") ? "he" : siteLanguages.includes("en") ? "en" : input.locale;
 
   const marketQuestion =
@@ -245,7 +158,7 @@ export function inferBusinessProfile(input: {
   if (!nameResult.certain) confidence = confidence === "high" ? "medium" : "low";
 
   const verifyBusinessName = !nameResult.name || !nameResult.certain;
-  const verifyServiceAreas = serviceAreas.length === 0 || (!areaFromStructured && serviceAreas.length > 0);
+  const verifyServiceAreas = scope.verifyServiceAreas;
 
   return {
     businessName: nameResult.name,
@@ -253,8 +166,13 @@ export function inferBusinessProfile(input: {
     verifyServiceAreas,
     domain: input.domain,
     homeUrl: input.homeUrl,
-    businessModel: businessModelFrom(input.siteKind, offerings, localSignals),
-    offerings: services,
+    businessModel: scope.businessModel,
+    offerings: cleanServicePhrases({
+      offerings: services,
+      businessName: nameResult.name,
+      domain: input.domain,
+      serviceAreas,
+    }),
     audience:
       input.locale === "en"
         ? localSignals
@@ -268,6 +186,8 @@ export function inferBusinessProfile(input: {
             ? "קונים אונליין"
             : "לקוחות עסקיים",
     siteLanguages,
+    physicalLocation: scope.physicalLocation,
+    audienceRegions: scope.audienceRegions.length > 0 ? scope.audienceRegions : undefined,
     serviceAreas: [...new Set(serviceAreas)].slice(0, 5),
     targetMarket: {
       countryCode: defaultMarket.code,

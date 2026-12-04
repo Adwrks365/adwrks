@@ -250,8 +250,15 @@ export function SiteCheckTool({
           searchLocation: opts?.searchLocation,
         }),
       });
-      const data = (await res.json()) as BusinessVisibilityReport | { ok: false; message?: string };
+      const data = (await res.json()) as
+        | BusinessVisibilityReport
+        | { ok: false; message?: string; detail?: string };
       if (!res.ok || !("checkId" in data)) {
+        if ("message" in data && data.message === "invalid_queries") {
+          setVisibilityError(data.detail ?? copy.visibilityPhraseBrandError);
+          setVisibilityStatus("confirm");
+          return;
+        }
         const msg = "message" in data && data.message === "daily_limit" ? copy.visibilityLimit : copy.errorGeneric;
         setVisibilityError(msg);
         setVisibilityStatus("error");

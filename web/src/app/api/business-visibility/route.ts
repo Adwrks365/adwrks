@@ -4,6 +4,7 @@ import type { AnalyzablePage } from "@/lib/site-check/findings";
 import { parsePageHtml } from "@/lib/site-check/parse-page";
 import type { SiteCheckReport } from "@/lib/site-check/types";
 import type { BusinessProfile } from "@/lib/business-visibility/types";
+import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery-phrase-validation";
 import { runBusinessVisibilitySuite } from "@/lib/business-visibility/run-suite";
 import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mode";
 import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
@@ -84,6 +85,22 @@ export async function POST(request: Request) {
   }
 
   const locale = body.locale === "en" ? "en" : "he";
+  const googleQueries = (body.googleQueries ?? []).map((q) => q.trim()).filter(Boolean).slice(0, 3);
+  if (googleQueries.length > 0) {
+    const phraseCheck = assertDiscoveryPhrasesValid(googleQueries, profile.businessName, profile.domain, locale);
+    if (!phraseCheck.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "invalid_queries",
+          reason: "brand_in_discovery",
+          detail: phraseCheck.message,
+          phraseIndex: phraseCheck.index,
+        },
+        { status: 400 },
+      );
+    }
+  }
   const pageHtml = new Map<string, string>();
 
   const homeFetch = await fetchPublicHtml(report.homeUrl);

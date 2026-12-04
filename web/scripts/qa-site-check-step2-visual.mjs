@@ -1,0 +1,62 @@
+/**
+ * Step-2 confirm + site health screenshots (mock demo scan, no paid APIs).
+ * Requires: SITE_CHECK_DEMO_SCENARIO=sov_spa, sov-spa.co.il URL triggers SOV demo report.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium, devices } from "playwright";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const webRoot = path.resolve(root, "..");
+const OUT = path.resolve(webRoot, "../migration-audit/site-check/qa-visibility-step2");
+const BASE = (process.env.QA_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
+const SITE_CHECK_HE = `${BASE}/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/`;
+const SITE_CHECK_EN = `${BASE}/en/website-check/`;
+const DEMO_URL = "https://sov-spa.co.il/";
+
+fs.mkdirSync(OUT, { recursive: true });
+
+async function capture(browser, locale, mode, device, siteCheckUrl) {
+  const ctx = await browser.newContext(device ?? {});
+  const page = await ctx.newPage();
+  try {
+    await page.goto(siteCheckUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    const input = page.locator(".site-check-url-form input[type='url'], .site-check-url-form input[type='text']").first();
+    await input.waitFor({ state: "visible", timeout: 60_000 });
+    await input.fill(DEMO_URL);
+    await page.locator(".site-check-url-form button[type='submit']").click();
+    await page.locator("#site-check-phrase-title").waitFor({ state: "visible", timeout: 120_000 });
+    await page.locator(".site-check-phrase-discovery-hint").waitFor({ state: "visible", timeout: 30_000 });
+    await page.screenshot({ path: path.join(OUT, `report-${locale}-step2-${mode}.png`), fullPage: true });
+    await page.evaluate(() => {
+      document.querySelector(".site-check-score")?.scrollIntoView({ behavior: "instant", block: "start" });
+    });
+    await page.screenshot({ path: path.join(OUT, `report-${locale}-health-${mode}.png`), fullPage: false });
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function main() {
+  const browser = await chromium.launch();
+  for (const [locale, url] of [
+    ["he", SITE_CHECK_HE],
+    ["en", SITE_CHECK_EN],
+  ]) {
+    await capture(browser, locale, "desktop", {}, url);
+    await capture(browser, locale, "mobile", devices["Pixel 5"], url);
+  }
+  await browser.close();
+  fs.writeFileSync(
+    path.join(OUT, "summary.json"),
+    JSON.stringify({ at: new Date().toISOString(), base: BASE, demo: DEMO_URL }, null, 2),
+  );
+  console.log("Wrote step-2 QA screenshots to", OUT);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

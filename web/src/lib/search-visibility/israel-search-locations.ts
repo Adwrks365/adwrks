@@ -67,8 +67,18 @@ export function selectionFromPickerValue(
   return { granularity: "city", locationCode: city.code, cityLabel };
 }
 
-export function defaultPickerValue(serviceAreas: readonly string[], countryCode: string): string {
+export function defaultPickerValue(
+  serviceAreas: readonly string[],
+  countryCode: string,
+  physicalLocation?: string | null,
+): string {
   if (countryCode.toUpperCase() !== "IL") return "country";
+  const countryWide = serviceAreas.some((a) => /^(ישראל|israel|כל הארץ)$/i.test(a.trim()));
+  if (countryWide && !physicalLocation) return "country";
+  if (physicalLocation) {
+    const fromPhysical = matchIsraelSearchCity(physicalLocation);
+    if (fromPhysical) return `city:${fromPhysical.code}`;
+  }
   const suggested = suggestSearchCityFromServiceAreas(serviceAreas);
   return suggested ? `city:${suggested.code}` : "country";
 }
