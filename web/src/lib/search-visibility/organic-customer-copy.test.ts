@@ -88,7 +88,7 @@ describe("organic depth per phrase", () => {
     const missing = formatOrganicRowDisplay(rows[1]!, "en").text;
     assert.match(partial, /No search results|לא התקבלו/);
     assert.doesNotMatch(missing, /20/);
-    assert.match(missing, /for this phrase/);
+    assert.match(missing, /No organic results in this sample/);
 
     const note = buildOrganicCustomerContextNote("he", baseReport(rows));
     assert.doesNotMatch(note, /\b20\b/);

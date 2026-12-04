@@ -1,10 +1,7 @@
 /**
+ * @deprecated Use `npx tsx scripts/run-dataforseo-audit-live.mts` (production parser + $0.10 cap).
+ *
  * Controlled paid SERP experiment — sov-spa.co.il / «עיסוי ראש עם מים»
- *
- * Dry-run (default): prints scenarios + cost estimate only.
- * Execute: DATAFORSEO_EXECUTE=1 node scripts/diagnose-sov-spa-dataforseo.mjs
- *
- * Requires DATAFORSEO_LOGIN, DATAFORSEO_PASSWORD in env.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
