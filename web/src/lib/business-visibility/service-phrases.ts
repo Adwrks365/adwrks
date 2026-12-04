@@ -83,11 +83,23 @@ function cleanOne(raw: string, input: { aliases: string[]; areas: readonly strin
  * Service phrases without brand, area, or SEO title noise, deduplicated by meaning.
  * Order is preserved so the site's leading service stays first.
  */
+function isMostlyLatin(text: string): boolean {
+  const he = (text.match(/[\u0590-\u05FF]/g) ?? []).length;
+  const en = (text.match(/[a-z]/gi) ?? []).length;
+  return en > 0 && en >= he;
+}
+
+function isSubsumedServiceKey(shorter: string, longer: string): boolean {
+  if (shorter.length < 4 || longer.length <= shorter.length) return false;
+  return longer.includes(shorter) || serviceKey(longer).includes(serviceKey(shorter));
+}
+
 export function cleanServicePhrases(input: {
   offerings: readonly string[];
   businessName: string | null;
   domain: string;
   serviceAreas: readonly string[];
+  locale?: "he" | "en";
 }): string[] {
   const aliases = businessMentionAliases(input.businessName, input.domain);
   const areas = [...input.serviceAreas, ...COMMON_AREAS_HE];
@@ -98,6 +110,9 @@ export function cleanServicePhrases(input: {
     for (const phrase of cleanOne(raw, { aliases, areas })) {
       const key = serviceKey(phrase);
       if (!key || seen.has(key)) continue;
+      if ([...seen].some((existingKey) => isSubsumedServiceKey(key, existingKey) || isSubsumedServiceKey(existingKey, key))) {
+        continue;
+      }
       const latin = latinSignature(phrase);
       if (latin && seenLatin.has(latin)) continue;
       seen.add(key);
@@ -105,7 +120,14 @@ export function cleanServicePhrases(input: {
       out.push(phrase);
     }
   }
-  return out.slice(0, MAX_SERVICES);
+  let filtered = out;
+  if (input.locale === "he" && filtered.some((t) => /[\u0590-\u05FF]/.test(t))) {
+    filtered = filtered.filter((t) => !isMostlyLatin(t));
+  }
+  if (input.locale === "en" && filtered.some((t) => /[a-z]/i.test(t) && !/[\u0590-\u05FF]/.test(t))) {
+    filtered = filtered.filter((t) => !(/^[\u0590-\u05FF\s,.]+$/.test(t) && t.length > 8));
+  }
+  return filtered.slice(0, MAX_SERVICES);
 }
 
 /**

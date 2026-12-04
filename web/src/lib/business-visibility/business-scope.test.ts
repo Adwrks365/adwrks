@@ -16,7 +16,8 @@ describe("business scope acceptance (HTML fixtures)", () => {
     assert.ok(!profile.serviceAreas.includes("ירושלים"));
     assert.equal(defaultPickerValue(profile.serviceAreas, "IL", profile.physicalLocation), "country");
     const phrases = phrasesFromFixture(fixture("adwrks"));
-    assert.ok(phrases.length >= 2);
+    assert.ok(phrases.length >= 1);
+    assert.ok(phrases.some((p) => /קידום|שיווק/i.test(p.text)));
     for (const p of phrases) {
       assert.ok(!/ירושלים/.test(p.text), p.text);
     }

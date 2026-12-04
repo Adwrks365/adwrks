@@ -15,6 +15,7 @@ import type { BusinessInsight, SiteCheckAuditMetric, SiteCheckReport } from "@/l
 import { BusinessVisibilityResults } from "@/components/tools/BusinessVisibilityResults";
 import type { VisibilityRunInput } from "@/components/tools/VisibilityPhraseConfirm";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
+import { mergeStep2ProfilePatch } from "@/lib/site-check/visibility-step2-profile";
 import { plainHealthLines } from "@/lib/site-check/plain-health-lines";
 
 export function SiteCheckTitle({
@@ -231,11 +232,7 @@ export function SiteCheckTool({
       });
     }
     const mergedProfile: BusinessProfile = opts?.profilePatch
-      ? {
-          ...profile,
-          ...opts.profilePatch,
-          targetMarket: opts.profilePatch.targetMarket ?? profile.targetMarket,
-        }
+      ? mergeStep2ProfilePatch(profile, opts.profilePatch)
       : profile;
     try {
       const res = await fetch("/api/business-visibility/", {

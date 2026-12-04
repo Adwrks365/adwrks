@@ -7,7 +7,12 @@ import {
   COMMON_AREAS_HE,
   isOutboundAreaPhrase,
 } from "@/lib/business-visibility/service-phrases";
-import { orderByCoreService, sharesServiceFamily } from "./core-phrase-variations";
+import { isGenericAgencyOffering } from "@/lib/business-visibility/content-offerings";
+import {
+  isSemanticallyRedundantPhrase,
+  orderByCoreService,
+  sharesServiceFamily,
+} from "./core-phrase-variations";
 import { suggestSearchPhrases } from "./search-phrase-suggest";
 import type { AnalyzablePage } from "./findings";
 import type { SiteKind } from "./site-kind";
@@ -55,6 +60,7 @@ function sanitizeMarketingPhrase(text: string): string | null {
 }
 
 function isCustomerSearchPhrase(text: string): boolean {
+  if (isGenericAgencyOffering(text)) return false;
   if (!isServiceCandidate(text)) return false;
   if (/\bשלנו\b|\bour\b/i.test(text)) return false;
   if (/מומלצות?\s+ב/i.test(text) && /^חברות\s+/i.test(text)) return false;
@@ -115,6 +121,7 @@ export function buildVisibilityPhrases(input: {
     businessName,
     domain: input.profile.domain,
     serviceAreas: areas,
+    locale: input.locale,
   });
   const profile: BusinessProfile = {
     ...input.profile,
@@ -151,6 +158,7 @@ export function buildVisibilityPhrases(input: {
   const pushUnique = (text: string) => {
     const key = normalizeKey(text);
     if (!passesPhraseFilters(text) || queue.some((q) => normalizeKey(q) === key)) return;
+    if (isSemanticallyRedundantPhrase(text, queue)) return;
     queue.push(text.trim());
   };
 

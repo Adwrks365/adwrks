@@ -76,16 +76,19 @@ export function inferBusinessProfile(input: {
     }
   }
 
+  const nameResult = inferBusinessNameFromSite({ pages: input.pages, jsonLdName, homeHtml });
+
   const offeringsRaw = offeringsFromSite({
     pages: input.pages,
     pageHtml: input.pageHtml.values(),
     home,
+    pageHtmlByUrl: input.pageHtml,
+    businessName: nameResult.name,
   });
 
   const siteLanguages = homeHtml ? detectHtmlLang(homeHtml) : [];
   if (siteLanguages.length === 0) siteLanguages.push(input.locale);
 
-  const nameResult = inferBusinessNameFromSite({ pages: input.pages, jsonLdName, homeHtml });
   const offerings = offeringsRaw.filter(
     (o) => !discoveryQueryIncludesBrand(o, nameResult.name, input.domain),
   );
@@ -118,6 +121,7 @@ export function inferBusinessProfile(input: {
     businessName: nameResult.name,
     domain: input.domain,
     serviceAreas: [],
+    locale: input.locale,
   });
 
   const scope = inferBusinessScope({
@@ -172,6 +176,7 @@ export function inferBusinessProfile(input: {
       businessName: nameResult.name,
       domain: input.domain,
       serviceAreas,
+      locale: input.locale,
     }),
     audience:
       input.locale === "en"

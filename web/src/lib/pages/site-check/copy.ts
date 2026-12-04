@@ -88,6 +88,17 @@ export type SiteCheckCopy = {
   visibilityRunningEta: string;
   visibilityManualCheckButton: string;
   visibilityConfirmRecapTitle: string;
+  visibilityStep2ScanDone: string;
+  visibilityStep2SectionBusiness: string;
+  visibilityStep2SectionOfferings: string;
+  visibilityStep2SectionSearch: string;
+  visibilityStep2SectionPhrases: string;
+  visibilitySearchFromHelp: string;
+  visibilityPhysicalLocationLabel: string;
+  visibilitySearchModeLocal: string;
+  visibilitySearchModeCountry: string;
+  visibilitySearchModeOtherCity: string;
+  visibilityInferenceIncompleteHint: string;
   visibilityGenericNameWarning: string;
   visibilityBusinessActivityLabel: string;
   visibilitySearchFromLabel: string;
@@ -256,10 +267,22 @@ const HE: SiteCheckCopy = {
   visibilityRunningEta: "הבדיקה נמשכת בדרך כלל בין דקה לארבע דקות. אפשר להשאיר את העמוד פתוח.",
   visibilityManualCheckButton: "בקשו בדיקה ידנית",
   visibilityConfirmRecapTitle: "לפני הבדיקה — וודאו שהפרטים נכונים",
+  visibilityStep2ScanDone: "הסריקה הראשונית של האתר הושלמה בהצלחה.",
+  visibilityStep2SectionBusiness: "פרטי העסק",
+  visibilityStep2SectionOfferings: "מה העסק מציע",
+  visibilityStep2SectionSearch: "מיקום החיפוש בגוגל",
+  visibilityStep2SectionPhrases: "ביטויי החיפוש לבדיקה",
+  visibilitySearchFromHelp: "בחרו מאיזה אזור תרצו לדמות חיפוש של לקוח פוטנציאלי בגוגל.",
+  visibilityPhysicalLocationLabel: "כתובת / מיקום פיזי (משרד או סניף)",
+  visibilitySearchModeLocal: "המיקום המקומי שזוהה",
+  visibilitySearchModeCountry: "כל הארץ",
+  visibilitySearchModeOtherCity: "בחירת עיר אחרת",
+  visibilityInferenceIncompleteHint:
+    "לא הצלחנו לזהות מספיק שירותים או ביטויי חיפוש מהאתר. מלאו ידנית את השדות למטה — זה ישפר את איכות הבדיקה.",
   visibilityGenericNameWarning:
     "נראה ששם העסק זהה לביטוי חיפוש כללי. לפני בדיקת זיהוי ב־AI, אשרו את שם העסק האמיתי.",
   visibilityBusinessActivityLabel: "אזור פעילות העסק",
-  visibilitySearchFromLabel: "מאיפה לבדוק את החיפוש בגוגל?",
+  visibilitySearchFromLabel: "מיקום החיפוש בגוגל",
   visibilitySearchCountryWide: "כל הארץ",
   visibilityUnsupportedSettlement:
     "היישוב שהוזן אינו נתמך אצל ספק החיפוש. בחרו עיר מהרשימה או «כל הארץ».",
@@ -466,10 +489,22 @@ const EN: SiteCheckCopy = {
   visibilityRunningEta: "This usually takes one to four minutes. You can keep this page open.",
   visibilityManualCheckButton: "Request a manual check",
   visibilityConfirmRecapTitle: "Before we run — confirm these details",
+  visibilityStep2ScanDone: "The initial site scan completed successfully.",
+  visibilityStep2SectionBusiness: "Business details",
+  visibilityStep2SectionOfferings: "What the business offers",
+  visibilityStep2SectionSearch: "Google search location",
+  visibilityStep2SectionPhrases: "Search phrases to check",
+  visibilitySearchFromHelp: "Choose which area to simulate a potential customer searching in Google.",
+  visibilityPhysicalLocationLabel: "Physical address (office or branch)",
+  visibilitySearchModeLocal: "Detected local area",
+  visibilitySearchModeCountry: "Countrywide",
+  visibilitySearchModeOtherCity: "Choose another city",
+  visibilityInferenceIncompleteHint:
+    "We could not infer enough services or search phrases from the site. Fill in the fields below manually for a better check.",
   visibilityGenericNameWarning:
     "The business name looks like a generic search phrase. Confirm the real business name before we run the brand AI check.",
   visibilityBusinessActivityLabel: "Business activity area",
-  visibilitySearchFromLabel: "Where should we check Google search from?",
+  visibilitySearchFromLabel: "Google search location",
   visibilitySearchCountryWide: "Countrywide",
   visibilityUnsupportedSettlement:
     "This settlement is not supported by our search provider. Pick a listed city or countrywide.",

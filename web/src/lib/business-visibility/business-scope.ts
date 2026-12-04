@@ -4,6 +4,7 @@ import { looksLikeServiceOrSeoHeadline } from "./business-name-headline";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import { serviceAreaFromCorpus } from "./business-name-from-title";
 import type { BusinessModel } from "./types";
+import { isNationwideProfessionalServices } from "./professional-services-scope";
 
 const LOCAL_BUSINESS_SCHEMA =
   /LocalBusiness|BeautySalon|HairSalon|Dentist|MedicalBusiness|Restaurant|Store|HealthAndBeautyBusiness|DaySpa|NailSalon|Physician/i;
@@ -150,6 +151,11 @@ export function inferBusinessScope(input: {
   const homePrimaryCity = primaryCityFromHome(input.home);
   const nationwideCopy = nationwideFromCorpus(input.corpus);
   const locationPageHeavy = seoLandingCities.length >= 2;
+  const nationwideProfessional = isNationwideProfessionalServices({
+    offerings: input.offerings,
+    corpus: input.corpus,
+    home: input.home,
+  });
 
   if (input.siteKind === "store") {
     return {
@@ -194,10 +200,15 @@ export function inferBusinessScope(input: {
   }
 
   const nationwideAgency =
+    nationwideProfessional ||
     (structuredHome.hasOrganization && !structuredHome.hasLocalBusiness && locationPageHeavy) ||
     structuredHome.nationwideSchema ||
     nationwideCopy ||
-    (locationPageHeavy && !homePrimaryCity);
+    (locationPageHeavy && !homePrimaryCity) ||
+    (structuredHome.hasOrganization &&
+      !structuredHome.hasLocalBusiness &&
+      Boolean(structuredHome.locality) &&
+      !homePrimaryCity);
 
   if (nationwideAgency) {
     return {
