@@ -38,7 +38,7 @@ export function resolveStep2SearchSelection(input: {
     const cityLabel = input.locale === "en" ? hit.nameEn : hit.nameHe;
     return {
       selection: { granularity: "city", locationCode: hit.code, cityLabel },
-      blocked: true,
+      blocked: false,
       unsupportedCustom: false,
     };
   }

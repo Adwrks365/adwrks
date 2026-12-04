@@ -8,7 +8,11 @@ import {
   isOutboundAreaPhrase,
 } from "@/lib/business-visibility/service-phrases";
 import { isGenericAgencyOffering } from "@/lib/business-visibility/content-offerings";
-import { orderByCoreService, sharesServiceFamily } from "./core-phrase-variations";
+import {
+  isSemanticallyRedundantPhrase,
+  orderByCoreService,
+  sharesServiceFamily,
+} from "./core-phrase-variations";
 import { suggestSearchPhrases } from "./search-phrase-suggest";
 import type { AnalyzablePage } from "./findings";
 import type { SiteKind } from "./site-kind";
@@ -154,6 +158,7 @@ export function buildVisibilityPhrases(input: {
   const pushUnique = (text: string) => {
     const key = normalizeKey(text);
     if (!passesPhraseFilters(text) || queue.some((q) => normalizeKey(q) === key)) return;
+    if (isSemanticallyRedundantPhrase(text, queue)) return;
     queue.push(text.trim());
   };
 

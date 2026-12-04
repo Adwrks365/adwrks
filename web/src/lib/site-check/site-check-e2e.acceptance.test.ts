@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { discoveryQueryIncludesBrand } from "@/lib/business-visibility/mention-aliases";
 import { normalizeBrandComparable } from "@/lib/business-visibility/brand-identity";
 import { mergeStep2ProfilePatch } from "./visibility-step2-profile";
+import { isSemanticallyRedundantPhrase } from "./core-phrase-variations";
 import { resolveStep2SearchSelection } from "./visibility-step2-search";
 import { runSiteCheck } from "./run-scan";
 
@@ -39,6 +40,15 @@ e2eDescribe("site-check E2E acceptance (full scan)", () => {
     assert.ok(phrases.length >= 2);
     const keys = new Set(phrases.map((t) => t.toLowerCase()));
     assert.equal(keys.size, phrases.length, "duplicate phrases");
+    for (let i = 0; i < phrases.length; i += 1) {
+      for (let j = i + 1; j < phrases.length; j += 1) {
+        assert.ok(
+          !isSemanticallyRedundantPhrase(phrases[i]!, [phrases[j]!]) &&
+            !isSemanticallyRedundantPhrase(phrases[j]!, [phrases[i]!]),
+          `semantic duplicate phrases: ${phrases[i]} | ${phrases[j]}`,
+        );
+      }
+    }
     for (const text of phrases) {
       assert.ok(!PRICING.test(text));
       assert.ok(!/ירושלים|כרמיאל/.test(text));
@@ -117,7 +127,8 @@ e2eDescribe("site-check E2E acceptance (full scan)", () => {
       searchPick: "country",
       customSettlement: "רמת גן",
     });
-    assert.equal(validCity.blocked, true);
+    assert.equal(validCity.blocked, false);
+    assert.equal(validCity.unsupportedCustom, false);
     assert.equal(validCity.selection.granularity, "city");
     assert.equal(validCity.selection.granularity === "city" ? validCity.selection.locationCode : 0, 1007897);
   });

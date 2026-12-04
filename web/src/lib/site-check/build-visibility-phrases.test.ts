@@ -126,6 +126,59 @@ describe("buildVisibilityPhrases spa brand", () => {
   });
 });
 
+describe("buildVisibilityPhrases semantic dedupe", () => {
+  it("does not fill two slots with subsumed SEO labels when other services exist", () => {
+    const profile: BusinessProfile = {
+      businessName: "Agency Demo",
+      domain: "agency.example",
+      homeUrl: "https://agency.example/",
+      businessModel: "services",
+      offerings: [
+        "קידום אתרים אורגני (SEO)",
+        "קידום אורגני",
+        "פרסום ממומן בגוגל",
+        "בניית אתרים",
+      ],
+      audience: null,
+      siteLanguages: ["he"],
+      serviceAreas: ["ישראל"],
+      targetMarket: {
+        countryCode: "IL",
+        countryLabel: "ישראל",
+        searchLanguage: "he",
+        label: "ישראל",
+      },
+      alternateMarkets: [],
+      needsMarketConfirmation: false,
+      marketQuestion: null,
+      confidence: "high",
+      evidence: [],
+    };
+    const phrases = buildVisibilityPhrases({
+      pages: [minimalPage("סוכנות שיווק")],
+      siteKind: "service",
+      locale: "he",
+      profile,
+    });
+    const texts = phrases.map((p) => p.text);
+    const seoCount = texts.filter((t) => /קידום|seo/i.test(t)).length;
+    assert.ok(seoCount <= 1, `expected at most one SEO phrase, got ${texts.join(" | ")}`);
+    assert.ok(texts.some((t) => /גוגל|בניית|אתר/i.test(t)), texts.join(" | "));
+  });
+
+  it("keeps distinct head-massage variants", () => {
+    const phrases = buildVisibilityPhrases({
+      pages: [minimalPage("SOV BEAUTY SPA")],
+      siteKind: "service",
+      locale: "he",
+      profile: spaProfile(["עיסוי ראש יפני", "עיסוי ראש עם מים", "טיפולי פנים"]),
+    });
+    const texts = phrases.map((p) => p.text);
+    assert.ok(texts.some((t) => /עיסוי ראש יפני/.test(t)), texts.join(" | "));
+    assert.ok(texts.some((t) => /עיסוי ראש עם מים/.test(t)), texts.join(" | "));
+  });
+});
+
 describe("buildVisibilityPhrases local mover", () => {
   it("suggests core, commercial, and specific local phrases without domain rules", () => {
     const phrases = buildVisibilityPhrases({
@@ -134,10 +187,11 @@ describe("buildVisibilityPhrases local mover", () => {
       locale: "he",
       profile: jerusalemMoverProfile(),
     });
-    assert.equal(phrases.length, 3);
+    assert.ok(phrases.length >= 2 && phrases.length <= 3);
     assert.match(phrases[0]!.text, /הובלות/);
-    assert.match(phrases[1]!.text, /הובלות|ירושלים/);
-    assert.match(phrases[2]!.text, /הובלות|ירושלים/);
+    for (const p of phrases.slice(1)) {
+      assert.match(p.text, /הובלות|ירושלים/);
+    }
     assert.ok(!phrases.some((p) => /מומלצות|חברות/i.test(p.text)));
     assert.ok(!phrases.some((p) => /\b20\d{2}\b/.test(p.text)));
   });
