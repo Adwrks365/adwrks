@@ -8,9 +8,10 @@
 - **Step 2 copy (HE/EN):** New lead text + discovery phrase hint; metric labels and scope note aligned with sampled-page reality.
 - **Business name:** Cross-check schema, OG, logo alt, about/contact titles; service/SEO headlines (incl. spa + city) are not used as the brand.
 - **Service area:** `addressLocality`, contact/footer text, structured `areaServed`; default IL search picker from identified city (still separate from target country).
-- **Discovery phrases:** Service-first ordering, metro second phrase for Gush Dan cities, client + server validation blocking brand/domain in phrases.
+- **Discovery phrases:** Core-service variations (not three unrelated services); metro phrase for Gush Dan when visit-in-person; nationwide businesses omit city SEO landing noise.
+- **Business scope:** Generic model (local / services / store / SaaS); physical location vs audience regions; city SEO grids do not imply single-city agencies; editable business type in step 2.
 - **Offerings:** Structured data + service page headings (not menu-only); filters for nav noise, emojis, generic sections.
-- **Regression:** SOV, Express Hovalot, ADWRKS, store, local clinic, SaaS + 85 unit tests.
+- **Regression:** HTML fixtures — SOV, Express Hovalot, ADWRKS, store, local clinic, SaaS (`business-scope.test.ts`) + 93 unit tests.
 
 ## Tests & build
 

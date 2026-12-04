@@ -3,7 +3,7 @@
 export const SOV_SPA_HOME_HTML = `<!DOCTYPE html><html lang="he"><head>
 <title>עיסוי ראש יפני ברמת גן | S.O.V Beauty Spa</title>
 <meta property="og:site_name" content="S.O.V Beauty Spa" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BeautySalon","name":"S.O.V Beauty Spa","address":{"@type":"PostalAddress","addressLocality":"רמת גן","addressCountry":"IL"},"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"עיסוי ראש יפני"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"ספא ראש יפני"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"טיפולי פנים"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BeautySalon","name":"S.O.V Beauty Spa","address":{"@type":"PostalAddress","addressLocality":"רמת גן","addressCountry":"IL"},"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"עיסוי ראש יפני"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"עיסוי ראש עם מים"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"ספא ראש יפני"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"טיפולי פנים"}}]}</script>
 </head><body>
 <header><img src="/logo.png" alt="S.O.V Beauty Spa logo" /></header>
 <h1>עיסוי ראש יפני ברמת גן</h1>
@@ -22,12 +22,17 @@ export const EXPRESS_SMALL_HTML = `<!DOCTYPE html><html lang="he"><head><title>�
 export const ADWRKS_HOME_HTML = `<!DOCTYPE html><html lang="he"><head>
 <title>סוכנות שיווק דיגיטלי | Adwrks 365</title>
 <meta property="og:site_name" content="Adwrks 365" />
-<script type="application/ld+json">{"@type":"Organization","name":"Adwrks 365"}</script>
-</head><body><h1>סוכנות שיווק דיגיטלי</h1><p>קידום אתרים ושיווק בגוגל</p></body></html>`;
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Adwrks 365","areaServed":"Israel"}</script>
+</head><body><h1>סוכנות שיווק דיגיטלי</h1><p>קידום אתרים ושיווק בגוגל בפריסה ארצית לעסקים בישראל</p></body></html>`;
+
+export const ADWRKS_JERUSALEM_SEO_HTML = `<!DOCTYPE html><html lang="he"><head><title>קידום אתרים בירושלים | Adwrks 365</title></head><body><h1>קידום אתרים בירושלים</h1><p>שירותי פרסום ו-SEO לעסקים בירושלים</p></body></html>`;
+
+export const ADWRKS_HAIFA_SEO_HTML = `<!DOCTYPE html><html lang="he"><head><title>קידום אתרים בחיפה | Adwrks</title></head><body><h1>קידום אתרים בחיפה</h1></body></html>`;
 
 export const STORE_HOME_HTML = `<!DOCTYPE html><html lang="he"><head>
 <title>חנות אוזניות | Shop Demo</title>
-</head><body><h1>אוזניות אלחוטיות</h1><nav><a href="/products/speakers">רמקולים</a></nav></body></html>`;
+<script type="application/ld+json">{"@type":"OnlineStore","name":"Shop Demo"}</script>
+</head><body><h1>אוזניות אלחוטיות</h1><footer>תל אביב · משלוחים לכל הארץ</footer><nav><a href="/products/speakers">רמקולים</a></nav></body></html>`;
 
 export const CLINIC_HOME_HTML = `<!DOCTYPE html><html lang="he"><head>
 <title>מרפאת שיניים חיפה</title>
@@ -37,7 +42,8 @@ export const CLINIC_HOME_HTML = `<!DOCTYPE html><html lang="he"><head>
 export const SAAS_HOME_HTML = `<!DOCTYPE html lang="en"><head>
 <title>Demo SaaS – CRM software</title>
 <meta property="og:site_name" content="Demo SaaS" />
-</head><body><h1>CRM and project management platform</h1></body></html>`;
+<script type="application/ld+json">{"@type":"SoftwareApplication","name":"Demo SaaS","applicationCategory":"BusinessApplication"}</script>
+</head><body><h1>CRM and project management platform</h1><footer>Haifa office · nationwide customers</footer></body></html>`;
 
 export type RegressionSiteFixture = {
   id: string;
@@ -73,7 +79,17 @@ export const REGRESSION_SITE_FIXTURES: RegressionSiteFixture[] = [
     domain: "adwrks.co.il",
     locale: "he",
     siteKind: "service",
-    pages: [{ path: "/", html: ADWRKS_HOME_HTML, role: "home", label: "בית" }],
+    pages: [
+      { path: "/", html: ADWRKS_HOME_HTML, role: "home", label: "בית" },
+      {
+        path: "/seo-jerusalem/",
+        html: ADWRKS_JERUSALEM_SEO_HTML,
+        role: "inner",
+        label: "קידום אתרים בירושלים",
+        service: true,
+      },
+      { path: "/seo-haifa/", html: ADWRKS_HAIFA_SEO_HTML, role: "inner", label: "קידום בחיפה", service: true },
+    ],
   },
   {
     id: "store",

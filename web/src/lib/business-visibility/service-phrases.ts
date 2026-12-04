@@ -35,6 +35,10 @@ export function stripAreas(text: string, areas: readonly string[]): string {
 }
 
 /** Comparison key: "הובלת דירה" ≈ "הובלות דירה", "Moving services" ≈ "moving service". */
+function latinSignature(text: string): string {
+  return (text.match(/[a-z0-9]{3,}/gi) ?? []).join(" ").toLowerCase();
+}
+
 export function serviceKey(text: string): string {
   return text
     .toLowerCase()
@@ -88,12 +92,16 @@ export function cleanServicePhrases(input: {
   const aliases = businessMentionAliases(input.businessName, input.domain);
   const areas = [...input.serviceAreas, ...COMMON_AREAS_HE];
   const seen = new Set<string>();
+  const seenLatin = new Set<string>();
   const out: string[] = [];
   for (const raw of input.offerings) {
     for (const phrase of cleanOne(raw, { aliases, areas })) {
       const key = serviceKey(phrase);
       if (!key || seen.has(key)) continue;
+      const latin = latinSignature(phrase);
+      if (latin && seenLatin.has(latin)) continue;
       seen.add(key);
+      if (latin) seenLatin.add(latin);
       out.push(phrase);
     }
   }

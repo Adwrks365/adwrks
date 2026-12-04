@@ -65,6 +65,7 @@ function spaProfile(offerings: string[]): BusinessProfile {
     audience: "לקוחות מקומיים",
     siteLanguages: ["he"],
     serviceAreas: ["רמת גן"],
+    physicalLocation: "רמת גן",
     targetMarket: {
       countryCode: "IL",
       countryLabel: "ישראל",
@@ -97,7 +98,7 @@ describe("buildVisibilityPhrases spa brand", () => {
     assert.equal(phrases.length, 3);
     assert.ok(!phrases.some((p) => /שלנו|מומלצות|חברות/i.test(p.text)));
     assert.match(phrases[0]!.text, /עיסוי|ספא|פנים/i);
-    assert.match(phrases[1]!.text, /במרכז|רמת גן|עיסוי|ספא|פנים/i);
+    assert.match(phrases[1]!.text, /עיסוי|ספא|מים|פנים/i);
   });
 
   it("does not use business name or contact as search phrases", () => {

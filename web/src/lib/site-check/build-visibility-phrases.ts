@@ -2,7 +2,12 @@ import type { BusinessProfile } from "@/lib/business-visibility/types";
 import { cleanBusinessName } from "@/lib/business-visibility/clean-business-name";
 import { discoveryQueryIncludesBrand } from "@/lib/business-visibility/mention-aliases";
 import { isServiceCandidate } from "@/lib/business-visibility/service-candidates";
-import { cleanServicePhrases, isOutboundAreaPhrase } from "@/lib/business-visibility/service-phrases";
+import {
+  cleanServicePhrases,
+  COMMON_AREAS_HE,
+  isOutboundAreaPhrase,
+} from "@/lib/business-visibility/service-phrases";
+import { orderByCoreService, sharesServiceFamily } from "./core-phrase-variations";
 import { suggestSearchPhrases } from "./search-phrase-suggest";
 import type { AnalyzablePage } from "./findings";
 import type { SiteKind } from "./site-kind";
@@ -67,7 +72,7 @@ function nonBrandOfferings(
 }
 
 function areaForLocalQuery(profile: BusinessProfile): string | undefined {
-  const area = profile.serviceAreas[0]?.trim();
+  const area = (profile.physicalLocation ?? profile.serviceAreas[0])?.trim();
   if (!area) return undefined;
   const country = profile.targetMarket.countryLabel.trim();
   if (area === country || /^(ישראל|israel|כל הארץ)$/i.test(area)) return undefined;
@@ -115,6 +120,8 @@ export function buildVisibilityPhrases(input: {
     ...input.profile,
     offerings: services.length > 0 ? services : input.profile.offerings,
   };
+  const isLocal = profile.businessModel === "local";
+  const locality = isLocal ? areaForLocalQuery(profile) : undefined;
   const fromSite = suggestSearchPhrases(input.pages, input.siteKind, input.locale)
     .map((p) => p.text.trim())
     .map((p) => sanitizeMarketingPhrase(p))
@@ -123,22 +130,22 @@ export function buildVisibilityPhrases(input: {
     .filter(isCustomerSearchPhrase)
     .filter((p) => !isOutboundAreaPhrase(p, areas))
     .filter((p) => !discoveryQueryIncludesBrand(p, businessName, input.profile.domain))
+    .filter((p) => isLocal || !COMMON_AREAS_HE.some((city) => p.includes(city)))
     .filter(
       (p) =>
-        input.profile.businessModel !== "local" ||
+        !isLocal ||
         areas.length === 0 ||
         areas.some((a) => p.includes(a)) ||
         !areaForLocalQuery(profile),
     );
 
-  const isLocal =
-    profile.businessModel === "local" || profile.businessModel === "mixed";
-  const locality = isLocal ? areaForLocalQuery(profile) : undefined;
-
   const serviceBase = nonBrandOfferings(profile, businessName, input.profile.domain)
     .map((o) => sanitizeMarketingPhrase(o))
     .filter((o): o is string => Boolean(o))
     .filter(isCustomerSearchPhrase);
+
+  const coreService = serviceBase[0] ?? "";
+  const orderedServices = coreService ? orderByCoreService(serviceBase, coreService) : serviceBase;
 
   const queue: string[] = [];
   const pushUnique = (text: string) => {
@@ -147,23 +154,40 @@ export function buildVisibilityPhrases(input: {
     queue.push(text.trim());
   };
 
-  serviceBase.forEach((service, index) => {
-    if (!locality) {
-      pushUnique(service);
-      return;
+  const visitInPerson = Boolean(profile.physicalLocation);
+
+  const formatForSlot = (service: string, slotIndex: number): string => {
+    if (!locality) return service;
+    if (visitInPerson) {
+      if (slotIndex === 2 && METRO_CITY_HE.has(locality) && sharesServiceFamily(service, coreService)) {
+        return input.locale === "en"
+          ? `${service} ${metroBroadPhrase(input.locale)}`
+          : `${service} במרכז`;
+      }
+      return service;
     }
-    if (index === 1 && METRO_CITY_HE.has(locality)) {
-      pushUnique(
-        input.locale === "en" ? `${service} ${metroBroadPhrase(input.locale)}` : `${service} במרכז`,
-      );
-    } else if (index < 3) {
-      pushUnique(formatLocalQuery(service, locality, input.locale));
-    } else {
-      pushUnique(service);
+    return formatLocalQuery(service, locality, input.locale);
+  };
+
+  let slotIndex = 0;
+  for (const service of orderedServices) {
+    if (queue.length >= 3) break;
+    if (!coreService || sharesServiceFamily(service, coreService) || queue.length === 0) {
+      pushUnique(formatForSlot(service, slotIndex));
+      slotIndex += 1;
     }
-  });
+  }
+
+  for (const service of orderedServices) {
+    if (queue.length >= 3) break;
+    pushUnique(locality ? formatForSlot(service, slotIndex) : service);
+    slotIndex += 1;
+  }
 
   for (const phrase of fromSite) {
+    if (coreService && !sharesServiceFamily(phrase, coreService) && queue.length >= 1 && queue.length < 3) {
+      continue;
+    }
     pushUnique(phrase);
   }
 

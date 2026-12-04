@@ -21,6 +21,10 @@ export type BusinessProfile = {
   siteLanguages: string[];
   /** Where the business appears to serve customers (inferred). */
   serviceAreas: string[];
+  /** Visit-in location when relevant (spa, clinic); office address alone does not imply local service. */
+  physicalLocation?: string | null;
+  /** Broader audience regions for display only — not extra paid search locations. */
+  audienceRegions?: string[];
   /** Market chosen for visibility checks (ISO country or region label). */
   targetMarket: {
     countryCode: string;

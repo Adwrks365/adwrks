@@ -4,7 +4,7 @@ import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { scrollToVisibilityConfirm } from "@/lib/site-check/visibility-scroll";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
-import type { BusinessProfile } from "@/lib/business-visibility/types";
+import type { BusinessModel, BusinessProfile } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
 import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery-phrase-validation";
 import { isGenericBusinessName } from "@/lib/business-visibility/business-name-quality";
@@ -22,6 +22,7 @@ export type VisibilityRunInput = {
   searchLocation: SearchLocationSelection;
   profilePatch: {
     businessName: string | null;
+    businessModel: BusinessModel;
     offerings: string[];
     serviceAreas: string[];
     targetMarket: BusinessProfile["targetMarket"];
@@ -67,6 +68,7 @@ export function VisibilityPhraseConfirm({
 }: Props) {
   const seeds = siteReport.suggestedSearchPhrases;
   const [businessName, setBusinessName] = useState(profile.businessName ?? "");
+  const [businessModel, setBusinessModel] = useState<BusinessModel>(profile.businessModel);
   const [offeringLine, setOfferingLine] = useState(servicesForDisplay(profile.offerings).join(", "));
   const [areaLine, setAreaLine] = useState(profile.serviceAreas.join(", "));
   const [marketLabel, setMarketLabel] = useState(profile.targetMarket.label);
@@ -87,6 +89,7 @@ export function VisibilityPhraseConfirm({
     if (confirmDraft) {
       const patch = confirmDraft.profilePatch;
       setBusinessName(patch.businessName ?? "");
+      setBusinessModel(patch.businessModel);
       setOfferingLine(servicesForDisplay(patch.offerings).join(", "));
       setAreaLine(patch.serviceAreas.join(", "));
       setMarketLabel(patch.targetMarket.label);
@@ -102,13 +105,18 @@ export function VisibilityPhraseConfirm({
       return;
     }
     setBusinessName(profile.businessName ?? "");
+    setBusinessModel(profile.businessModel);
     setOfferingLine(servicesForDisplay(profile.offerings).join(", "));
-    setAreaLine(profile.serviceAreas.join(", "));
+    const areaDisplay = [...profile.serviceAreas];
+    for (const r of profile.audienceRegions ?? []) {
+      if (!areaDisplay.includes(r)) areaDisplay.push(r);
+    }
+    setAreaLine(areaDisplay.join(", "));
     setMarketLabel(profile.targetMarket.label);
     setMarketCode(profile.targetMarket.countryCode);
     setPhrases([seeds[0]?.text ?? "", seeds[1]?.text ?? "", seeds[2]?.text ?? ""]);
     const areas = profile.serviceAreas;
-    setSearchPick(defaultPickerValue(areas, profile.targetMarket.countryCode));
+    setSearchPick(defaultPickerValue(areas, profile.targetMarket.countryCode, profile.physicalLocation));
     setCustomSettlement("");
   }, [profile, siteReport.inputUrl, seeds, confirmDraft]);
 
@@ -193,6 +201,7 @@ export function VisibilityPhraseConfirm({
       searchLocation: effectiveSelection,
       profilePatch: {
         businessName: businessName.trim() || null,
+        businessModel,
         offerings:
           offerings.length && offeringLine !== servicesForDisplay(profile.offerings).join(", ")
             ? offerings
@@ -268,7 +277,17 @@ export function VisibilityPhraseConfirm({
           </label>
           <label>
             <span>{locale === "en" ? "Business type" : "סוג העסק"}</span>
-            <input value={businessTypeLabel(profile.businessModel, locale)} readOnly />
+            <select
+              className="site-check-market-select"
+              value={businessModel}
+              onChange={(e) => setBusinessModel(e.target.value as BusinessModel)}
+            >
+              {(["local", "services", "store", "saas", "mixed"] as const).map((model) => (
+                <option key={model} value={model}>
+                  {businessTypeLabel(model, locale)}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             <span>{locale === "en" ? "Market" : "שוק"}</span>

@@ -16,7 +16,10 @@ describe("inferBusinessProfile SOV SPA (production-shaped HTML)", () => {
     const profile = profileFromFixture(sovFixture);
     assert.equal(normalizeBrandComparable(profile.businessName ?? ""), normalizeBrandComparable("S.O.V Beauty Spa"));
     assert.ok(profile.serviceAreas.some((a) => a.includes("רמת גן")));
-    assert.equal(defaultPickerValue(profile.serviceAreas, profile.targetMarket.countryCode), "city:1007897");
+    assert.equal(
+      defaultPickerValue(profile.serviceAreas, profile.targetMarket.countryCode, profile.physicalLocation),
+      "city:1007897",
+    );
 
     const core = profile.offerings.find((o) => o.includes("עיסוי ראש יפני"));
     assert.ok(core, profile.offerings.join(" | "));

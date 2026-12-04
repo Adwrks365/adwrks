@@ -7,8 +7,8 @@ import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { offeringsFromSite } from "./offerings-from-site";
 import { cleanServicePhrases } from "./service-phrases";
 import { structuredServiceNames } from "./service-candidates";
-import { extractServiceAreasFromSite } from "./service-area-extract";
-import type { BusinessModel, BusinessProfile, EvidenceRef } from "./types";
+import { inferBusinessScope } from "./business-scope";
+import type { BusinessProfile, EvidenceRef } from "./types";
 
 const COUNTRY_HINTS: { pattern: RegExp; code: string; labelHe: string; labelEn: string }[] = [
   { pattern: /\bisrael\b|ישראל|תל[- ]?אביב|חיפה|ירושלים|נתניה/i, code: "IL", labelHe: "ישראל", labelEn: "Israel" },
@@ -25,15 +25,6 @@ function detectHtmlLang(html: string): string[] {
   for (const m of hreflang) langs.add(m[1]!.split("-")[0]!.toLowerCase());
   return [...langs];
 }
-
-function businessModelFrom(siteKind: SiteKind, offerings: string[], localSignals: boolean): BusinessModel {
-  if (siteKind === "store") return "store";
-  if (localSignals) return "local";
-  if (offerings.some((o) => /software|saas|platform|app|מערכת|תוכנה/i.test(o))) return "saas";
-  if (offerings.length > 2 || siteKind === "general") return "mixed";
-  return "services";
-}
-
 
 function marketCandidatesFromText(text: string, locale: SiteCheckLocale): { code: string; label: string }[] {
   const found: { code: string; label: string; index: number }[] = [];
@@ -115,28 +106,31 @@ export function inferBusinessProfile(input: {
     .filter(Boolean)
     .join("\n");
 
-  const areaExtract = extractServiceAreasFromSite({
-    pages: input.pages,
-    pageHtml: input.pageHtml,
-    homeHtml,
-    corpusLines: [corpus, ...offerings],
-  });
-  const serviceAreas = areaExtract.areas;
-  const areaFromStructured = areaExtract.areaFromStructured;
-
-  const services = cleanServicePhrases({
-    offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values())],
-    businessName: nameResult.name,
-    domain: input.domain,
-    serviceAreas,
-  });
-
   const markets = marketCandidatesFromText(corpus, input.locale);
   const defaultMarket =
     markets[0] ??
     (input.locale === "en"
       ? { code: "US", label: "United States" }
       : { code: "IL", label: "ישראל" });
+
+  const services = cleanServicePhrases({
+    offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values())],
+    businessName: nameResult.name,
+    domain: input.domain,
+    serviceAreas: [],
+  });
+
+  const scope = inferBusinessScope({
+    siteKind: input.siteKind,
+    pages: input.pages,
+    homeHtml,
+    home: home ?? undefined,
+    offerings: services,
+    corpus,
+    defaultCountryLabel: defaultMarket.label,
+  });
+
+  const serviceAreas = scope.serviceAreas;
 
   const alternateMarkets = markets.slice(1).map((m) => ({
     countryCode: m.code,
@@ -147,16 +141,8 @@ export function inferBusinessProfile(input: {
         : "אוזכר בעמודים שנסרקו",
   }));
 
-  const localSignals =
-    serviceAreas.length > 0 ||
-    input.pages.some(
-      (p) =>
-        p.parsed.contactPhones.length > 0 ||
-        /maps\.google|waze|כתובת|address/i.test(
-          `${p.parsed.title} ${p.parsed.metaDescription} ${p.parsed.links.map((l) => l.href).join(" ")}`,
-        ),
-    );
-  const needsMarketConfirmation = markets.length > 1 || (localSignals && markets.length === 0);
+  const localSignals = scope.businessModel === "local";
+  const needsMarketConfirmation = markets.length > 1;
   const searchLanguage = siteLanguages.includes("he") ? "he" : siteLanguages.includes("en") ? "en" : input.locale;
 
   const marketQuestion =
@@ -172,7 +158,7 @@ export function inferBusinessProfile(input: {
   if (!nameResult.certain) confidence = confidence === "high" ? "medium" : "low";
 
   const verifyBusinessName = !nameResult.name || !nameResult.certain;
-  const verifyServiceAreas = serviceAreas.length === 0 || (!areaFromStructured && serviceAreas.length > 0);
+  const verifyServiceAreas = scope.verifyServiceAreas;
 
   return {
     businessName: nameResult.name,
@@ -180,8 +166,13 @@ export function inferBusinessProfile(input: {
     verifyServiceAreas,
     domain: input.domain,
     homeUrl: input.homeUrl,
-    businessModel: businessModelFrom(input.siteKind, offerings, localSignals),
-    offerings: services,
+    businessModel: scope.businessModel,
+    offerings: cleanServicePhrases({
+      offerings: services,
+      businessName: nameResult.name,
+      domain: input.domain,
+      serviceAreas,
+    }),
     audience:
       input.locale === "en"
         ? localSignals
@@ -195,6 +186,8 @@ export function inferBusinessProfile(input: {
             ? "קונים אונליין"
             : "לקוחות עסקיים",
     siteLanguages,
+    physicalLocation: scope.physicalLocation,
+    audienceRegions: scope.audienceRegions.length > 0 ? scope.audienceRegions : undefined,
     serviceAreas: [...new Set(serviceAreas)].slice(0, 5),
     targetMarket: {
       countryCode: defaultMarket.code,
