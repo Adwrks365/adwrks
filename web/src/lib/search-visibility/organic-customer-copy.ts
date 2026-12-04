@@ -1,5 +1,5 @@
 import type { BusinessVisibilityLocale } from "@/lib/business-visibility/types";
-import type { SearchVisibilityReport } from "./types";
+import type { SearchVisibilityReport, VisibilityRow } from "./types";
 
 /** Shown on report + email under Google organic — no provider/API jargon. */
 export function organicRankingDisclaimer(locale: BusinessVisibilityLocale): string {
@@ -21,10 +21,40 @@ function deviceLabel(device: SearchVisibilityReport["device"], locale: BusinessV
   return device === "mobile" ? "נייד" : "מחשב";
 }
 
-/** Organic results depth actually used in this run (per phrase). */
-export function organicResultsCheckedPerPhrase(report: SearchVisibilityReport): number {
-  const depths = report.rows.map((r) => r.organicDepthChecked).filter((d) => d > 0);
-  if (depths.length === 0) return 20;
+/** Depth used for one phrase; null when the run did not record a count (do not guess). */
+export function organicResultsCheckedForRow(row: VisibilityRow): number | null {
+  return row.organicDepthChecked > 0 ? row.organicDepthChecked : null;
+}
+
+function positiveDepths(report: SearchVisibilityReport): number[] {
+  const set = new Set<number>();
+  for (const row of report.rows) {
+    const d = organicResultsCheckedForRow(row);
+    if (d != null) set.add(d);
+  }
+  return [...set].sort((a, b) => a - b);
+}
+
+function reportDepthSummary(locale: BusinessVisibilityLocale, report: SearchVisibilityReport): string | null {
+  const depths = positiveDepths(report);
+  if (depths.length === 0) return null;
+  if (depths.length === 1) {
+    const n = depths[0]!;
+    return locale === "en"
+      ? `We checked ${n} organic results per phrase in this run.`
+      : `בבדיקה זו נבדקו ${n} תוצאות אורגניות בפועל לכל ביטוי.`;
+  }
+  const min = depths[0]!;
+  const max = depths[depths.length - 1]!;
+  return locale === "en"
+    ? `The number of organic results checked varied by phrase (${min}–${max} in this run). See each phrase for its count.`
+    : `מספר התוצאות האורגניות שנבדקו השתנה בין ביטויים (${min}–${max} בבדיקה זו). לכל ביטוי מוצג המספר המדויק.`;
+}
+
+/** @deprecated Prefer organicResultsCheckedForRow per row; report-level single number only when uniform. */
+export function organicResultsCheckedPerPhrase(report: SearchVisibilityReport): number | null {
+  const depths = positiveDepths(report);
+  if (depths.length !== 1) return null;
   return depths[0]!;
 }
 
@@ -35,12 +65,13 @@ export function buildOrganicCustomerContextNote(
 ): string {
   const device = deviceLabel(report.device, locale);
   const when = formatCheckTime(report.checkedAt, locale);
-  const perPhrase = organicResultsCheckedPerPhrase(report);
   const lead =
     locale === "en"
-      ? `Searched from ${report.locationLabel} · ${report.languageLabel} · ${device} · ${when}. We checked ${perPhrase} organic results per phrase in this run.`
-      : `חיפוש מ${report.locationLabel} · ${report.languageLabel} · ${device} · ${when}. בבדיקה זו נבדקו ${perPhrase} תוצאות אורגניות בפועל לכל ביטוי.`;
-  return `${lead} ${organicRankingDisclaimer(locale)}`;
+      ? `Searched from ${report.locationLabel} · ${report.languageLabel} · ${device} · ${when}.`
+      : `חיפוש מ${report.locationLabel} · ${report.languageLabel} · ${device} · ${when}.`;
+  const depthPart = reportDepthSummary(locale, report);
+  const body = depthPart ? `${lead} ${depthPart}` : lead;
+  return `${body} ${organicRankingDisclaimer(locale)}`;
 }
 
 /** Substrings that must not appear in customer-facing report/email copy. */
