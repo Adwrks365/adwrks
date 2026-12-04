@@ -1,6 +1,6 @@
 /**
  * DataForSEO `serp/google/locations/il` — City entries (curated).
- * Regenerate / validate: `npx tsx scripts/run-dataforseo-audit-live.mts` or Preview audit API.
+ * Regenerate / validate: `npx tsx scripts/run-dataforseo-audit-live.mts` (see `dataforseo-locations-il.json` snapshot).
  * Last code sync: 2025-12-04 (GET /locations/il).
  */
 export type DataForSeoIlCity = {
@@ -41,6 +41,6 @@ export const DATAFORSEO_IL_CITIES: readonly DataForSeoIlCity[] = [
   { code: 1007990, nameHe: "רעננה", nameEn: "Ra'anana", aliases: ["רעננה", "raanana"] },
   { code: 1008008, nameHe: "עפולה", nameEn: "Afula", aliases: ["עפולה", "afula"] },
   { code: 1007968, nameHe: "דימונה", nameEn: "Dimona", aliases: ["דימונה", "dimona"] },
-  { code: 1008000, nameHe: "גבעתיים", nameEn: "Givatayim", aliases: ["גבעתיים", "givatayim"] },
+  { code: 1008000, nameHe: "גבעתיים", nameEn: "Giv'atayim", aliases: ["גבעתיים", "givatayim", "giv'atayim"] },
   { code: 1008012, nameHe: "כרמיאל", nameEn: "Karmiel", aliases: ["כרמיאל", "karmiel", "carmiel"] },
 ];

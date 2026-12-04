@@ -51,13 +51,14 @@ describe("DataForSEO IL location codes (curated)", () => {
       return;
     }
     const raw = JSON.parse(readFileSync(SNAPSHOT, "utf8")) as {
+      countryCode: number | null;
       cities: { code: number; nameEn: string }[];
     };
+    assert.equal(raw.countryCode, DATAFORSEO_IL_COUNTRY_CODE);
     const byCode = new Map(raw.cities.map((c) => [c.code, c.nameEn]));
     for (const city of DATAFORSEO_IL_CITIES) {
       const official = byCode.get(city.code);
       assert.ok(official, `code ${city.code} (${city.nameEn}) missing from API snapshot`);
     }
-    assert.equal(byCode.get(DATAFORSEO_IL_COUNTRY_CODE), "Israel");
   });
 });

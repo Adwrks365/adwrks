@@ -31,7 +31,7 @@ const MAX_BUDGET_USD = 0.1;
 const KEYWORD = "עיסוי ראש עם מים";
 const DOMAIN = "sov-spa.co.il";
 const HOME = "https://sov-spa.co.il/";
-const RAMAT_GAN = 1007897;
+const RAMAT_GAN = 1008004;
 const ISRAEL = 2376;
 
 const WAVE1_EXTRA_NAMES = ["Karmiel", "Carmiel", "כרמיאל"];
