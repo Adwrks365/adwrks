@@ -46,6 +46,7 @@ export function isServiceCandidate(text: string): boolean {
   if (YEAR.test(t) || LISTICLE.test(t) || /[?!]/.test(t)) return false;
   if (ARTICLE_HINT.test(t)) return false;
   if (NAV_NOISE.has(t.toLowerCase().replace(/[.:]+$/, ""))) return false;
+  if (/מחירון/.test(t)) return false;
   if (/^(?:ה)?(?:שירותים|טיפולים|מוצרים|הטיפולים|השירותים)\s+שלנו$/i.test(t)) return false;
   if (/\bשלנו\b/i.test(t) && t.split(/\s+/).length <= 5) return false;
   if (/^our\s+(services|treatments|products)\b/i.test(t)) return false;

@@ -1,6 +1,7 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import {
   contentOfferingsFromHtml,
+  metaServiceSnippetsFromHtml,
   homeTitleAsService,
   isGenericAgencyOffering,
   isPricingOrGenericHeading,
@@ -66,6 +67,10 @@ export function offeringsFromSite(input: {
   }
 
   if (input.home) {
+    const homeHtml = htmlForPage(input.home, htmlMap);
+    for (const snip of metaServiceSnippetsFromHtml(homeHtml ?? "")) {
+      pushUnique(snip, out);
+    }
     const titleService = homeTitleAsService(input.home.parsed.title);
     if (titleService) pushHeadingAsOffering(titleService, out);
     if (!h1LooksLikeBrand(input.home, input.businessName ?? null)) {

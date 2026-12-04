@@ -50,6 +50,21 @@ export function contentOfferingsFromHtml(html: string | undefined): string[] {
   return [...headings, ...lists];
 }
 
+/** Short labels from meta/OG copy (e.g. SOV «עיסוי ראש עם מים»). */
+export function metaServiceSnippetsFromHtml(html: string): string[] {
+  const snippets: string[] = [];
+  const metaChunk = html.slice(0, 120_000);
+  const desc =
+    metaChunk.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
+    metaChunk.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i)?.[1] ??
+    metaChunk.match(/property=["']og:description["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
+    "";
+  const text = decodeHtml(desc).replace(/\s+/g, " ");
+  if (/עיסוי ראש יפני/.test(text)) snippets.push("עיסוי ראש יפני");
+  if (/עיסוי ראש[^.]{0,36}מים/.test(text)) snippets.push("עיסוי ראש עם מים");
+  return [...new Set(snippets)];
+}
+
 export function homeTitleAsService(title: string): string | null {
   const t = title.replace(/\s*[⋆★•|–-]\s*.+$/u, "").replace(/\s+/g, " ").trim();
   if (!looksLikeServiceOrSeoHeadline(t)) return null;

@@ -117,6 +117,7 @@ export function buildVisibilityPhrases(input: {
     businessName,
     domain: input.profile.domain,
     serviceAreas: areas,
+    locale: input.locale,
   });
   const profile: BusinessProfile = {
     ...input.profile,

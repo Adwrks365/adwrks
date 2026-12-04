@@ -121,6 +121,7 @@ export function inferBusinessProfile(input: {
     businessName: nameResult.name,
     domain: input.domain,
     serviceAreas: [],
+    locale: input.locale,
   });
 
   const scope = inferBusinessScope({
@@ -175,6 +176,7 @@ export function inferBusinessProfile(input: {
       businessName: nameResult.name,
       domain: input.domain,
       serviceAreas,
+      locale: input.locale,
     }),
     audience:
       input.locale === "en"
