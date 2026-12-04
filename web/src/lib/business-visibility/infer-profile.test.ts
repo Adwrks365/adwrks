@@ -18,7 +18,7 @@ describe("inferBusinessProfile SOV SPA (production-shaped HTML)", () => {
     assert.ok(profile.serviceAreas.some((a) => a.includes("רמת גן")));
     assert.equal(
       defaultPickerValue(profile.serviceAreas, profile.targetMarket.countryCode, profile.physicalLocation),
-      "city:1007897",
+      "city:1008004",
     );
 
     const core = profile.offerings.find((o) => o.includes("עיסוי ראש יפני"));

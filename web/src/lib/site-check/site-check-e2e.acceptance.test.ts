@@ -130,6 +130,6 @@ e2eDescribe("site-check E2E acceptance (full scan)", () => {
     assert.equal(validCity.blocked, false);
     assert.equal(validCity.unsupportedCustom, false);
     assert.equal(validCity.selection.granularity, "city");
-    assert.equal(validCity.selection.granularity === "city" ? validCity.selection.locationCode : 0, 1007897);
+    assert.equal(validCity.selection.granularity === "city" ? validCity.selection.locationCode : 0, 1008004);
   });
 });

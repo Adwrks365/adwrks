@@ -14,7 +14,8 @@ export const SOV_SPA_AUDIT = {
   keyword: "עיסוי ראש עם מים",
   domain: "sov-spa.co.il",
   homeUrl: "https://sov-spa.co.il/",
-  ramatGanCode: 1007897,
+  /** DataForSEO GET /locations/il (2025-12 sync) — was 1007897 (stale). */
+  ramatGanCode: 1008004,
   israelCode: 2376,
 } as const;
 

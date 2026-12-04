@@ -14,10 +14,11 @@ const SNAPSHOT = join(
 
 /** Spot-check codes used in production regressions — refresh via scripts/audit-dataforseo-locations-il.mjs */
 const SPOT_CHECK_EN = [
-  { name: "Ramat Gan", code: 1007897 },
+  { name: "Ramat Gan", code: 1008004 },
   { name: "Jerusalem", code: 1007978 },
-  { name: "Tel Aviv-Yafo", code: 1023191 },
-  { name: "Haifa", code: 1007852 },
+  { name: "Tel Aviv-Yafo", code: 1008006 },
+  { name: "Haifa", code: 1007973 },
+  { name: "Karmiel", code: 1008012 },
 ];
 
 describe("DataForSEO IL location codes (curated)", () => {
@@ -38,15 +39,10 @@ describe("DataForSEO IL location codes (curated)", () => {
     });
   }
 
-  it("Carmiel is mapped in curated list when present (run locations sync if failing)", () => {
-    const carmiel = DATAFORSEO_IL_CITIES.find(
-      (c) => /karmiel|carmiel/i.test(c.nameEn) || c.nameHe === "כרמיאל",
-    );
-    if (!carmiel) {
-      assert.ok(true, "audit note: כרמיאל not in curated list — add after GET /locations/il sync");
-      return;
-    }
-    assert.ok(carmiel.code > 0);
+  it("Karmiel is in curated list", () => {
+    const carmiel = DATAFORSEO_IL_CITIES.find((c) => c.code === 1008012);
+    assert.ok(carmiel);
+    assert.equal(carmiel!.nameHe, "כרמיאל");
   });
 
   it("optional JSON snapshot aligns with curated codes when present", () => {

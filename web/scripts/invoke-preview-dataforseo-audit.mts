@@ -26,7 +26,7 @@ if (!secret) {
 }
 
 const base = deployment.replace(/\/$/, "");
-const url = `${base}/api/internal/dataforseo-audit`;
+const url = `${base}/api/internal/dataforseo-audit/`;
 
 function callApi(payload: Record<string, unknown>) {
   const proc = spawnSync(
@@ -35,6 +35,7 @@ function callApi(payload: Record<string, unknown>) {
       "vercel",
       "curl",
       url,
+      "--json",
       "--",
       "--request",
       "POST",
@@ -54,7 +55,16 @@ function callApi(payload: Record<string, unknown>) {
   if (proc.status !== 0) {
     throw new Error(proc.stderr || proc.stdout || "vercel_curl_failed");
   }
-  return JSON.parse(proc.stdout) as Record<string, unknown>;
+  const raw = proc.stdout.trim();
+  try {
+    const wrapped = JSON.parse(raw) as { response?: string };
+    if (typeof wrapped.response === "string") {
+      return JSON.parse(wrapped.response) as Record<string, unknown>;
+    }
+  } catch {
+    /* plain body */
+  }
+  return JSON.parse(raw) as Record<string, unknown>;
 }
 
 const ranAt = new Date().toISOString();
