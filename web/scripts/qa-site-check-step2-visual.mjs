@@ -18,17 +18,29 @@ const DEMO_URL = "https://sov-spa.co.il/";
 
 fs.mkdirSync(OUT, { recursive: true });
 
+async function dismissCookies(page) {
+  for (const label of [/אני מסכים/i, /Accept all/i, /Accept cookies/i, /מסכים/i]) {
+    const btn = page.getByRole("button", { name: label });
+    if (await btn.first().isVisible().catch(() => false)) {
+      await btn.first().click().catch(() => {});
+      await page.waitForTimeout(400);
+      return;
+    }
+  }
+}
+
 async function capture(browser, locale, mode, device, siteCheckUrl) {
   const ctx = await browser.newContext(device ?? {});
   const page = await ctx.newPage();
   try {
     await page.goto(siteCheckUrl, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await dismissCookies(page);
     const input = page.locator(".site-check-url-form input[type='url'], .site-check-url-form input[type='text']").first();
     await input.waitFor({ state: "visible", timeout: 60_000 });
     await input.fill(DEMO_URL);
     await page.locator(".site-check-url-form button[type='submit']").click();
     await page.locator("#site-check-phrase-title").waitFor({ state: "visible", timeout: 120_000 });
-    await page.locator(".site-check-phrase-discovery-hint").waitFor({ state: "visible", timeout: 30_000 });
+    await page.locator(".site-check-step2-panel").first().waitFor({ state: "visible", timeout: 60_000 });
     await page.screenshot({ path: path.join(OUT, `report-${locale}-step2-${mode}.png`), fullPage: true });
     await page.evaluate(() => {
       document.querySelector(".site-check-score")?.scrollIntoView({ behavior: "instant", block: "start" });

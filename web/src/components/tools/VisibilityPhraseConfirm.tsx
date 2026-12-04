@@ -1,7 +1,7 @@
 "use client";
 
 import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
-import { FormEvent, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { scrollToVisibilityConfirm } from "@/lib/site-check/visibility-scroll";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessModel, BusinessProfile } from "@/lib/business-visibility/types";
@@ -12,7 +12,6 @@ import {
   defaultPickerValue,
   matchIsraelSearchCity,
   pickerOptions,
-  searchLocationDisplayLabel,
   selectionFromPickerValue,
   type SearchLocationSelection,
 } from "@/lib/search-visibility/provider-search-location";
@@ -29,6 +28,8 @@ export type VisibilityRunInput = {
   };
   market?: { countryCode: string; countryLabel: string };
 };
+
+type SearchLocationMode = "local" | "country" | "other";
 
 type Props = {
   locale: "he" | "en";
@@ -54,6 +55,26 @@ function businessTypeLabel(model: BusinessProfile["businessModel"], locale: "he"
   return locale === "en" ? map[model].en : map[model].he;
 }
 
+function Step2Section({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon: "scan" | "business" | "offer" | "search" | "phrases";
+  children: ReactNode;
+}) {
+  return (
+    <section className="site-check-step2-panel" aria-labelledby={`step2-${icon}`}>
+      <h3 id={`step2-${icon}`} className="site-check-step2-panel-title">
+        <span className={`site-check-step2-icon site-check-step2-icon--${icon}`} aria-hidden />
+        {title}
+      </h3>
+      <div className="site-check-step2-panel-body">{children}</div>
+    </section>
+  );
+}
+
 export function VisibilityPhraseConfirm({
   locale,
   copy,
@@ -71,15 +92,39 @@ export function VisibilityPhraseConfirm({
   const [businessModel, setBusinessModel] = useState<BusinessModel>(profile.businessModel);
   const [offeringLine, setOfferingLine] = useState(servicesForDisplay(profile.offerings).join(", "));
   const [areaLine, setAreaLine] = useState(profile.serviceAreas.join(", "));
+  const [physicalLine, setPhysicalLine] = useState(profile.physicalLocation ?? "");
   const [marketLabel, setMarketLabel] = useState(profile.targetMarket.label);
   const [marketCode, setMarketCode] = useState(profile.targetMarket.countryCode);
   const [phrases, setPhrases] = useState(["", "", ""]);
   const [phraseBrandError, setPhraseBrandError] = useState("");
   const [searchPick, setSearchPick] = useState("country");
+  const [searchMode, setSearchMode] = useState<SearchLocationMode>("country");
   const [customSettlement, setCustomSettlement] = useState("");
 
   const ilPicker = useMemo(() => pickerOptions(locale), [locale]);
   const showIlSearchPicker = marketCode.toUpperCase() === "IL";
+
+  const detectedLocal = useMemo(() => {
+    const pickPhysical = profile.physicalLocation ? matchIsraelSearchCity(profile.physicalLocation) : null;
+    if (pickPhysical) {
+      return {
+        code: pickPhysical.code,
+        label: locale === "en" ? pickPhysical.nameEn : pickPhysical.nameHe,
+      };
+    }
+    const pick = defaultPickerValue(profile.serviceAreas, profile.targetMarket.countryCode, profile.physicalLocation);
+    if (pick.startsWith("city:")) {
+      const code = Number.parseInt(pick.replace("city:", ""), 10);
+      const row = ilPicker.cities.find((c) => c.code === code);
+      if (row) return row;
+    }
+    return null;
+  }, [profile, ilPicker.cities, locale]);
+
+  const localSearchLabel = useMemo(() => {
+    if (!detectedLocal) return copy.visibilitySearchModeLocal;
+    return `${copy.visibilitySearchModeLocal}: ${detectedLocal.label}`;
+  }, [copy.visibilitySearchModeLocal, detectedLocal]);
 
   useEffect(() => {
     if (externalPhraseError) setPhraseBrandError(externalPhraseError);
@@ -98,8 +143,10 @@ export function VisibilityPhraseConfirm({
       setPhrases([q[0] ?? "", q[1] ?? "", q[2] ?? ""]);
       if (confirmDraft.searchLocation.granularity === "city") {
         setSearchPick(`city:${confirmDraft.searchLocation.locationCode}`);
+        setSearchMode("other");
       } else {
         setSearchPick("country");
+        setSearchMode("country");
       }
       setCustomSettlement("");
       return;
@@ -112,13 +159,21 @@ export function VisibilityPhraseConfirm({
       if (!areaDisplay.includes(r)) areaDisplay.push(r);
     }
     setAreaLine(areaDisplay.join(", "));
+    setPhysicalLine(profile.physicalLocation ?? "");
     setMarketLabel(profile.targetMarket.label);
     setMarketCode(profile.targetMarket.countryCode);
     setPhrases([seeds[0]?.text ?? "", seeds[1]?.text ?? "", seeds[2]?.text ?? ""]);
-    const areas = profile.serviceAreas;
-    setSearchPick(defaultPickerValue(areas, profile.targetMarket.countryCode, profile.physicalLocation));
+    const defaultPick = defaultPickerValue(
+      profile.serviceAreas,
+      profile.targetMarket.countryCode,
+      profile.physicalLocation,
+    );
+    setSearchPick(defaultPick);
+    if (defaultPick === "country" || !detectedLocal) setSearchMode("country");
+    else if (defaultPick === `city:${detectedLocal.code}`) setSearchMode("local");
+    else setSearchMode("other");
     setCustomSettlement("");
-  }, [profile, siteReport.inputUrl, seeds, confirmDraft]);
+  }, [profile, siteReport.inputUrl, seeds, confirmDraft, detectedLocal]);
 
   const activePhrases = useMemo(() => phrases.map((p) => p.trim()).filter(Boolean), [phrases]);
   const genericName = useMemo(
@@ -126,26 +181,38 @@ export function VisibilityPhraseConfirm({
     [businessName, activePhrases],
   );
 
+  const inferenceIncomplete = useMemo(() => {
+    const offerCount = servicesForDisplay(
+      offeringLine
+        .split(/[,،]/)
+        .map((o) => o.trim())
+        .filter(Boolean),
+    ).length;
+    return offerCount === 0 || seeds.filter((s) => s.text?.trim()).length < 2;
+  }, [offeringLine, seeds]);
+
   const customMatch = useMemo(() => {
     const t = customSettlement.trim();
     if (!t) return null;
     return matchIsraelSearchCity(t);
   }, [customSettlement]);
 
-  const unsupportedCustom = Boolean(customSettlement.trim()) && !customMatch;
+  const unsupportedCustom = searchMode === "other" && Boolean(customSettlement.trim()) && !customMatch;
 
   const effectiveSelection = useMemo((): SearchLocationSelection => {
+    if (searchMode === "country" || !showIlSearchPicker) {
+      return { granularity: "country" };
+    }
+    if (searchMode === "local" && detectedLocal) {
+      const cityLabel = locale === "en" ? detectedLocal.label : detectedLocal.label;
+      return { granularity: "city", locationCode: detectedLocal.code, cityLabel };
+    }
     if (customMatch) {
       const cityLabel = locale === "en" ? customMatch.nameEn : customMatch.nameHe;
       return { granularity: "city", locationCode: customMatch.code, cityLabel };
     }
     return selectionFromPickerValue(searchPick, locale);
-  }, [customMatch, searchPick, locale]);
-
-  const searchRecapLabel = useMemo(
-    () => searchLocationDisplayLabel(effectiveSelection, marketCode, locale),
-    [effectiveSelection, marketCode, locale],
-  );
+  }, [searchMode, showIlSearchPicker, detectedLocal, customMatch, searchPick, locale]);
 
   const phraseMeta = useMemo(
     () =>
@@ -164,7 +231,7 @@ export function VisibilityPhraseConfirm({
   );
 
   const submitBlocked =
-    disabled || unsupportedCustom || Boolean(customSettlement.trim() && !customMatch && showIlSearchPicker);
+    disabled || unsupportedCustom || (searchMode === "other" && Boolean(customSettlement.trim()) && !customMatch);
 
   useLayoutEffect(() => {
     scrollToVisibilityConfirm();
@@ -220,7 +287,7 @@ export function VisibilityPhraseConfirm({
   return (
     <section
       id="site-check-visibility-confirm"
-      className="site-check-visibility-card site-check-phrase-confirm"
+      className="site-check-visibility-card site-check-phrase-confirm site-check-step2"
       aria-labelledby="site-check-phrase-title"
     >
       <div className="site-check-visibility-head">
@@ -233,168 +300,207 @@ export function VisibilityPhraseConfirm({
           </p>
         ))}
       </div>
-      <form className="site-check-visibility-form" onSubmit={onPhraseSubmit}>
-        <div className="site-check-confirm-recap" role="status">
-          <p className="site-check-finding-headline">{copy.visibilityConfirmRecapTitle}</p>
-          <ul className="site-check-confirm-recap-list">
-            <li>
-              <strong>{locale === "en" ? "Business name" : "שם העסק"}: </strong>
-              <span dir="auto">{businessName.trim() || "—"}</span>
-            </li>
-            <li>
-              <strong>{copy.visibilityBusinessActivityLabel}: </strong>
-              <span dir="auto">{areaLine.trim() || "—"}</span>
-            </li>
-            <li>
-              <strong>{copy.visibilitySearchFromLabel}: </strong>
-              <span dir="auto">{searchRecapLabel}</span>
-            </li>
-            <li>
-              <strong>{locale === "en" ? "Phrases" : "ביטויים"}: </strong>
-              <span dir="auto">{activePhrases.join(" · ") || "—"}</span>
-            </li>
-          </ul>
-          {genericName ? (
-            <p className="site-check-alert" role="alert">
-              {copy.visibilityGenericNameWarning}
-            </p>
-          ) : null}
-          {unsupportedCustom ? (
-            <p className="site-check-alert" role="alert">
-              {copy.visibilityUnsupportedSettlement}
-            </p>
-          ) : null}
+      <form className="site-check-visibility-form site-check-step2-form" onSubmit={onPhraseSubmit}>
+        <div className="site-check-step2-scan-done" role="status">
+          <span className="site-check-step2-icon site-check-step2-icon--scan" aria-hidden />
+          <p>{copy.visibilityStep2ScanDone}</p>
         </div>
-        <div className="site-check-profile-grid">
-          <label>
-            <span>{locale === "en" ? "Business name" : "שם העסק"}</span>
-            <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} />
-            {profile.verifyBusinessName ? (
-              <span className="site-check-field-hint site-check-field-hint--warn">
-                {copy.visibilityFieldNeedsConfirmation}
-              </span>
-            ) : null}
-          </label>
-          <label>
-            <span>{locale === "en" ? "Business type" : "סוג העסק"}</span>
-            <select
-              className="site-check-market-select"
-              value={businessModel}
-              onChange={(e) => setBusinessModel(e.target.value as BusinessModel)}
-            >
-              {(["local", "services", "store", "saas", "mixed"] as const).map((model) => (
-                <option key={model} value={model}>
-                  {businessTypeLabel(model, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>{locale === "en" ? "Market" : "שוק"}</span>
-            {profile.alternateMarkets.length > 0 ? (
+
+        {inferenceIncomplete ? (
+          <p className="site-check-alert site-check-step2-incomplete-hint" role="status">
+            {copy.visibilityInferenceIncompleteHint}
+          </p>
+        ) : null}
+        {genericName ? (
+          <p className="site-check-alert" role="alert">
+            {copy.visibilityGenericNameWarning}
+          </p>
+        ) : null}
+        {unsupportedCustom ? (
+          <p className="site-check-alert" role="alert">
+            {copy.visibilityUnsupportedSettlement}
+          </p>
+        ) : null}
+
+        <Step2Section title={copy.visibilityStep2SectionBusiness} icon="business">
+          <div className="site-check-profile-grid site-check-step2-fields">
+            <label>
+              <span>{locale === "en" ? "Business name" : "שם העסק"}</span>
+              <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} />
+              {profile.verifyBusinessName ? (
+                <span className="site-check-field-hint site-check-field-hint--warn">
+                  {copy.visibilityFieldNeedsConfirmation}
+                </span>
+              ) : null}
+            </label>
+            <label>
+              <span>{locale === "en" ? "Business type" : "סוג העסק"}</span>
               <select
                 className="site-check-market-select"
-                value={marketCode}
-                onChange={(e) => {
-                  const opt = profile.alternateMarkets.find((m) => m.countryCode === e.target.value);
-                  setMarketCode(e.target.value);
-                  setMarketLabel(opt?.countryLabel ?? profile.targetMarket.countryLabel);
-                }}
+                value={businessModel}
+                onChange={(e) => setBusinessModel(e.target.value as BusinessModel)}
               >
-                <option value={profile.targetMarket.countryCode}>{profile.targetMarket.countryLabel}</option>
-                {profile.alternateMarkets.map((m) => (
-                  <option key={m.countryCode} value={m.countryCode}>
-                    {m.countryLabel}
+                {(["local", "services", "store", "saas", "mixed"] as const).map((model) => (
+                  <option key={model} value={model}>
+                    {businessTypeLabel(model, locale)}
                   </option>
                 ))}
               </select>
-            ) : profile.needsMarketConfirmation ? (
-              <input
-                className="site-check-market-input"
-                value={marketLabel}
-                onChange={(e) => setMarketLabel(e.target.value)}
-                placeholder={locale === "en" ? "Region or country" : "אזור או מדינה"}
-              />
-            ) : (
-              <input value={marketLabel} onChange={(e) => setMarketLabel(e.target.value)} />
-            )}
-          </label>
-          <label className="site-check-profile-grid-wide">
-            <span>{copy.visibilityBusinessActivityLabel}</span>
-            <input
-              value={areaLine}
-              onChange={(e) => setAreaLine(e.target.value)}
-              placeholder={locale === "en" ? "Cities, regions you serve…" : "ערים, אזורים — איפה העסק פועל"}
-            />
-            {profile.verifyServiceAreas ? (
-              <span className="site-check-field-hint site-check-field-hint--warn">
-                {copy.visibilityFieldNeedsConfirmation}
-              </span>
-            ) : null}
-          </label>
-          {showIlSearchPicker ? (
-            <>
-              <label className="site-check-profile-grid-wide">
-                <span>{copy.visibilitySearchFromLabel}</span>
+            </label>
+            <label>
+              <span>{locale === "en" ? "Market" : "שוק"}</span>
+              {profile.alternateMarkets.length > 0 ? (
                 <select
-                  className="site-check-search-location-select"
-                  value={customMatch ? `city:${customMatch.code}` : searchPick}
+                  className="site-check-market-select"
+                  value={marketCode}
                   onChange={(e) => {
-                    setCustomSettlement("");
-                    setSearchPick(e.target.value);
+                    const opt = profile.alternateMarkets.find((m) => m.countryCode === e.target.value);
+                    setMarketCode(e.target.value);
+                    setMarketLabel(opt?.countryLabel ?? profile.targetMarket.countryLabel);
                   }}
                 >
-                  <option value="country">{ilPicker.countryLabel}</option>
-                  {ilPicker.cities.map((c) => (
-                    <option key={c.code} value={`city:${c.code}`}>
-                      {c.label}
+                  <option value={profile.targetMarket.countryCode}>{profile.targetMarket.countryLabel}</option>
+                  {profile.alternateMarkets.map((m) => (
+                    <option key={m.countryCode} value={m.countryCode}>
+                      {m.countryLabel}
                     </option>
                   ))}
                 </select>
-              </label>
+              ) : (
+                <input value={marketLabel} onChange={(e) => setMarketLabel(e.target.value)} />
+              )}
+            </label>
+            <label className="site-check-profile-grid-wide">
+              <span>{copy.visibilityBusinessActivityLabel}</span>
+              <input
+                value={areaLine}
+                onChange={(e) => setAreaLine(e.target.value)}
+                placeholder={locale === "en" ? "Regions you serve…" : "אזורים שבהם פועל העסק"}
+              />
+              {profile.verifyServiceAreas ? (
+                <span className="site-check-field-hint site-check-field-hint--warn">
+                  {copy.visibilityFieldNeedsConfirmation}
+                </span>
+              ) : null}
+            </label>
+            {physicalLine || profile.physicalLocation ? (
               <label className="site-check-profile-grid-wide">
-                <span>{locale === "en" ? "Other settlement" : "יישוב אחר"}</span>
+                <span>{copy.visibilityPhysicalLocationLabel}</span>
                 <input
-                  value={customSettlement}
-                  onChange={(e) => setCustomSettlement(e.target.value)}
-                  placeholder={copy.visibilitySettlementCustomPlaceholder}
+                  value={physicalLine}
+                  onChange={(e) => setPhysicalLine(e.target.value)}
+                  placeholder={locale === "en" ? "Office address (optional)" : "משרד או סניף (אופציונלי)"}
                   dir="auto"
                 />
+                <span className="site-check-field-hint">
+                  {locale === "en"
+                    ? "Physical address does not limit nationwide service areas."
+                    : "כתובת פיזית לא מגבילה אזור פעילות ארצי."}
+                </span>
               </label>
-            </>
-          ) : null}
-          <label className="site-check-profile-grid-wide">
-            <span>{locale === "en" ? "Main offerings" : "מה העסק מציע"}</span>
-            <input value={offeringLine} onChange={(e) => setOfferingLine(e.target.value)} />
+            ) : null}
+          </div>
+        </Step2Section>
+
+        <Step2Section title={copy.visibilityStep2SectionOfferings} icon="offer">
+          <label className="site-check-step2-fullwidth">
+            <span className="visually-hidden">{copy.visibilityStep2SectionOfferings}</span>
+            <input
+              className="site-check-step2-input"
+              value={offeringLine}
+              onChange={(e) => setOfferingLine(e.target.value)}
+              placeholder={locale === "en" ? "Services or products, comma-separated" : "שירותים או מוצרים, מופרדים בפסיק"}
+            />
           </label>
-        </div>
-        <p className="site-check-field-hint site-check-phrase-discovery-hint">{copy.visibilityPhraseDiscoveryHint}</p>
-        {phraseBrandError ? (
-          <p className="site-check-alert site-check-alert--error" role="alert">
-            {phraseBrandError}
-          </p>
-        ) : null}
-        <div className="site-check-visibility-queries">
-          {phraseMeta.map((meta, index) => (
-            <label key={meta.label} className="site-check-visibility-field">
-              <span>{meta.label}</span>
-              <input
-                type="text"
-                value={phrases[index] ?? ""}
-                onChange={(e) => {
-                  const next = [...phrases];
-                  next[index] = e.target.value;
-                  setPhrases(next);
-                  if (phraseBrandError) setPhraseBrandError("");
-                }}
-                required={index < 2}
-                maxLength={80}
-                dir="auto"
+        </Step2Section>
+
+        {showIlSearchPicker ? (
+          <Step2Section title={copy.visibilityStep2SectionSearch} icon="search">
+            <p className="site-check-field-hint site-check-step2-search-help">{copy.visibilitySearchFromHelp}</p>
+            <fieldset className="site-check-search-mode-fieldset">
+              <legend className="visually-hidden">{copy.visibilitySearchFromLabel}</legend>
+              {detectedLocal && profile.businessModel === "local" ? (
+                <label className="site-check-search-mode-option">
+                  <input
+                    type="radio"
+                    name="searchMode"
+                    checked={searchMode === "local"}
+                    onChange={() => setSearchMode("local")}
+                  />
+                  <span dir="auto">{localSearchLabel}</span>
+                </label>
+              ) : null}
+              <label className="site-check-search-mode-option">
+                <input
+                  type="radio"
+                  name="searchMode"
+                  checked={searchMode === "country"}
+                  onChange={() => setSearchMode("country")}
+                />
+                <span>{copy.visibilitySearchModeCountry}</span>
+              </label>
+              <label className="site-check-search-mode-option">
+                <input
+                  type="radio"
+                  name="searchMode"
+                  checked={searchMode === "other"}
+                  onChange={() => setSearchMode("other")}
+                />
+                <span>{copy.visibilitySearchModeOtherCity}</span>
+              </label>
+            </fieldset>
+            {searchMode === "other" ? (
+              <SearchOtherFields
+                customSettlement={customSettlement}
+                setCustomSettlement={setCustomSettlement}
+                searchPick={searchPick}
+                setSearchPick={setSearchPick}
+                customMatch={customMatch}
+                ilPicker={ilPicker}
+                copy={copy}
               />
-              {meta.source ? <span className="site-check-visibility-source">{meta.source}</span> : null}
-            </label>
-          ))}
-        </div>
+            ) : null}
+          </Step2Section>
+        ) : null}
+
+        <Step2Section title={copy.visibilityStep2SectionPhrases} icon="phrases">
+          <p className="site-check-field-hint site-check-phrase-discovery-hint">{copy.visibilityPhraseDiscoveryHint}</p>
+          {phraseBrandError ? (
+            <p className="site-check-alert site-check-alert--error" role="alert">
+              {phraseBrandError}
+            </p>
+          ) : null}
+          <div className="site-check-visibility-queries">
+            {phraseMeta.map((meta, index) => (
+              <label key={meta.label} className="site-check-visibility-field">
+                <span>{meta.label}</span>
+                <input
+                  type="text"
+                  className="site-check-step2-input"
+                  value={phrases[index] ?? ""}
+                  onChange={(e) => {
+                    const next = [...phrases];
+                    next[index] = e.target.value;
+                    setPhrases(next);
+                    if (phraseBrandError) setPhraseBrandError("");
+                  }}
+                  required={index === 0}
+                  maxLength={80}
+                  dir="auto"
+                  placeholder={
+                    seeds[index]?.text
+                      ? undefined
+                      : locale === "en"
+                        ? "Add a phrase if missing"
+                        : "הוסיפו ביטוי אם חסר"
+                  }
+                />
+                {meta.source ? <span className="site-check-visibility-source">{meta.source}</span> : null}
+              </label>
+            ))}
+          </div>
+        </Step2Section>
+
         <div className="site-check-visibility-actions">
           <button
             type="submit"
@@ -420,5 +526,53 @@ export function VisibilityPhraseConfirm({
         </div>
       </form>
     </section>
+  );
+}
+
+function SearchOtherFields({
+  customSettlement,
+  setCustomSettlement,
+  searchPick,
+  setSearchPick,
+  customMatch,
+  ilPicker,
+  copy,
+}: {
+  customSettlement: string;
+  setCustomSettlement: (v: string) => void;
+  searchPick: string;
+  setSearchPick: (v: string) => void;
+  customMatch: ReturnType<typeof matchIsraelSearchCity>;
+  ilPicker: ReturnType<typeof pickerOptions>;
+  copy: SiteCheckCopy;
+}) {
+  return (
+    <div className="site-check-search-other site-check-step2-fields">
+      <label className="site-check-step2-fullwidth">
+        <span>{copy.visibilitySettlementCustomPlaceholder}</span>
+        <input
+          value={customSettlement}
+          onChange={(e) => setCustomSettlement(e.target.value)}
+          placeholder={copy.visibilitySettlementCustomPlaceholder}
+          dir="auto"
+        />
+      </label>
+      {!customSettlement.trim() ? (
+        <label className="site-check-step2-fullwidth">
+          <span>{copy.visibilitySearchModeOtherCity}</span>
+          <select
+            className="site-check-search-location-select"
+            value={customMatch ? `city:${customMatch.code}` : searchPick}
+            onChange={(e) => setSearchPick(e.target.value)}
+          >
+            {ilPicker.cities.map((c) => (
+              <option key={c.code} value={`city:${c.code}`}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+    </div>
   );
 }
