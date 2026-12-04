@@ -315,6 +315,7 @@ export function BusinessVisibilityResults({
         quotaError={quotaExhausted ? visibilityError : undefined}
         onRequestManualCheck={onRequestManualCheck}
         confirmDraft={confirmDraft}
+        externalPhraseError={visibilityStatus === "confirm" ? visibilityError : undefined}
       />
     );
   }

@@ -11,22 +11,22 @@ export function plainHealthLines(report: SiteCheckReport, locale: SiteCheckLocal
   if (contact && contact.verified > 0) {
     lines.push(
       locale === "en"
-        ? `We found a clear way to contact you on ${contact.passed} of ${contact.verified} key pages checked.`
-        : `מצאנו דרך ברורה ליצור קשר ב־${contact.passed} מתוך ${contact.verified} עמודים מרכזיים שנבדקו.`,
+        ? `We found a way to contact you on ${contact.passed} of ${contact.verified} key pages checked.`
+        : `מצאנו אפשרות ליצירת קשר ב־${contact.passed} מתוך ${contact.verified} עמודים מרכזיים שנבדקו.`,
     );
   }
   if (links && links.verified > 0) {
     lines.push(
       locale === "en"
-        ? `${links.passed} of ${links.verified} checked links opened successfully.`
-        : `${links.passed} מתוך ${links.verified} קישורים שנבדקו נפתחו בהצלחה.`,
+        ? `${links.passed} of ${links.verified} valid links out of links probed.`
+        : `${links.passed} מתוך ${links.verified} קישורים תקינים מתוך הקישורים שנבדקו.`,
     );
   }
   if (images && images.verified > 0) {
     lines.push(
       locale === "en"
-        ? `${images.passed} of ${images.verified} hero images loaded.`
-        : `${images.passed} מתוך ${images.verified} תמונות מרכזיות נטענו.`,
+        ? `${images.passed} of ${images.verified} available images out of images probed.`
+        : `${images.passed} מתוך ${images.verified} תמונות זמינות מתוך התמונות שנבדקו.`,
     );
   }
 

@@ -6,6 +6,7 @@ import { scrollToVisibilityConfirm } from "@/lib/site-check/visibility-scroll";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessProfile } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
+import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery-phrase-validation";
 import { isGenericBusinessName } from "@/lib/business-visibility/business-name-quality";
 import {
   defaultPickerValue,
@@ -38,6 +39,7 @@ type Props = {
   quotaError?: string;
   onRequestManualCheck?: () => void;
   confirmDraft?: VisibilityRunInput | null;
+  externalPhraseError?: string;
 };
 
 function businessTypeLabel(model: BusinessProfile["businessModel"], locale: "he" | "en"): string {
@@ -61,6 +63,7 @@ export function VisibilityPhraseConfirm({
   quotaError,
   onRequestManualCheck,
   confirmDraft,
+  externalPhraseError,
 }: Props) {
   const seeds = siteReport.suggestedSearchPhrases;
   const [businessName, setBusinessName] = useState(profile.businessName ?? "");
@@ -69,11 +72,16 @@ export function VisibilityPhraseConfirm({
   const [marketLabel, setMarketLabel] = useState(profile.targetMarket.label);
   const [marketCode, setMarketCode] = useState(profile.targetMarket.countryCode);
   const [phrases, setPhrases] = useState(["", "", ""]);
+  const [phraseBrandError, setPhraseBrandError] = useState("");
   const [searchPick, setSearchPick] = useState("country");
   const [customSettlement, setCustomSettlement] = useState("");
 
   const ilPicker = useMemo(() => pickerOptions(locale), [locale]);
   const showIlSearchPicker = marketCode.toUpperCase() === "IL";
+
+  useEffect(() => {
+    if (externalPhraseError) setPhraseBrandError(externalPhraseError);
+  }, [externalPhraseError]);
 
   useEffect(() => {
     if (confirmDraft) {
@@ -161,6 +169,17 @@ export function VisibilityPhraseConfirm({
     if (submitBlocked) return;
     const googleQueries = phrases.map((p) => p.trim()).filter(Boolean).slice(0, 3);
     if (googleQueries.length === 0) return;
+    const phraseCheck = assertDiscoveryPhrasesValid(
+      googleQueries,
+      businessName.trim() || null,
+      profile.domain,
+      locale,
+    );
+    if (!phraseCheck.ok) {
+      setPhraseBrandError(phraseCheck.message);
+      return;
+    }
+    setPhraseBrandError("");
     const offerings = offeringLine
       .split(/[,،]/)
       .map((o) => o.trim())
@@ -199,7 +218,11 @@ export function VisibilityPhraseConfirm({
         <h2 id="site-check-phrase-title" className="site-check-report-title">
           {copy.visibilityCardTitle}
         </h2>
-        <p className="site-check-visibility-lead">{copy.visibilityCardLead}</p>
+        {copy.visibilityCardLead.split("\n\n").map((paragraph) => (
+          <p key={paragraph.slice(0, 24)} className="site-check-visibility-lead">
+            {paragraph}
+          </p>
+        ))}
       </div>
       <form className="site-check-visibility-form" onSubmit={onPhraseSubmit}>
         <div className="site-check-confirm-recap" role="status">
@@ -326,6 +349,12 @@ export function VisibilityPhraseConfirm({
             <input value={offeringLine} onChange={(e) => setOfferingLine(e.target.value)} />
           </label>
         </div>
+        <p className="site-check-field-hint site-check-phrase-discovery-hint">{copy.visibilityPhraseDiscoveryHint}</p>
+        {phraseBrandError ? (
+          <p className="site-check-alert site-check-alert--error" role="alert">
+            {phraseBrandError}
+          </p>
+        ) : null}
         <div className="site-check-visibility-queries">
           {phraseMeta.map((meta, index) => (
             <label key={meta.label} className="site-check-visibility-field">
@@ -337,6 +366,7 @@ export function VisibilityPhraseConfirm({
                   const next = [...phrases];
                   next[index] = e.target.value;
                   setPhrases(next);
+                  if (phraseBrandError) setPhraseBrandError("");
                 }}
                 required={index < 2}
                 maxLength={80}

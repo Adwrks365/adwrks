@@ -1,16 +1,13 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import type { SiteKind } from "@/lib/site-check/site-kind";
 import type { SiteCheckLocale } from "@/lib/site-check/types";
-import {
-  businessNameFromPageTitle,
-  metaContentFromHtml,
-  serviceAreaFromCorpus,
-} from "./business-name-from-title";
-import { cleanBusinessName } from "./clean-business-name";
+import { inferBusinessNameFromSite } from "./business-name-inference";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
+import { offeringsFromSite } from "./offerings-from-site";
 import { cleanServicePhrases } from "./service-phrases";
-import { isArticleUrl, isServiceCandidate, navServiceCandidates, structuredServiceNames } from "./service-candidates";
+import { structuredServiceNames } from "./service-candidates";
+import { extractServiceAreasFromSite } from "./service-area-extract";
 import type { BusinessModel, BusinessProfile, EvidenceRef } from "./types";
 
 const COUNTRY_HINTS: { pattern: RegExp; code: string; labelHe: string; labelEn: string }[] = [
@@ -37,63 +34,6 @@ function businessModelFrom(siteKind: SiteKind, offerings: string[], localSignals
   return "services";
 }
 
-function offeringsFromPages(pages: readonly AnalyzablePage[]): string[] {
-  const out: string[] = [];
-  const push = (text: string) => {
-    const t = text.replace(/\s+/g, " ").trim();
-    if (t.length >= 3 && t.length <= 80 && !out.includes(t)) out.push(t);
-  };
-  const home = pages.find((p) => p.role === "home" && p.readable);
-  if (home) {
-    const h1 = home.parsed.h1[0];
-    if (h1 && isServiceCandidate(h1.split(/\s+[-–|]\s+/)[0] ?? h1)) push(h1);
-    else if (home.parsed.title) push(home.parsed.title.replace(/\s+[-–|].*$/, ""));
-  }
-  for (const page of pages) {
-    if (page.role !== "inner" || !page.readable || isArticleUrl(page.url)) continue;
-    const heading = page.parsed.h1[0] || page.label;
-    const isOffer =
-      page.commerceKind === "product" ||
-      page.commerceKind === "category" ||
-      page.intent?.service ||
-      /שירות|service|פתרון|solution/i.test(`${page.label} ${page.url}`);
-    if (isOffer && isServiceCandidate(heading)) push(heading);
-    if (out.length >= 5) break;
-  }
-  if (out.length === 0 && home?.parsed.title) push(home.parsed.title.split(/\s[-–|]/)[0] ?? home.parsed.title);
-  return out.slice(0, 5);
-}
-function inferName(input: {
-  pages: readonly AnalyzablePage[];
-  jsonLdName: string | null;
-  homeHtml?: string;
-}): { name: string | null; certain: boolean } {
-  if (input.jsonLdName?.trim()) {
-    const name = cleanBusinessName(input.jsonLdName);
-    return { name, certain: name === input.jsonLdName.trim() };
-  }
-  if (input.homeHtml) {
-    const ogSite = metaContentFromHtml(input.homeHtml, "og:site_name");
-    if (ogSite?.trim()) {
-      const name = cleanBusinessName(ogSite);
-      return { name, certain: name === ogSite.trim() };
-    }
-  }
-  const contact = input.pages.find(
-    (p) => p.readable && (/contact|יצירת|צור[- ]קשר/i.test(p.url) || /contact|יצירת קשר/i.test(p.label)),
-  );
-  if (contact?.parsed.title) {
-    const fromContact = businessNameFromPageTitle(contact.parsed.title);
-    if (fromContact?.certain) {
-      return { name: fromContact.name, certain: true };
-    }
-  }
-  const home = input.pages.find((p) => p.role === "home");
-  if (!home?.parsed.title) return { name: null, certain: false };
-  const fromTitle = businessNameFromPageTitle(home.parsed.title);
-  if (fromTitle) return fromTitle;
-  return { name: home.parsed.title.trim() || null, certain: false };
-}
 
 function marketCandidatesFromText(text: string, locale: SiteCheckLocale): { code: string; label: string }[] {
   const found: { code: string; label: string; index: number }[] = [];
@@ -128,8 +68,6 @@ export function inferBusinessProfile(input: {
   const homeHtml = home ? input.pageHtml.get(home.url) ?? input.pageHtml.get(home.url.replace(/\/$/, "")) : undefined;
 
   let jsonLdName: string | null = null;
-  let areaFromStructured = false;
-  const serviceAreas: string[] = [];
   if (homeHtml) {
     const nodes = extractJsonLdObjects(homeHtml);
     for (const node of nodes) {
@@ -143,33 +81,20 @@ export function inferBusinessProfile(input: {
             pageUrl: input.homeUrl,
           });
         }
-        const area = node["areaServed"];
-        if (typeof area === "string") {
-          serviceAreas.push(area);
-          areaFromStructured = true;
-        }
-        if (Array.isArray(area)) {
-          for (const a of area) {
-            if (typeof a === "string") {
-              serviceAreas.push(a);
-              areaFromStructured = true;
-            }
-            if (a && typeof a === "object" && typeof (a as { name?: string }).name === "string") {
-              serviceAreas.push((a as { name: string }).name);
-              areaFromStructured = true;
-            }
-          }
-        }
       }
     }
   }
 
-  const offeringsRaw = offeringsFromPages(input.pages);
+  const offeringsRaw = offeringsFromSite({
+    pages: input.pages,
+    pageHtml: input.pageHtml.values(),
+    home,
+  });
 
   const siteLanguages = homeHtml ? detectHtmlLang(homeHtml) : [];
   if (siteLanguages.length === 0) siteLanguages.push(input.locale);
 
-  const nameResult = inferName({ pages: input.pages, jsonLdName, homeHtml });
+  const nameResult = inferBusinessNameFromSite({ pages: input.pages, jsonLdName, homeHtml });
   const offerings = offeringsRaw.filter(
     (o) => !discoveryQueryIncludesBrand(o, nameResult.name, input.domain),
   );
@@ -185,20 +110,22 @@ export function inferBusinessProfile(input: {
     home?.parsed.metaDescription,
     home?.parsed.h1.join(" "),
     ...offerings,
-    ...serviceAreas,
     home?.parsed.visibleTextLength ? visibleSnippet(homeHtml) : "",
   ]
     .filter(Boolean)
     .join("\n");
 
-  if (!areaFromStructured && corpus) {
-    for (const city of serviceAreaFromCorpus(corpus)) {
-      if (!serviceAreas.includes(city)) serviceAreas.push(city);
-    }
-  }
+  const areaExtract = extractServiceAreasFromSite({
+    pages: input.pages,
+    pageHtml: input.pageHtml,
+    homeHtml,
+    corpusLines: [corpus, ...offerings],
+  });
+  const serviceAreas = areaExtract.areas;
+  const areaFromStructured = areaExtract.areaFromStructured;
 
   const services = cleanServicePhrases({
-    offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values()), ...navServiceCandidates(home)],
+    offerings: [...offerings, ...structuredServiceNames(input.pageHtml.values())],
     businessName: nameResult.name,
     domain: input.domain,
     serviceAreas,

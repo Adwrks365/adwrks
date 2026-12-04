@@ -29,13 +29,13 @@ const SCENARIOS: { id: string; locale: "he" | "en"; phrases: string[]; profile: 
   {
     id: "sov-spa",
     locale: "he",
-    phrases: ["עיסוי ראש יפני", "ספא ראש יפני תל אביב", "טיפולי פנים"],
+    phrases: ["עיסוי ראש יפני ברמת גן", "ספא ראש יפני ברמת גן", "טיפולי פנים ברמת גן"],
     profile: baseProfile({
-      businessName: "SOV BEAUTY SPA",
+      businessName: "S.O.V Beauty Spa",
       domain: "sov-spa.co.il",
       businessModel: "local",
-      offerings: ["עיסוי ראש יפני", "טיפולי פנים"],
-      serviceAreas: ["תל אביב"],
+      offerings: ["עיסוי ראש יפני", "ספא ראש יפני", "טיפולי פנים"],
+      serviceAreas: ["רמת גן"],
     }),
   },
   {

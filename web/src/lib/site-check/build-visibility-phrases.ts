@@ -78,6 +78,22 @@ function formatLocalQuery(service: string, area: string, locale: SiteCheckLocale
   return locale === "en" ? `${service} ${area}` : `${service} ב${area}`;
 }
 
+/** Cities where a broader metro phrase is a natural second query (Gush Dan / central). */
+const METRO_CITY_HE = new Set([
+  "רמת גן",
+  "גבעתיים",
+  "תל אביב",
+  "חולון",
+  "בת ים",
+  "בני ברק",
+  "פתח תקווה",
+  "ראשון לציון",
+]);
+
+function metroBroadPhrase(locale: SiteCheckLocale): string {
+  return locale === "en" ? "central Israel" : "במרכז";
+}
+
 const SLOT_ORDER: PhraseSlot[] = ["core", "commercial", "specific"];
 
 /** Three editable phrases — what customers type in Google, from services/pages on the site. */
@@ -132,7 +148,15 @@ export function buildVisibilityPhrases(input: {
   };
 
   serviceBase.forEach((service, index) => {
-    if (locality && index < 2) {
+    if (!locality) {
+      pushUnique(service);
+      return;
+    }
+    if (index === 1 && METRO_CITY_HE.has(locality)) {
+      pushUnique(
+        input.locale === "en" ? `${service} ${metroBroadPhrase(input.locale)}` : `${service} במרכז`,
+      );
+    } else if (index < 3) {
       pushUnique(formatLocalQuery(service, locality, input.locale));
     } else {
       pushUnique(service);

@@ -28,6 +28,8 @@ const NAV_NOISE = new Set(
     "accessibility", "resources", "docs", "documentation", "support", "help", "partners", "press", "events",
     "webinars", "community", "changelog", "roadmap", "api", "status", "demo", "book a demo", "get started",
     "free trial", "start free trial", "download", "locations", "more",
+    "יתרונות", "החוויה", "למה לבחור בנו", "למה אנחנו", "המלצות", "איך זה עובד",
+    "advantages", "the experience", "why choose us", "why us", "how it works", "our story",
   ].map((s) => s.toLowerCase()),
 );
 
@@ -38,6 +40,7 @@ function normalize(text: string): string {
 /** Rejects article titles, years, listicles, questions and generic menu labels. */
 export function isServiceCandidate(text: string): boolean {
   const t = normalize(text);
+  if (/\p{Extended_Pictographic}/u.test(t)) return false;
   if (t.length < 3 || t.length > 60) return false;
   if (t.split(" ").length > 7) return false;
   if (YEAR.test(t) || LISTICLE.test(t) || /[?!]/.test(t)) return false;

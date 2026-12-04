@@ -16,8 +16,8 @@ import type {
 } from "./types";
 
 const LIMIT_NOTE = {
-  he: "בדיקה ראשונית של העמודים שנפתחו. בלי תכנית עבודה, מחקר מילות מפתח או המלצה על ערוץ פרסום.",
-  en: "A first look at the pages we opened. No work plan, keyword research, or channel recommendation.",
+  he: "הבדיקה מבוססת על מדגם העמודים שנסרקו באתר ומספקת תמונת מצב ראשונית. להערכת פוטנציאל הקידום ולבניית תוכנית שיווק מותאמת, מומלץ לבצע ניתוח מעמיק יותר.",
+  en: "This check is based on a sample of pages we scanned and gives an initial snapshot. For a fuller growth assessment and a tailored marketing plan, a deeper analysis is recommended.",
 } as const;
 
 const CLEAR_TITLE = {
