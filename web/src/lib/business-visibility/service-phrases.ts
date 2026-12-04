@@ -7,7 +7,7 @@ const EN_LEADING_FILLER = /^(?:best|top|professional|recommended|the)\s+/i;
 const HE_TRAILING_FILLER = /\s+(?:מקצועי\S*|מומלצ\S*|בזול|במחיר\s+\S+|24\/7)$/;
 
 /** City names that turn a service into a location variant of it ("הובלות בתל אביב" ≈ "הובלות"). */
-const COMMON_AREAS_HE = [
+export const COMMON_AREAS_HE = [
   "ראשון לציון", "פתח תקווה", "פתח תקוה", "תל אביב", "באר שבע", "בני ברק", "רמת גן", "בת ים", "כפר סבא",
   "בית שמש", "הוד השרון", "רמת השרון", "קריית גת", "נס ציונה", "ראש העין", "אור יהודה", "כל הארץ",
   "ירושלים", "חיפה", "נתניה", "אשדוד", "חולון", "רחובות", "אשקלון", "הרצליה", "רעננה", "מודיעין",

@@ -1,5 +1,5 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
-import { looksLikeServiceOrSeoHeadline } from "./business-name-headline";
+import { COMMON_AREAS_HE, stripAreas } from "./service-phrases";
 import { isArticleUrl, isServiceCandidate, navServiceCandidates, structuredServiceNames } from "./service-candidates";
 
 function normalize(text: string): string {
@@ -10,8 +10,14 @@ function pushUnique(text: string, out: string[]): void {
   const t = normalize(text);
   if (t.length < 3 || t.length > 80 || out.includes(t)) return;
   if (!isServiceCandidate(t)) return;
-  if (looksLikeServiceOrSeoHeadline(t)) return;
   out.push(t);
+}
+
+function pushHeadingAsOffering(heading: string, out: string[]): void {
+  const base = normalize(heading);
+  pushUnique(base, out);
+  const withoutArea = stripAreas(base, COMMON_AREAS_HE);
+  if (withoutArea && withoutArea !== base) pushUnique(withoutArea, out);
 }
 
 function headingsFromPage(page: AnalyzablePage): string[] {
@@ -45,8 +51,7 @@ export function offeringsFromSite(input: {
     if (!isOffer && page.role !== "home") continue;
 
     for (const heading of headingsFromPage(page)) {
-      if (page.role === "home" && looksLikeServiceOrSeoHeadline(heading)) continue;
-      pushUnique(heading, out);
+      pushHeadingAsOffering(heading, out);
       if (out.length >= 8) break;
     }
     if (out.length >= 8) break;
@@ -54,8 +59,7 @@ export function offeringsFromSite(input: {
 
   if (out.length < 3 && input.home) {
     for (const heading of headingsFromPage(input.home)) {
-      if (looksLikeServiceOrSeoHeadline(heading)) continue;
-      pushUnique(heading, out);
+      pushHeadingAsOffering(heading, out);
     }
   }
 

@@ -24,7 +24,7 @@ npm run build
 
 ```bash
 # Terminal 1
-SITE_CHECK_DEMO_SCENARIO=express_hovalot SITE_CHECK_USAGE_SECRET=local-qa npx next start -p 3100
+SITE_CHECK_DEMO_SCENARIO=sov_spa SITE_CHECK_USAGE_SECRET=local-qa npx next start -p 3100
 # Terminal 2
 QA_BASE_URL=http://localhost:3100 node scripts/qa-site-check-step2-visual.mjs
 ```

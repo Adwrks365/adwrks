@@ -1,6 +1,6 @@
 /**
  * Step-2 confirm + site health screenshots (mock demo scan, no paid APIs).
- * Requires: SITE_CHECK_DEMO_SCENARIO=express_hovalot, express-hovalot.co.il URL triggers demo report.
+ * Requires: SITE_CHECK_DEMO_SCENARIO=sov_spa, sov-spa.co.il URL triggers SOV demo report.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ const BASE = (process.env.QA_BASE_URL ?? "http://localhost:3000").replace(/\/$/,
 
 const SITE_CHECK_HE = `${BASE}/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/`;
 const SITE_CHECK_EN = `${BASE}/en/website-check/`;
-const DEMO_URL = "https://express-hovalot.co.il/";
+const DEMO_URL = "https://sov-spa.co.il/";
 
 fs.mkdirSync(OUT, { recursive: true });
 
