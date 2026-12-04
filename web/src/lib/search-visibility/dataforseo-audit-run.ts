@@ -198,7 +198,7 @@ export async function auditIsraelLocationsFromApi(): Promise<DataForSeoAuditResu
   };
 }
 
-const SCENARIOS = [
+export const SOV_SPA_SCENARIOS = [
   {
     id: "mobile_ramat_gan_poisoned",
     locationLabel: "Ramat Gan",
@@ -277,49 +277,45 @@ function buildDefaultRecommendations(rows: DataForSeoAuditComparisonRow[]): stri
   return recs;
 }
 
-/** Run full audit (locations free + up to 5 paid scenarios). No retries. */
-export async function runDataForSeoSovAudit(): Promise<DataForSeoAuditResult> {
-  const locations = await auditIsraelLocationsFromApi();
-  let spent = 0;
-  const comparisonRows: DataForSeoAuditComparisonRow[] = [];
+export async function runSovSpaScenario(
+  scenarioId: string,
+): Promise<{ row: DataForSeoAuditComparisonRow; costUsd: number }> {
+  const scenario = SOV_SPA_SCENARIOS.find((s) => s.id === scenarioId);
+  if (!scenario) throw new Error("unknown_scenario");
 
-  for (const scenario of SCENARIOS) {
-    if (spent >= DATAFORSEO_AUDIT_BUDGET_USD) break;
+  const { row, costUsd, checkUrl, seDomainReturned, taskId } = await fetchDataForSeoOrganicLiveTask({
+    query: SOV_SPA_AUDIT.keyword,
+    locationCode: scenario.location_code,
+    language: "he",
+    device: scenario.device,
+    domain: SOV_SPA_AUDIT.domain,
+    homeUrl: SOV_SPA_AUDIT.homeUrl,
+    options: {
+      resolvePoisonedResults: scenario.resolvePoisonedResults,
+      seDomain: scenario.seDomain,
+      loadAsyncAiOverview: true,
+    },
+  });
 
-    const { row, costUsd, checkUrl, seDomainReturned, taskId } = await fetchDataForSeoOrganicLiveTask({
-      query: SOV_SPA_AUDIT.keyword,
-      locationCode: scenario.location_code,
-      language: "he",
-      device: scenario.device,
-      domain: SOV_SPA_AUDIT.domain,
-      homeUrl: SOV_SPA_AUDIT.homeUrl,
-      options: {
-        resolvePoisonedResults: scenario.resolvePoisonedResults,
-        seDomain: scenario.seDomain,
-        loadAsyncAiOverview: true,
-      },
-    });
+  const fw = fromWebSummary(row.providerTrace);
+  const state = organicRowState(row);
+  const score = scoreGoogleOrganic([row], "en");
+  const recs = buildVisibilityRecommendations({
+    locale: "en",
+    homeUrl: SOV_SPA_AUDIT.homeUrl,
+    services: [],
+    area: scenario.locationLabel,
+    googleRows: [row],
+    discoveryRows: [],
+    rich: [],
+  });
+  const seoPushRec = recs.some((r) =>
+    /promote|קידום|page-specific|עמוד|specific page/i.test(`${r.title} ${r.action}`),
+  );
 
-    const cost = costUsd ?? 0;
-    spent += cost;
-
-    const fw = fromWebSummary(row.providerTrace);
-    const state = organicRowState(row);
-    const score = scoreGoogleOrganic([row], "en");
-    const recs = buildVisibilityRecommendations({
-      locale: "en",
-      homeUrl: SOV_SPA_AUDIT.homeUrl,
-      services: [],
-      area: scenario.locationLabel,
-      googleRows: [row],
-      discoveryRows: [],
-      rich: [],
-    });
-    const seoPushRec = recs.some((r) =>
-      /promote|קידום|page-specific|עמוד|specific page/i.test(`${r.title} ${r.action}`),
-    );
-
-    comparisonRows.push({
+  return {
+    costUsd: costUsd ?? 0,
+    row: {
       scenario: scenario.id,
       location: scenario.locationLabel,
       location_code: scenario.location_code,
@@ -343,18 +339,26 @@ export async function runDataForSeoSovAudit(): Promise<DataForSeoAuditResult> {
       task_id: taskId,
       partial_error: row.partialError ?? null,
       check_url: checkUrl,
-    });
-  }
+    },
+  };
+}
 
+/** Merge step outputs into final audit payload (client/orchestrator). */
+export function assembleDataForSeoAuditResult(input: {
+  ranAt: string;
+  locations: DataForSeoAuditResult["locations"];
+  comparisonRows: DataForSeoAuditComparisonRow[];
+}): DataForSeoAuditResult {
+  const spentUsd = input.comparisonRows.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0);
   return {
     ok: true,
-    ranAt: new Date().toISOString(),
-    spentUsd: spent,
+    ranAt: input.ranAt,
+    spentUsd,
     budgetUsdMax: DATAFORSEO_AUDIT_BUDGET_USD,
-    locations,
-    comparisonRows,
+    locations: input.locations,
+    comparisonRows: input.comparisonRows,
     recommendations: {
-      defaultForAllBusinesses: buildDefaultRecommendations(comparisonRows),
+      defaultForAllBusinesses: buildDefaultRecommendations(input.comparisonRows),
     },
   };
 }
