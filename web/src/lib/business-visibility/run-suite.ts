@@ -20,7 +20,7 @@ import {
 import { organicHeadline } from "./report-summary";
 import { cleanBusinessName } from "./clean-business-name";
 import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
-import { buildOrganicSamplingNote } from "@/lib/search-visibility/serp-sampling-disclosure";
+import { buildOrganicSamplingNote, logSerpProviderDiagnostics } from "@/lib/search-visibility/serp-sampling-disclosure";
 import { fetchDomainAuthority } from "./domain-authority";
 import { mockPublicProfileSearch } from "./mock-public-search";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
@@ -273,9 +273,10 @@ export async function runBusinessVisibilitySuite(input: {
     aiQueries,
     googleSearch: googleSearch
       ? (() => {
+          logSerpProviderDiagnostics(googleSearch, { checkId });
           const organicSamplingNote = buildOrganicSamplingNote(input.locale, googleSearch);
           const stripped = logAndStripProviderTraces(googleSearch, { checkId, scope: "business-visibility" });
-          return organicSamplingNote ? { ...stripped, organicSamplingNote } : stripped;
+          return { ...stripped, organicSamplingNote };
         })()
       : null,
     googlePhrasesChecked: googleQueries,

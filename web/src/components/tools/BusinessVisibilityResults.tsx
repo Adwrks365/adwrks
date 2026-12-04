@@ -399,8 +399,8 @@ export function BusinessVisibilityResults({
                 ? "Could not be verified — redirect links"
                 : "לא ניתן היה לאמת — קישורי הפניה"
               : en
-                ? "No result from the provider"
-                : "לא התקבלה תוצאה מהספק",
+                ? "No search results for this check"
+                : "לא התקבלו תוצאות חיפוש בבדיקה זו",
         }
       : {
           tone: organicScore.found > 0 ? "positive" : "opportunity",
@@ -408,8 +408,8 @@ export function BusinessVisibilityResults({
           text:
             organicScore.found === 0
               ? en
-                ? "Not found in the results received"
-                : "לא נמצא בתוצאות שהתקבלו"
+                ? "Not found in the organic results checked"
+                : "לא נמצא בתוצאות האורגניות שנבדקו"
               : en
                 ? "Phrases where the site was found"
                 : "ביטויים שבהם האתר נמצא",
@@ -557,7 +557,7 @@ export function BusinessVisibilityResults({
             <ul>
               {missingGoogle.map((row) => (
                 <li key={row.query} dir="auto">
-                  {en ? `Google: “${row.query}” — no result from the provider` : `גוגל: "${row.query}" — לא התקבלה תוצאה מהספק`}
+                  {en ? `Google: “${row.query}” — no search results` : `גוגל: "${row.query}" — לא התקבלו תוצאות חיפוש`}
                 </li>
               ))}
               {missingAi.map((row) => (
@@ -649,8 +649,8 @@ export function BusinessVisibilityResults({
                   <span>
                     {row.partialError
                       ? en
-                        ? "No result from the provider"
-                        : "לא התקבלה תוצאה מהספק"
+                        ? "No search results for this phrase"
+                        : "לא התקבלו תוצאות חיפוש לביטוי זה"
                       : formatAiOverviewStatus(row.aiStatus, locale)}
                   </span>
                   {row.aiCitationUrl ? (

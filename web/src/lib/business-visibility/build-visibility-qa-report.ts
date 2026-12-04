@@ -101,8 +101,8 @@ function enrichQaPresenceDemo(report: BusinessVisibilityReport, locale: Business
   };
   const organicSamplingNote =
     locale === "en"
-      ? "Sample note: rankings reflect the provider response for this city, language, and device at check time. Up to 20 organic results per phrase."
-      : "הערת מדגם: הדירוג מבוסס על תשובת הספק לאותה עיר, שפה ומכשיר במועד הבדיקה. עד 20 תוצאות אורגניות לכל ביטוי.";
+      ? "Searched from Jerusalem, Israel · Hebrew · mobile · demo time. We checked 20 organic results per phrase in this run. Results reflect when and where this check ran. Rankings can change by location, device, and time."
+      : "חיפוש מירושלים, ישראל · עברית · נייד · מועד דמו. בבדיקה זו נבדקו 20 תוצאות אורגניות בפועל לכל ביטוי. התוצאות משקפות את מועד הבדיקה ואת מיקום החיפוש שנבחר. דירוגים עשויים להשתנות בהתאם למיקום, למכשיר ולמועד החיפוש.";
   return {
     ...report,
     profiles: [linked, verified, ...report.profiles.filter((p) => p.platform !== "Instagram")],

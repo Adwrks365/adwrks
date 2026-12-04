@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import {
+  buildOrganicCustomerContextNote,
+  containsForbiddenCustomerDiagnostic,
+  organicRankingDisclaimer,
+} from "./organic-customer-copy";
 import { buildOrganicSamplingNote } from "./serp-sampling-disclosure";
 import type { SearchVisibilityReport } from "./types";
 
@@ -23,8 +28,8 @@ function baseReport(rows: SearchVisibilityReport["rows"]): SearchVisibilityRepor
   };
 }
 
-describe("buildOrganicSamplingNote", () => {
-  it("mentions gl=IE and from_web when traces show poisoned correction", () => {
+describe("organic customer context note", () => {
+  it("includes location, depth, and disclaimer without technical terms", () => {
     const rows = [
       {
         query: "עיסוי ראש עם מים",
@@ -40,28 +45,23 @@ describe("buildOrganicSamplingNote", () => {
           locationCode: 1007897,
           languageCode: "he",
           device: "mobile" as const,
-          checkUrl: "https://www.google.com/search?q=test&gl=IE&uule=...",
-          topOrganic: Array.from({ length: 20 }, (_, i) => ({
-            rankGroup: i + 1,
-            domain: "example.test",
-            url: `https://example.test/${i}`,
-            fromWeb: true,
-          })),
+          checkUrl: "https://www.google.com/search?q=test&gl=IE",
+          topOrganic: [],
           resolveGotoUrls: true,
           resolvePoisonedResults: true,
-          poisonedCorrectedCount: 20,
         },
       },
     ];
-    const note = buildOrganicSamplingNote("he", baseReport(rows));
-    assert.ok(note);
-    assert.match(note!, /gl=IE/);
-    assert.match(note!, /from_web/);
-    assert.match(note!, /1007897/);
-  });
-
-  it("returns null for demo data", () => {
-    const note = buildOrganicSamplingNote("he", { ...baseReport([]), isDemoData: true });
-    assert.equal(note, null);
+    const noteHe = buildOrganicSamplingNote("he", baseReport(rows));
+    const noteEn = buildOrganicCustomerContextNote("en", {
+      ...baseReport(rows),
+      locationLabel: "Ramat Gan, Israel",
+      languageLabel: "Hebrew",
+    });
+    assert.match(noteHe, /20/);
+    assert.match(noteHe, /רמת גן/);
+    assert.match(noteHe, new RegExp(organicRankingDisclaimer("he").slice(0, 20)));
+    assert.equal(containsForbiddenCustomerDiagnostic(noteHe), null);
+    assert.equal(containsForbiddenCustomerDiagnostic(noteEn), null);
   });
 });

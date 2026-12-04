@@ -128,8 +128,8 @@ export function buildReportEmailSnapshot(
       tone: aiOverviewTone(row.aiStatus, Boolean(row.partialError)),
       text: row.partialError
         ? en
-          ? "No result from the provider"
-          : "לא התקבלה תוצאה מהספק"
+          ? "No search results for this phrase"
+          : "לא התקבלו תוצאות חיפוש לביטוי זה"
         : formatAiOverviewStatus(row.aiStatus, locale),
       url: row.aiCitationUrl ?? null,
     })),

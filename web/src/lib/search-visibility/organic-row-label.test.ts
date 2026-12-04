@@ -34,7 +34,7 @@ describe("formatOrganicRowDisplay", () => {
       },
       "he",
     );
-    assert.equal(d.text, "לא נמצא ב־20 תוצאות אורגניות שהתקבלו");
+    assert.equal(d.text, "לא נמצא ב־20 תוצאות אורגניות שנבדקו");
   });
 
   it("no result when partial error", () => {
@@ -51,7 +51,7 @@ describe("formatOrganicRowDisplay", () => {
       },
       "he",
     );
-    assert.equal(d.text, "לא התקבלה תוצאה מהספק");
+    assert.equal(d.text, "לא התקבלו תוצאות חיפוש לביטוי זה");
     assert.equal(d.unusable, true);
   });
 });

@@ -116,7 +116,7 @@ export function buildReportEmail(
       ? muted(`${en ? "Phrases checked" : "ביטויים שנבדקו"}: ${snap.organic.map((r) => r.query).join(" · ")}`)
       : "",
     `<p style="margin:12px 0 0;font-size:13px;">${(["positive", "opportunity", "unverified"] as const).map((t) => badge(t, en)).join(" ")}</p>`,
-    snap.isDemoData ? muted(en ? "Demo data — not checked against a live provider." : "נתוני דמו — לא נבדק מול ספק חי.") : "",
+    snap.isDemoData ? muted(en ? "Demo data — illustrative check only." : "נתוני דמו — להמחשה בלבד.") : "",
   ].join("");
   sections.push(section(++n, en ? "Visibility summary" : "סיכום הנראות", summaryBody, align));
 
