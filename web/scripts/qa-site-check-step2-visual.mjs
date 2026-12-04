@@ -14,7 +14,7 @@ const BASE = (process.env.QA_BASE_URL ?? "http://localhost:3000").replace(/\/$/,
 
 const SITE_CHECK_HE = `${BASE}/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/`;
 const SITE_CHECK_EN = `${BASE}/en/website-check/`;
-const DEMO_URL = "https://sov-spa.co.il/";
+const DEMO_URL = process.env.DEMO_URL ?? "https://adwrks.co.il/";
 
 fs.mkdirSync(OUT, { recursive: true });
 
