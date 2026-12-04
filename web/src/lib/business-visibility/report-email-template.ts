@@ -116,7 +116,7 @@ export function buildReportEmail(
       ? muted(`${en ? "Phrases checked" : "ביטויים שנבדקו"}: ${snap.organic.map((r) => r.query).join(" · ")}`)
       : "",
     `<p style="margin:12px 0 0;font-size:13px;">${(["positive", "opportunity", "unverified"] as const).map((t) => badge(t, en)).join(" ")}</p>`,
-    snap.isDemoData ? muted(en ? "Demo data — not checked against a live provider." : "נתוני דמו — לא נבדק מול ספק חי.") : "",
+    snap.isDemoData ? muted(en ? "Demo data — illustrative check only." : "נתוני דמו — להמחשה בלבד.") : "",
   ].join("");
   sections.push(section(++n, en ? "Visibility summary" : "סיכום הנראות", summaryBody, align));
 
@@ -125,11 +125,12 @@ export function buildReportEmail(
       section(
         ++n,
         en ? "Google organic results" : "תוצאות אורגניות בגוגל",
-        snap.organic
-          .map((r) =>
-            row(r.query, r.tone, r.text, en, safeHref(r.url) ? ` · ${link({ label: en ? "View page" : "לעמוד", url: r.url! })}` : ""),
-          )
-          .join(""),
+        (snap.organicSamplingNote ? muted(snap.organicSamplingNote) : "") +
+          snap.organic
+            .map((r) =>
+              row(r.query, r.tone, r.text, en, safeHref(r.url) ? ` · ${link({ label: en ? "View page" : "לעמוד", url: r.url! })}` : ""),
+            )
+            .join(""),
         align,
       ),
     );
@@ -176,11 +177,45 @@ export function buildReportEmail(
     sections.push(section(++n, en ? "OpenAI answers" : "תשובות OpenAI", muted(snap.openAi.headline) + answers, align));
   }
 
-  const profilesProfilesBody = snap.profiles.length
-    ? snap.profiles
-        .map((p) => row(p.platform, p.tone, p.text, en, safeHref(p.url) ? ` · ${link({ label: en ? "Open profile" : "פתיחת פרופיל", url: p.url! })}` : ""))
-        .join("")
-    : muted(en ? "No profile links were verified in this check." : "לא אומתו פרופילים בבדיקה הזו.");
+  const profileCountsLine =
+    snap.profileCounts.linkedFromSite + snap.profileCounts.verifiedPublicMentions + snap.profileCounts.possibleMatches > 0
+      ? muted(
+          en
+            ? `Linked from site: ${snap.profileCounts.linkedFromSite} · Verified in public search: ${snap.profileCounts.verifiedPublicMentions} · Possible matches: ${snap.profileCounts.possibleMatches}`
+            : `קישורים מהאתר: ${snap.profileCounts.linkedFromSite} · אומתו בחיפוש ציבורי: ${snap.profileCounts.verifiedPublicMentions} · התאמות אפשריות: ${snap.profileCounts.possibleMatches}`,
+        )
+      : "";
+
+  const profilesProfilesBody =
+    profileCountsLine +
+    (snap.profiles.length
+      ? snap.profiles
+          .map((p) =>
+            row(
+              p.platform,
+              p.tone,
+              `${p.statusLabel} — ${p.text}`,
+              en,
+              safeHref(p.url) ? ` · ${link({ label: en ? "Open profile" : "פתיחת פרופיל", url: p.url! })}` : "",
+            ),
+          )
+          .join("")
+      : muted(en ? "No confirmed profiles in this check." : "לא נמצאו פרופילים מאומתים בבדיקה זו.")) +
+    (snap.possibleProfiles.length
+      ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed ${LINE};"><strong>${
+          en ? "Possible matches (review manually)" : "התאמות אפשריות (כדאי לבדוק ידנית)"
+        }</strong>${snap.possibleProfiles
+          .map((p) =>
+            row(
+              p.platform,
+              p.tone,
+              `${p.statusLabel} — ${p.text}`,
+              en,
+              safeHref(p.url) ? ` · ${link({ label: en ? "Open link" : "פתיחת קישור", url: p.url! })}` : "",
+            ),
+          )
+          .join("")}</div>`
+      : "");
 
   let domainAuthorityBody = "";
   if (snap.domainAuthority) {

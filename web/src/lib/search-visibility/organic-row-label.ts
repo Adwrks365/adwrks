@@ -1,3 +1,4 @@
+import { organicResultsCheckedForRow } from "./organic-customer-copy";
 import type { SearchVisibilityLocale, VisibilityRow } from "./types";
 
 export type OrganicRowDisplay = {
@@ -35,7 +36,7 @@ export function formatOrganicRowDisplay(
   }
   if (row.partialError) {
     return {
-      text: locale === "en" ? "No result from the provider" : "לא התקבלה תוצאה מהספק",
+      text: locale === "en" ? "No search results for this phrase" : "לא התקבלו תוצאות חיפוש לביטוי זה",
       url: null,
       unusable: true,
     };
@@ -47,12 +48,22 @@ export function formatOrganicRowDisplay(
       unusable: false,
     };
   }
-  const depth = row.organicDepthChecked > 0 ? row.organicDepthChecked : 20;
+  const depth = organicResultsCheckedForRow(row);
+  if (depth != null) {
+    return {
+      text:
+        locale === "en"
+          ? `Not found in the ${depth} organic results checked`
+          : `לא נמצא ב־${depth} תוצאות אורגניות שנבדקו`,
+      url: null,
+      unusable: false,
+    };
+  }
   return {
     text:
       locale === "en"
-        ? `Not found in the ${depth} organic results received`
-        : `לא נמצא ב־${depth} תוצאות אורגניות שהתקבלו`,
+        ? "Not found in the organic results checked for this phrase"
+        : "לא נמצא בתוצאות האורגניות שנבדקו עבור ביטוי זה",
     url: null,
     unusable: false,
   };

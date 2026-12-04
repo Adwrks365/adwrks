@@ -20,6 +20,7 @@ import {
 import { organicHeadline } from "./report-summary";
 import { cleanBusinessName } from "./clean-business-name";
 import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
+import { buildOrganicSamplingNote, logSerpProviderDiagnostics } from "@/lib/search-visibility/serp-sampling-disclosure";
 import { fetchDomainAuthority } from "./domain-authority";
 import { mockPublicProfileSearch } from "./mock-public-search";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
@@ -165,7 +166,12 @@ export async function runBusinessVisibilitySuite(input: {
     businessModel: profile.businessModel,
     pages: input.pages,
   });
-  const { profiles, note: profilesCoverageNote } = mergeProfileFindings(fromSite, publicSearch);
+  const {
+    profiles,
+    possibleProfileMatches,
+    note: profilesCoverageNote,
+    counts: profilePresenceCounts,
+  } = mergeProfileFindings(fromSite, publicSearch);
   const nameConfusionNote = detectNameConfusion({
     locale: input.locale,
     domain: profile.domain,
@@ -265,10 +271,19 @@ export async function runBusinessVisibilitySuite(input: {
     aiDiscovery,
     aiBrand,
     aiQueries,
-    googleSearch: googleSearch ? logAndStripProviderTraces(googleSearch, { checkId, scope: "business-visibility" }) : null,
+    googleSearch: googleSearch
+      ? (() => {
+          logSerpProviderDiagnostics(googleSearch, { checkId });
+          const organicSamplingNote = buildOrganicSamplingNote(input.locale, googleSearch);
+          const stripped = logAndStripProviderTraces(googleSearch, { checkId, scope: "business-visibility" });
+          return { ...stripped, organicSamplingNote };
+        })()
+      : null,
     googlePhrasesChecked: googleQueries,
     visibilityUsage: input.visibilityUsage ?? null,
     profiles,
+    possibleProfileMatches,
+    profilePresenceCounts,
     profilesCoverageNote,
     domainAuthority,
     nameConfusionNote,

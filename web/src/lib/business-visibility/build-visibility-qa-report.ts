@@ -1,7 +1,7 @@
 import { parsePageHtml } from "@/lib/site-check/parse-page";
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import type { SiteCheckReport } from "@/lib/site-check/types";
-import type { BusinessProfile, BusinessVisibilityLocale } from "./types";
+import type { BusinessProfile, BusinessVisibilityLocale, BusinessVisibilityReport, PublicProfileFinding } from "./types";
 import { runBusinessVisibilitySuite } from "./run-suite";
 
 function qaSiteReport(profile: BusinessProfile): SiteCheckReport {
@@ -75,6 +75,55 @@ function qaProfile(locale: BusinessVisibilityLocale): BusinessProfile {
   };
 }
 
+/** Enrich mock QA report with presence + SERP disclosure patterns (no live API). */
+function enrichQaPresenceDemo(report: BusinessVisibilityReport, locale: BusinessVisibilityLocale): BusinessVisibilityReport {
+  const linked: PublicProfileFinding = {
+    platform: "Instagram",
+    url: "https://www.instagram.com/demo.spa/",
+    status: "needs_verification",
+    presenceKind: "business_profile",
+    sourceType: locale === "en" ? "outbound from site" : "קישור יוצא מהאתר",
+    evidence: "",
+  };
+  const verified: PublicProfileFinding = {
+    platform: "Google Maps",
+    url: "https://maps.app.goo.gl/demo-listing",
+    status: "verified",
+    presenceKind: "mention",
+    evidence: "",
+  };
+  const possible: PublicProfileFinding = {
+    platform: "Facebook",
+    url: "https://www.facebook.com/demo.spa.page",
+    status: "needs_verification",
+    presenceKind: "unverified_match",
+    evidence: "",
+  };
+  const organicSamplingNote =
+    locale === "en"
+      ? "Searched from Jerusalem, Israel · Hebrew · mobile · demo time. We checked 20 organic results per phrase in this run. Results reflect when and where this check ran. Rankings can change by location, device, and time."
+      : "חיפוש מירושלים, ישראל · עברית · נייד · מועד דמו. בבדיקה זו נבדקו 20 תוצאות אורגניות בפועל לכל ביטוי. התוצאות משקפות את מועד הבדיקה ואת מיקום החיפוש שנבחר. דירוגים עשויים להשתנות בהתאם למיקום, למכשיר ולמועד החיפוש.";
+  return {
+    ...report,
+    profiles: [linked, verified, ...report.profiles.filter((p) => p.platform !== "Instagram")],
+    possibleProfileMatches: [possible],
+    profilePresenceCounts: { linkedFromSite: 1, verifiedPublicMentions: 1, possibleMatches: 1 },
+    domainAuthority: report.domainAuthority
+      ? {
+          ...report.domainAuthority,
+          available: false,
+          note:
+            locale === "en"
+              ? "Authority and inbound-link metrics are not included in this check."
+              : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
+        }
+      : report.domainAuthority,
+    googleSearch: report.googleSearch
+      ? { ...report.googleSearch, organicSamplingNote }
+      : report.googleSearch,
+  };
+}
+
 /** Full mock visibility report for QA screenshots (no paid APIs). */
 export async function buildVisibilityQaReport(locale: BusinessVisibilityLocale) {
   const domain = "express-hovalot.co.il";
@@ -95,7 +144,7 @@ export async function buildVisibilityQaReport(locale: BusinessVisibilityLocale) 
   const profile = qaProfile(locale);
   process.env.BUSINESS_VISIBILITY_AI = "mock";
   process.env.SEARCH_VISIBILITY_PROVIDER = "mock";
-  return runBusinessVisibilitySuite({
+  const report = await runBusinessVisibilitySuite({
     locale,
     profile,
     siteReport: qaSiteReport(profile),
@@ -106,4 +155,5 @@ export async function buildVisibilityQaReport(locale: BusinessVisibilityLocale) 
         ? ["moving company Jerusalem", "small moves Jerusalem"]
         : ["הובלות קטנות בירושלים", "הובלות דירה בירושלים"],
   });
+  return enrichQaPresenceDemo(report, locale);
 }

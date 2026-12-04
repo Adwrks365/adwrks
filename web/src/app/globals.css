@@ -16474,6 +16474,20 @@ body.contextual-popup-open {
   font-weight: 600;
 }
 
+.site-check-presence-possible {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.site-check-presence-possible summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #0f172a;
+}
+
 .site-check-finding-rows {
   list-style: none;
   margin: 0;

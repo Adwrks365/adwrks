@@ -46,8 +46,8 @@ export function summarizeAiDiscovery(
           : total === 1
             ? "The business was not mentioned in the answer we received"
             : total === 2
-              ? "The business was not mentioned in either answer we received"
-              : `The business was not mentioned in the ${total} answers we received`
+              ? "The business was not mentioned in either answer we received (this check only)"
+              : `The business was not mentioned in the ${total} answers we received (this check only)`
       : total === 0
         ? "לא ניתן היה לאמת את התשובות בבדיקה הזו"
         : mentionCount > 0
@@ -55,8 +55,8 @@ export function summarizeAiDiscovery(
           : total === 1
             ? "העסק לא הוזכר בתשובה שקיבלנו"
             : total === 2
-              ? "העסק לא הוזכר בשתי התשובות שקיבלנו"
-              : `העסק לא הוזכר ב־${total} התשובות שקיבלנו`;
+              ? "העסק לא הוזכר בשתי התשובות שקיבלנו (בדיקה זו בלבד)"
+              : `העסק לא הוזכר ב־${total} התשובות שקיבלנו (בדיקה זו בלבד)`;
 
   const parts: string[] = [];
   if (total > 0) {
@@ -68,6 +68,13 @@ export function summarizeAiDiscovery(
         : siteCitedCount > 0
           ? `האתר צוטט כמקור ב־${siteCitedCount} מתוך ${total}.`
           : "האתר לא צוטט כמקור.",
+    );
+  }
+  if (mentionCount === 0 && total > 0) {
+    parts.push(
+      locale === "en"
+        ? "That does not prove the business never appears in AI answers elsewhere."
+        : "זה לא אומר שהעסק לא מופיע בתשובות AI בהקשרים אחרים.",
     );
   }
   if (unverifiedCount > 0 && total > 0) {
@@ -198,6 +205,14 @@ export function buildRecommendations(input: {
     services: input.profile.offerings,
     area: input.profile.serviceAreas?.[0] ?? null,
     googleRows: input.google?.rows ?? null,
+    googleMeta: input.google
+      ? {
+          locationLabel: input.google.locationLabel,
+          languageLabel: input.google.languageLabel,
+          device: input.google.device,
+          checkedAt: input.google.checkedAt,
+        }
+      : null,
     discoveryRows: input.discoveryRows ?? [],
     rich: input.rich,
   }).slice(0, 3);

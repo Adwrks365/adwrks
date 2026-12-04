@@ -171,6 +171,12 @@ export type BusinessVisibilityReport = {
   googlePhrasesChecked: string[];
   visibilityUsage: VisibilityUsageSummary | null;
   profiles: PublicProfileFinding[];
+  possibleProfileMatches: PublicProfileFinding[];
+  profilePresenceCounts: {
+    linkedFromSite: number;
+    verifiedPublicMentions: number;
+    possibleMatches: number;
+  };
   profilesCoverageNote: string;
   domainAuthority: DomainAuthorityReport | null;
   nameConfusionNote: string | null;

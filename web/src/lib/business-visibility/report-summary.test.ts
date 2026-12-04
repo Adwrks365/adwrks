@@ -50,7 +50,7 @@ test("headline: partial run names the missing provider result", () => {
   ];
   assert.equal(
     organicHeadline({ locale: "he", rows, locationLabel: "ירושלים" }),
-    "בבדיקה מירושלים, האתר נמצא ב־1 מתוך 2 ביטויים — הגבוה ביותר במקום 7. עבור ביטוי אחד לא התקבלה תוצאה מהספק.",
+    "בבדיקה מירושלים, האתר נמצא ב־1 מתוך 2 ביטויים — הגבוה ביותר במקום 7. עבור ביטוי אחד לא התקבלו תוצאות חיפוש בבדיקה זו.",
   );
 });
 
@@ -91,7 +91,7 @@ test("first step while the gap is open is the rank-tracker comparison; no duplic
   });
   assert.equal(
     recs[0]!.action,
-    "כדאי להשוות את תוצאות הבדיקה מול מעקב הדירוגים באותו מיקום ומכשיר, ואז לבדוק איזה עמוד מתאים לביטוי.",
+    "קודם לאמת את הדירוג במעקב דירוגים או בחיפוש חוזר באותו מיקום ומכשיר כמו בבדיקה. רק אחר כך להחליט אם לשנות או לקדם עמוד.",
   );
   assert.equal(recs[0]!.pageUrl, undefined);
   assert.equal(new Set(recs.map((r) => r.action)).size, recs.length);
