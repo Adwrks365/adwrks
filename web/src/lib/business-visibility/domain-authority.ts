@@ -44,8 +44,8 @@ async function fetchLiveBacklinksBundle(
       provider: "unavailable",
       note:
         locale === "en"
-          ? "Backlinks / domain rank were not fetched for this report (API not enabled)."
-          : "סמכות דומיין וקישורים לא נמשכו לדוח זה (ה-API לא הופעל).",
+          ? "Authority and inbound-link metrics are not included in this check."
+          : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
     };
   }
 
@@ -115,8 +115,8 @@ export async function fetchDomainAuthority(input: {
       provider: "unavailable",
       note:
         input.locale === "en"
-          ? "Backlinks / domain rank were not fetched for this report (API not enabled)."
-          : "סמכות דומיין וקישורים לא נמשכו לדוח זה (ה-API לא הופעל).",
+          ? "Authority and inbound-link metrics are not included in this check."
+          : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
     };
   }
 

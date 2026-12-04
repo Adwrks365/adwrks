@@ -45,7 +45,8 @@ test("shows a possible public match even when the site did not link to it", () =
   const result = mergeProfileFindings([absent], {
     enabled: true, note: "", findings: [], possibleMatches: [possible],
   });
-  assert.deepEqual(result.profiles, [possible]);
+  assert.deepEqual(result.possibleProfileMatches, [possible]);
+  assert.equal(result.profiles.find((p) => p.url === possible.url), undefined);
 });
 
 test("an unavailable search does not produce an unsupported visibility recommendation", () => {

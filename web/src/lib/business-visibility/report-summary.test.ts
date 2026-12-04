@@ -91,7 +91,7 @@ test("first step while the gap is open is the rank-tracker comparison; no duplic
   });
   assert.equal(
     recs[0]!.action,
-    "כדאי להשוות את תוצאות הבדיקה מול מעקב הדירוגים באותו מיקום ומכשיר, ואז לבדוק איזה עמוד מתאים לביטוי.",
+    "כדאי להשוות את תוצאות הבדיקה מול מעקב הדירוגים באותו מיקום ומכשיר, ולאמת ידנית לפני קידום הביטוי.",
   );
   assert.equal(recs[0]!.pageUrl, undefined);
   assert.equal(new Set(recs.map((r) => r.action)).size, recs.length);

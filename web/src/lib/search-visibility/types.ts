@@ -70,6 +70,8 @@ export type SearchVisibilityReport = {
   leadAppendix: string;
   /** Sum of DataForSEO `cost` fields when provider=dataforseo */
   providerCostUsd?: number | null;
+  /** How to interpret provider SERP vs manual search (built before traces are stripped). */
+  organicSamplingNote?: string | null;
 };
 
 export type SearchVisibilityError = {

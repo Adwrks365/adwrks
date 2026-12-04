@@ -9,6 +9,7 @@ import {
 import { describeGoogleAiOverviews } from "./report-summary";
 import { displayCitations } from "./citation-label";
 import { servicesForDisplay } from "./service-phrases";
+import { presenceEvidenceText, presencePlatformTitle, presenceSourceLabel } from "./presence-display";
 import type { BusinessVisibilityLocale, BusinessVisibilityReport } from "./types";
 
 export type FindingTone = "positive" | "opportunity" | "unverified" | "neutral";
@@ -33,6 +34,7 @@ export type ReportEmailSnapshot = {
   isDemoData: boolean;
   partial: boolean;
   organic: { query: string; tone: FindingTone; text: string; url: string | null }[];
+  organicSamplingNote: string | null;
   aiOverviewSummary: string;
   aiOverviews: { query: string; tone: FindingTone; text: string; url: string | null }[];
   openAi: {
@@ -47,7 +49,9 @@ export type ReportEmailSnapshot = {
       sources: ReportEmailLink[];
     }[];
   } | null;
-  profiles: { platform: string; tone: FindingTone; text: string; url: string | null }[];
+  profiles: { platform: string; tone: FindingTone; statusLabel: string; text: string; url: string | null }[];
+  possibleProfiles: { platform: string; tone: FindingTone; statusLabel: string; text: string; url: string | null }[];
+  profileCounts: { linkedFromSite: number; verifiedPublicMentions: number; possibleMatches: number };
   domainAuthority: {
     available: boolean;
     note: string;
@@ -117,6 +121,7 @@ export function buildReportEmailSnapshot(
       const d = formatOrganicRowDisplay(row, locale);
       return { query: row.query, tone: organicTone(organicRowState(row)), text: d.text, url: d.url };
     }),
+    organicSamplingNote: report.googleSearch?.organicSamplingNote ?? null,
     aiOverviewSummary: rows.length ? describeGoogleAiOverviews(rows, locale) : "",
     aiOverviews: rows.map((row) => ({
       query: row.query,
@@ -173,16 +178,20 @@ export function buildReportEmailSnapshot(
     profiles: report.profiles
       .filter((p) => p.status !== "not_found")
       .map((p) => ({
-        platform: p.platform,
+        platform: presencePlatformTitle(p),
         tone: p.status === "verified" ? ("positive" as const) : ("unverified" as const),
-        text:
-          p.status === "verified"
-            ? p.evidence
-            : en
-              ? "Possible public match — not verified"
-              : "התאמה ציבורית אפשרית — לא אומתה",
-        url: p.status === "verified" ? p.url : null,
+        statusLabel: presenceSourceLabel(p, locale),
+        text: presenceEvidenceText(p, locale),
+        url: p.url,
       })),
+    possibleProfiles: report.possibleProfileMatches.map((p) => ({
+      platform: presencePlatformTitle(p),
+      tone: "unverified" as const,
+      statusLabel: presenceSourceLabel(p, locale),
+      text: presenceEvidenceText(p, locale),
+      url: p.url,
+    })),
+    profileCounts: report.profilePresenceCounts,
     domainAuthority: report.domainAuthority
       ? {
           available: report.domainAuthority.available,

@@ -29,16 +29,17 @@ export function discoverPublicProfiles(input: {
   businessModel: BusinessModel;
   pages: readonly AnalyzablePage[];
 }): PublicProfileFinding[] {
-  const hits: LinkHit[] = [];
+  const hitsByPlatform = new Map<string, LinkHit>();
   for (const page of input.pages) {
     for (const link of [...page.parsed.navLinks, ...page.parsed.links]) {
       for (const rule of PLATFORM_RULES) {
         if (rule.test(link.href)) {
-          hits.push({ platform: rule.platform, url: link.href });
+          hitsByPlatform.set(rule.platform, { platform: rule.platform, url: link.href });
         }
       }
     }
   }
+  const hits = [...hitsByPlatform.values()];
 
   const expected =
     input.businessModel === "local"

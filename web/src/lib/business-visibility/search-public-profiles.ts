@@ -3,8 +3,11 @@ import {
   dedupeByUrl,
   evaluatePublicPresenceMatch,
   mergePresenceFindings,
+  normalizePresenceUrl,
+  presenceProfileKey,
   urlOnBusinessDomain,
 } from "./external-presence-match";
+import { presenceEvidenceText } from "./presence-display";
 import type { BusinessProfile, PublicProfileFinding } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
@@ -138,22 +141,29 @@ export async function searchPublicProfiles(input: {
       if (urlOnBusinessDomain(resolved.url, input.profile.domain)) {
         continue;
       }
-      const platform = classifyUrl(resolved.url) ?? "Web";
+      const platform = classifyUrl(resolved.url);
+      if (!platform || platform === "Web") continue;
       const match = evaluatePublicPresenceMatch({
         url: resolved.url,
         title: item.title,
         profile: input.profile,
       });
       const finding: PublicProfileFinding = {
-        platform: item.title?.trim() ? `${platform}: ${item.title.trim().slice(0, 60)}` : platform,
+        platform,
         url: resolved.url,
         status: match.verified ? "verified" : "needs_verification",
         presenceKind: match.verified ? "mention" : "unverified_match",
         sourceType: platform,
-        evidence:
-          input.locale === "en"
-            ? `Public index (“${query}”) — signals: ${match.signals.join(", ") || "none"} (name + domain or offering required).`
-            : `אינדקס ציבורי («${query}») — אותות: ${match.signals.join(", ") || "ללא"} (נדרש שם + דומיין או שירות).`,
+        evidence: presenceEvidenceText(
+          {
+            platform,
+            url: resolved.url,
+            status: match.verified ? "verified" : "needs_verification",
+            presenceKind: match.verified ? "mention" : "unverified_match",
+            evidence: "",
+          },
+          input.locale,
+        ),
       };
       if (match.verified) verified.push(finding);
       else possible.push(finding);
@@ -181,14 +191,45 @@ export async function searchPublicProfiles(input: {
   };
 }
 
+export type ProfilePresenceCounts = {
+  linkedFromSite: number;
+  verifiedPublicMentions: number;
+  possibleMatches: number;
+};
+
+function isDuplicateOfSiteLink(row: PublicProfileFinding, fromSite: readonly PublicProfileFinding[]): boolean {
+  if (!row.url) return false;
+  const siteLinked = fromSite.filter((p) => p.url && p.status !== "not_found");
+  const rowKey = presenceProfileKey(row.url, row.platform);
+  const rowNorm = normalizePresenceUrl(row.url);
+  for (const site of siteLinked) {
+    if (!site.url) continue;
+    if (rowNorm && normalizePresenceUrl(site.url) === rowNorm) return true;
+    const siteKey = presenceProfileKey(site.url, site.platform);
+    if (rowKey && siteKey && rowKey === siteKey) return true;
+  }
+  return false;
+}
+
 export function mergeProfileFindings(
   fromSite: PublicProfileFinding[],
   fromSearch: PublicProfileSearchResult,
-): { profiles: PublicProfileFinding[]; note: string } {
-  const profiles = mergePresenceFindings([
-    ...fromSite,
-    ...fromSearch.findings,
-    ...fromSearch.possibleMatches,
-  ]);
-  return { profiles, note: fromSearch.note };
+): {
+  profiles: PublicProfileFinding[];
+  possibleProfileMatches: PublicProfileFinding[];
+  note: string;
+  counts: ProfilePresenceCounts;
+} {
+  const siteLinked = fromSite.filter((p) => p.url && p.status !== "not_found");
+  const searchVerified = dedupeByUrl(fromSearch.findings.filter((row) => !isDuplicateOfSiteLink(row, fromSite)));
+  const possibleProfileMatches = dedupeByUrl(
+    fromSearch.possibleMatches.filter((row) => !isDuplicateOfSiteLink(row, fromSite)),
+  );
+  const profiles = mergePresenceFindings([...fromSite, ...searchVerified]);
+  const counts: ProfilePresenceCounts = {
+    linkedFromSite: siteLinked.length,
+    verifiedPublicMentions: searchVerified.length,
+    possibleMatches: possibleProfileMatches.length,
+  };
+  return { profiles, possibleProfileMatches, note: fromSearch.note, counts };
 }

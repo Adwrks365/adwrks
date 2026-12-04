@@ -19,6 +19,11 @@ import { describeGoogleAiOverviews } from "@/lib/business-visibility/report-summ
 import { cleanBusinessName } from "@/lib/business-visibility/clean-business-name";
 import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
 import {
+  presenceEvidenceText,
+  presencePlatformTitle,
+  presenceSourceLabel,
+} from "@/lib/business-visibility/presence-display";
+import {
   aiOverviewTone,
   mentionTone,
   organicTone,
@@ -359,6 +364,8 @@ export function BusinessVisibilityResults({
       })
     : null;
   const shownProfiles = visibility.profiles.filter((p) => p.status !== "not_found");
+  const possibleProfiles = visibility.possibleProfileMatches ?? [];
+  const profileCounts = visibility.profilePresenceCounts;
   const discoveryRows = visibility.aiQueries.filter((r) => r.kind !== "brand_recognition");
   const brandRow = visibility.aiQueries.find((r) => r.kind === "brand_recognition");
   const missingGoogle = googleRows.filter((r) => r.partialError);
@@ -421,9 +428,14 @@ export function BusinessVisibilityResults({
           tone: openAiScore.found > 0 ? "positive" : "opportunity",
           value: `${openAiScore.found}/${openAiScore.total}`,
           text: en ? "Answers that mentioned the business" : "תשובות שבהן העסק הוזכר",
-          sub: en
-            ? `Site cited in ${openAiScore.cited ?? 0} of ${openAiScore.total}`
-            : `האתר צוטט ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total}`,
+          sub:
+            openAiScore.found === 0
+              ? en
+                ? `Site cited in ${openAiScore.cited ?? 0} of ${openAiScore.total} · this check only`
+                : `האתר צוטט ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total} · בדיקה זו בלבד`
+              : en
+                ? `Site cited in ${openAiScore.cited ?? 0} of ${openAiScore.total}`
+                : `האתר צוטט ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total}`,
         }
       : {
           tone: "unverified",
@@ -434,13 +446,17 @@ export function BusinessVisibilityResults({
   let sectionIndex = 0;
   const next = () => ++sectionIndex;
   const profilesPreview =
-    shownProfiles.length > 0
+    profileCounts.linkedFromSite + profileCounts.verifiedPublicMentions > 0
       ? en
-        ? `${shownProfiles.filter((p) => p.status === "verified").length} verified profiles`
-        : `${shownProfiles.filter((p) => p.status === "verified").length} פרופילים מאומתים`
-      : en
-        ? "No profiles verified"
-        : "לא אומתו פרופילים";
+        ? `${profileCounts.linkedFromSite} linked · ${profileCounts.verifiedPublicMentions} verified in search`
+        : `${profileCounts.linkedFromSite} מהאתר · ${profileCounts.verifiedPublicMentions} אומתו בחיפוש`
+      : possibleProfiles.length > 0
+        ? en
+          ? `${possibleProfiles.length} possible matches`
+          : `${possibleProfiles.length} התאמות אפשריות`
+        : en
+          ? "No confirmed profiles"
+          : "ללא פרופילים מאומתים";
   const healthPreview =
     typeof healthScore === "number"
       ? en
@@ -582,6 +598,9 @@ export function BusinessVisibilityResults({
           ) : null
         }
       >
+        {google?.organicSamplingNote ? (
+          <p className="site-check-visibility-meta-line">{google.organicSamplingNote}</p>
+        ) : null}
         {google ? (
           <ul className="site-check-finding-rows">
             {google.rows.map((row) => {
@@ -725,21 +744,24 @@ export function BusinessVisibilityResults({
           ) : null
         }
       >
+        <p className="site-check-profiles-note">
+          {en
+            ? `Linked from site: ${profileCounts.linkedFromSite} · Verified in public search: ${profileCounts.verifiedPublicMentions} · Possible matches needing review: ${profileCounts.possibleMatches}`
+            : `קישורים מהאתר: ${profileCounts.linkedFromSite} · אומתו בחיפוש ציבורי: ${profileCounts.verifiedPublicMentions} · התאמות שדורשות בדיקה: ${profileCounts.possibleMatches}`}
+        </p>
         {shownProfiles.length > 0 ? (
           <ul className="site-check-finding-rows">
             {shownProfiles.map((p, i) => (
               <li key={p.url ?? `${p.platform}-${i}`} className="site-check-finding-row">
-                <p className="site-check-finding-row-query">{p.platform}</p>
+                <p className="site-check-finding-row-query" dir="auto">
+                  {presencePlatformTitle(p)}
+                </p>
                 <p className="site-check-finding-row-status">
                   <StatusBadge tone={p.status === "verified" ? "positive" : "unverified"} en={en} />
                   <span>
-                    {p.status === "needs_verification"
-                      ? en
-                        ? "Possible public match — not verified"
-                        : "התאמה ציבורית אפשרית — לא אומתה"
-                      : p.evidence}
+                    {presenceSourceLabel(p, locale)} — {presenceEvidenceText(p, locale)}
                   </span>
-                  {p.url && p.status === "verified" ? (
+                  {p.url ? (
                     <a href={p.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
                       {en ? "Open profile" : "פתיחת פרופיל"}
                     </a>
@@ -749,8 +771,37 @@ export function BusinessVisibilityResults({
             ))}
           </ul>
         ) : (
-          <p>{en ? "No profile links were verified in this check." : "לא אומתו פרופילים בבדיקה הזו."}</p>
+          <p>{en ? "No confirmed profiles in this check." : "לא נמצאו פרופילים מאומתים בבדיקה זו."}</p>
         )}
+        {possibleProfiles.length > 0 ? (
+          <details className="site-check-presence-possible">
+            <summary>
+              {en
+                ? `Possible matches (${possibleProfiles.length}) — review manually`
+                : `התאמות אפשריות (${possibleProfiles.length}) — כדאי לבדוק ידנית`}
+            </summary>
+            <ul className="site-check-finding-rows">
+              {possibleProfiles.map((p, i) => (
+                <li key={p.url ?? `possible-${i}`} className="site-check-finding-row">
+                  <p className="site-check-finding-row-query" dir="auto">
+                    {presencePlatformTitle(p)}
+                  </p>
+                  <p className="site-check-finding-row-status">
+                    <StatusBadge tone="unverified" en={en} />
+                    <span>
+                      {presenceSourceLabel(p, locale)} — {presenceEvidenceText(p, locale)}
+                    </span>
+                    {p.url ? (
+                      <a href={p.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
+                        {en ? "Open link" : "פתיחת קישור"}
+                      </a>
+                    ) : null}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
         {visibility.domainAuthority ? (
           <div className="site-check-domain-authority">

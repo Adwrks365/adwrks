@@ -1,12 +1,64 @@
 import { businessMentionAliases, textMentionsBusiness } from "./mention-aliases";
 import type { BusinessProfile, PublicProfileFinding } from "./types";
 
+function canonicalPresenceHost(hostname: string): string {
+  const h = hostname.replace(/^www\./i, "").toLowerCase();
+  if (h === "l.instagram.com") return "instagram.com";
+  if (h === "m.facebook.com") return "facebook.com";
+  return h;
+}
+
+/** Stable key for deduping the same social profile across URL variants. */
+export function presenceProfileKey(url: string | null | undefined, platformHint?: string): string | null {
+  if (!url) return null;
+  const norm = normalizePresenceUrl(url);
+  if (!norm) return null;
+  const handle = instagramProfileHandle(url);
+  if (handle) return `instagram:${handle}`;
+  const plat = (platformHint ?? "").toLowerCase();
+  if (plat.includes("facebook") && norm.startsWith("facebook.com/profile.php")) {
+    return `facebook:${norm}`;
+  }
+  return norm;
+}
+
+export function instagramProfileHandle(url: string): string | null {
+  try {
+    const u = resolveInstagramRedirect(new URL(url));
+    const host = canonicalPresenceHost(u.hostname);
+    if (host !== "instagram.com") return null;
+    const seg = u.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+    if (!seg[0] || seg[0] === "p" || seg[0] === "reel" || seg[0] === "tv") return null;
+    return seg[0].toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function resolveInstagramRedirect(url: URL): URL {
+  if (/^l\.instagram\.com$/i.test(url.hostname.replace(/^www\./i, ""))) {
+    const nested = url.searchParams.get("u");
+    if (nested) return new URL(nested);
+  }
+  return url;
+}
+
 export function normalizePresenceUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
-    const u = new URL(url);
-    const host = u.hostname.replace(/^www\./i, "").toLowerCase();
-    const path = u.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+    let u = resolveInstagramRedirect(new URL(url));
+    const host = canonicalPresenceHost(u.hostname);
+    let path = u.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+    if (host === "instagram.com") {
+      const seg = path.split("/").filter(Boolean);
+      if (!seg.length || seg[0] === "p" || seg[0] === "reel" || seg[0] === "tv") return null;
+      path = `/${seg[0]}`;
+      return `${host}${path}`;
+    }
+    if (host === "facebook.com" && path.includes("profile.php")) {
+      const id = u.searchParams.get("id");
+      return id ? `${host}/profile.php?id=${id}` : `${host}${path}${u.search}`;
+    }
     return `${host}${path}${u.search}`;
   } catch {
     return null;
@@ -63,10 +115,25 @@ export function businessMatchScore(input: {
   return evaluatePublicPresenceMatch(input).score;
 }
 
+function presenceDedupeKey(row: PublicProfileFinding): string {
+  if (row.url) {
+    const pk = presenceProfileKey(row.url, row.platform);
+    if (pk) return pk;
+    const norm = normalizePresenceUrl(row.url);
+    if (norm) return norm;
+  }
+  return `platform:${row.platform}`;
+}
+
+function basePlatformName(platform: string): string {
+  const idx = platform.indexOf(":");
+  return (idx > 0 ? platform.slice(0, idx) : platform).trim();
+}
+
 export function mergePresenceFindings(rows: PublicProfileFinding[]): PublicProfileFinding[] {
   const byUrl = new Map<string, PublicProfileFinding>();
   for (const row of rows) {
-    const key = normalizePresenceUrl(row.url) ?? `platform:${row.platform}`;
+    const key = presenceDedupeKey(row);
     const prev = byUrl.get(key);
     if (!prev) {
       byUrl.set(key, row);
@@ -79,9 +146,13 @@ export function mergePresenceFindings(rows: PublicProfileFinding[]): PublicProfi
     }
   }
   const platformsWithUrl = new Set(
-    [...byUrl.values()].filter((row) => row.url && row.status !== "not_found").map((row) => row.platform),
+    [...byUrl.values()]
+      .filter((row) => row.url && row.status !== "not_found")
+      .map((row) => basePlatformName(row.platform)),
   );
-  return [...byUrl.values()].filter((row) => !(row.status === "not_found" && platformsWithUrl.has(row.platform)));
+  return [...byUrl.values()].filter(
+    (row) => !(row.status === "not_found" && platformsWithUrl.has(basePlatformName(row.platform))),
+  );
 }
 
 export function dedupeByUrl<T extends { url: string | null }>(rows: T[]): T[] {

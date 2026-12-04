@@ -40,7 +40,10 @@ const SNAP: ReportEmailSnapshot = {
       },
     ],
   },
+  organicSamplingNote: null,
   profiles: [],
+  possibleProfiles: [],
+  profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0 },
   domainAuthority: {
     available: true,
     note: "mock",
