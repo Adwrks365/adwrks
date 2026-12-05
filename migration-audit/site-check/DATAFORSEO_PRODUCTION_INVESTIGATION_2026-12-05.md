@@ -87,6 +87,27 @@ Facebook / Instagram / Google Maps links **discovered on-site** were stored as `
 
 ---
 
-## 4. No live re-test executed in this investigation
+## 4. Live probe (2026-12-05, PR #57 follow-up)
 
-Per owner guidance, no additional paid live calls were made from CI. Code fixes + logging are ready for the next production check to confirm provider-side `status_code`.
+Script: `web/scripts/run-pr57-live-probe.mts` (errors history 11:15–11:40 UTC + live SERP + backlinks for `sov-spa.co.il`).
+
+| Call | HTTP | API `status_code` | Task `status_code` | Notes |
+|------|------|-------------------|-------------------|--------|
+| `GET appendix/user_data` | 401 | **40100** | — | Not authorized |
+| `POST serp/errors` (window) | 401 | **40100** | — | History unavailable (auth) |
+| `POST backlinks/errors` (window) | 401 | **40100** | — | History unavailable (auth) |
+| Public search `S.O.V Beauty Spa ישראל` | 401 | **40100** | — | No task |
+| Public search `sov-spa.co.il` | 401 | **40100** | — | No task |
+| Backlinks summary | 401 | **40100** | — | No metrics |
+
+Artifact (redacted): `migration-audit/site-check/dataforseo-diag/pr57-live-probe.json`.
+
+**Interpretation:**
+
+- Unit test with **HTTP 200 + API `40100`** (empty `tasks`) reproduces the legacy log shape **`no_results http=— err=—`**; with PR #57 the same case logs **`reason=api_40100`**.
+- **Likely production root cause:** invalid or mismatched DataForSEO API credentials on Vercel (`40100` in JSON, often with HTTP 200). Local probe also returns **`40100`** for every endpoint.
+- Legacy code did not surface `api_40100`, so the report looked like “search unavailable” instead of an auth/configuration issue.
+- Local / CLI probe used credentials from `web/.env.dataforseo`; `vercel env run --environment production` on this machine **does not inject** hidden Production secrets (`login_set false`). Vercel project **does** define `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` on Production — runtime on Vercel may still differ from local probe.
+- **Operator action:** align local `.env.dataforseo` with [API access](https://app.dataforseo.com/api-access) (API password) and re-run the probe; or confirm Vercel secret values match the dashboard, then re-run one visibility check and read new structured logs.
+
+**Merge gate:** complete a successful live probe (task `20000` + metrics / items) before merging PR #57 to Production.

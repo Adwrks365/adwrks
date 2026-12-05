@@ -158,20 +158,25 @@ export async function searchPublicProfiles(input: {
           signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
         });
         const durationMs = Date.now() - t0;
+        const json = (await res.json()) as RawDataForSeoJson & { tasks?: { result?: { items?: SerpItem[] }[] }[] };
+        const metaFromBody = readDataForSeoTaskMeta(json);
         if (!res.ok) {
           lastHttp = res.status;
+          if (metaFromBody.apiStatusCode != null) {
+            lastFailureReason = `api_${metaFromBody.apiStatusCode}`;
+          }
           logDataForSeoServerEvent("public-profile-search", {
             checkId: input.checkId,
             endpoint: PUBLIC_SEARCH_ENDPOINT,
             durationMs,
             httpStatus: res.status,
-            failureReason: `http_${res.status}`,
+            ...metaFromBody,
+            failureReason: lastFailureReason ?? `http_${res.status}`,
             extra: { query: query.slice(0, 120) },
           });
           logPublicSearch(input.checkId, `http_${res.status} query=${JSON.stringify(query).slice(0, 80)}`);
           return { kind: "http_error", query, httpStatus: res.status };
         }
-        const json = (await res.json()) as RawDataForSeoJson & { tasks?: { result?: { items?: SerpItem[] }[] }[] };
         const meta = readDataForSeoTaskMeta(json);
         if (!dataForSeoTaskHasResult(json)) {
           const failureReason = dataForSeoTaskFailureReason(meta);
