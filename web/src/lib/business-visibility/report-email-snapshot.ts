@@ -15,6 +15,8 @@ import {
   presencePlatformTitle,
   presenceSourceLabel,
 } from "./presence-display";
+import { formatMentionEvidenceForDisplay } from "./format-ai-evidence";
+import { businessMentionAliases } from "./mention-aliases";
 import { recommendationPriorityLabel } from "./report-summary";
 import type { BusinessVisibilityLocale, BusinessVisibilityReport } from "./types";
 
@@ -51,6 +53,7 @@ export type ReportEmailSnapshot = {
       tone: FindingTone;
       status: string;
       teaser: string;
+      evidenceExcerpt: string | null;
       businesses: { name: string | null; detail: string; links: ReportEmailLink[] }[];
       sources: ReportEmailLink[];
     }[];
@@ -174,6 +177,13 @@ export function buildReportEmailSnapshot(
                       ? "The business was not mentioned"
                       : "העסק לא הוזכר",
               teaser: noAnswer ? "" : aiAnswerTeaser(q.summary, 2),
+              evidenceExcerpt: noAnswer
+                ? null
+                : formatMentionEvidenceForDisplay(
+                    q.summary,
+                    q.mentionEvidence,
+                    businessMentionAliases(report.profile.businessName, domain),
+                  ),
               businesses,
               sources: displayCitations(q.citations, { domain, locale })
                 .filter((c) => c.kind !== "search" && !inline.has(c.url))

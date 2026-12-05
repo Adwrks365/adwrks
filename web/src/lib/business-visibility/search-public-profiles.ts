@@ -82,6 +82,7 @@ export async function searchPublicProfiles(input: {
   profile: BusinessProfile;
   checkId?: string;
   locationCode?: number;
+  siteLinkedProfileUrls?: readonly string[];
 }): Promise<PublicProfileSearchResult> {
   const login = process.env.DATAFORSEO_LOGIN?.trim();
   const password = process.env.DATAFORSEO_PASSWORD?.trim();
@@ -176,6 +177,7 @@ export async function searchPublicProfiles(input: {
         url: resolved.url,
         title: item.title,
         profile: input.profile,
+        siteLinkedProfileUrls: input.siteLinkedProfileUrls,
       });
       const webPlatform = input.locale === "en" ? "Web mention" : "אזכור ברשת";
       const platformLabel = platform === "Web" ? webPlatform : platform;
@@ -186,6 +188,8 @@ export async function searchPublicProfiles(input: {
         presenceKind: match.verified ? "mention" : "unverified_match",
         sourceType: platform,
         resultTitle: item.title?.trim() || null,
+        verifiedInPublicSearch: match.verified,
+        linkedFromSite: false,
         evidence: presenceEvidenceText(
           {
             platform: platformLabel,
@@ -291,8 +295,8 @@ export function mergeProfileFindings(
   );
   const profiles = mergePresenceFindings([...fromSite, ...searchVerified]);
   const counts: ProfilePresenceCounts = {
-    linkedFromSite: siteLinked.length,
-    verifiedPublicMentions: searchVerified.length,
+    linkedFromSite: profiles.filter((p) => p.linkedFromSite && p.url).length,
+    verifiedPublicMentions: profiles.filter((p) => p.verifiedInPublicSearch).length,
     possibleMatches: possibleProfileMatches.length,
     externalWebMentions: webMentions.length,
   };

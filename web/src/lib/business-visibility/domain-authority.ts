@@ -1,13 +1,17 @@
 import type { BusinessVisibilityLocale, DomainAuthorityReport } from "./types";
 import {
+  cacheKey,
   DomainAuthorityCacheSkip,
   useMemoryOnlyDomainAuthorityCache,
   withDomainAuthorityCache,
 } from "./domain-authority-cache";
 import { parseDataForSeoBacklinksSummary, type RawBacklinksResponse } from "./domain-authority-parse";
-import { fetchLiveBacklinksSample, mockBacklinksSample } from "./domain-authority-backlinks-sample";
+import { fetchLiveBacklinksSample } from "./domain-authority-backlinks-sample";
 
 const BACKLINKS_SUMMARY_URL = "https://api.dataforseo.com/v3/backlinks/summary/live";
+
+/** Verify against the DataForSEO pricing page before enabling `BUSINESS_VISIBILITY_BACKLINKS=live`. */
+export const DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD = 0.02002;
 
 /** Mock / offline summary — no paid API. */
 export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLocale): DomainAuthorityReport {
@@ -26,7 +30,7 @@ export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLo
     nofollow: 44,
     referringDomainsNofollow: 11,
     spamScore: 8,
-    sampleLinks: mockBacklinksSample(domain, locale),
+    sampleLinks: [],
     note,
   };
 }
@@ -80,11 +84,9 @@ async function fetchLiveBacklinksBundle(
     const summary = parseDataForSeoBacklinksSummary(json, locale);
     if (!summary.available) return summary;
 
-    const samples =
-      (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "true").trim().toLowerCase() !== "false"
-        ? await fetchLiveBacklinksSample({ domain, login, password })
-        : [];
-    return { ...summary, sampleLinks: samples };
+    const samplesEnabled = (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "false").trim().toLowerCase() === "true";
+    const samples = samplesEnabled ? await fetchLiveBacklinksSample({ domain, login, password }) : [];
+    return { ...summary, sampleLinks: samples, dofollow: null, nofollow: null, referringDomainsNofollow: null, spamScore: null };
   } catch {
     return {
       available: false,
@@ -120,14 +122,29 @@ export async function fetchDomainAuthority(input: {
     };
   }
 
-  return withDomainAuthorityCache(input.domain, input.locale, () => fetchLiveDomainAuthority(input.domain, input.locale));
+  return withDomainAuthorityCache(input.domain, input.locale, () =>
+    fetchLiveDomainAuthority(input.domain, input.locale),
+  );
 }
 
-type DataCacheFn = (domain: string, locale: BusinessVisibilityLocale) => Promise<DomainAuthorityReport>;
-
-declare global {
-  // eslint-disable-next-line no-var
-  var __bvDomainAuthorityDataCache: DataCacheFn | undefined;
+function localizeDomainAuthorityNotes(report: DomainAuthorityReport, locale: BusinessVisibilityLocale): DomainAuthorityReport {
+  if (!report.available) {
+    return {
+      ...report,
+      note:
+        locale === "en"
+          ? "Authority and inbound-link metrics are not included in this check."
+          : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
+    };
+  }
+  if (report.provider === "mock") return report;
+  return {
+    ...report,
+    note:
+      locale === "en"
+        ? "Domain metrics from DataForSEO Backlinks summary (rank scale 0–100)."
+        : "מדדי דומיין מסיכום Backlinks של DataForSEO (סולם דירוג 0–100).",
+  };
 }
 
 async function fetchLiveDomainAuthority(
@@ -135,24 +152,22 @@ async function fetchLiveDomainAuthority(
   locale: BusinessVisibilityLocale,
 ): Promise<DomainAuthorityReport> {
   if (useMemoryOnlyDomainAuthorityCache()) {
-    return fetchLiveBacklinksBundle(domain, locale);
+    return localizeDomainAuthorityNotes(await fetchLiveBacklinksBundle(domain, locale), locale);
   }
 
-  if (!globalThis.__bvDomainAuthorityDataCache) {
-    const { unstable_cache } = await import("next/cache");
-    globalThis.__bvDomainAuthorityDataCache = unstable_cache(
-      async (d: string, loc: BusinessVisibilityLocale) => {
-        const report = await fetchLiveBacklinksBundle(d, loc);
-        if (!report.available) throw new DomainAuthorityCacheSkip(report);
-        return report;
-      },
-      ["bv-domain-authority-v1"],
-      { revalidate: 86_400 },
-    );
-  }
+  const { unstable_cache } = await import("next/cache");
+  const keyed = unstable_cache(
+    async () => {
+      const report = await fetchLiveBacklinksBundle(domain, "he");
+      if (!report.available) throw new DomainAuthorityCacheSkip(report);
+      return report;
+    },
+    ["bv-da-v2", cacheKey(domain)],
+    { revalidate: 86_400 },
+  );
 
   try {
-    return await globalThis.__bvDomainAuthorityDataCache(domain, locale);
+    return localizeDomainAuthorityNotes(await keyed(), locale);
   } catch (err) {
     if (err instanceof DomainAuthorityCacheSkip) return err.report;
     throw err;

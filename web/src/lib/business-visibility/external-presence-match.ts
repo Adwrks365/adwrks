@@ -86,6 +86,7 @@ export function evaluatePublicPresenceMatch(input: {
   url: string;
   title?: string;
   profile: BusinessProfile;
+  siteLinkedProfileUrls?: readonly string[];
 }): PublicPresenceMatch {
   const blob = `${input.title ?? ""} ${input.url}`.toLowerCase();
   const aliases = businessMentionAliases(input.profile.businessName, input.profile.domain);
@@ -97,12 +98,31 @@ export function evaluatePublicPresenceMatch(input: {
     const probe = t.toLowerCase().slice(0, Math.min(t.length, 14));
     return blob.includes(probe);
   });
+  const areas = [
+    input.profile.physicalLocation,
+    ...input.profile.serviceAreas,
+    input.profile.targetMarket.countryLabel,
+  ]
+    .map((a) => a?.trim())
+    .filter((a): a is string => Boolean(a && a.length >= 3 && !/^(ישראל|israel|כל הארץ)$/i.test(a)));
+  const hasLocation = areas.some((a) => blob.includes(a.toLowerCase()));
+  const resultHandle = instagramProfileHandle(input.url);
+  const siteHandles = new Set(
+    (input.siteLinkedProfileUrls ?? [])
+      .map((u) => instagramProfileHandle(u))
+      .filter((h): h is string => Boolean(h)),
+  );
+  const hasHandleMatch = Boolean(resultHandle && siteHandles.has(resultHandle));
   const signals: string[] = [];
   if (hasName) signals.push("name");
   if (hasDomain) signals.push("domain");
   if (hasOffering) signals.push("offering");
-  const score = (hasName ? 1 : 0) + (hasDomain ? 2 : 0) + (hasOffering ? 1 : 0);
-  const verified = hasName && (hasDomain || hasOffering);
+  if (hasLocation) signals.push("location");
+  if (hasHandleMatch) signals.push("handle");
+  const score =
+    (hasName ? 1 : 0) + (hasDomain ? 2 : 0) + (hasOffering ? 1 : 0) + (hasLocation ? 1 : 0) + (hasHandleMatch ? 2 : 0);
+  const corroborated = hasOffering || hasLocation || hasHandleMatch || hasDomain;
+  const verified = hasName && corroborated;
   return { score, verified, signals };
 }
 
@@ -130,6 +150,27 @@ function basePlatformName(platform: string): string {
   return (idx > 0 ? platform.slice(0, idx) : platform).trim();
 }
 
+function mergePresenceRow(prev: PublicProfileFinding, row: PublicProfileFinding): PublicProfileFinding {
+  const status =
+    prev.status === "verified" || row.status === "verified"
+      ? "verified"
+      : prev.status === "needs_verification" || row.status === "needs_verification"
+        ? "needs_verification"
+        : prev.status;
+  return {
+    ...prev,
+    platform: prev.platform || row.platform,
+    url: prev.url ?? row.url,
+    status,
+    presenceKind: row.presenceKind === "business_profile" ? row.presenceKind : prev.presenceKind ?? row.presenceKind,
+    sourceType: prev.sourceType ?? row.sourceType,
+    resultTitle: prev.resultTitle ?? row.resultTitle,
+    linkedFromSite: Boolean(prev.linkedFromSite || row.linkedFromSite),
+    verifiedInPublicSearch: Boolean(prev.verifiedInPublicSearch || row.verifiedInPublicSearch),
+    evidence: [prev.evidence, row.evidence].filter(Boolean).join(" · "),
+  };
+}
+
 export function mergePresenceFindings(rows: PublicProfileFinding[]): PublicProfileFinding[] {
   const byUrl = new Map<string, PublicProfileFinding>();
   for (const row of rows) {
@@ -139,11 +180,7 @@ export function mergePresenceFindings(rows: PublicProfileFinding[]): PublicProfi
       byUrl.set(key, row);
       continue;
     }
-    if (prev.status !== "verified" && row.status === "verified") {
-      byUrl.set(key, row);
-    } else if (prev.status === row.status && (row.evidence?.length ?? 0) > (prev.evidence?.length ?? 0)) {
-      byUrl.set(key, row);
-    }
+    byUrl.set(key, mergePresenceRow(prev, row));
   }
   const platformsWithUrl = new Set(
     [...byUrl.values()]

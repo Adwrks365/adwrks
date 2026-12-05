@@ -35,6 +35,7 @@ const SNAP: ReportEmailSnapshot = {
         tone: "opportunity",
         status: "העסק לא הוזכר",
         teaser: "",
+        evidenceExcerpt: null,
         businesses: [{ name: "ניסים זרגרי", detail: "הובלות דירה", links: [{ label: "Google Maps", url: "https://maps.google.com/?cid=1" }] }],
         sources: [{ label: "javascript", url: "javascript:alert(1)" }],
       },

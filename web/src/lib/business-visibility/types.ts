@@ -69,6 +69,8 @@ export type AiQueryResult = {
   businessMentioned: boolean | null;
   /** Listed, ranked, or explicitly recommended — not only a name drop. */
   businessRecommended?: boolean | null;
+  /** In a numbered/bulleted list without explicit recommendation wording. */
+  businessListed?: boolean | null;
   officialSiteCited: boolean | null;
   summary: string;
   citations: AiCitation[];
@@ -114,6 +116,8 @@ export type PublicProfileFinding = {
   sourceType?: string;
   /** SERP or article title for web/article mentions. */
   resultTitle?: string | null;
+  linkedFromSite?: boolean;
+  verifiedInPublicSearch?: boolean;
 };
 
 export type DomainAuthorityReport = {

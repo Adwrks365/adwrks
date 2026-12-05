@@ -8,15 +8,36 @@ import {
 import type { PlannedAiQuery } from "./build-ai-queries";
 import type { BusinessProfile } from "./types";
 import type { AiCitation } from "./types";
+import { otherBusinessNamesInAnswer } from "./format-ai-evidence";
 import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
 
 export type MentionSignals = {
   businessMentioned: boolean;
+  businessListed: boolean;
   businessRecommended: boolean;
   officialSiteCited: boolean;
   verdictReason: string;
   mentionEvidence: string | null;
 };
+
+/** Numbered or bulleted list includes the business — without an explicit recommendation phrase. */
+export function textListsBusiness(text: string, businessName: string | null, domain: string): boolean {
+  if (!nameInText(text, businessName, domain) && !textMentionsDomain(text, domain)) return false;
+  if (textRecommendsBusiness(text, businessName, domain)) return false;
+  const body = text.replace(/\*\*([^*]+)\*\*/g, "$1");
+  const aliases = businessMentionAliases(businessName, domain);
+  for (const alias of aliases) {
+    const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(?:^|\\n)\\s*(?:\\d+[.)]|[-*•])\\s+[^\\n]{0,120}${esc}`, "im").test(body)) return true;
+  }
+  return false;
+}
+
+function formatOtherBusinessesNote(others: string[], en: boolean): string {
+  if (!others.length) return "";
+  const sample = others.slice(0, 3).join(en ? ", " : "، ");
+  return en ? ` Other businesses mentioned: ${sample}.` : ` הופיעו עסקים אחרים: ${sample}.`;
+}
 
 export function urlOnDomain(url: string, domain: string): boolean {
   try {
@@ -58,10 +79,12 @@ export function textRecommendsBusiness(text: string, businessName: string | null
   const aliases = businessMentionAliases(businessName, domain);
   for (const alias of aliases) {
     const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const rec =
+      "(?:מומלץ|מומלצות|recommended|worth\\s+considering|top\\s+pick|best\\s+choice)";
     const patterns = [
-      new RegExp(`(?:מומלצ|מומלצות|recommended|top\\s+pick|best\\s+choice)[^.!?\\n]{0,90}${esc}`, "i"),
-      new RegExp(`${esc}[^.!?\\n]{0,90}(?:מומלצ|מומלצות|recommended|worth\\s+considering)`, "i"),
-      new RegExp(`(?:^|\\n)\\s*\\d+\\.\\s*${esc}`, "i"),
+      new RegExp(`${rec}[^\\n]{0,90}${esc}`, "i"),
+      new RegExp(`${esc}[^\\n]{0,120}${rec}`, "i"),
+      new RegExp(`(?:^|\\n)\\s*\\d+[.)]\\s*[^\\n]*${esc}[^\\n]*${rec}`, "i"),
     ];
     for (const re of patterns) {
       const m = re.exec(body);
@@ -130,40 +153,60 @@ export function classifyAnswerSignals(input: {
     mentionEvidence = null;
   }
   const recommended = textRecommendsBusiness(input.text, input.businessName, input.domain);
+  const listed = textListsBusiness(input.text, input.businessName, input.domain);
   const cited = input.officialSiteCited;
   const en = input.locale === "en";
+  const othersNote = formatOtherBusinessesNote(
+    otherBusinessNamesInAnswer(input.text, input.businessName, input.domain),
+    en,
+  );
+  const siteAsSource = en ? "Your site was used as an information source in the answer." : "האתר שימש כמקור מידע בתשובה.";
+  const appearedNoLink = en
+    ? "The business appeared in the answer without a link to your official site."
+    : "העסק הופיע בתשובה, אך ללא קישור לאתר הרשמי.";
+  const listedNoLink = en
+    ? "The business appeared in a list of options without a link to your official site."
+    : "העסק הופיע ברשימת אפשרויות, ללא קישור לאתר הרשמי.";
+  const recommendedNoLink = en
+    ? "The business was explicitly recommended without a link to your official site."
+    : "העסק הומלץ במפורש בתשובה, ללא קישור לאתר הרשמי.";
 
   let verdictReason = en ? "Answer received; classification from text and sources." : "התקבלה תשובה; הסיווג מבוסס על הניסוח והמקורות.";
   if (input.kind === "brand_recognition") {
     if (cited && mentioned) {
       verdictReason = en
         ? "The official site was cited and the business was described."
-        : "האתר הרשמי צוטט והעסק תואר בתשובה.";
+        : "האתר הרשמי שימש כמקור והעסק תואר בתשובה.";
     } else if (mentioned && !cited) {
       verdictReason = en
         ? "The business name appeared without a link to your site — not enough to confirm accuracy."
         : "שם העסק הופיע בלי קישור לאתר — לא מספיק לאימות מדויק.";
     } else if (!mentioned) {
-      verdictReason = en ? "The model did not clearly identify this business." : "המודל לא זיהה בבירור את העסק.";
+      verdictReason =
+        (en ? "Your business did not appear in this answer." : "בתשובה שהתקבלה לא הופיע העסק שלכם.") + othersNote;
     }
-  } else if (recommended && cited) {
-    verdictReason = en ? "Recommended in the answer and your site was cited." : "העסק הומלץ בתשובה והאתר צוטט.";
+  } else if (cited && (recommended || mentioned)) {
+    verdictReason = recommended
+      ? en
+        ? "The business was recommended and your site was cited as a source."
+        : "העסק הומלץ במפורש והאתר שימש כמקור מידע."
+      : siteAsSource;
   } else if (recommended) {
-    verdictReason = en ? "Recommended or listed in the answer." : "העסק הומלץ או הופיע ברשימה בתשובה.";
-  } else if (mentioned && cited) {
-    verdictReason = en ? "Mentioned and official site cited." : "אזכור והאתר הרשמי צוטט.";
+    verdictReason = recommendedNoLink;
+  } else if (listed) {
+    verdictReason = listedNoLink;
   } else if (mentioned) {
-    verdictReason = en ? "Mentioned without citing your site." : "אזכור בלי ציטוט האתר.";
+    verdictReason = appearedNoLink;
   } else if (cited) {
-    verdictReason = en ? "Only your site was cited as a source." : "רק האתר שלכם צוטט כמקור.";
+    verdictReason = siteAsSource;
   } else {
-    verdictReason = en
-      ? "Other businesses or generic information dominated the answer."
-      : "בתשובה הובלו עסקים אחרים או מידע כללי.";
+    verdictReason =
+      (en ? "Your business did not appear in this answer." : "בתשובה שהתקבלה לא הופיע העסק שלכם.") + othersNote;
   }
 
   return {
     businessMentioned: mentioned,
+    businessListed: listed,
     businessRecommended: recommended,
     officialSiteCited: cited,
     verdictReason,

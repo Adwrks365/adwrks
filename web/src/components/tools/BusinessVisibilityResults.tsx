@@ -21,9 +21,13 @@ import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
 import {
   externalWebMentionSourceLabel,
   presenceEvidenceText,
+  presencePlatformIcon,
   presencePlatformTitle,
   presenceSourceLabel,
 } from "@/lib/business-visibility/presence-display";
+import { formatMentionEvidenceForDisplay } from "@/lib/business-visibility/format-ai-evidence";
+import { businessMentionAliases } from "@/lib/business-visibility/mention-aliases";
+import { domainAuthorityExtendedMetricsEnabled } from "@/lib/business-visibility/domain-authority-labels";
 import { recommendationPriorityLabel } from "@/lib/business-visibility/report-summary";
 import {
   aiOverviewTone,
@@ -439,7 +443,7 @@ export function BusinessVisibilityResults({
                 : `האתר צוטט ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total} · בדיקה זו בלבד`
               : en
                 ? `Site cited in ${openAiScore.cited ?? 0} of ${openAiScore.total}`
-                : `האתר צוטט ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total}`,
+                : `האתר שימש כמקור ב־${openAiScore.cited ?? 0} מתוך ${openAiScore.total}`,
         }
       : {
           tone: "unverified",
@@ -695,6 +699,7 @@ export function BusinessVisibilityResults({
                   locale={locale}
                   domain={vProfile.domain}
                   businessName={reportTitle}
+                  copy={copy}
                   isDiscovery
                 />
               ))}
@@ -716,6 +721,7 @@ export function BusinessVisibilityResults({
                     locale={locale}
                     domain={vProfile.domain}
                     businessName={reportTitle}
+                    copy={copy}
                     isDiscovery={false}
                     suppressTeaser={!visibility.aiBrand.recognized}
                   />
@@ -762,10 +768,15 @@ export function BusinessVisibilityResults({
               } · לבדיקה: ${profileCounts.possibleMatches}`}
         </p>
         {shownProfiles.length > 0 ? (
-          <ul className="site-check-finding-rows">
+          <>
+            <h4 className="site-check-ai-subsection">{copy.visibilityProfilesFoundTitle}</h4>
+            <ul className="site-check-finding-rows">
             {shownProfiles.map((p, i) => (
               <li key={p.url ?? `${p.platform}-${i}`} className="site-check-finding-row">
                 <p className="site-check-finding-row-query" dir="auto">
+                  <span className="site-check-presence-icon" aria-hidden>
+                    {presencePlatformIcon(presencePlatformTitle(p))}
+                  </span>{" "}
                   {presencePlatformTitle(p)}
                 </p>
                 <p className="site-check-finding-row-status">
@@ -782,6 +793,7 @@ export function BusinessVisibilityResults({
               </li>
             ))}
           </ul>
+          </>
         ) : (
           <p>{en ? "No confirmed profiles in this check." : "לא נמצאו פרופילים מאומתים בבדיקה זו."}</p>
         )}
@@ -874,7 +886,7 @@ export function BusinessVisibilityResults({
                     </span>
                   </div>
                 ) : null}
-                {visibility.domainAuthority.dofollow != null ? (
+                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.dofollow != null ? (
                   <div className="site-check-score-card site-check-score-card--neutral">
                     <span className="site-check-score-card-title">{en ? "Dofollow backlinks" : "קישורי dofollow"}</span>
                     <span className="site-check-score-card-value" dir="ltr">
@@ -882,7 +894,7 @@ export function BusinessVisibilityResults({
                     </span>
                   </div>
                 ) : null}
-                {visibility.domainAuthority.nofollow != null ? (
+                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.nofollow != null ? (
                   <div className="site-check-score-card site-check-score-card--neutral">
                     <span className="site-check-score-card-title">{en ? "Nofollow backlinks" : "קישורי nofollow"}</span>
                     <span className="site-check-score-card-value" dir="ltr">
@@ -890,7 +902,7 @@ export function BusinessVisibilityResults({
                     </span>
                   </div>
                 ) : null}
-                {visibility.domainAuthority.referringDomainsNofollow != null ? (
+                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.referringDomainsNofollow != null ? (
                   <div className="site-check-score-card site-check-score-card--neutral">
                     <span className="site-check-score-card-title">{referringDomainsNofollowLabel(locale)}</span>
                     <span className="site-check-score-card-value" dir="ltr">
@@ -898,7 +910,7 @@ export function BusinessVisibilityResults({
                     </span>
                   </div>
                 ) : null}
-                {visibility.domainAuthority.spamScore != null ? (
+                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.spamScore != null ? (
                   <div className="site-check-score-card site-check-score-card--neutral">
                     <span className="site-check-score-card-title">{en ? "Spam score" : "ציון ספאם"}</span>
                     <span className="site-check-score-card-value" dir="ltr">
@@ -908,7 +920,9 @@ export function BusinessVisibilityResults({
                 ) : null}
               </div>
             ) : null}
-            {visibility.domainAuthority.available && (visibility.domainAuthority.sampleLinks?.length ?? 0) > 0 ? (
+            {domainAuthorityExtendedMetricsEnabled() &&
+            visibility.domainAuthority.available &&
+            (visibility.domainAuthority.sampleLinks?.length ?? 0) > 0 ? (
               <>
                 <p className="site-check-profiles-note">{backlinkSamplesHeading(locale, visibility.domainAuthority.provider)}</p>
                 <ul className="site-check-finding-rows">
@@ -1026,6 +1040,7 @@ function AiQueryCard({
   locale,
   domain,
   businessName,
+  copy,
   isDiscovery,
   suppressTeaser,
 }: {
@@ -1033,6 +1048,7 @@ function AiQueryCard({
   locale: "he" | "en";
   domain: string;
   businessName: string;
+  copy: SiteCheckCopy;
   isDiscovery: boolean;
   suppressTeaser?: boolean;
 }) {
@@ -1051,6 +1067,11 @@ function AiQueryCard({
   const yes = en ? "yes" : "כן";
   const no = en ? "no" : "לא";
   const unverified = en ? "could not be verified" : "לא ניתן היה לאמת";
+  const evidenceExcerpt = formatMentionEvidenceForDisplay(
+    row.summary || "",
+    row.mentionEvidence,
+    businessMentionAliases(businessName, domain),
+  );
   return (
     <li className="site-check-detail-card site-check-ai-query-item">
       <p className="site-check-ai-query-kind">
@@ -1070,10 +1091,19 @@ function AiQueryCard({
             <p className="site-check-finding-row-status">
               <StatusBadge tone={mentionTone(row.businessMentioned, false)} en={en} />
               <span>
-                {en ? "Business mentioned" : "העסק הוזכר"}:{" "}
+                {en ? "Appeared in answer" : "הופיע בניסוח"}:{" "}
                 <strong>{row.businessMentioned === null ? unverified : row.businessMentioned ? yes : no}</strong>
                 {" · "}
-                {en ? "Recommended" : "הומלץ"}:{" "}
+                {en ? "In options list" : "ברשימת אפשרויות"}:{" "}
+                <strong>
+                  {row.businessListed === null || row.businessListed === undefined
+                    ? unverified
+                    : row.businessListed
+                      ? yes
+                      : no}
+                </strong>
+                {" · "}
+                {en ? "Explicitly recommended" : "הומלץ במפורש"}:{" "}
                 <strong>
                   {row.businessRecommended === null || row.businessRecommended === undefined
                     ? unverified
@@ -1082,7 +1112,7 @@ function AiQueryCard({
                       : no}
                 </strong>
                 {" · "}
-                {en ? "Site cited" : "האתר צוטט"}:{" "}
+                {en ? "Site as source" : "האתר שימש כמקור"}:{" "}
                 <strong>{row.officialSiteCited === null ? unverified : row.officialSiteCited ? yes : no}</strong>
               </span>
             </p>
@@ -1092,10 +1122,10 @@ function AiQueryCard({
               {row.verdictReason}
             </p>
           ) : null}
-          {row.mentionEvidence ? (
+          {evidenceExcerpt ? (
             <p className="site-check-ai-verdict-reason site-check-ai-verdict-reason--muted" dir="auto">
-              {en ? "Evidence in answer: " : "ראיה בתשובה: "}
-              {row.mentionEvidence}
+              <strong>{copy.visibilityAiEvidenceFromAnswer}:</strong>{" "}
+              <AiTextWithBusinessNames text={evidenceExcerpt} names={mentionedNames} subjectName={businessName} />
             </p>
           ) : null}
           {row.webSearchUsed === false ? (

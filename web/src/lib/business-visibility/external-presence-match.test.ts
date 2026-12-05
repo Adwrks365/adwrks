@@ -20,14 +20,14 @@ const profile: BusinessProfile = {
   evidence: [],
 };
 
-test("name and city alone are not verified", () => {
+test("similar name without offering or handle is not verified", () => {
   const m = evaluatePublicPresenceMatch({
     url: "https://reviews.example/ירושלים-הובלות",
-    title: "אקספרס הובלות — ירושלים",
+    title: "חברת הובלות בירושלים — מדריך",
     profile,
   });
   assert.equal(m.verified, false);
-  assert.ok(m.signals.includes("name"));
+  assert.equal(m.signals.includes("name"), false);
 });
 
 test("name plus offering verifies", () => {

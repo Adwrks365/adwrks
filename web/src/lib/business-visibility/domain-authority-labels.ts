@@ -18,6 +18,10 @@ export function backlinkSampleRowLabel(
   return locale === "en" ? `${kind} (provider sample)` : `${kind} (מדגם מהספק)`;
 }
 
+export function domainAuthorityExtendedMetricsEnabled(): boolean {
+  return (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "false").trim().toLowerCase() === "true";
+}
+
 export function backlinkSamplesHeading(locale: BusinessVisibilityLocale, provider: "mock" | "dataforseo" | "unavailable" | undefined): string {
   if (provider === "mock") {
     return locale === "en" ? "Sample inbound links (demo)" : "דוגמאות קישורים נכנסים (דמו)";

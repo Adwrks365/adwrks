@@ -110,5 +110,5 @@ test("page-specific step requires an identified page", () => {
   });
   assert.equal(recs.length, 1);
   assert.equal(recs[0]!.pageUrl, "https://x.co.il/moving/");
-  assert.match(recs[0]!.saw, /moving מופיע במקום 8/);
+  assert.match(recs[0]!.saw, /לעמוד שדורג בגוגל מופיע במקום 8/);
 });

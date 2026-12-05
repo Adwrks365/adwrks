@@ -16511,6 +16511,12 @@ body.contextual-popup-open {
   overflow-wrap: anywhere;
 }
 
+.site-check-presence-icon {
+  display: inline-block;
+  margin-inline-end: 0.35rem;
+  font-style: normal;
+}
+
 .site-check-finding-row-status {
   display: flex;
   flex-wrap: wrap;

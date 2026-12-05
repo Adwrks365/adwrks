@@ -200,6 +200,9 @@ function pageLabelFromUrl(
     const leaf = decodeURIComponent(u.pathname.replace(/\/$/, "").split("/").filter(Boolean).pop() ?? "");
     const slug = leaf.replace(/[-_]+/g, " ");
     if (slug && /[\p{Script=Hebrew}]/u.test(slug)) return slug;
+    if (slug && /[a-z]/i.test(slug)) {
+      return locale === "en" ? "The page that ranked on Google" : "לעמוד שדורג בגוגל";
+    }
     return slug || u.hostname;
   } catch {
     return url;
@@ -339,7 +342,7 @@ export function buildVisibilityRecommendations(input: {
     });
   } else if (mentioned.length > 0 && !answered.some((r) => r.officialSiteCited)) {
     recs.push({
-      title: locale === "en" ? "Mentioned, but the site was not cited" : "העסק הוזכר, האתר לא צוטט",
+      title: locale === "en" ? "Appeared in AI answers without your site link" : "הופיע בתשובות AI בלי קישור לאתר",
       priority: "medium",
       saw:
         locale === "en"
