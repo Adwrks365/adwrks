@@ -10,8 +10,26 @@ import { fetchLiveBacklinksSample } from "./domain-authority-backlinks-sample";
 
 const BACKLINKS_SUMMARY_URL = "https://api.dataforseo.com/v3/backlinks/summary/live";
 
-/** Verify against the DataForSEO pricing page before enabling `BUSINESS_VISIBILITY_BACKLINKS=live`. */
+/** Verify against the DataForSEO pricing page (~$0.02/summary). Spend managed off-platform by owner. */
 export const DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD = 0.02002;
+
+function dataForSeoCredentialsConfigured(): boolean {
+  return Boolean(
+    process.env.DATAFORSEO_LOGIN?.trim() && process.env.DATAFORSEO_PASSWORD?.trim(),
+  );
+}
+
+/**
+ * Backlinks **summary** endpoint only (rank 0–100, inbound links, referring domains).
+ * Default: enabled when DataForSEO credentials are set. Set `BUSINESS_VISIBILITY_BACKLINKS=off` to disable.
+ * Full backlink lists require `BUSINESS_VISIBILITY_BACKLINKS_SAMPLES=true` (extra API; off by default).
+ */
+export function backlinksSummaryEnabled(): boolean {
+  const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
+  if (mode === "off" || mode === "false" || mode === "0") return false;
+  if (!dataForSeoCredentialsConfigured()) return false;
+  return true;
+}
 
 /** Mock / offline summary — no paid API. */
 export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLocale): DomainAuthorityReport {
@@ -35,73 +53,58 @@ export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLo
   };
 }
 
-async function fetchLiveBacklinksBundle(
-  domain: string,
-  locale: BusinessVisibilityLocale,
-): Promise<DomainAuthorityReport> {
-  const login = process.env.DATAFORSEO_LOGIN?.trim();
-  const password = process.env.DATAFORSEO_PASSWORD?.trim();
-  const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
-  if (!login || !password || mode !== "live") {
-    return {
-      available: false,
-      provider: "unavailable",
-      note:
-        locale === "en"
-          ? "Authority and inbound-link metrics are not included in this check."
-          : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
-    };
-  }
+async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibilityLocale): Promise<DomainAuthorityReport> {
+  const login = process.env.DATAFORSEO_LOGIN!.trim();
+  const password = process.env.DATAFORSEO_PASSWORD!.trim();
+  const target = domain.replace(/^www\./i, "");
 
-  try {
-    const target = domain.replace(/^www\./i, "");
-    const res = await fetch(BACKLINKS_SUMMARY_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`,
-        "Content-Type": "application/json",
+  const res = await fetch(BACKLINKS_SUMMARY_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify([
+      {
+        target,
+        include_subdomains: true,
+        rank_scale: "one_hundred",
       },
-      body: JSON.stringify([
-        {
-          target,
-          include_subdomains: true,
-          rank_scale: "one_hundred",
-        },
-      ]),
-      signal: AbortSignal.timeout(45_000),
-    });
-    if (!res.ok) {
-      return {
-        available: false,
-        provider: "unavailable",
-        note:
-          locale === "en"
-            ? `Backlinks HTTP ${res.status} — domain metrics not shown.`
-            : `Backlinks HTTP ${res.status} — מדדי דומיין לא מוצגים.`,
-      };
-    }
-    const json = (await res.json()) as RawBacklinksResponse;
-    const summary = parseDataForSeoBacklinksSummary(json, locale);
-    if (!summary.available) return summary;
+    ]),
+    signal: AbortSignal.timeout(45_000),
+  });
 
-    const samplesEnabled = (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "false").trim().toLowerCase() === "true";
-    const samples = samplesEnabled ? await fetchLiveBacklinksSample({ domain, login, password }) : [];
-    return { ...summary, sampleLinks: samples, dofollow: null, nofollow: null, referringDomainsNofollow: null, spamScore: null };
-  } catch {
+  if (!res.ok) {
     return {
       available: false,
       provider: "unavailable",
       note:
         locale === "en"
-          ? "Backlinks check timed out or failed."
-          : "בדיקת קישורים נכשלה או חרגה מזמן.",
+          ? `Backlinks HTTP ${res.status} — domain metrics not shown.`
+          : `Backlinks HTTP ${res.status} — מדדי דומיין לא מוצגים.`,
     };
   }
+
+  const json = (await res.json()) as RawBacklinksResponse;
+  const summary = parseDataForSeoBacklinksSummary(json, locale);
+  if (!summary.available) return summary;
+
+  const samplesEnabled =
+    (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "false").trim().toLowerCase() === "true";
+  const samples = samplesEnabled ? await fetchLiveBacklinksSample({ domain, login, password }) : [];
+
+  return {
+    ...summary,
+    sampleLinks: samples,
+    dofollow: null,
+    nofollow: null,
+    referringDomainsNofollow: null,
+    spamScore: null,
+  };
 }
 
 /**
- * DataForSEO Backlinks when `BUSINESS_VISIBILITY_BACKLINKS=live` (never default in Production).
- * Successful responses only: Vercel Data Cache (24h) + in-flight dedup; failures are not cached.
+ * DataForSEO Backlinks summary with 24h per-domain cache and in-flight dedup (see domain-authority-cache).
  */
 export async function fetchDomainAuthority(input: {
   domain: string;
@@ -110,8 +113,7 @@ export async function fetchDomainAuthority(input: {
 }): Promise<DomainAuthorityReport> {
   if (input.useMock) return mockDomainAuthority(input.domain, input.locale);
 
-  const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
-  if (mode !== "live") {
+  if (!backlinksSummaryEnabled()) {
     return {
       available: false,
       provider: "unavailable",
@@ -123,7 +125,7 @@ export async function fetchDomainAuthority(input: {
   }
 
   return withDomainAuthorityCache(input.domain, input.locale, () =>
-    fetchLiveDomainAuthority(input.domain, input.locale),
+    fetchLiveDomainAuthorityCached(input.domain, input.locale),
   );
 }
 
@@ -147,18 +149,18 @@ function localizeDomainAuthorityNotes(report: DomainAuthorityReport, locale: Bus
   };
 }
 
-async function fetchLiveDomainAuthority(
+async function fetchLiveDomainAuthorityCached(
   domain: string,
   locale: BusinessVisibilityLocale,
 ): Promise<DomainAuthorityReport> {
   if (useMemoryOnlyDomainAuthorityCache()) {
-    return localizeDomainAuthorityNotes(await fetchLiveBacklinksBundle(domain, locale), locale);
+    return localizeDomainAuthorityNotes(await fetchLiveBacklinksSummary(domain, locale), locale);
   }
 
   const { unstable_cache } = await import("next/cache");
   const keyed = unstable_cache(
     async () => {
-      const report = await fetchLiveBacklinksBundle(domain, "he");
+      const report = await fetchLiveBacklinksSummary(domain, "he");
       if (!report.available) throw new DomainAuthorityCacheSkip(report);
       return report;
     },
