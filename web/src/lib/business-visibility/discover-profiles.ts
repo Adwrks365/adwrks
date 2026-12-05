@@ -68,14 +68,14 @@ export function discoverPublicProfiles(input: {
     findings.push({
       platform,
       url: match.url,
-      status: platform === "Google Maps" ? "verified" : "needs_verification",
+      status: "site_linked",
       presenceKind: "business_profile",
       linkedFromSite: true,
       sourceType: input.locale === "en" ? "outbound from site" : "קישור יוצא מהאתר",
       evidence:
         input.locale === "en"
-          ? "Outbound profile link from the business website (not an inbound backlink)."
-          : "קישור פרופיל יוצא מאתר העסק (לא קישור נכנס).",
+          ? "Profile link discovered on scanned pages — independent public-search identity check was not performed for this row."
+          : "קישור לפרופיל שנמצא באתר בעמודים שנסרקו — לא בוצע אימות נפרד בחיפוש ציבורי לשורה זו.",
     });
   }
 

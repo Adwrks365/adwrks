@@ -180,7 +180,12 @@ export async function runBusinessVisibilitySuite(input: {
 
   const runAuthority = async () => {
     try {
-      return await fetchDomainAuthority({ domain: profile.domain, locale: input.locale, useMock: isAiDemo });
+      return await fetchDomainAuthority({
+        domain: profile.domain,
+        locale: input.locale,
+        useMock: isAiDemo,
+        checkId,
+      });
     } catch {
       return domainAuthorityTransientFailure(input.locale);
     }

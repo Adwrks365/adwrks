@@ -23,13 +23,13 @@ test("recognizes a g.page profile from an icon-only footer link", () => {
   const link = "https://g.page/r/CdJvzAKxu8IYEAE";
   const result = profileForLink(link);
   assert.equal(result.url, link);
-  assert.equal(result.status, "verified");
+  assert.equal(result.status, "site_linked");
 });
 
 test("preserves Maps listing IDs and excludes general maps and unrelated hosts", () => {
   const listing = "https://www.google.com/maps?cid=123";
   assert.equal(profileForLink(listing).url, listing);
-  assert.equal(profileForLink("https://maps.app.goo.gl/listing123").status, "verified");
+  assert.equal(profileForLink("https://maps.app.goo.gl/listing123").status, "site_linked");
   assert.equal(profileForLink("https://www.google.com/maps/search/?api=1&q=Tel+Aviv").status, "not_found");
   assert.equal(profileForLink("https://g.page.example.com/r/listing123").status, "not_found");
 });

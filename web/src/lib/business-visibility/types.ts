@@ -98,7 +98,12 @@ export type AiBrandSummary = {
   detail: string;
 };
 
-export type PublicProfileStatus = "verified" | "needs_verification" | "not_found" | "blocked";
+export type PublicProfileStatus =
+  | "verified"
+  | "site_linked"
+  | "needs_verification"
+  | "not_found"
+  | "blocked";
 
 /** How this external item relates to the checked business. */
 export type ExternalPresenceKind =

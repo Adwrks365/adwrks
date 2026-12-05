@@ -1,5 +1,27 @@
 import type { BusinessVisibilityLocale, PublicProfileFinding } from "./types";
 
+/** Customer-facing badge tone — site discovery is not a failure when search did not re-verify. */
+export function presenceProfileBadgeTone(
+  finding: PublicProfileFinding,
+): "positive" | "unverified" | "opportunity" {
+  if (finding.status === "not_found") return "opportunity";
+  if (finding.status === "verified" || finding.status === "site_linked") return "positive";
+  if (finding.linkedFromSite && finding.presenceKind === "business_profile" && !finding.verifiedInPublicSearch) {
+    return "positive";
+  }
+  if (finding.status === "needs_verification") return "unverified";
+  return "unverified";
+}
+
+export function isSiteLinkedProfileDiscovery(finding: PublicProfileFinding): boolean {
+  return (
+    Boolean(finding.linkedFromSite) &&
+    finding.presenceKind === "business_profile" &&
+    !finding.verifiedInPublicSearch &&
+    (finding.status === "site_linked" || finding.status === "needs_verification")
+  );
+}
+
 export function presencePlatformIcon(platform: string): string {
   const p = platform.toLowerCase();
   if (p.includes("google maps") || p.includes("maps")) return "📍";
@@ -17,6 +39,9 @@ export function presenceSourceLabel(finding: PublicProfileFinding, locale: Busin
   const en = locale === "en";
   const linked = finding.linkedFromSite;
   const verifiedSearch = finding.verifiedInPublicSearch;
+  if (isSiteLinkedProfileDiscovery(finding) || finding.status === "site_linked") {
+    return en ? "Profile link found on your website" : "קישור לפרופיל שנמצא באתר";
+  }
   if (linked && verifiedSearch) {
     return en ? "Linked from your site and verified in public search" : "קישור מהאתר ואומת בחיפוש ציבורי";
   }
