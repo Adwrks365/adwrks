@@ -1,5 +1,5 @@
 import type { AiOverviewStatus, VisibilityRow } from "./types";
-import { ORGANIC_DEPTH, parseSerpItems, topOrganicForTrace, type SerpItem } from "./parse-serp-items";
+import { organicDepthCheckedFromItems, parseSerpItems, topOrganicForTrace, type SerpItem } from "./parse-serp-items";
 
 const HOME = "https://express-hovalot.co.il/";
 const SERVICE = "https://express-hovalot.co.il/הובלות-ירושלים/";
@@ -132,7 +132,7 @@ export function mockExpressGotoSerp(input: { queries: string[]; domain: string; 
       organicPageLabel: parsed.pageLabel,
       organicPageNumber: parsed.organicPageNumber,
       aiStatus: parsed.aiStatus,
-      organicDepthChecked: parsed.organicCount > 0 ? parsed.organicCount : ORGANIC_DEPTH,
+      organicDepthChecked: organicDepthCheckedFromItems(items),
       aiCitationUrl: parsed.aiCitationUrl,
       ...(parsed.position == null && parsed.unresolvedOrganic > 0
         ? { organicUnverified: true, unresolvedOrganic: parsed.unresolvedOrganic }

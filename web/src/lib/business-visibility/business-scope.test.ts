@@ -28,7 +28,7 @@ describe("business scope acceptance (HTML fixtures)", () => {
     assert.equal(profile.businessModel, "local");
     assert.equal(profile.physicalLocation, "רמת גן");
     assert.ok(profile.audienceRegions?.includes("המרכז"));
-    assert.equal(defaultPickerValue(profile.serviceAreas, "IL", profile.physicalLocation), "city:1007897");
+    assert.equal(defaultPickerValue(profile.serviceAreas, "IL", profile.physicalLocation), "city:1008004");
     const phrases = phrasesFromFixture(fixture("sov-spa"));
     assert.equal(phrases.length, 3);
     assert.match(phrases[0]!.text, /עיסוי ראש יפני/);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { scoreGoogleAi } from "./visibility-summary-scores";
+import { scoreGoogleAi, scoreGoogleOrganic } from "./visibility-summary-scores";
 import type { VisibilityRow } from "@/lib/search-visibility/types";
 import { mockExpressRegressionSerp } from "@/lib/search-visibility/mock-express-hovalot";
 
@@ -81,5 +81,27 @@ describe("scoreGoogleAi", () => {
     assert.equal(score.found, 0);
     assert.equal(score.total, 0);
     assert.match(score.label, /לא הוצגה סקירת AI/);
+  });
+});
+
+describe("scoreGoogleOrganic", () => {
+  it("excludes empty organic sample (depth 0) from found/not-found denominator", () => {
+    const score = scoreGoogleOrganic(
+      [
+        {
+          query: "q",
+          organicPosition: null,
+          organicUrl: null,
+          organicPageLabel: null,
+          organicPageNumber: null,
+          aiStatus: "not_shown",
+          organicDepthChecked: 0,
+        },
+      ],
+      "en",
+    );
+    assert.equal(score.total, 0);
+    assert.equal(score.found, 0);
+    assert.match(score.label, /No usable Google results/);
   });
 });

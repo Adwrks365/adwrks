@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatOrganicRowDisplay } from "./organic-row-label";
+import { formatOrganicRowDisplay, organicRowState } from "./organic-row-label";
 
 describe("formatOrganicRowDisplay", () => {
   it("found at position with link", () => {
@@ -71,6 +71,20 @@ describe("formatOrganicRowDisplay", () => {
     assert.equal(shallow.text, "Not found in the 15 organic results checked");
   });
 
+  it("depth 0 without error is missing (not scored as not found)", () => {
+    const row = {
+      query: "q",
+      organicPosition: null,
+      organicUrl: null,
+      organicPageLabel: null,
+      organicPageNumber: null,
+      aiStatus: "not_shown" as const,
+      organicDepthChecked: 0,
+    };
+    assert.equal(organicRowState(row), "missing");
+    assert.equal(formatOrganicRowDisplay(row, "he").unusable, true);
+  });
+
   it("no default 20 when depth unknown", () => {
     const d = formatOrganicRowDisplay(
       {
@@ -84,7 +98,8 @@ describe("formatOrganicRowDisplay", () => {
       },
       "he",
     );
-    assert.equal(d.text, "לא נמצא בתוצאות האורגניות שנבדקו עבור ביטוי זה");
+    assert.equal(d.text, "לא התקבלו תוצאות אורגניות בדגימה זו");
+    assert.equal(d.unusable, true);
     assert.doesNotMatch(d.text, /20/);
   });
 });

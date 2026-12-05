@@ -14,6 +14,13 @@ export type OrganicRowState = "found" | "not_found" | "unverified" | "missing";
 /** Single source of truth for counting a phrase in summaries and cards. */
 export function organicRowState(row: VisibilityRow): OrganicRowState {
   if (row.partialError) return "missing";
+  if (
+    row.organicDepthChecked === 0 &&
+    row.organicPosition == null &&
+    !row.organicUnverified
+  ) {
+    return "missing";
+  }
   if (row.organicPosition != null) return "found";
   if (row.organicUnverified) return "unverified";
   return "not_found";
@@ -34,9 +41,15 @@ export function formatOrganicRowDisplay(
       unusable: true,
     };
   }
-  if (row.partialError) {
+  if (organicRowState(row) === "missing") {
     return {
-      text: locale === "en" ? "No search results for this phrase" : "לא התקבלו תוצאות חיפוש לביטוי זה",
+      text: row.partialError
+        ? locale === "en"
+          ? "No search results for this phrase"
+          : "לא התקבלו תוצאות חיפוש לביטוי זה"
+        : locale === "en"
+          ? "No organic results in this sample"
+          : "לא התקבלו תוצאות אורגניות בדגימה זו",
       url: null,
       unusable: true,
     };

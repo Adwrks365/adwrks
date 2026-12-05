@@ -24,9 +24,9 @@ describe("resolveProviderSearchLocation", () => {
     const r = resolveProviderSearchLocation({
       countryCode: "IL",
       locale: "he",
-      searchLocation: { granularity: "city", locationCode: 1007852, cityLabel: "חיפה" },
+      searchLocation: { granularity: "city", locationCode: 1007973, cityLabel: "חיפה" },
     });
-    assert.equal(r.locationCode, 1007852);
+    assert.equal(r.locationCode, 1007973);
     assert.equal(r.reportSearchLabel, "חיפה, ישראל");
   });
 
@@ -34,9 +34,9 @@ describe("resolveProviderSearchLocation", () => {
     const r = resolveProviderSearchLocation({
       countryCode: "IL",
       locale: "he",
-      searchLocation: { granularity: "city", locationCode: 1023191, cityLabel: "תל אביב" },
+      searchLocation: { granularity: "city", locationCode: 1008006, cityLabel: "תל אביב" },
     });
-    assert.equal(r.locationCode, 1023191);
+    assert.equal(r.locationCode, 1008006);
     assert.match(r.reportSearchLabel, /תל אביב/);
   });
 
@@ -57,7 +57,7 @@ describe("resolveProviderSearchLocation", () => {
 
   it("suggests Haifa when northern activity lists חיפה", () => {
     const city = suggestSearchCityFromServiceAreas(["הצפון", "חיפה", "טבריה"]);
-    assert.equal(city?.code, 1007852);
-    assert.equal(defaultPickerValue(["הצפון", "חיפה"], "IL"), "city:1007852");
+    assert.equal(city?.code, 1007973);
+    assert.equal(defaultPickerValue(["הצפון", "חיפה"], "IL"), "city:1007973");
   });
 });

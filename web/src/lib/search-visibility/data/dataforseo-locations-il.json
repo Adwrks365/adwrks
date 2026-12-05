@@ -1,0 +1,747 @@
+{
+  "source": "https://api.dataforseo.com/v3/serp/google/locations/il",
+  "syncedAt": "2026-12-04T11:25:50.547Z",
+  "countryCode": 2376,
+  "cities": [
+    {
+      "code": 1007965,
+      "nameEn": "Ashdod",
+      "fullName": "Ashdod,South District,Israel"
+    },
+    {
+      "code": 1007966,
+      "nameEn": "Ashkelon",
+      "fullName": "Ashkelon,South District,Israel"
+    },
+    {
+      "code": 1007967,
+      "nameEn": "Be'er Sheva",
+      "fullName": "Be'er Sheva,South District,Israel"
+    },
+    {
+      "code": 1007968,
+      "nameEn": "Dimona",
+      "fullName": "Dimona,South District,Israel"
+    },
+    {
+      "code": 1007969,
+      "nameEn": "Eilat",
+      "fullName": "Eilat,South District,Israel"
+    },
+    {
+      "code": 1007972,
+      "nameEn": "Hadera",
+      "fullName": "Hadera,Haifa District,Israel"
+    },
+    {
+      "code": 1007973,
+      "nameEn": "Haifa",
+      "fullName": "Haifa,Haifa,Haifa District,Israel"
+    },
+    {
+      "code": 1007975,
+      "nameEn": "Tirat Carmel",
+      "fullName": "Tirat Carmel,Haifa District,Israel"
+    },
+    {
+      "code": 1007976,
+      "nameEn": "Umm al-Fahm",
+      "fullName": "Umm al-Fahm,Haifa District,Israel"
+    },
+    {
+      "code": 1007977,
+      "nameEn": "Bet Shemesh",
+      "fullName": "Bet Shemesh,Jerusalem District,Israel"
+    },
+    {
+      "code": 1007978,
+      "nameEn": "Jerusalem",
+      "fullName": "Jerusalem,Jerusalem District,Israel"
+    },
+    {
+      "code": 1007979,
+      "nameEn": "Beit Dagan",
+      "fullName": "Beit Dagan,Center District,Israel"
+    },
+    {
+      "code": 1007981,
+      "nameEn": "Hod Hasharon",
+      "fullName": "Hod Hasharon,Center District,Israel"
+    },
+    {
+      "code": 1007982,
+      "nameEn": "Kefar Sava",
+      "fullName": "Kefar Sava,Center District,Israel"
+    },
+    {
+      "code": 1007983,
+      "nameEn": "Lod",
+      "fullName": "Lod,Center District,Israel"
+    },
+    {
+      "code": 1007984,
+      "nameEn": "Mikhmoret",
+      "fullName": "Mikhmoret,Center District,Israel"
+    },
+    {
+      "code": 1007985,
+      "nameEn": "Ness Ziona",
+      "fullName": "Ness Ziona,Center District,Israel"
+    },
+    {
+      "code": 1007986,
+      "nameEn": "Netanya",
+      "fullName": "Netanya,Center District,Israel"
+    },
+    {
+      "code": 1007987,
+      "nameEn": "Nordia",
+      "fullName": "Nordia,Center District,Israel"
+    },
+    {
+      "code": 1007988,
+      "nameEn": "Petah Tikva",
+      "fullName": "Petah Tikva,Center District,Israel"
+    },
+    {
+      "code": 1007989,
+      "nameEn": "Kiryat Ono",
+      "fullName": "Kiryat Ono,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1007990,
+      "nameEn": "Ra'anana",
+      "fullName": "Ra'anana,Center District,Israel"
+    },
+    {
+      "code": 1007991,
+      "nameEn": "Ramla",
+      "fullName": "Ramla,Center District,Israel"
+    },
+    {
+      "code": 1007992,
+      "nameEn": "Rehovot",
+      "fullName": "Rehovot,Rehovot,Center District,Israel"
+    },
+    {
+      "code": 1007993,
+      "nameEn": "Rishon LeZion",
+      "fullName": "Rishon LeZion,Center District,Israel"
+    },
+    {
+      "code": 1007994,
+      "nameEn": "Rosh Haayin",
+      "fullName": "Rosh Haayin,Center District,Israel"
+    },
+    {
+      "code": 1007995,
+      "nameEn": "Yavne",
+      "fullName": "Yavne,Center District,Israel"
+    },
+    {
+      "code": 1007996,
+      "nameEn": "Yehud-Monosson",
+      "fullName": "Yehud-Monosson,Center District,Israel"
+    },
+    {
+      "code": 1007998,
+      "nameEn": "Bat Yam",
+      "fullName": "Bat Yam,Center District,Israel"
+    },
+    {
+      "code": 1007999,
+      "nameEn": "Bnei Brak",
+      "fullName": "Bnei Brak,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1008000,
+      "nameEn": "Giv'atayim",
+      "fullName": "Giv'atayim,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1008001,
+      "nameEn": "Herzliya",
+      "fullName": "Herzliya,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1008002,
+      "nameEn": "Holon",
+      "fullName": "Holon,Center District,Israel"
+    },
+    {
+      "code": 1008003,
+      "nameEn": "Or Yehuda",
+      "fullName": "Or Yehuda,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1008004,
+      "nameEn": "Ramat Gan",
+      "fullName": "Ramat Gan,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1008005,
+      "nameEn": "Ramat Hasharon",
+      "fullName": "Ramat Hasharon,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1008006,
+      "nameEn": "Tel Aviv-Yafo",
+      "fullName": "Tel Aviv-Yafo,Tel Aviv District,Israel"
+    },
+    {
+      "code": 1008007,
+      "nameEn": "Acre",
+      "fullName": "Acre,Acre,North District,Israel"
+    },
+    {
+      "code": 1008008,
+      "nameEn": "Afula",
+      "fullName": "Afula,North District,Israel"
+    },
+    {
+      "code": 1008010,
+      "nameEn": "Hatzor HaGlilit",
+      "fullName": "Hatzor HaGlilit,North District,Israel"
+    },
+    {
+      "code": 1008012,
+      "nameEn": "Karmiel",
+      "fullName": "Karmiel,Karmiel,North District,Israel"
+    },
+    {
+      "code": 1008013,
+      "nameEn": "Migdal",
+      "fullName": "Migdal,North District,Israel"
+    },
+    {
+      "code": 1008014,
+      "nameEn": "Migdal HaEmek",
+      "fullName": "Migdal HaEmek,North District,Israel"
+    },
+    {
+      "code": 1008015,
+      "nameEn": "Nahariyya",
+      "fullName": "Nahariyya,North District,Israel"
+    },
+    {
+      "code": 1008016,
+      "nameEn": "Nazareth",
+      "fullName": "Nazareth,North District,Israel"
+    },
+    {
+      "code": 1008017,
+      "nameEn": "Nof HaGalil",
+      "fullName": "Nof HaGalil,North District,Israel"
+    },
+    {
+      "code": 1008018,
+      "nameEn": "Qiryat Shemona",
+      "fullName": "Qiryat Shemona,North District,Israel"
+    },
+    {
+      "code": 1008019,
+      "nameEn": "Tiberias",
+      "fullName": "Tiberias,North District,Israel"
+    },
+    {
+      "code": 1008020,
+      "nameEn": "Yokne'am Illit",
+      "fullName": "Yokne'am Illit,North District,Israel"
+    },
+    {
+      "code": 9050469,
+      "nameEn": "Be'er Ya'akov",
+      "fullName": "Be'er Ya'akov,Center District,Israel"
+    },
+    {
+      "code": 9050471,
+      "nameEn": "Binyamina-Giv'at Ada",
+      "fullName": "Binyamina-Giv'at Ada,Haifa District,Israel"
+    },
+    {
+      "code": 9050472,
+      "nameEn": "Kiryat Ata",
+      "fullName": "Kiryat Ata,Haifa District,Israel"
+    },
+    {
+      "code": 9050473,
+      "nameEn": "Modi'in-Maccabim-Re'ut",
+      "fullName": "Modi'in-Maccabim-Re'ut,Center District,Israel"
+    },
+    {
+      "code": 9050474,
+      "nameEn": "Pardes Hanna-Karkur",
+      "fullName": "Pardes Hanna-Karkur,Haifa District,Israel"
+    },
+    {
+      "code": 9050475,
+      "nameEn": "Safed",
+      "fullName": "Safed,North District,Israel"
+    },
+    {
+      "code": 9050476,
+      "nameEn": "Sderot",
+      "fullName": "Sderot,South District,Israel"
+    },
+    {
+      "code": 9056901,
+      "nameEn": "Beit She'an",
+      "fullName": "Beit She'an,North District,Israel"
+    },
+    {
+      "code": 9067731,
+      "nameEn": "Kabri",
+      "fullName": "Kabri,Acre,North District,Israel"
+    },
+    {
+      "code": 9190173,
+      "nameEn": "Even Yehuda",
+      "fullName": "Even Yehuda,Center District,Israel"
+    },
+    {
+      "code": 9195587,
+      "nameEn": "Savyon",
+      "fullName": "Savyon,Center District,Israel"
+    },
+    {
+      "code": 9195663,
+      "nameEn": "Reineh",
+      "fullName": "Reineh,North District,Israel"
+    },
+    {
+      "code": 9195737,
+      "nameEn": "Kfar Qasim",
+      "fullName": "Kfar Qasim,Center District,Israel"
+    },
+    {
+      "code": 9195754,
+      "nameEn": "Tel Mond",
+      "fullName": "Tel Mond,Center District,Israel"
+    },
+    {
+      "code": 9195774,
+      "nameEn": "Kfar Yona",
+      "fullName": "Kfar Yona,Center District,Israel"
+    },
+    {
+      "code": 9195796,
+      "nameEn": "Shoham",
+      "fullName": "Shoham,Center District,Israel"
+    },
+    {
+      "code": 9195841,
+      "nameEn": "Beit Yitzhak-Sha'ar Hefer",
+      "fullName": "Beit Yitzhak-Sha'ar Hefer,Center District,Israel"
+    },
+    {
+      "code": 9195853,
+      "nameEn": "Gedera",
+      "fullName": "Gedera,Center District,Israel"
+    },
+    {
+      "code": 9195931,
+      "nameEn": "Netivot",
+      "fullName": "Netivot,South District,Israel"
+    },
+    {
+      "code": 9195939,
+      "nameEn": "Gan Yavne",
+      "fullName": "Gan Yavne,Center District,Israel"
+    },
+    {
+      "code": 9196001,
+      "nameEn": "Sakhnin",
+      "fullName": "Sakhnin,North District,Israel"
+    },
+    {
+      "code": 9196007,
+      "nameEn": "Mevaseret Zion",
+      "fullName": "Mevaseret Zion,Jerusalem District,Israel"
+    },
+    {
+      "code": 9196035,
+      "nameEn": "Qalansawe",
+      "fullName": "Qalansawe,Center District,Israel"
+    },
+    {
+      "code": 9196052,
+      "nameEn": "Ma'alot-Tarshiha",
+      "fullName": "Ma'alot-Tarshiha,North District,Israel"
+    },
+    {
+      "code": 9196057,
+      "nameEn": "Omer",
+      "fullName": "Omer,South District,Israel"
+    },
+    {
+      "code": 9196134,
+      "nameEn": "Kiryat Tiv'on",
+      "fullName": "Kiryat Tiv'on,Haifa District,Israel"
+    },
+    {
+      "code": 9196208,
+      "nameEn": "Rahat",
+      "fullName": "Rahat,South District,Israel"
+    },
+    {
+      "code": 9196278,
+      "nameEn": "Ofakim",
+      "fullName": "Ofakim,South District,Israel"
+    },
+    {
+      "code": 9196316,
+      "nameEn": "Arad",
+      "fullName": "Arad,South District,Israel"
+    },
+    {
+      "code": 9196379,
+      "nameEn": "Tayibe",
+      "fullName": "Tayibe,Center District,Israel"
+    },
+    {
+      "code": 9196522,
+      "nameEn": "Nesher",
+      "fullName": "Nesher,Haifa District,Israel"
+    },
+    {
+      "code": 9196550,
+      "nameEn": "Kadima Zoran",
+      "fullName": "Kadima Zoran,Center District,Israel"
+    },
+    {
+      "code": 9196630,
+      "nameEn": "Kokhav Ya'ir Tzur Yigal",
+      "fullName": "Kokhav Ya'ir Tzur Yigal,Center District,Israel"
+    },
+    {
+      "code": 9196700,
+      "nameEn": "Tira",
+      "fullName": "Tira,Center District,Israel"
+    },
+    {
+      "code": 9196935,
+      "nameEn": "Baqa al-Gharbiyye",
+      "fullName": "Baqa al-Gharbiyye,Haifa District,Israel"
+    },
+    {
+      "code": 9196942,
+      "nameEn": "Kiryat Bialik",
+      "fullName": "Kiryat Bialik,Haifa District,Israel"
+    },
+    {
+      "code": 9196952,
+      "nameEn": "Daliyat al-Karmel",
+      "fullName": "Daliyat al-Karmel,Haifa District,Israel"
+    },
+    {
+      "code": 9197006,
+      "nameEn": "Kiryat Motzkin",
+      "fullName": "Kiryat Motzkin,Haifa District,Israel"
+    },
+    {
+      "code": 9197007,
+      "nameEn": "Atlit",
+      "fullName": "Atlit,Haifa District,Israel"
+    },
+    {
+      "code": 9197095,
+      "nameEn": "Kiryat Gat",
+      "fullName": "Kiryat Gat,South District,Israel"
+    },
+    {
+      "code": 9197187,
+      "nameEn": "Kfar Bialik",
+      "fullName": "Kfar Bialik,Haifa District,Israel"
+    },
+    {
+      "code": 9197280,
+      "nameEn": "Mazkeret Batya",
+      "fullName": "Mazkeret Batya,Center District,Israel"
+    },
+    {
+      "code": 9197284,
+      "nameEn": "Shefa-Amr",
+      "fullName": "Shefa-Amr,North District,Israel"
+    },
+    {
+      "code": 9197294,
+      "nameEn": "Kiryat Yam",
+      "fullName": "Kiryat Yam,Haifa District,Israel"
+    },
+    {
+      "code": 9197387,
+      "nameEn": "Magshimim",
+      "fullName": "Magshimim,Center District,Israel"
+    },
+    {
+      "code": 9197414,
+      "nameEn": "Or Akiva",
+      "fullName": "Or Akiva,Haifa District,Israel"
+    },
+    {
+      "code": 9197436,
+      "nameEn": "Zikhron Ya'akov",
+      "fullName": "Zikhron Ya'akov,Haifa District,Israel"
+    },
+    {
+      "code": 9197549,
+      "nameEn": "Kiryat Malakhi",
+      "fullName": "Kiryat Malakhi,South District,Israel"
+    },
+    {
+      "code": 9197583,
+      "nameEn": "Harish",
+      "fullName": "Harish,Haifa District,Israel"
+    },
+    {
+      "code": 9197651,
+      "nameEn": "Caesarea",
+      "fullName": "Caesarea,Haifa District,Israel"
+    },
+    {
+      "code": 9207770,
+      "nameEn": "Arraba",
+      "fullName": "Arraba,North District,Israel"
+    },
+    {
+      "code": 9207966,
+      "nameEn": "Iksal",
+      "fullName": "Iksal,North District,Israel"
+    },
+    {
+      "code": 9208934,
+      "nameEn": "Ma'ale Iron",
+      "fullName": "Ma'ale Iron,Haifa District,Israel"
+    },
+    {
+      "code": 9209376,
+      "nameEn": "Tel Sheva",
+      "fullName": "Tel Sheva,South District,Israel"
+    },
+    {
+      "code": 9212211,
+      "nameEn": "Kafr Qara",
+      "fullName": "Kafr Qara,Haifa District,Israel"
+    },
+    {
+      "code": 9212354,
+      "nameEn": "Nehalim",
+      "fullName": "Nehalim,Center District,Israel"
+    },
+    {
+      "code": 9212871,
+      "nameEn": "Maghar",
+      "fullName": "Maghar,North District,Israel"
+    },
+    {
+      "code": 9213152,
+      "nameEn": "Yeruham",
+      "fullName": "Yeruham,South District,Israel"
+    },
+    {
+      "code": 9214441,
+      "nameEn": "Mitzpe Ramon",
+      "fullName": "Mitzpe Ramon,South District,Israel"
+    },
+    {
+      "code": 9215548,
+      "nameEn": "Nahf",
+      "fullName": "Nahf,North District,Israel"
+    },
+    {
+      "code": 9215781,
+      "nameEn": "Kafr Kanna",
+      "fullName": "Kafr Kanna,North District,Israel"
+    },
+    {
+      "code": 9216864,
+      "nameEn": "Katzrin",
+      "fullName": "Katzrin,North District,Israel"
+    },
+    {
+      "code": 9217293,
+      "nameEn": "Kfar Tavor",
+      "fullName": "Kfar Tavor,North District,Israel"
+    },
+    {
+      "code": 9218214,
+      "nameEn": "Tamra",
+      "fullName": "Tamra,North District,Israel"
+    },
+    {
+      "code": 9219191,
+      "nameEn": "Jatt",
+      "fullName": "Jatt,Haifa District,Israel"
+    },
+    {
+      "code": 9219588,
+      "nameEn": "Kfar Vradim",
+      "fullName": "Kfar Vradim,North District,Israel"
+    },
+    {
+      "code": 9219626,
+      "nameEn": "Bitzaron",
+      "fullName": "Bitzaron,South District,Israel"
+    },
+    {
+      "code": 9220339,
+      "nameEn": "Majd al-Krum",
+      "fullName": "Majd al-Krum,North District,Israel"
+    },
+    {
+      "code": 9221728,
+      "nameEn": "Zemer",
+      "fullName": "Zemer,Center District,Israel"
+    },
+    {
+      "code": 9222540,
+      "nameEn": "Meitar",
+      "fullName": "Meitar,South District,Israel"
+    },
+    {
+      "code": 9222771,
+      "nameEn": "Kafr Manda",
+      "fullName": "Kafr Manda,North District,Israel"
+    },
+    {
+      "code": 9230062,
+      "nameEn": "Tur'an",
+      "fullName": "Tur'an,North District,Israel"
+    },
+    {
+      "code": 9231738,
+      "nameEn": "Kisra-Sumei",
+      "fullName": "Kisra-Sumei,North District,Israel"
+    },
+    {
+      "code": 9232443,
+      "nameEn": "Peki'in",
+      "fullName": "Peki'in,North District,Israel"
+    },
+    {
+      "code": 9233330,
+      "nameEn": "Hura",
+      "fullName": "Hura,South District,Israel"
+    },
+    {
+      "code": 9235018,
+      "nameEn": "Sha'ab",
+      "fullName": "Sha'ab,North District,Israel"
+    },
+    {
+      "code": 9235091,
+      "nameEn": "Yavne'el",
+      "fullName": "Yavne'el,North District,Israel"
+    },
+    {
+      "code": 9238333,
+      "nameEn": "Kfar Kama",
+      "fullName": "Kfar Kama,North District,Israel"
+    },
+    {
+      "code": 9238825,
+      "nameEn": "Ein Mahil",
+      "fullName": "Ein Mahil,North District,Israel"
+    },
+    {
+      "code": 9239364,
+      "nameEn": "Shaqib al-Salam",
+      "fullName": "Shaqib al-Salam,South District,Israel"
+    },
+    {
+      "code": 9240517,
+      "nameEn": "Kidron",
+      "fullName": "Kidron,Center District,Israel"
+    },
+    {
+      "code": 9241339,
+      "nameEn": "Beit Elazari",
+      "fullName": "Beit Elazari,Center District,Israel"
+    },
+    {
+      "code": 9242041,
+      "nameEn": "Sajur",
+      "fullName": "Sajur,North District,Israel"
+    },
+    {
+      "code": 9242164,
+      "nameEn": "Bir al-Maksur",
+      "fullName": "Bir al-Maksur,North District,Israel"
+    },
+    {
+      "code": 9245557,
+      "nameEn": "Bu'eine Nujeidat",
+      "fullName": "Bu'eine Nujeidat,North District,Israel"
+    },
+    {
+      "code": 9247113,
+      "nameEn": "Menahemia",
+      "fullName": "Menahemia,North District,Israel"
+    },
+    {
+      "code": 9248237,
+      "nameEn": "Ar'arat an-Naqab",
+      "fullName": "Ar'arat an-Naqab,South District,Israel"
+    },
+    {
+      "code": 9249003,
+      "nameEn": "Deir Hanna",
+      "fullName": "Deir Hanna,North District,Israel"
+    },
+    {
+      "code": 9250124,
+      "nameEn": "Tulkarm",
+      "fullName": "Tulkarm,Judea and Samaria Area,Israel"
+    },
+    {
+      "code": 9251097,
+      "nameEn": "Kafr Misr",
+      "fullName": "Kafr Misr,North District,Israel"
+    },
+    {
+      "code": 9252247,
+      "nameEn": "Kinneret",
+      "fullName": "Kinneret,North District,Israel"
+    },
+    {
+      "code": 9252971,
+      "nameEn": "Beit Jann",
+      "fullName": "Beit Jann,North District,Israel"
+    },
+    {
+      "code": 9255292,
+      "nameEn": "Kabul",
+      "fullName": "Kabul,North District,Israel"
+    },
+    {
+      "code": 9256014,
+      "nameEn": "Eilabun",
+      "fullName": "Eilabun,North District,Israel"
+    },
+    {
+      "code": 9256360,
+      "nameEn": "Rameh",
+      "fullName": "Rameh,North District,Israel"
+    },
+    {
+      "code": 9258183,
+      "nameEn": "Daburiyya",
+      "fullName": "Daburiyya,North District,Israel"
+    },
+    {
+      "code": 9260251,
+      "nameEn": "Rosh Pinna",
+      "fullName": "Rosh Pinna,North District,Israel"
+    },
+    {
+      "code": 9260630,
+      "nameEn": "Zarzir",
+      "fullName": "Zarzir,North District,Israel"
+    },
+    {
+      "code": 9263186,
+      "nameEn": "I'billin",
+      "fullName": "I'billin,North District,Israel"
+    }
+  ]
+}

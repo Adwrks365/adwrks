@@ -37,4 +37,26 @@ describe("parseSerpItems organic rank_group", () => {
     assert.equal(parsed.position, null);
     assert.equal(parsed.organicCount, ORGANIC_DEPTH);
   });
+
+  it("reports zero organic depth when SERP has no organic items", () => {
+    const parsed = parseSerpItems([{ type: "knowledge_graph" } as never], "x.example", "https://x.example/");
+    assert.equal(parsed.organicCount, 0);
+    assert.equal(parsed.position, null);
+  });
+
+  it("parses AI overview citations when asynchronous_ai_overview is true but references are present", () => {
+    const parsed = parseSerpItems(
+      [
+        {
+          type: "ai_overview",
+          asynchronous_ai_overview: true,
+          references: [{ url: "https://customer.example/page" }],
+        },
+        { type: "organic", rank_group: 1, url: "https://other.example/" },
+      ],
+      "customer.example",
+      "https://customer.example/",
+    );
+    assert.equal(parsed.aiStatus, "shown_site_cited");
+  });
 });

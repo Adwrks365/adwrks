@@ -30,7 +30,7 @@ export function resolveStep2SearchSelection(input: {
     const hit = matchIsraelSearchCity(custom);
     if (!hit) {
       return {
-        selection: selectionFromPickerValue(input.searchPick, input.locale),
+        selection: { granularity: "country" },
         blocked: true,
         unsupportedCustom: true,
       };

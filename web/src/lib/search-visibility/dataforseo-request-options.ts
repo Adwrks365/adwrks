@@ -16,6 +16,12 @@ export function dataforSeoResolvePoisonedResults(): boolean {
   return v === "1" || v === "true" || v === "yes";
 }
 
+/** Optional search engine domain (e.g. google.co.il). Omit to let DataForSEO choose per location/language. */
+export function dataforSeoSeDomain(): string | undefined {
+  const v = process.env.DATAFORSEO_SE_DOMAIN?.trim();
+  return v || undefined;
+}
+
 /** Build a live/advanced organic task payload shared by visibility and profile search. */
 export function dataforSeoOrganicTaskBase(input: {
   keyword: string;
@@ -31,5 +37,6 @@ export function dataforSeoOrganicTaskBase(input: {
     load_async_ai_overview: input.load_async_ai_overview ?? false,
     ...(dataforSeoResolveGotoUrls() ? { resolve_goto_urls: true } : {}),
     ...(dataforSeoResolvePoisonedResults() ? { resolve_poisoned_results: true } : {}),
+    ...(dataforSeoSeDomain() ? { se_domain: dataforSeoSeDomain() } : {}),
   };
 }

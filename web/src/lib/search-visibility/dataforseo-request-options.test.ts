@@ -44,4 +44,22 @@ describe("dataforSeoOrganicTaskBase", () => {
     assert.equal(on.load_async_ai_overview, true);
     delete process.env.DATAFORSEO_RESOLVE_POISONED_RESULTS;
   });
+
+  it("includes se_domain when DATAFORSEO_SE_DOMAIN is set", () => {
+    const prev = process.env.DATAFORSEO_SE_DOMAIN;
+    process.env.DATAFORSEO_SE_DOMAIN = "google.co.il";
+    try {
+      const task = dataforSeoOrganicTaskBase({
+        keyword: "test",
+        location_code: 2376,
+        language_code: "he",
+        device: "mobile",
+        depth: 20,
+      });
+      assert.equal(task.se_domain, "google.co.il");
+    } finally {
+      if (prev === undefined) delete process.env.DATAFORSEO_SE_DOMAIN;
+      else process.env.DATAFORSEO_SE_DOMAIN = prev;
+    }
+  });
 });
