@@ -10,8 +10,47 @@ import { fetchLiveBacklinksSample } from "./domain-authority-backlinks-sample";
 
 const BACKLINKS_SUMMARY_URL = "https://api.dataforseo.com/v3/backlinks/summary/live";
 
-/** Verify against the DataForSEO pricing page before enabling `BUSINESS_VISIBILITY_BACKLINKS=live`. */
+/** Verify against the DataForSEO pricing page (~$0.02/summary). Spend managed off-platform by owner. */
 export const DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD = 0.02002;
+
+export function domainAuthorityNotIncludedNote(locale: BusinessVisibilityLocale): string {
+  return locale === "en"
+    ? "Authority and inbound-link metrics are not included in this check."
+    : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.";
+}
+
+/** API failure, timeout, or parse error — report continues without domain metrics. */
+export function domainAuthorityUnavailableNowNote(locale: BusinessVisibilityLocale): string {
+  return locale === "en"
+    ? "Site authority metrics aren't available right now. The rest of your report is shown below."
+    : "מדדי סמכות האתר אינם זמינים כרגע. שאר ממצאי הדוח מוצגים כרגיל.";
+}
+
+export function domainAuthorityTransientFailure(locale: BusinessVisibilityLocale): DomainAuthorityReport {
+  return {
+    available: false,
+    provider: "unavailable",
+    note: domainAuthorityUnavailableNowNote(locale),
+  };
+}
+
+function dataForSeoCredentialsConfigured(): boolean {
+  return Boolean(
+    process.env.DATAFORSEO_LOGIN?.trim() && process.env.DATAFORSEO_PASSWORD?.trim(),
+  );
+}
+
+/**
+ * Backlinks **summary** endpoint only (rank 0–100, inbound links, referring domains).
+ * Default: enabled when DataForSEO credentials are set. Set `BUSINESS_VISIBILITY_BACKLINKS=off` to disable.
+ * Full backlink lists require `BUSINESS_VISIBILITY_BACKLINKS_SAMPLES=true` (extra API; off by default).
+ */
+export function backlinksSummaryEnabled(): boolean {
+  const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
+  if (mode === "off" || mode === "false" || mode === "0") return false;
+  if (!dataForSeoCredentialsConfigured()) return false;
+  return true;
+}
 
 /** Mock / offline summary — no paid API. */
 export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLocale): DomainAuthorityReport {
@@ -35,26 +74,12 @@ export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLo
   };
 }
 
-async function fetchLiveBacklinksBundle(
-  domain: string,
-  locale: BusinessVisibilityLocale,
-): Promise<DomainAuthorityReport> {
-  const login = process.env.DATAFORSEO_LOGIN?.trim();
-  const password = process.env.DATAFORSEO_PASSWORD?.trim();
-  const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
-  if (!login || !password || mode !== "live") {
-    return {
-      available: false,
-      provider: "unavailable",
-      note:
-        locale === "en"
-          ? "Authority and inbound-link metrics are not included in this check."
-          : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
-    };
-  }
+async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibilityLocale): Promise<DomainAuthorityReport> {
+  const login = process.env.DATAFORSEO_LOGIN!.trim();
+  const password = process.env.DATAFORSEO_PASSWORD!.trim();
+  const target = domain.replace(/^www\./i, "");
 
   try {
-    const target = domain.replace(/^www\./i, "");
     const res = await fetch(BACKLINKS_SUMMARY_URL, {
       method: "POST",
       headers: {
@@ -70,38 +95,36 @@ async function fetchLiveBacklinksBundle(
       ]),
       signal: AbortSignal.timeout(45_000),
     });
+
     if (!res.ok) {
-      return {
-        available: false,
-        provider: "unavailable",
-        note:
-          locale === "en"
-            ? `Backlinks HTTP ${res.status} — domain metrics not shown.`
-            : `Backlinks HTTP ${res.status} — מדדי דומיין לא מוצגים.`,
-      };
+      return domainAuthorityTransientFailure(locale);
     }
+
     const json = (await res.json()) as RawBacklinksResponse;
     const summary = parseDataForSeoBacklinksSummary(json, locale);
-    if (!summary.available) return summary;
+    if (!summary.available) {
+      return { ...summary, note: domainAuthorityUnavailableNowNote(locale) };
+    }
 
-    const samplesEnabled = (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "false").trim().toLowerCase() === "true";
+    const samplesEnabled =
+      (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "false").trim().toLowerCase() === "true";
     const samples = samplesEnabled ? await fetchLiveBacklinksSample({ domain, login, password }) : [];
-    return { ...summary, sampleLinks: samples, dofollow: null, nofollow: null, referringDomainsNofollow: null, spamScore: null };
-  } catch {
+
     return {
-      available: false,
-      provider: "unavailable",
-      note:
-        locale === "en"
-          ? "Backlinks check timed out or failed."
-          : "בדיקת קישורים נכשלה או חרגה מזמן.",
+      ...summary,
+      sampleLinks: samples,
+      dofollow: null,
+      nofollow: null,
+      referringDomainsNofollow: null,
+      spamScore: null,
     };
+  } catch {
+    return domainAuthorityTransientFailure(locale);
   }
 }
 
 /**
- * DataForSEO Backlinks when `BUSINESS_VISIBILITY_BACKLINKS=live` (never default in Production).
- * Successful responses only: Vercel Data Cache (24h) + in-flight dedup; failures are not cached.
+ * DataForSEO Backlinks summary with 24h per-domain cache and in-flight dedup (see domain-authority-cache).
  */
 export async function fetchDomainAuthority(input: {
   domain: string;
@@ -110,31 +133,29 @@ export async function fetchDomainAuthority(input: {
 }): Promise<DomainAuthorityReport> {
   if (input.useMock) return mockDomainAuthority(input.domain, input.locale);
 
-  const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
-  if (mode !== "live") {
+  if (!backlinksSummaryEnabled()) {
     return {
       available: false,
       provider: "unavailable",
-      note:
-        input.locale === "en"
-          ? "Authority and inbound-link metrics are not included in this check."
-          : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
+      note: domainAuthorityNotIncludedNote(input.locale),
     };
   }
 
-  return withDomainAuthorityCache(input.domain, input.locale, () =>
-    fetchLiveDomainAuthority(input.domain, input.locale),
-  );
+  try {
+    return await withDomainAuthorityCache(input.domain, input.locale, () =>
+      fetchLiveDomainAuthorityCached(input.domain, input.locale),
+    );
+  } catch {
+    return domainAuthorityTransientFailure(input.locale);
+  }
 }
 
 function localizeDomainAuthorityNotes(report: DomainAuthorityReport, locale: BusinessVisibilityLocale): DomainAuthorityReport {
   if (!report.available) {
+    if (report.provider === "mock") return report;
     return {
       ...report,
-      note:
-        locale === "en"
-          ? "Authority and inbound-link metrics are not included in this check."
-          : "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
+      note: domainAuthorityUnavailableNowNote(locale),
     };
   }
   if (report.provider === "mock") return report;
@@ -147,20 +168,29 @@ function localizeDomainAuthorityNotes(report: DomainAuthorityReport, locale: Bus
   };
 }
 
-async function fetchLiveDomainAuthority(
+async function fetchLiveDomainAuthorityCached(
   domain: string,
   locale: BusinessVisibilityLocale,
 ): Promise<DomainAuthorityReport> {
   if (useMemoryOnlyDomainAuthorityCache()) {
-    return localizeDomainAuthorityNotes(await fetchLiveBacklinksBundle(domain, locale), locale);
+    try {
+      return localizeDomainAuthorityNotes(await fetchLiveBacklinksSummary(domain, locale), locale);
+    } catch {
+      return domainAuthorityTransientFailure(locale);
+    }
   }
 
   const { unstable_cache } = await import("next/cache");
   const keyed = unstable_cache(
     async () => {
-      const report = await fetchLiveBacklinksBundle(domain, "he");
-      if (!report.available) throw new DomainAuthorityCacheSkip(report);
-      return report;
+      try {
+        const report = await fetchLiveBacklinksSummary(domain, "he");
+        if (!report.available) throw new DomainAuthorityCacheSkip(report);
+        return report;
+      } catch (err) {
+        if (err instanceof DomainAuthorityCacheSkip) throw err;
+        throw new DomainAuthorityCacheSkip(domainAuthorityTransientFailure("he"));
+      }
     },
     ["bv-da-v2", cacheKey(domain)],
     { revalidate: 86_400 },
@@ -169,7 +199,9 @@ async function fetchLiveDomainAuthority(
   try {
     return localizeDomainAuthorityNotes(await keyed(), locale);
   } catch (err) {
-    if (err instanceof DomainAuthorityCacheSkip) return err.report;
-    throw err;
+    if (err instanceof DomainAuthorityCacheSkip) {
+      return localizeDomainAuthorityNotes(err.report, locale);
+    }
+    return domainAuthorityTransientFailure(locale);
   }
 }
