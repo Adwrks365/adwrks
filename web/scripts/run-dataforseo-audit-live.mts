@@ -63,6 +63,11 @@ async function auditLocations(auth: string) {
   const res = await fetch("https://api.dataforseo.com/v3/serp/google/locations/il", {
     headers: { Authorization: `Basic ${auth}` },
   });
+  if (res.status === 401) {
+    throw new Error(
+      "locations_il_http_401 — check DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD in web/.env.dataforseo (API Access in DataForSEO dashboard; password is not the same field as login)",
+    );
+  }
   if (!res.ok) throw new Error(`locations_il_http_${res.status}`);
   const json = await res.json();
   const rows = (json.tasks?.[0]?.result ?? []) as ApiLocation[];

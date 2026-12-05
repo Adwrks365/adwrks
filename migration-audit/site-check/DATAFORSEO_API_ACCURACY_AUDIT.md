@@ -61,7 +61,7 @@ Live SOV tasks (Ramat Gan **1008004**, Israel **2376**): **`gl=IL`** on all five
 | auto (default) | — | `google.com` | 13 (mobile) | `check_url` still `gl=IL` |
 | explicit | `google.co.il` | `google.co.il` | 13 | Same URL as auto; AI overview **not shown** in this task |
 
-**Recommendation:** set **`google.co.il`** explicitly for Hebrew + Israel checks if product owners want host alignment; ranking for this keyword did not change in the matrix.
+**Merged default:** leave **`se_domain` unset** (DataForSEO auto); explicit `google.co.il` did not improve rank in the SOV matrix.
 
 ### Silent fallback
 
@@ -87,7 +87,7 @@ Keyword: `עיסוי ראש עם מים` · Domain: `sov-spa.co.il`
 
 **Interpretation:**
 
-- **Default production should keep `resolve_poisoned_results: false`** for customer-facing organic rank; poisoned-on SERPs are dominated by `from_web` and can **invert** perceived presence (found vs not found).
+- **Owner decision (merge):** keep **`DATAFORSEO_RESOLVE_POISONED_RESULTS=true`** in production. Audit matrix shows poisoned-off can mark the site **not found** while poisoned-on finds rank 13 — product copy must not treat `from_web` as a customer metric.
 - Desktop vs mobile and city vs country change **rank and landing URL** (blog vs homepage) — expected; report per phrase/location/device.
 - Do **not** expose `from_web` ratios to customers.
 
@@ -124,9 +124,9 @@ For future audits without restoring a Preview route: `npx tsx scripts/run-datafo
 | Setting | Recommendation |
 |---------|----------------|
 | `location_code` | From synced `GET /locations/il`; **2376** only for explicit countrywide |
-| `se_domain` | Optional **`google.co.il`** for Hebrew IL (parity with auto in SOV test) |
+| `se_domain` | **Auto** (omit); no rank benefit from explicit `google.co.il` in SOV test |
 | `resolve_goto_urls` | **On** (production parser) |
-| `resolve_poisoned_results` | **Default off**; investigations only — see matrix above |
+| `resolve_poisoned_results` | **Production stays `true`** (owner); audit matrix shows SERP differs when off — monitor customer copy |
 | `load_async_ai_overview` | **On** when AI section is shown |
 | `depth` | Request **20**; display **actual** organic count |
 | Curated cities | Keep **`dataforseo-locations-il.json`** in sync; include **Karmiel** and wave-1 cities |
@@ -149,7 +149,7 @@ npx tsx --test "src/lib/search-visibility/**/*.test.ts" "src/lib/business-visibi
 | Poisoned-on organic vs manual Google search | **Open** — provider/`from_web` behavior; not a parser bug |
 | Customer default for `DATAFORSEO_SE_DOMAIN` | **Product** — optional `google.co.il` |
 | Redeploy production with new city codes | **Out of scope for PR #52** — separate release after approval |
-| Remove Preview env `DATAFORSEO_AUDIT_*` | **Owner** — Vercel project settings (route already deleted) |
+| Remove Preview env `DATAFORSEO_AUDIT_*` | **Done** — Vercel Preview secrets removed; route deleted in branch |
 
 ---
 

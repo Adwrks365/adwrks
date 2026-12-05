@@ -13,7 +13,7 @@ const OUT_DIR = join(ROOT, "migration-audit/site-check/dataforseo-diag/sov-spa")
 const KEYWORD = "עיסוי ראש עם מים";
 const DOMAIN = "sov-spa.co.il";
 const HOME = "https://sov-spa.co.il/";
-const RAMAT_GAN = 1007897;
+const RAMAT_GAN = 1008004;
 const ISRAEL = 2376;
 const DEPTH = 20;
 

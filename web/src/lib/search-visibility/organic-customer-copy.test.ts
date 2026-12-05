@@ -19,7 +19,7 @@ function baseReport(rows: VisibilityRow[]): SearchVisibilityReport {
     checkedAt: "2026-12-04T10:10:00.000Z",
     country: "IL",
     locationLabel: "ירושלים, ישראל",
-    providerLocationCode: 1007897,
+    providerLocationCode: 1008004,
     searchGranularity: "city",
     language: "he",
     languageLabel: "עברית",

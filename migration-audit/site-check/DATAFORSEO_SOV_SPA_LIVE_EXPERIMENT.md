@@ -24,9 +24,9 @@ Ran: 2026-12-04T11:25:45.896Z · Spent: **$0.0280** · Cap: $0.1
 
 - Use city `location_code` from synced GET /locations/il; country 2376 only when the user explicitly chooses countrywide.
 - Keep `resolve_goto_urls: true` for all live visibility checks (production parser depends on it).
-- Default `resolve_poisoned_results` to off; enable only for investigations (compare poisoned on/off in this audit).
+- Production: keep `DATAFORSEO_RESOLVE_POISONED_RESULTS=true` (owner); poisoned-off scenario showed not_found vs rank 13 when on.
 - Request `depth: 20` but report actual organic rows returned; depth 0 is an empty sample, not a ranking failure.
 - Keep `load_async_ai_overview: true` and parse AI references even when `asynchronous_ai_overview` is true.
-- `se_domain: google.co.il` matched auto domain results for Ramat Gan mobile in this run — still set explicitly for Hebrew IL checks if product owners prefer.
+- Leave `se_domain` auto (no explicit `google.co.il` in production); same rank/URL as auto in this run.
 - When poisoned correction is on, expect high `from_web` counts; do not treat as customer-facing signal.
 - Poisoned off (mobile_ramat_gan_no_poisoned): rank=—, depth=19 — use as baseline for organic lists when correction is disabled.

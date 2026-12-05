@@ -1,17 +1,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** Load DATAFORSEO_* from .env.local and optional DATAFORSEO_ENV_FILE (values never logged). */
+/** Load DATAFORSEO_* from optional DATAFORSEO_ENV_FILE, then .env.dataforseo, then .env.local (values never logged). */
 export function loadDataForSeoEnv(cwd = process.cwd()) {
   const paths = [
     process.env.DATAFORSEO_ENV_FILE,
-    join(cwd, ".env.local"),
     join(cwd, ".env.dataforseo"),
+    join(cwd, ".env.local"),
   ].filter((p) => typeof p === "string" && p.length > 0);
 
   for (const file of paths) {
     if (!existsSync(file)) continue;
-    for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+    const text = readFileSync(file, "utf8").replace(/^\uFEFF/, "");
+    for (const line of text.split(/\r?\n/)) {
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith("#")) continue;
       const eq = trimmed.indexOf("=");

@@ -17,7 +17,7 @@ function baseReport(rows: SearchVisibilityReport["rows"]): SearchVisibilityRepor
     checkedAt: "2026-12-04T10:10:00.000Z",
     country: "IL",
     locationLabel: "רמת גן, ישראל",
-    providerLocationCode: 1007897,
+    providerLocationCode: 1008004,
     searchGranularity: "city",
     language: "he",
     languageLabel: "עברית",
@@ -42,7 +42,7 @@ describe("organic customer context note", () => {
         providerTrace: {
           taskId: "12041009-3350-0139-0000-4662ba3d9a3c",
           keyword: "עיסוי ראש עם מים",
-          locationCode: 1007897,
+          locationCode: 1008004,
           languageCode: "he",
           device: "mobile" as const,
           checkUrl: "https://www.google.com/search?q=test&gl=IE",

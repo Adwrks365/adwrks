@@ -251,7 +251,7 @@ function buildDefaultRecommendations(rows: DataForSeoAuditComparisonRow[]): stri
   const recs: string[] = [
     "Use city `location_code` from synced GET /locations/il; country 2376 only when the user explicitly chooses countrywide.",
     "Keep `resolve_goto_urls: true` for all live visibility checks (production parser depends on it).",
-    "Default `resolve_poisoned_results` to off; enable only for investigations (compare poisoned on/off in this audit).",
+    "Production: keep `DATAFORSEO_RESOLVE_POISONED_RESULTS=true` (owner); audit matrix shows poisoned-off can flip organic presence — do not expose `from_web` to customers.",
     "Request `depth: 20` but report actual organic rows returned; depth 0 is an empty sample, not a ranking failure.",
     "Keep `load_async_ai_overview: true` and parse AI references even when `asynchronous_ai_overview` is true.",
   ];
@@ -261,8 +261,8 @@ function buildDefaultRecommendations(rows: DataForSeoAuditComparisonRow[]): stri
     const sameDepth = googleCoIl.organic_depth_checked === autoMobile.organic_depth_checked;
     recs.push(
       sameRank && sameDepth
-        ? "`se_domain: google.co.il` matched auto domain results for Ramat Gan mobile in this run — still set explicitly for Hebrew IL checks if product owners prefer."
-        : "`se_domain: google.co.il` differed from auto on rank/depth — prefer explicit `google.co.il` for Hebrew Israel SERPs after owner review.",
+        ? "Leave `se_domain` unset (auto); explicit `google.co.il` matched auto rank/depth in this run."
+        : "`se_domain: google.co.il` differed from auto — owner chose to keep auto for production defaults.",
     );
   }
 
