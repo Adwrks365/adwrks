@@ -17,6 +17,8 @@
 
 Existing dedup: `withDomainAuthorityCache` + `unstable_cache` (`bv-da-v2`, 86_400s).
 
+**Resilience:** Backlinks API timeout/failure never rejects the visibility suite — friendly “metrics unavailable right now” note; other report sections unchanged.
+
 ## UI / email parity
 
 - Site report (`BusinessVisibilityResults`): domain rank, inbound links, referring domains (core metrics).

@@ -21,7 +21,7 @@ import { organicHeadline } from "./report-summary";
 import { cleanBusinessName } from "./clean-business-name";
 import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
 import { buildOrganicSamplingNote, logSerpProviderDiagnostics } from "@/lib/search-visibility/serp-sampling-disclosure";
-import { fetchDomainAuthority } from "./domain-authority";
+import { domainAuthorityTransientFailure, fetchDomainAuthority } from "./domain-authority";
 import { mockPublicProfileSearch } from "./mock-public-search";
 import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
 import { signVisibilityLeadContext } from "./lead-context-token";
@@ -178,8 +178,13 @@ export async function runBusinessVisibilitySuite(input: {
     }
   };
 
-  const runAuthority = async () =>
-    fetchDomainAuthority({ domain: profile.domain, locale: input.locale, useMock: isAiDemo });
+  const runAuthority = async () => {
+    try {
+      return await fetchDomainAuthority({ domain: profile.domain, locale: input.locale, useMock: isAiDemo });
+    } catch {
+      return domainAuthorityTransientFailure(input.locale);
+    }
+  };
 
   const [ai, google, publicProfiles, domainAuthority] = await Promise.all([
     runAi(),
