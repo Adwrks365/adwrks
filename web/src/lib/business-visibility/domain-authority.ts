@@ -7,8 +7,11 @@ import {
 } from "./domain-authority-cache";
 import { parseDataForSeoBacklinksSummary, type RawBacklinksResponse } from "./domain-authority-parse";
 import { fetchLiveBacklinksSample } from "./domain-authority-backlinks-sample";
+import { readDataForSeoTaskMeta, type RawDataForSeoJson } from "@/lib/search-visibility/dataforseo-response";
+import { logDataForSeoServerEvent } from "@/lib/search-visibility/dataforseo-server-log";
 
 const BACKLINKS_SUMMARY_URL = "https://api.dataforseo.com/v3/backlinks/summary/live";
+const BACKLINKS_SUMMARY_ENDPOINT = "backlinks/summary/live";
 
 /** Verify against the DataForSEO pricing page (~$0.02/summary). Spend managed off-platform by owner. */
 export const DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD = 0.02002;
@@ -74,12 +77,17 @@ export function mockDomainAuthority(domain: string, locale: BusinessVisibilityLo
   };
 }
 
-async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibilityLocale): Promise<DomainAuthorityReport> {
+async function fetchLiveBacklinksSummary(
+  domain: string,
+  locale: BusinessVisibilityLocale,
+  checkId?: string,
+): Promise<DomainAuthorityReport> {
   const login = process.env.DATAFORSEO_LOGIN!.trim();
   const password = process.env.DATAFORSEO_PASSWORD!.trim();
   const target = domain.replace(/^www\./i, "");
 
   try {
+    const t0 = Date.now();
     const res = await fetch(BACKLINKS_SUMMARY_URL, {
       method: "POST",
       headers: {
@@ -96,15 +104,51 @@ async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibil
       signal: AbortSignal.timeout(45_000),
     });
 
+    const durationMs = Date.now() - t0;
+    const json = (await res.json()) as RawBacklinksResponse & RawDataForSeoJson;
+    const meta = readDataForSeoTaskMeta(json);
+
     if (!res.ok) {
+      logDataForSeoServerEvent("backlinks-summary", {
+        checkId,
+        endpoint: BACKLINKS_SUMMARY_ENDPOINT,
+        durationMs,
+        httpStatus: res.status,
+        ...meta,
+        failureReason: `http_${res.status}`,
+        extra: { target },
+      });
       return domainAuthorityTransientFailure(locale);
     }
 
-    const json = (await res.json()) as RawBacklinksResponse;
     const summary = parseDataForSeoBacklinksSummary(json, locale);
     if (!summary.available) {
+      logDataForSeoServerEvent("backlinks-summary", {
+        checkId,
+        endpoint: BACKLINKS_SUMMARY_ENDPOINT,
+        durationMs,
+        httpStatus: res.status,
+        ...meta,
+        failureReason: "parse_unavailable",
+        extra: { target },
+      });
       return { ...summary, note: domainAuthorityUnavailableNowNote(locale) };
     }
+
+    logDataForSeoServerEvent("backlinks-summary", {
+      checkId,
+      endpoint: BACKLINKS_SUMMARY_ENDPOINT,
+      durationMs,
+      httpStatus: res.status,
+      ...meta,
+      failureReason: null,
+      extra: {
+        target,
+        rank: summary.rank ?? null,
+        backlinks: summary.backlinks ?? null,
+        referringDomains: summary.referringDomains ?? null,
+      },
+    });
 
     const samplesEnabled =
       (process.env.BUSINESS_VISIBILITY_BACKLINKS_SAMPLES ?? "false").trim().toLowerCase() === "true";
@@ -118,7 +162,15 @@ async function fetchLiveBacklinksSummary(domain: string, locale: BusinessVisibil
       referringDomainsNofollow: null,
       spamScore: null,
     };
-  } catch {
+  } catch (err) {
+    logDataForSeoServerEvent("backlinks-summary", {
+      checkId,
+      endpoint: BACKLINKS_SUMMARY_ENDPOINT,
+      durationMs: 0,
+      httpStatus: null,
+      failureReason: err instanceof Error ? err.name : "fetch_error",
+      extra: { target },
+    });
     return domainAuthorityTransientFailure(locale);
   }
 }
@@ -130,6 +182,7 @@ export async function fetchDomainAuthority(input: {
   domain: string;
   locale: BusinessVisibilityLocale;
   useMock?: boolean;
+  checkId?: string;
 }): Promise<DomainAuthorityReport> {
   if (input.useMock) return mockDomainAuthority(input.domain, input.locale);
 
@@ -143,7 +196,7 @@ export async function fetchDomainAuthority(input: {
 
   try {
     return await withDomainAuthorityCache(input.domain, input.locale, () =>
-      fetchLiveDomainAuthorityCached(input.domain, input.locale),
+      fetchLiveDomainAuthorityCached(input.domain, input.locale, input.checkId),
     );
   } catch {
     return domainAuthorityTransientFailure(input.locale);
@@ -171,10 +224,11 @@ function localizeDomainAuthorityNotes(report: DomainAuthorityReport, locale: Bus
 async function fetchLiveDomainAuthorityCached(
   domain: string,
   locale: BusinessVisibilityLocale,
+  checkId?: string,
 ): Promise<DomainAuthorityReport> {
   if (useMemoryOnlyDomainAuthorityCache()) {
     try {
-      return localizeDomainAuthorityNotes(await fetchLiveBacklinksSummary(domain, locale), locale);
+      return localizeDomainAuthorityNotes(await fetchLiveBacklinksSummary(domain, locale, checkId), locale);
     } catch {
       return domainAuthorityTransientFailure(locale);
     }
@@ -184,7 +238,7 @@ async function fetchLiveDomainAuthorityCached(
   const keyed = unstable_cache(
     async () => {
       try {
-        const report = await fetchLiveBacklinksSummary(domain, "he");
+        const report = await fetchLiveBacklinksSummary(domain, "he", checkId);
         if (!report.available) throw new DomainAuthorityCacheSkip(report);
         return report;
       } catch (err) {

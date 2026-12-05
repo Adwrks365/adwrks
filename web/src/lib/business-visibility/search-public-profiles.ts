@@ -15,8 +15,16 @@ import {
   DATAFORSEO_REQUEST_TIMEOUT_MS,
   dataforSeoOrganicTaskBase,
 } from "@/lib/search-visibility/dataforseo-request-options";
+import {
+  dataForSeoTaskFailureReason,
+  dataForSeoTaskHasResult,
+  readDataForSeoTaskMeta,
+  type RawDataForSeoJson,
+} from "@/lib/search-visibility/dataforseo-response";
+import { logDataForSeoServerEvent } from "@/lib/search-visibility/dataforseo-server-log";
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
+const PUBLIC_SEARCH_ENDPOINT = "serp/google/organic/live/advanced";
 
 const LOCATION_CODES: Record<string, number> = {
   IL: 2376,
@@ -77,6 +85,17 @@ function logPublicSearch(checkId: string | undefined, message: string): void {
   console.info(`[business-visibility:${checkId}] public-profile-search ${message}`);
 }
 
+function isProviderTaskFailure(reason: string | null): boolean {
+  if (!reason) return false;
+  return reason.startsWith("api_") || reason.startsWith("task_");
+}
+
+type QueryFetchOutcome =
+  | { kind: "ok"; query: string; items: SerpItem[] }
+  | { kind: "provider_error"; query: string; meta: ReturnType<typeof readDataForSeoTaskMeta>; failureReason: string }
+  | { kind: "http_error"; query: string; httpStatus: number }
+  | { kind: "transport_error"; query: string; errorName: string };
+
 export async function searchPublicProfiles(input: {
   locale: BusinessVisibilityLocale;
   profile: BusinessProfile;
@@ -115,9 +134,11 @@ export async function searchPublicProfiles(input: {
   const seenUrls = new Set<string>();
   let lastHttp: number | null = null;
   let lastError: string | null = null;
+  let lastFailureReason: string | null = null;
 
-  const responses = await Promise.all(
-    queries.map(async (query) => {
+  const responses: QueryFetchOutcome[] = await Promise.all(
+    queries.map(async (query): Promise<QueryFetchOutcome> => {
+      const t0 = Date.now();
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -136,18 +157,62 @@ export async function searchPublicProfiles(input: {
           ]),
           signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
         });
+        const durationMs = Date.now() - t0;
         if (!res.ok) {
           lastHttp = res.status;
+          logDataForSeoServerEvent("public-profile-search", {
+            checkId: input.checkId,
+            endpoint: PUBLIC_SEARCH_ENDPOINT,
+            durationMs,
+            httpStatus: res.status,
+            failureReason: `http_${res.status}`,
+            extra: { query: query.slice(0, 120) },
+          });
           logPublicSearch(input.checkId, `http_${res.status} query=${JSON.stringify(query).slice(0, 80)}`);
-          return null;
+          return { kind: "http_error", query, httpStatus: res.status };
         }
-        const json = (await res.json()) as { tasks?: { result?: { items?: SerpItem[] }[] }[] };
-        const result = json.tasks?.[0]?.result?.[0];
-        return result ? { query, items: result.items ?? [] } : null;
+        const json = (await res.json()) as RawDataForSeoJson & { tasks?: { result?: { items?: SerpItem[] }[] }[] };
+        const meta = readDataForSeoTaskMeta(json);
+        if (!dataForSeoTaskHasResult(json)) {
+          const failureReason = dataForSeoTaskFailureReason(meta);
+          lastFailureReason = failureReason;
+          logDataForSeoServerEvent("public-profile-search", {
+            checkId: input.checkId,
+            endpoint: PUBLIC_SEARCH_ENDPOINT,
+            durationMs,
+            httpStatus: res.status,
+            ...meta,
+            failureReason,
+            extra: { query: query.slice(0, 120) },
+          });
+          logPublicSearch(input.checkId, `provider_${failureReason} query=${JSON.stringify(query).slice(0, 80)}`);
+          return { kind: "provider_error", query, meta, failureReason };
+        }
+        const result = json.tasks![0]!.result![0]!;
+        const items = result.items ?? [];
+        logDataForSeoServerEvent("public-profile-search", {
+          checkId: input.checkId,
+          endpoint: PUBLIC_SEARCH_ENDPOINT,
+          durationMs,
+          httpStatus: res.status,
+          ...meta,
+          failureReason: null,
+          extra: { query: query.slice(0, 120), itemCount: items.length },
+        });
+        return { kind: "ok", query, items };
       } catch (err) {
+        const durationMs = Date.now() - t0;
         lastError = err instanceof Error ? err.name : "fetch_error";
+        logDataForSeoServerEvent("public-profile-search", {
+          checkId: input.checkId,
+          endpoint: PUBLIC_SEARCH_ENDPOINT,
+          durationMs,
+          httpStatus: null,
+          failureReason: lastError,
+          extra: { query: query.slice(0, 120) },
+        });
         logPublicSearch(input.checkId, `error ${lastError} query=${JSON.stringify(query).slice(0, 80)}`);
-        return null;
+        return { kind: "transport_error", query, errorName: lastError };
       }
     }),
   );
@@ -155,7 +220,7 @@ export async function searchPublicProfiles(input: {
   let answeredQueries = 0;
   let unresolvedLinks = 0;
   for (const response of responses) {
-    if (!response) continue;
+    if (response.kind !== "ok") continue;
     answeredQueries += 1;
     const { query } = response;
     for (const item of response.items) {
@@ -212,20 +277,28 @@ export async function searchPublicProfiles(input: {
   }
 
   if (answeredQueries === 0) {
+    const providerTaskFailure = isProviderTaskFailure(lastFailureReason);
     const failedNote =
       input.locale === "en"
         ? lastHttp
-          ? `Could not complete the external web mention check (provider HTTP ${lastHttp}). Only links from the website are shown.`
+          ? "Could not complete the public profile search right now. Links found on your website are still shown below."
           : lastError === "TimeoutError"
-            ? "Could not complete the external web mention check (timeout). Only links from the website are shown."
-            : offline
+            ? "The public profile search timed out. Links found on your website are still shown below."
+            : providerTaskFailure
+              ? "The public profile search could not be completed with the provider. Links found on your website are still shown below."
+              : "The public profile search did not return usable results. Links found on your website are still shown below."
         : lastHttp
-          ? `לא ניתן היה להשלים את הבדיקה (HTTP ${lastHttp}). מוצגים רק קישורים מהאתר.`
+          ? "חיפוש הפרופילים הציבורי לא הושלם כרגע. קישורים שנמצאו באתר מוצגים למטה."
           : lastError === "TimeoutError"
-            ? "לא ניתן היה להשלים את הבדיקה (timeout). מוצגים רק קישורים מהאתר."
-            : offline;
-    logPublicSearch(input.checkId, `no_results http=${lastHttp ?? "—"} err=${lastError ?? "—"}`);
-    return { ...empty, note: failedNote };
+            ? "חיפוש הפרופילים הציבורי חרג מזמן ההמתנה. קישורים מהאתר מוצגים למטה."
+            : providerTaskFailure
+              ? "חיפוש הפרופילים הציבורי לא הושלם מול הספק. קישורים מהאתר מוצגים למטה."
+              : "חיפוש הפרופילים הציבורי לא החזיר תוצאות שמישות. קישורים מהאתר מוצגים למטה.";
+    logPublicSearch(
+      input.checkId,
+      `no_results http=${lastHttp ?? "—"} err=${lastError ?? "—"} reason=${lastFailureReason ?? "—"}`,
+    );
+    return { ...empty, enabled: true, searchRan: false, note: failedNote };
   }
 
   const unresolvedNote =

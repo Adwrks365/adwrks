@@ -150,13 +150,17 @@ function basePlatformName(platform: string): string {
   return (idx > 0 ? platform.slice(0, idx) : platform).trim();
 }
 
+const PRESENCE_STATUS_RANK: Record<PublicProfileFinding["status"], number> = {
+  verified: 4,
+  site_linked: 3,
+  needs_verification: 2,
+  blocked: 1,
+  not_found: 0,
+};
+
 function mergePresenceRow(prev: PublicProfileFinding, row: PublicProfileFinding): PublicProfileFinding {
   const status =
-    prev.status === "verified" || row.status === "verified"
-      ? "verified"
-      : prev.status === "needs_verification" || row.status === "needs_verification"
-        ? "needs_verification"
-        : prev.status;
+    PRESENCE_STATUS_RANK[row.status] > PRESENCE_STATUS_RANK[prev.status] ? row.status : prev.status;
   return {
     ...prev,
     platform: prev.platform || row.platform,

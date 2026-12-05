@@ -13,6 +13,7 @@ import {
   externalWebMentionSourceLabel,
   presenceEvidenceText,
   presencePlatformTitle,
+  presenceProfileBadgeTone,
   presenceSourceLabel,
 } from "./presence-display";
 import { formatMentionEvidenceForDisplay } from "./format-ai-evidence";
@@ -197,7 +198,7 @@ export function buildReportEmailSnapshot(
       .filter((p) => p.status !== "not_found")
       .map((p) => ({
         platform: presencePlatformTitle(p),
-        tone: p.status === "verified" ? ("positive" as const) : ("unverified" as const),
+        tone: presenceProfileBadgeTone(p) === "positive" ? ("positive" as const) : ("unverified" as const),
         statusLabel: presenceSourceLabel(p, locale),
         text: presenceEvidenceText(p, locale),
         url: p.url,
