@@ -185,6 +185,7 @@ export async function searchPublicProfiles(input: {
         status: match.verified ? "verified" : "needs_verification",
         presenceKind: match.verified ? "mention" : "unverified_match",
         sourceType: platform,
+        resultTitle: item.title?.trim() || null,
         evidence: presenceEvidenceText(
           {
             platform: platformLabel,
@@ -210,14 +211,14 @@ export async function searchPublicProfiles(input: {
     const failedNote =
       input.locale === "en"
         ? lastHttp
-          ? `Public profile search was unavailable (provider HTTP ${lastHttp}). Results below are from links on the website only — not “zero mentions found”.`
+          ? `Could not complete the external web mention check (provider HTTP ${lastHttp}). Only links from the website are shown.`
           : lastError === "TimeoutError"
-            ? "Public profile search timed out. Only profiles linked from the site are shown."
+            ? "Could not complete the external web mention check (timeout). Only links from the website are shown."
             : offline
         : lastHttp
-          ? `חיפוש פרופילים ציבורי לא היה זמין (HTTP ${lastHttp}). להלן רק מה שקושר מהאתר — לא «נמצאו 0 אזכורים».`
+          ? `לא ניתן היה להשלים את הבדיקה (HTTP ${lastHttp}). מוצגים רק קישורים מהאתר.`
           : lastError === "TimeoutError"
-            ? "חיפוש פרופילים ציבורי נכשל בגלל timeout. מוצגים רק קישורים מהאתר."
+            ? "לא ניתן היה להשלים את הבדיקה (timeout). מוצגים רק קישורים מהאתר."
             : offline;
     logPublicSearch(input.checkId, `no_results http=${lastHttp ?? "—"} err=${lastError ?? "—"}`);
     return { ...empty, note: failedNote };

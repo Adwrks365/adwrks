@@ -19,10 +19,12 @@ import { describeGoogleAiOverviews } from "@/lib/business-visibility/report-summ
 import { cleanBusinessName } from "@/lib/business-visibility/clean-business-name";
 import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
 import {
+  externalWebMentionSourceLabel,
   presenceEvidenceText,
   presencePlatformTitle,
   presenceSourceLabel,
 } from "@/lib/business-visibility/presence-display";
+import { recommendationPriorityLabel } from "@/lib/business-visibility/report-summary";
 import {
   aiOverviewTone,
   mentionTone,
@@ -366,6 +368,8 @@ export function BusinessVisibilityResults({
   const shownProfiles = visibility.profiles.filter((p) => p.status !== "not_found");
   const possibleProfiles = visibility.possibleProfileMatches ?? [];
   const profileCounts = visibility.profilePresenceCounts;
+  const verifiedWebMentions = visibility.externalWebMentions.filter((p) => p.status === "verified");
+  const publicSearchCompleted = visibility.publicProfileSearchCompleted;
   const discoveryRows = visibility.aiQueries.filter((r) => r.kind !== "brand_recognition");
   const brandRow = visibility.aiQueries.find((r) => r.kind === "brand_recognition");
   const missingGoogle = googleRows.filter((r) => r.partialError);
@@ -746,8 +750,16 @@ export function BusinessVisibilityResults({
       >
         <p className="site-check-profiles-note">
           {en
-            ? `Linked from site: ${profileCounts.linkedFromSite} · Verified profiles in search: ${profileCounts.verifiedPublicMentions} · Web mentions: ${profileCounts.externalWebMentions} · Needs review: ${profileCounts.possibleMatches}`
-            : `קישורים מהאתר: ${profileCounts.linkedFromSite} · פרופילים שאומתו בחיפוש: ${profileCounts.verifiedPublicMentions} · אזכורי רשת: ${profileCounts.externalWebMentions} · לבדיקה: ${profileCounts.possibleMatches}`}
+            ? `Linked from site: ${profileCounts.linkedFromSite} · Verified profiles in search: ${profileCounts.verifiedPublicMentions} · ${
+                publicSearchCompleted
+                  ? `Web mentions: ${profileCounts.externalWebMentions}`
+                  : copy.visibilityExternalWebIncomplete
+              } · Needs review: ${profileCounts.possibleMatches}`
+            : `קישורים מהאתר: ${profileCounts.linkedFromSite} · פרופילים שאומתו בחיפוש: ${profileCounts.verifiedPublicMentions} · ${
+                publicSearchCompleted
+                  ? `אזכורי רשת: ${profileCounts.externalWebMentions}`
+                  : copy.visibilityExternalWebIncomplete
+              } · לבדיקה: ${profileCounts.possibleMatches}`}
         </p>
         {shownProfiles.length > 0 ? (
           <ul className="site-check-finding-rows">
@@ -773,6 +785,33 @@ export function BusinessVisibilityResults({
         ) : (
           <p>{en ? "No confirmed profiles in this check." : "לא נמצאו פרופילים מאומתים בבדיקה זו."}</p>
         )}
+        {publicSearchCompleted && verifiedWebMentions.length > 0 ? (
+          <div className="site-check-external-web-mentions">
+            <h4 className="site-check-ai-subsection">{copy.visibilityExternalWebMentionsTitle}</h4>
+            <ul className="site-check-finding-rows">
+              {verifiedWebMentions.map((p, i) => (
+                <li key={p.url ?? `web-${i}`} className="site-check-finding-row">
+                  <p className="site-check-finding-row-query" dir="auto">
+                    {externalWebMentionSourceLabel(p, locale)}
+                    {p.resultTitle ? ` — ${p.resultTitle}` : ""}
+                  </p>
+                  <p className="site-check-finding-row-status">
+                    <StatusBadge tone="positive" en={en} />
+                    {p.url ? (
+                      <a href={p.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
+                        {en ? "Open mention" : "פתיחת האזכור"}
+                      </a>
+                    ) : null}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : !publicSearchCompleted ? (
+          <p className="site-check-profiles-note" role="status">
+            {copy.visibilityExternalWebIncomplete}
+          </p>
+        ) : null}
         {possibleProfiles.length > 0 ? (
           <details className="site-check-presence-possible">
             <summary>
@@ -924,9 +963,14 @@ export function BusinessVisibilityResults({
             {visibility.recommendations.map((rec, i) => (
               <li key={rec.title} className={i === 0 ? "site-check-rec-step--first" : undefined}>
                 {i === 0 ? <p className="site-check-rec-first-label">{en ? "First step" : "הצעד הראשון"}</p> : null}
+                <p className="site-check-rec-priority">{recommendationPriorityLabel(rec.priority, locale)}</p>
                 <p className="site-check-finding-headline">{rec.title}</p>
-                <p className="site-check-rec-saw">{rec.saw}</p>
-                <p>{rec.action}</p>
+                <p className="site-check-rec-saw">
+                  <span className="site-check-rec-label">{en ? "Finding:" : "ממצא:"}</span> {rec.saw}
+                </p>
+                <p>
+                  <span className="site-check-rec-label">{en ? "Suggested action:" : "פעולה מומלצת:"}</span> {rec.action}
+                </p>
                 {rec.pageUrl ? (
                   <p>
                     <a href={rec.pageUrl} className="site-check-inline-link">
@@ -1046,6 +1090,12 @@ function AiQueryCard({
           {row.verdictReason ? (
             <p className="site-check-ai-verdict-reason" dir="auto">
               {row.verdictReason}
+            </p>
+          ) : null}
+          {row.mentionEvidence ? (
+            <p className="site-check-ai-verdict-reason site-check-ai-verdict-reason--muted" dir="auto">
+              {en ? "Evidence in answer: " : "ראיה בתשובה: "}
+              {row.mentionEvidence}
             </p>
           ) : null}
           {row.webSearchUsed === false ? (

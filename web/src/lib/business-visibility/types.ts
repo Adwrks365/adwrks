@@ -112,6 +112,8 @@ export type PublicProfileFinding = {
   evidence: string;
   presenceKind?: ExternalPresenceKind;
   sourceType?: string;
+  /** SERP or article title for web/article mentions. */
+  resultTitle?: string | null;
 };
 
 export type DomainAuthorityReport = {
@@ -146,8 +148,11 @@ export type SearchOpportunity = {
   volumeNote?: string;
 };
 
+export type VisibilityRecommendationPriority = "high" | "medium" | "low";
+
 export type VisibilityRecommendation = {
   title: string;
+  priority: VisibilityRecommendationPriority;
   saw: string;
   where: string;
   pageUrl?: string;
@@ -183,6 +188,8 @@ export type BusinessVisibilityReport = {
     externalWebMentions: number;
   };
   profilesCoverageNote: string;
+  /** False when public SERP profile search did not complete — external mention counts are not «zero findings». */
+  publicProfileSearchCompleted: boolean;
   domainAuthority: DomainAuthorityReport | null;
   nameConfusionNote: string | null;
   richResults: RichResultsFinding[];

@@ -111,9 +111,20 @@ function enrichQaPresenceDemo(report: BusinessVisibilityReport, locale: Business
       linkedFromSite: 1,
       verifiedPublicMentions: 1,
       possibleMatches: 1,
-      externalWebMentions: 0,
+      externalWebMentions: 1,
     },
-    externalWebMentions: [],
+    externalWebMentions: [
+      {
+        platform: locale === "en" ? "Web mention" : "אזכור ברשת",
+        url: "https://news.example.co.il/article/demo-moving",
+        status: "verified",
+        presenceKind: "mention",
+        sourceType: "Web",
+        resultTitle: locale === "en" ? "Recommended movers in Jerusalem" : "חברות הובלות מומלצות בירושלים",
+        evidence: "",
+      },
+    ],
+    publicProfileSearchCompleted: true,
     domainAuthority: report.domainAuthority
       ? {
           ...report.domainAuthority,

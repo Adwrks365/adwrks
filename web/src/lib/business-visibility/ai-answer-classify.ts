@@ -1,7 +1,9 @@
 import {
   businessMentionAliases,
+  domainEvidenceSnippet,
   mentionEvidenceSnippet,
   textMentionsBusiness,
+  textMentionsDomain,
 } from "./mention-aliases";
 import type { PlannedAiQuery } from "./build-ai-queries";
 import type { BusinessProfile } from "./types";
@@ -15,11 +17,6 @@ export type MentionSignals = {
   verdictReason: string;
   mentionEvidence: string | null;
 };
-
-function domainInText(text: string, domain: string): boolean {
-  const bare = domain.replace(/^www\./, "");
-  return new RegExp(bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(text);
-}
 
 export function urlOnDomain(url: string, domain: string): boolean {
   try {
@@ -56,7 +53,7 @@ const NEGATION_NEAR =
 
 /** Listed, ranked, or explicitly recommended — not markdown styling alone. */
 export function textRecommendsBusiness(text: string, businessName: string | null, domain: string): boolean {
-  if (!nameInText(text, businessName, domain) && !domainInText(text, domain)) return false;
+  if (!nameInText(text, businessName, domain) && !textMentionsDomain(text, domain)) return false;
   const body = text.replace(/\*\*([^*]+)\*\*/g, "$1");
   const aliases = businessMentionAliases(businessName, domain);
   for (const alias of aliases) {
@@ -120,10 +117,18 @@ export function classifyAnswerSignals(input: {
 }): MentionSignals {
   const aliases = businessMentionAliases(input.businessName, input.domain);
   const nameMention = textMentionsBusiness(input.text, aliases);
-  const domainMention = domainInText(input.text, input.domain);
-  const mentioned =
-    (nameMention || domainMention) && !answerLooksLikeWrongMarket(input.text, input.expectedCountryLabel ?? null);
-  const mentionEvidence = mentioned ? mentionEvidenceSnippet(input.text, aliases) : null;
+  const domainMention = textMentionsDomain(input.text, input.domain);
+  const wrongMarket = answerLooksLikeWrongMarket(input.text, input.expectedCountryLabel ?? null);
+  let mentionEvidence = nameMention
+    ? mentionEvidenceSnippet(input.text, aliases)
+    : domainMention
+      ? domainEvidenceSnippet(input.text, input.domain)
+      : null;
+  let mentioned = (nameMention || domainMention) && !wrongMarket;
+  if (mentioned && !input.officialSiteCited && !mentionEvidence) {
+    mentioned = false;
+    mentionEvidence = null;
+  }
   const recommended = textRecommendsBusiness(input.text, input.businessName, input.domain);
   const cited = input.officialSiteCited;
   const en = input.locale === "en";

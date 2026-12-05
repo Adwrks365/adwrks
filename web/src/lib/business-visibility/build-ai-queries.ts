@@ -1,6 +1,7 @@
 import { cleanBusinessName } from "./clean-business-name";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { cleanServicePhrases } from "./service-phrases";
+import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 import type { BusinessProfile, AiQueryKind } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 
@@ -29,7 +30,10 @@ export function brandRecognitionPlace(profile: BusinessProfile): string {
   return activityPlace(profile);
 }
 
-export function webSearchUserLocation(profile: BusinessProfile): {
+export function webSearchUserLocation(
+  profile: BusinessProfile,
+  searchLocation?: SearchLocationSelection,
+): {
   type: "approximate";
   country: string;
   city?: string;
@@ -40,6 +44,11 @@ export function webSearchUserLocation(profile: BusinessProfile): {
     type: "approximate",
     country,
   };
+  if (searchLocation?.granularity === "city") {
+    loc.city = searchLocation.cityLabel;
+    loc.region = searchLocation.cityLabel;
+    return loc;
+  }
   if (!isNationwideProfile(profile)) {
     const city = activityPlace(profile);
     if (city && city !== profile.targetMarket.countryLabel) {
@@ -142,11 +151,11 @@ export function buildAiQueries(
   const brandQuery =
     locale === "en"
       ? displayName
-        ? `What does the business "${displayName}" (${profile.domain}) offer, where do they operate (${brandPlace}), and who is it for?`
-        : `What does the website ${profile.domain} offer in ${brandPlace}, and who is it for?`
+        ? `What does the business "${displayName}" offer, where do they operate (${brandPlace}), and who is it for?`
+        : `What kind of business operates in ${brandPlace} with the name on their site, and who is it for?`
       : displayName
-        ? `מה העסק "${displayName}" (${profile.domain}) מציע, באילו אזורים ב${brandPlace} הוא פועל ולמי השירות מתאים?`
-        : `מה האתר ${profile.domain} מציע ב${brandPlace} ולמי זה מתאים?`;
+        ? `מה העסק "${displayName}" מציע, באילו אזורים ב${brandPlace} הוא פועל ולמי השירות מתאים?`
+        : `איזה סוג עסק פועל ב${brandPlace} לפי מה שמופיע באתר, ולמי זה מתאים?`;
 
   const brand: PlannedAiQuery = {
     id: `q${discovery.length + 1}`,

@@ -9,7 +9,13 @@ import {
 import { describeGoogleAiOverviews } from "./report-summary";
 import { displayCitations } from "./citation-label";
 import { servicesForDisplay } from "./service-phrases";
-import { presenceEvidenceText, presencePlatformTitle, presenceSourceLabel } from "./presence-display";
+import {
+  externalWebMentionSourceLabel,
+  presenceEvidenceText,
+  presencePlatformTitle,
+  presenceSourceLabel,
+} from "./presence-display";
+import { recommendationPriorityLabel } from "./report-summary";
 import type { BusinessVisibilityLocale, BusinessVisibilityReport } from "./types";
 
 export type FindingTone = "positive" | "opportunity" | "unverified" | "neutral";
@@ -51,7 +57,9 @@ export type ReportEmailSnapshot = {
   } | null;
   profiles: { platform: string; tone: FindingTone; statusLabel: string; text: string; url: string | null }[];
   possibleProfiles: { platform: string; tone: FindingTone; statusLabel: string; text: string; url: string | null }[];
-  profileCounts: { linkedFromSite: number; verifiedPublicMentions: number; possibleMatches: number };
+  profileCounts: { linkedFromSite: number; verifiedPublicMentions: number; possibleMatches: number; externalWebMentions: number };
+  publicProfileSearchCompleted: boolean;
+  externalWebMentions: { source: string; title: string | null; url: string | null }[];
   domainAuthority: {
     available: boolean;
     note: string;
@@ -66,7 +74,7 @@ export type ReportEmailSnapshot = {
     sampleLinks: { source: string; target: string; dofollow: boolean }[];
   } | null;
   siteHealth: { score: number | null; pagesLine: string };
-  recommendations: { title: string; saw: string; action: string; url: string | null }[];
+  recommendations: { title: string; priority: string; saw: string; action: string; url: string | null }[];
 };
 
 const TTL_MS = 1000 * 60 * 60 * 24;
@@ -192,6 +200,14 @@ export function buildReportEmailSnapshot(
       url: p.url,
     })),
     profileCounts: report.profilePresenceCounts,
+    publicProfileSearchCompleted: report.publicProfileSearchCompleted,
+    externalWebMentions: report.externalWebMentions
+      .filter((p) => p.status === "verified")
+      .map((p) => ({
+        source: externalWebMentionSourceLabel(p, locale),
+        title: p.resultTitle?.trim() || null,
+        url: p.url,
+      })),
     domainAuthority: report.domainAuthority
       ? {
           available: report.domainAuthority.available,
@@ -210,6 +226,7 @@ export function buildReportEmailSnapshot(
     siteHealth: { score: site.healthScore, pagesLine: report.technicalPagesLine },
     recommendations: report.recommendations.map((r) => ({
       title: r.title,
+      priority: recommendationPriorityLabel(r.priority, locale),
       saw: r.saw,
       action: r.action,
       url: r.pageUrl ?? null,

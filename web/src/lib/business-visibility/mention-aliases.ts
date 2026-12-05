@@ -91,9 +91,33 @@ export function mentionRegex(alias: string): RegExp {
   const esc = escapeRegex(alias.trim());
   const words = alias.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
-    return new RegExp(esc.replace(/\s+/g, "\\s+"), "iu");
+    const inner = esc.replace(/\s+/g, "\\s+");
+    return new RegExp(`(?:^|[^\\p{L}\\p{N}])${inner}(?:[^\\p{L}\\p{N}]|$)`, "iu");
   }
   return new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc}(?:[^\\p{L}\\p{N}]|$)`, "iu");
+}
+
+export function domainMentionRegex(domain: string): RegExp {
+  const bare = domain.replace(/^www\./i, "").trim();
+  const esc = escapeRegex(bare);
+  return new RegExp(
+    `(?:^|[^\\p{L}\\p{N}])(?:https?://(?:www\\.)?)?${esc}(?:[/:?#\\s]|[^\\p{L}\\p{N}].|$)`,
+    "iu",
+  );
+}
+
+export function textMentionsDomain(text: string, domain: string): boolean {
+  return domainMentionRegex(domain).test(text);
+}
+
+export function domainEvidenceSnippet(text: string, domain: string, maxLen = 160): string | null {
+  const re = domainMentionRegex(domain);
+  const m = re.exec(text);
+  if (!m || m.index == null) return null;
+  const start = Math.max(0, m.index - 48);
+  const end = Math.min(text.length, m.index + m[0].length + 72);
+  const slice = text.slice(start, end).replace(/\s+/g, " ").trim();
+  return slice.length > maxLen ? `${slice.slice(0, maxLen - 1)}…` : slice;
 }
 
 export function textMentionsBusiness(text: string, aliases: readonly string[]): boolean {
@@ -116,10 +140,24 @@ export function mentionEvidenceSnippet(text: string, aliases: readonly string[],
   return null;
 }
 
+/** Looser left edge for multi-word brands in customer queries (e.g. Hebrew «לאקספרס הובלות»). */
+function discoveryMentionRegex(alias: string): RegExp {
+  const trimmed = alias.trim();
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  const esc = escapeRegex(trimmed);
+  if (words.length >= 2) {
+    return new RegExp(`${esc.replace(/\s+/g, "\\s+")}(?:[^\\p{L}\\p{N}]|$)`, "iu");
+  }
+  return mentionRegex(trimmed);
+}
+
 export function discoveryQueryIncludesBrand(
   query: string,
   businessName: string | null,
   domain: string,
 ): boolean {
-  return textMentionsBusiness(query, discoveryBrandAliases(businessName, domain));
+  for (const alias of discoveryBrandAliases(businessName, domain)) {
+    if (discoveryMentionRegex(alias).test(query)) return true;
+  }
+  return false;
 }

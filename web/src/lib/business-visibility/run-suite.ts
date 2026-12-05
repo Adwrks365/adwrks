@@ -31,7 +31,10 @@ import type { BusinessProfile, BusinessVisibilityLocale, BusinessVisibilityRepor
 import { applyMarketOverride } from "./infer-profile";
 import { buildGoogleVisibilityQueries } from "./build-google-queries";
 import type { VisibilityUsageSummary } from "./types";
-import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
+import {
+  resolveProviderSearchLocation,
+  type SearchLocationSelection,
+} from "@/lib/search-visibility/provider-search-location";
 
 export async function runBusinessVisibilitySuite(input: {
   locale: BusinessVisibilityLocale;
@@ -58,12 +61,13 @@ export async function runBusinessVisibilitySuite(input: {
     buildGoogleVisibilityQueries(profile, input.siteReport, input.locale);
 
   const checkId = randomUUID();
-  const publicSearchLocationCode =
-    input.searchLocation?.granularity === "city"
-      ? input.searchLocation.locationCode
-      : input.searchLocation?.granularity === "country"
-        ? 2376
-        : undefined;
+  const searchLocation = input.searchLocation ?? { granularity: "country" };
+  const providerSearchLoc = resolveProviderSearchLocation({
+    countryCode: profile.targetMarket.countryCode,
+    locale: input.locale,
+    searchLocation,
+  });
+  const publicSearchLocationCode = providerSearchLoc.locationCode;
 
   const runAi = async (): Promise<{ rows: BusinessVisibilityReport["aiQueries"]; failed: boolean }> => {
     try {
@@ -76,6 +80,7 @@ export async function runBusinessVisibilitySuite(input: {
               queries,
               locale: input.locale,
               profile,
+              searchLocation,
             })
           : queries.map((q) => ({
               id: q.id,
@@ -124,7 +129,7 @@ export async function runBusinessVisibilitySuite(input: {
         device: "mobile",
         partialScan: input.siteReport.partialScan,
         demoScenario: process.env.SEARCH_VISIBILITY_DEMO_SCENARIO,
-        searchLocation: input.searchLocation ?? { granularity: "country" },
+        searchLocation,
       });
       return { report, failed: false };
     } catch {
@@ -216,6 +221,7 @@ export async function runBusinessVisibilitySuite(input: {
     google: googleSearch,
     rich: richResults,
     discoveryRows,
+    scannedPages: input.pages,
   });
   const verifiedPublic = profiles.filter((p) => p.status === "verified").length;
   if (
@@ -229,6 +235,7 @@ export async function runBusinessVisibilitySuite(input: {
       {
         title:
           input.locale === "en" ? "Build referring-domain authority" : "לחזק סמכות דרך דומיינים מקשרים",
+        priority: "medium" as const,
         saw:
           input.locale === "en"
             ? `This check found ${domainAuthority.referringDomains} referring domains linking to the site.`
@@ -245,6 +252,7 @@ export async function runBusinessVisibilitySuite(input: {
       ...recommendations,
       {
         title: input.locale === "en" ? "Strengthen public listings" : "לחזק נוכחות באינדקסים ציבוריים",
+        priority: "medium" as const,
         saw:
           input.locale === "en"
             ? "No public index or article was verified for this business in the check."
@@ -304,6 +312,7 @@ export async function runBusinessVisibilitySuite(input: {
     externalWebMentions,
     profilePresenceCounts,
     profilesCoverageNote,
+    publicProfileSearchCompleted: publicSearch.searchRan,
     domainAuthority,
     nameConfusionNote,
     richResults,

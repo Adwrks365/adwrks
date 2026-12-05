@@ -1,7 +1,14 @@
 import type { VisibilityRow } from "@/lib/search-visibility/types";
 import { organicRowState } from "@/lib/search-visibility/organic-row-label";
 import { aiAnswerCountsTowardVerifiedVisibility } from "./ai-web-search-eligibility";
-import type { AiQueryResult, BusinessVisibilityLocale, RichResultsFinding, VisibilityRecommendation } from "./types";
+import type { AnalyzablePage } from "@/lib/site-check/findings";
+import type {
+  AiQueryResult,
+  BusinessVisibilityLocale,
+  RichResultsFinding,
+  VisibilityRecommendation,
+  VisibilityRecommendationPriority,
+} from "./types";
 
 type L = BusinessVisibilityLocale;
 
@@ -152,7 +159,38 @@ export function describeGoogleAiOverviews(rows: readonly VisibilityRow[], locale
   return parts.join(" ");
 }
 
-function pageLabelFromUrl(url: string, homeUrl: string, locale: L, documentTitle?: string | null): string {
+/** Map scanned page URLs to document titles from the site check crawl. */
+export function pageTitleIndexFromScannedPages(pages: readonly AnalyzablePage[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const page of pages) {
+    const title = page.parsed.title.replace(/\s+/g, " ").trim();
+    if (!title) continue;
+    const key = page.url.split("#")[0]!.replace(/\/$/, "").toLowerCase();
+    out.set(key, title);
+    try {
+      const u = new URL(page.url);
+      out.set(`${u.origin}${u.pathname}`.replace(/\/$/, "").toLowerCase(), title);
+    } catch {
+      /* skip */
+    }
+  }
+  return out;
+}
+
+function pageLabelFromUrl(
+  url: string,
+  homeUrl: string,
+  locale: L,
+  pageTitles?: Map<string, string>,
+  documentTitle?: string | null,
+): string {
+  try {
+    const key = url.split("#")[0]!.replace(/\/$/, "").toLowerCase();
+    const fromScan = pageTitles?.get(key);
+    if (fromScan && fromScan.length >= 3) return fromScan;
+  } catch {
+    /* fall through */
+  }
   const title = documentTitle?.replace(/\s+/g, " ").trim();
   if (title && title.length >= 3 && title.length <= 80) return title;
   try {
@@ -192,6 +230,19 @@ function organicSampleContext(
     : ` המדגם: ${meta.locationLabel}, ${meta.languageLabel}, ${meta.device === "mobile" ? "נייד" : "מחשב"}, ${when}.`;
 }
 
+function recommendationPriority(index: number): VisibilityRecommendationPriority {
+  if (index === 0) return "high";
+  if (index === 1) return "medium";
+  return "low";
+}
+
+export function recommendationPriorityLabel(priority: VisibilityRecommendationPriority, locale: L): string {
+  if (locale === "en") {
+    return priority === "high" ? "High priority" : priority === "medium" ? "Medium priority" : "Lower priority";
+  }
+  return priority === "high" ? "עדיפות גבוהה" : priority === "medium" ? "עדיפות בינונית" : "עדיפות נמוכה";
+}
+
 export function buildVisibilityRecommendations(input: {
   locale: L;
   homeUrl: string;
@@ -206,8 +257,10 @@ export function buildVisibilityRecommendations(input: {
   } | null;
   discoveryRows: readonly AiQueryResult[];
   rich: readonly RichResultsFinding[];
+  scannedPages?: readonly AnalyzablePage[];
 }): VisibilityRecommendation[] {
   const { locale } = input;
+  const pageTitles = input.scannedPages?.length ? pageTitleIndexFromScannedPages(input.scannedPages) : undefined;
   const recs: VisibilityRecommendation[] = [];
   const rows = input.googleRows ?? [];
   const sampleCtx = organicSampleContext(locale, input.googleMeta ?? null);
@@ -219,6 +272,7 @@ export function buildVisibilityRecommendations(input: {
     const others = notFound.length - 1;
     recs.push({
       title: locale === "en" ? "Verify ranking before making changes" : "לאמת את הדירוג לפני שינויים",
+      priority: "high",
       saw:
         locale === "en"
           ? `The site was not in the ${first.organicDepthChecked} organic results checked for “${first.query}”${others > 0 ? ` or ${others === 1 ? "one other phrase" : `${others} other phrases`}` : ""}.${sampleCtx} This is one check — it does not mean the site is absent from Google altogether.`
@@ -233,6 +287,7 @@ export function buildVisibilityRecommendations(input: {
     const q = notFound[0]!;
     recs.push({
       title: locale === "en" ? `Verify “${q.query}” before changes` : `לאמת את "${q.query}" לפני שינויים`,
+      priority: "high",
       saw:
         locale === "en"
           ? `Not in the ${q.organicDepthChecked} organic results checked in this run.${sampleCtx} Not proof the site is missing from Google overall.`
@@ -247,9 +302,10 @@ export function buildVisibilityRecommendations(input: {
 
   const lowRank = found.find((r) => (r.organicPosition ?? 0) > 3 && r.organicUrl);
   if (lowRank?.organicUrl) {
-    const label = pageLabelFromUrl(lowRank.organicUrl, input.homeUrl, locale);
+    const label = pageLabelFromUrl(lowRank.organicUrl, input.homeUrl, locale, pageTitles);
     recs.push({
       title: locale === "en" ? `“${lowRank.query}”: position ${lowRank.organicPosition}` : `"${lowRank.query}": מקום ${lowRank.organicPosition}`,
+      priority: "medium",
       saw:
         locale === "en"
           ? `${label} ranks at position ${lowRank.organicPosition} for this phrase.`
@@ -270,6 +326,7 @@ export function buildVisibilityRecommendations(input: {
   if (answered.length > 0 && mentioned.length === 0) {
     recs.push({
       title: locale === "en" ? "Not mentioned in AI answers" : "העסק לא הוזכר בתשובות ה־AI",
+      priority: "medium",
       saw:
         locale === "en"
           ? `The business was not mentioned in ${answered.length === 1 ? "the answer" : `the ${answered.length} answers`} we checked — this sample only, not proof it never appears in AI answers elsewhere.`
@@ -283,6 +340,7 @@ export function buildVisibilityRecommendations(input: {
   } else if (mentioned.length > 0 && !answered.some((r) => r.officialSiteCited)) {
     recs.push({
       title: locale === "en" ? "Mentioned, but the site was not cited" : "העסק הוזכר, האתר לא צוטט",
+      priority: "medium",
       saw:
         locale === "en"
           ? `Mentioned in ${mentioned.length} of ${answered.length} answers, without a link to your site.`
@@ -299,22 +357,24 @@ export function buildVisibilityRecommendations(input: {
   if (richGap) {
     recs.push({
       title: locale === "en" ? "Structured data opportunity" : "הזדמנות לנתונים מובנים",
+      priority: "low",
       saw: richGap.detail,
       action:
         locale === "en"
           ? "Add the missing structured data on this page and validate it in Google's Rich Results Test."
           : "כדאי להוסיף לעמוד את הנתונים המובנים החסרים ולבדוק אותם בכלי Rich Results של גוגל.",
-      where: pageLabelFromUrl(richGap.pageUrl, input.homeUrl, locale),
+      where: pageLabelFromUrl(richGap.pageUrl, input.homeUrl, locale, pageTitles),
       pageUrl: richGap.pageUrl,
     });
   }
 
   const seen = new Set<string>();
-  return recs.filter((r) => {
+  const filtered = recs.filter((r) => {
     const key = `${r.title}|${r.action}`;
     if (seen.has(key) || seen.has(r.action)) return false;
     seen.add(key);
     seen.add(r.action);
     return true;
   });
+  return filtered.map((r, i) => ({ ...r, priority: r.priority ?? recommendationPriority(i) }));
 }

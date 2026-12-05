@@ -6,6 +6,7 @@ import {
 } from "./ai-answer-classify";
 import type { PlannedAiQuery } from "./build-ai-queries";
 import { webSearchUserLocation } from "./build-ai-queries";
+import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 import type { AiCitation, AiQueryResult, BusinessProfile } from "./types";
 
 function brandRecognitionMention(
@@ -62,9 +63,20 @@ function parseAnswer(
     expectedCountryLabel: profile?.targetMarket.countryLabel ?? null,
   });
   let businessMentioned = signals.businessMentioned;
+  let mentionEvidence = signals.mentionEvidence;
+  let verdictReason = signals.verdictReason;
   if (kind === "brand_recognition" && profile) {
     const facts = brandFactsAlignWithProfile(text, profile);
     businessMentioned = brandRecognitionMention(text, domain, businessName, officialSiteCited, facts);
+    if (businessMentioned && !officialSiteCited && !mentionEvidence) {
+      businessMentioned = false;
+      verdictReason =
+        locale === "en"
+          ? "Could not verify the business from the answer text."
+          : "לא ניתן היה לאמת את העסק מתוך ניסוח התשובה.";
+    }
+  } else if (businessMentioned && !officialSiteCited && !mentionEvidence) {
+    businessMentioned = false;
   }
   const businessRecommended =
     signals.businessRecommended && (businessMentioned || signals.officialSiteCited)
@@ -75,8 +87,8 @@ function parseAnswer(
     businessRecommended,
     officialSiteCited: signals.officialSiteCited,
     citations: dedupeCitations(citations),
-    verdictReason: signals.verdictReason,
-    mentionEvidence: signals.mentionEvidence,
+    verdictReason,
+    mentionEvidence: businessMentioned || officialSiteCited ? mentionEvidence : null,
   };
 }
 
@@ -193,6 +205,7 @@ export async function runModelAnswers(input: {
   queries: PlannedAiQuery[];
   locale?: "he" | "en";
   profile?: BusinessProfile;
+  searchLocation?: SearchLocationSelection;
 }): Promise<AiQueryResult[]> {
   const now = new Date().toISOString();
   const locale = input.locale ?? "he";
@@ -202,7 +215,9 @@ export async function runModelAnswers(input: {
       q.kind === "discovery_problem" ||
       q.kind === "discovery_commercial" ||
       q.kind === "brand_recognition";
-    const userLocation = input.profile ? webSearchUserLocation(input.profile as BusinessProfile) : undefined;
+    const userLocation = input.profile
+      ? webSearchUserLocation(input.profile as BusinessProfile, input.searchLocation)
+      : undefined;
     const { text, citations: apiCitations, error, webSearchUsed, webSearchCompleted } = await askOpenAi({
       query: q.query,
       withWebSearch,

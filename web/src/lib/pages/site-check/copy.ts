@@ -116,6 +116,8 @@ export type SiteCheckCopy = {
   visibilitySectionBrandTitle: string;
   visibilityBrandNotVerified: string;
   visibilitySectionProfiles: string;
+  visibilityExternalWebIncomplete: string;
+  visibilityExternalWebMentionsTitle: string;
   visibilitySectionPromote: string;
   visibilityManualRecTitle: string;
   visibilityManualRecAction: string;
@@ -298,6 +300,8 @@ const HE: SiteCheckCopy = {
   visibilitySectionBrandTitle: "מה ה־AI יודע על העסק לפי שמו?",
   visibilityBrandNotVerified: "לא ניתן היה לאמת שהתשובה מתייחסת לעסק שלכם.",
   visibilitySectionProfiles: "נוכחות העסק באינטרנט",
+  visibilityExternalWebIncomplete: "אזכורי רשת: לא ניתן היה להשלים את הבדיקה",
+  visibilityExternalWebMentionsTitle: "אזכורי רשת מאומתים",
   visibilitySectionPromote: "צעדים נוספים",
   visibilityManualRecTitle: "בדיקה ידנית מומלצת",
   visibilityManualRecAction:
@@ -521,6 +525,8 @@ const EN: SiteCheckCopy = {
   visibilitySectionBrandTitle: "What does AI know about the business by name?",
   visibilityBrandNotVerified: "We could not verify that the answer refers to your business.",
   visibilitySectionProfiles: "Business presence online",
+  visibilityExternalWebIncomplete: "Web mentions: could not complete this check",
+  visibilityExternalWebMentionsTitle: "Verified web mentions",
   visibilitySectionPromote: "More steps",
   visibilityManualRecTitle: "Manual follow-up recommended",
   visibilityManualRecAction:
