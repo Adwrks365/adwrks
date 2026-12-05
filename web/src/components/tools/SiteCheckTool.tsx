@@ -17,6 +17,7 @@ import type { VisibilityRunInput } from "@/components/tools/VisibilityPhraseConf
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
 import { mergeStep2ProfilePatch } from "@/lib/site-check/visibility-step2-profile";
 import { plainHealthLines } from "@/lib/site-check/plain-health-lines";
+import { visibilityQuotaUserMessage } from "@/lib/visibility-budget/quota-messages";
 
 export function SiteCheckTitle({
   defaultTitle,
@@ -256,7 +257,9 @@ export function SiteCheckTool({
           setVisibilityStatus("confirm");
           return;
         }
-        const msg = "message" in data && data.message === "daily_limit" ? copy.visibilityLimit : copy.errorGeneric;
+        const quotaMsg =
+          "message" in data ? visibilityQuotaUserMessage(data.message, copy) : null;
+        const msg = quotaMsg ?? copy.errorGeneric;
         setVisibilityError(msg);
         setVisibilityStatus("error");
         return;

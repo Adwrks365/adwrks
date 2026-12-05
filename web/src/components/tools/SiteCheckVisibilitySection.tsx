@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { SearchVisibilityReport, VisibilityRow } from "@/lib/search-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
+import { visibilityQuotaUserMessage } from "@/lib/visibility-budget/quota-messages";
 
 type Props = {
   locale: "he" | "en";
@@ -110,12 +111,10 @@ export function SiteCheckVisibilitySection({ locale, copy, report, onLeadNoteApp
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
+        const quotaMsg = visibilityQuotaUserMessage(data.message, copy);
         const msg =
-          data.message === "daily_limit"
-            ? copy.visibilityLimit
-            : data.message === "unavailable"
-              ? copy.visibilityUnavailable
-              : copy.visibilityError;
+          quotaMsg ??
+          (data.message === "unavailable" ? copy.visibilityUnavailable : copy.visibilityError);
         setError(msg);
         setStatus("error");
         return;

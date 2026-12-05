@@ -6,10 +6,14 @@ import type { SiteCheckReport } from "@/lib/site-check/types";
 import type { BusinessProfile } from "@/lib/business-visibility/types";
 import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery-phrase-validation";
 import { runBusinessVisibilitySuite } from "@/lib/business-visibility/run-suite";
-import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mode";
-import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
-import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
+import { readVisibilityUsage } from "@/lib/search-visibility/quota";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
+import { committedUsdFromBusinessVisibilityReport } from "@/lib/visibility-budget/committed-usd";
+import { usesPaidVisibilityProviders } from "@/lib/visibility-budget/estimate";
+import {
+  beginPaidVisibilityReport,
+  settlePaidVisibilityReport,
+} from "@/lib/visibility-budget/paid-report-gate";
 
 /** DataForSEO with resolve_goto_urls can take up to ~260s per task; requests run in parallel. */
 export const maxDuration = 300;
@@ -43,10 +47,6 @@ function analyzableFromReport(report: SiteCheckReport): AnalyzablePage[] {
     });
 }
 
-function usesPaidProviders(): boolean {
-  return businessAiProviderMode() === "live" || visibilityProviderMode() === "live";
-}
-
 export async function POST(request: Request) {
   let body: Body;
   try {
@@ -61,31 +61,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "invalid_body" }, { status: 400 });
   }
 
-  let visibilityUsage = await readVisibilityUsage();
-  if (usesPaidProviders()) {
-    if (visibilityUsage && visibilityUsage.remaining <= 0) {
-      return NextResponse.json(
-        {
-          ok: false,
-          message: "daily_limit",
-          limit: visibilityUsage.limit,
-          remaining: visibilityUsage.remaining,
-        },
-        { status: 429 },
-      );
-    }
-    const afterConsume = await consumeVisibilityReport();
-    if (!afterConsume) {
-      return NextResponse.json(
-        { ok: false, message: "unavailable", reason: "quota_cookie_unavailable" },
-        { status: 503 },
-      );
-    }
-    visibilityUsage = afterConsume;
-  }
-
   const locale = body.locale === "en" ? "en" : "he";
   const googleQueries = (body.googleQueries ?? []).map((q) => q.trim()).filter(Boolean).slice(0, 3);
+
   if (googleQueries.length > 0) {
     const phraseCheck = assertDiscoveryPhrasesValid(googleQueries, profile.businessName, profile.domain, locale);
     if (!phraseCheck.ok) {
@@ -101,6 +79,31 @@ export async function POST(request: Request) {
       );
     }
   }
+
+  const paid = usesPaidVisibilityProviders();
+  let visibilityUsage = paid ? null : await readVisibilityUsage();
+  let gate: Awaited<ReturnType<typeof beginPaidVisibilityReport>> | null = null;
+
+  if (paid) {
+    gate = await beginPaidVisibilityReport({
+      route: "business-visibility",
+      phraseCount: googleQueries.length || 3,
+    });
+    if (!gate.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: gate.message,
+          limit: gate.limit,
+          remaining: gate.remaining,
+          reason: gate.reason,
+        },
+        { status: gate.status },
+      );
+    }
+    visibilityUsage = gate.usage;
+  }
+
   const pageHtml = new Map<string, string>();
 
   const homeFetch = await fetchPublicHtml(report.homeUrl);
@@ -127,8 +130,27 @@ export async function POST(request: Request) {
       visibilityUsage,
     });
 
+    if (gate?.ok) {
+      const committed = committedUsdFromBusinessVisibilityReport(visibility, gate.reservation.reservedUsd);
+      await settlePaidVisibilityReport({
+        reservation: gate.reservation,
+        committedUsd: committed,
+        route: "business-visibility",
+        checkId: visibility.checkId,
+        success: true,
+      });
+    }
+
     return NextResponse.json(visibility);
   } catch (error) {
+    if (gate?.ok) {
+      await settlePaidVisibilityReport({
+        reservation: gate.reservation,
+        committedUsd: 0,
+        route: "business-visibility",
+        success: false,
+      });
+    }
     console.error("[business-visibility]", error);
     return NextResponse.json({ ok: false, message: "unavailable" }, { status: 503 });
   }

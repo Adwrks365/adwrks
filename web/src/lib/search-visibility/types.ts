@@ -76,7 +76,13 @@ export type SearchVisibilityReport = {
 
 export type SearchVisibilityError = {
   ok: false;
-  message: "unavailable" | "daily_limit" | "invalid_body" | "invalid_queries";
+  message:
+    | "unavailable"
+    | "daily_limit"
+    | "site_daily_limit"
+    | "budget_exhausted"
+    | "invalid_body"
+    | "invalid_queries";
   limit?: number;
   remaining?: number;
 };

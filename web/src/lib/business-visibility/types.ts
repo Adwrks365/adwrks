@@ -214,5 +214,5 @@ export type BusinessVisibilityReport = {
 
 export type BusinessVisibilityError = {
   ok: false;
-  message: "invalid_body" | "unavailable" | "daily_limit";
+  message: "invalid_body" | "unavailable" | "daily_limit" | "site_daily_limit" | "budget_exhausted";
 };
