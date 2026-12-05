@@ -107,7 +107,24 @@ function enrichQaPresenceDemo(report: BusinessVisibilityReport, locale: Business
     ...report,
     profiles: [linked, verified, ...report.profiles.filter((p) => p.platform !== "Instagram")],
     possibleProfileMatches: [possible],
-    profilePresenceCounts: { linkedFromSite: 1, verifiedPublicMentions: 1, possibleMatches: 1 },
+    profilePresenceCounts: {
+      linkedFromSite: 1,
+      verifiedPublicMentions: 1,
+      possibleMatches: 1,
+      externalWebMentions: 1,
+    },
+    externalWebMentions: [
+      {
+        platform: locale === "en" ? "Web mention" : "אזכור ברשת",
+        url: "https://news.example.co.il/article/demo-moving",
+        status: "verified",
+        presenceKind: "mention",
+        sourceType: "Web",
+        resultTitle: locale === "en" ? "Recommended movers in Jerusalem" : "חברות הובלות מומלצות בירושלים",
+        evidence: "",
+      },
+    ],
+    publicProfileSearchCompleted: true,
     domainAuthority: report.domainAuthority
       ? {
           ...report.domainAuthority,

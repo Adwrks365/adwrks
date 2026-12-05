@@ -90,5 +90,7 @@ export function isPricingOrGenericHeading(text: string): boolean {
   if (PRICING_HINT.test(t)) return true;
   if (SECTION_NOISE.test(t)) return true;
   if (/^(?:למה לבחור|יתרונות|השירותים שלנו|our services|why choose)/i.test(t)) return true;
+  if (/הרווחה|חוויית|פינוק|wellness experience|חוויה\b|luxury experience|יתרונותינו/i.test(t)) return true;
+  if (/^(?:החוויה|חוויית הפינוק|הרווחה וחוויית)/i.test(t)) return true;
   return false;
 }

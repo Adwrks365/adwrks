@@ -43,7 +43,9 @@ const SNAP: ReportEmailSnapshot = {
   organicSamplingNote: null,
   profiles: [],
   possibleProfiles: [],
-  profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0 },
+  profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0, externalWebMentions: 0 },
+  publicProfileSearchCompleted: true,
+  externalWebMentions: [],
   domainAuthority: {
     available: true,
     note: "mock",
@@ -58,7 +60,7 @@ const SNAP: ReportEmailSnapshot = {
     sampleLinks: [],
   },
   siteHealth: { score: 82, pagesLine: "בדקנו 4 עמודים באתר" },
-  recommendations: [{ title: "להשוות מול מעקב", saw: "x", action: "y", url: null }],
+  recommendations: [{ title: "להשוות מול מעקב", priority: "עדיפות גבוהה", saw: "x", action: "y", url: null }],
 };
 
 describe("report email token", () => {

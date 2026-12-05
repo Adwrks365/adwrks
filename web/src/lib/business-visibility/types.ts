@@ -76,6 +76,8 @@ export type AiQueryResult = {
   webSearchUsed?: boolean;
   webSearchCompleted?: boolean;
   verdictReason?: string;
+  /** Short excerpt when the business name or domain appears in the answer (diagnostics / consistency). */
+  mentionEvidence?: string | null;
 };
 
 export type AiDiscoverySummary = {
@@ -110,6 +112,8 @@ export type PublicProfileFinding = {
   evidence: string;
   presenceKind?: ExternalPresenceKind;
   sourceType?: string;
+  /** SERP or article title for web/article mentions. */
+  resultTitle?: string | null;
 };
 
 export type DomainAuthorityReport = {
@@ -144,8 +148,11 @@ export type SearchOpportunity = {
   volumeNote?: string;
 };
 
+export type VisibilityRecommendationPriority = "high" | "medium" | "low";
+
 export type VisibilityRecommendation = {
   title: string;
+  priority: VisibilityRecommendationPriority;
   saw: string;
   where: string;
   pageUrl?: string;
@@ -172,12 +179,17 @@ export type BusinessVisibilityReport = {
   visibilityUsage: VisibilityUsageSummary | null;
   profiles: PublicProfileFinding[];
   possibleProfileMatches: PublicProfileFinding[];
+  /** Verified web/article mentions from public search (not social/maps profiles). */
+  externalWebMentions: PublicProfileFinding[];
   profilePresenceCounts: {
     linkedFromSite: number;
     verifiedPublicMentions: number;
     possibleMatches: number;
+    externalWebMentions: number;
   };
   profilesCoverageNote: string;
+  /** False when public SERP profile search did not complete — external mention counts are not «zero findings». */
+  publicProfileSearchCompleted: boolean;
   domainAuthority: DomainAuthorityReport | null;
   nameConfusionNote: string | null;
   richResults: RichResultsFinding[];

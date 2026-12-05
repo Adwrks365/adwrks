@@ -35,9 +35,11 @@ describe("mergeProfileFindings", () => {
     };
     const result = mergeProfileFindings(fromSite, {
       enabled: true,
+      searchRan: true,
       note: "",
       findings: [],
       possibleMatches: [duplicate],
+      externalWebMentions: [],
     });
     assert.equal(result.possibleProfileMatches.length, 0);
     assert.equal(result.counts.linkedFromSite, 1);

@@ -1,6 +1,7 @@
 import { cleanBusinessName } from "./clean-business-name";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { cleanServicePhrases } from "./service-phrases";
+import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 import type { BusinessProfile, AiQueryKind } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 
@@ -10,10 +11,52 @@ export type PlannedAiQuery = {
   query: string;
 };
 
+function isNationwideProfile(profile: BusinessProfile): boolean {
+  if (profile.businessModel === "services" || profile.businessModel === "saas") return true;
+  if (profile.serviceAreas.length === 0) return true;
+  return profile.serviceAreas.every((a) => /ישראל|israel|כל הארץ|nationwide|countrywide/i.test(a.trim()));
+}
+
 function activityPlace(profile: BusinessProfile): string {
-  const area = profile.serviceAreas[0]?.trim();
-  if (area && area !== profile.targetMarket.countryLabel) return area;
-  return profile.targetMarket.countryLabel;
+  if (isNationwideProfile(profile)) return profile.targetMarket.countryLabel;
+  const area = profile.serviceAreas.find((a) => {
+    const t = a.trim();
+    return t && !/ישראל|israel|כל הארץ/i.test(t);
+  });
+  return area?.trim() ?? profile.physicalLocation?.trim() ?? profile.targetMarket.countryLabel;
+}
+
+export function brandRecognitionPlace(profile: BusinessProfile): string {
+  return activityPlace(profile);
+}
+
+export function webSearchUserLocation(
+  profile: BusinessProfile,
+  searchLocation?: SearchLocationSelection,
+): {
+  type: "approximate";
+  country: string;
+  city?: string;
+  region?: string;
+} {
+  const country = profile.targetMarket.countryCode.slice(0, 2).toUpperCase();
+  const loc: { type: "approximate"; country: string; city?: string; region?: string } = {
+    type: "approximate",
+    country,
+  };
+  if (searchLocation?.granularity === "city") {
+    loc.city = searchLocation.cityLabel;
+    loc.region = searchLocation.cityLabel;
+    return loc;
+  }
+  if (!isNationwideProfile(profile)) {
+    const city = activityPlace(profile);
+    if (city && city !== profile.targetMarket.countryLabel) {
+      loc.city = city;
+      loc.region = city;
+    }
+  }
+  return loc;
 }
 
 /** Same question for measurement purposes: "איזה חברות…" ≈ "אילו חברות…". */
@@ -104,14 +147,15 @@ export function buildAiQueries(
   }
 
   const displayName = businessName ?? profile.domain.replace(/^www\./, "");
+  const brandPlace = brandRecognitionPlace(profile);
   const brandQuery =
     locale === "en"
       ? displayName
-        ? `What does ${displayName} offer, where do they operate, and who is it for?`
-        : `What does the website ${profile.domain} offer and who is it for?`
+        ? `What does the business "${displayName}" offer, where do they operate (${brandPlace}), and who is it for?`
+        : `What kind of business operates in ${brandPlace} with the name on their site, and who is it for?`
       : displayName
-        ? `מה ${displayName} מציעים, באילו אזורים הם פועלים ולמי השירות מתאים?`
-        : `מה האתר ${profile.domain} מציע ולמי זה מתאים?`;
+        ? `מה העסק "${displayName}" מציע, באילו אזורים ב${brandPlace} הוא פועל ולמי השירות מתאים?`
+        : `איזה סוג עסק פועל ב${brandPlace} לפי מה שמופיע באתר, ולמי זה מתאים?`;
 
   const brand: PlannedAiQuery = {
     id: `q${discovery.length + 1}`,

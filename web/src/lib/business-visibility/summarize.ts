@@ -198,6 +198,7 @@ export function buildRecommendations(input: {
   google: SearchVisibilityReport | null;
   rich: RichResultsFinding[];
   discoveryRows?: AiQueryResult[];
+  scannedPages?: readonly import("@/lib/site-check/findings").AnalyzablePage[];
 }): VisibilityRecommendation[] {
   return buildVisibilityRecommendations({
     locale: input.locale,
@@ -215,5 +216,6 @@ export function buildRecommendations(input: {
       : null,
     discoveryRows: input.discoveryRows ?? [],
     rich: input.rich,
+    scannedPages: input.scannedPages,
   }).slice(0, 3);
 }

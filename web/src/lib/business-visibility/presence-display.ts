@@ -26,6 +26,12 @@ export function presenceEvidenceText(finding: PublicProfileFinding, locale: Busi
     : "נמצא בחיפוש ציבורי — כדאי לוודא שהפרופיל שייך לעסק שלכם.";
 }
 
+export function externalWebMentionSourceLabel(finding: PublicProfileFinding, locale: BusinessVisibilityLocale): string {
+  const src = finding.sourceType?.trim();
+  if (src && src !== "Web") return src;
+  return locale === "en" ? "Web" : "אתר";
+}
+
 export function presencePlatformTitle(finding: PublicProfileFinding): string {
   const raw = finding.platform.trim();
   const sep = raw.indexOf(":");

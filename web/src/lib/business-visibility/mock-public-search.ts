@@ -13,6 +13,7 @@ export function mockPublicProfileSearch(
   const name = profile.businessName ?? profile.domain;
   return {
     enabled: true,
+    searchRan: true,
     note,
     findings: [
       {
@@ -27,6 +28,7 @@ export function mockPublicProfileSearch(
             : `התאמת דמו ל«${name}» — יש לאמת ידנית לפני הסתמכות.`,
       },
     ],
+    externalWebMentions: [],
     possibleMatches: [
       {
         platform: locale === "en" ? "Review site (sample)" : "אתר ביקורות (דוגמה)",

@@ -125,7 +125,9 @@ describe("organic depth per phrase", () => {
       openAi: null,
       profiles: [],
       possibleProfiles: [],
-      profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0 },
+      profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0, externalWebMentions: 0 },
+      publicProfileSearchCompleted: true,
+      externalWebMentions: [],
       domainAuthority: {
         available: false,
         note: "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",

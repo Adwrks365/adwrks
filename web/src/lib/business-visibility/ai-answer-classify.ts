@@ -1,4 +1,10 @@
-import { businessMentionAliases, textMentionsBusiness } from "./mention-aliases";
+import {
+  businessMentionAliases,
+  domainEvidenceSnippet,
+  mentionEvidenceSnippet,
+  textMentionsBusiness,
+  textMentionsDomain,
+} from "./mention-aliases";
 import type { PlannedAiQuery } from "./build-ai-queries";
 import type { BusinessProfile } from "./types";
 import type { AiCitation } from "./types";
@@ -9,12 +15,8 @@ export type MentionSignals = {
   businessRecommended: boolean;
   officialSiteCited: boolean;
   verdictReason: string;
+  mentionEvidence: string | null;
 };
-
-function domainInText(text: string, domain: string): boolean {
-  const bare = domain.replace(/^www\./, "");
-  return new RegExp(bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(text);
-}
 
 export function urlOnDomain(url: string, domain: string): boolean {
   try {
@@ -35,12 +37,23 @@ function nameInText(text: string, businessName: string | null, domain: string): 
   return textMentionsBusiness(text, businessMentionAliases(businessName, domain));
 }
 
+const FOREIGN_MARKET =
+  /\b(?:California|United States|USA|UK|London|Europe|Eilat only|אילת בלבד)\b/i;
+
+/** Answer dominated by other businesses or another market — not a verified positive for this profile. */
+export function answerLooksLikeWrongMarket(text: string, expectedCountryLabel: string | null): boolean {
+  if (FOREIGN_MARKET.test(text) && expectedCountryLabel && /ישראל|israel/i.test(expectedCountryLabel)) {
+    return true;
+  }
+  return false;
+}
+
 const NEGATION_NEAR =
   /(?:לא\s+מומלץ|not\s+recommended|avoid|להימנע|אינו\s+מומלץ|לא\s+כדאי|don't\s+recommend)/i;
 
 /** Listed, ranked, or explicitly recommended — not markdown styling alone. */
 export function textRecommendsBusiness(text: string, businessName: string | null, domain: string): boolean {
-  if (!nameInText(text, businessName, domain) && !domainInText(text, domain)) return false;
+  if (!nameInText(text, businessName, domain) && !textMentionsDomain(text, domain)) return false;
   const body = text.replace(/\*\*([^*]+)\*\*/g, "$1");
   const aliases = businessMentionAliases(businessName, domain);
   for (const alias of aliases) {
@@ -100,8 +113,22 @@ export function classifyAnswerSignals(input: {
   locale: "he" | "en";
   officialSiteCited: boolean;
   apiCitations: AiCitation[];
+  expectedCountryLabel?: string | null;
 }): MentionSignals {
-  const mentioned = domainInText(input.text, input.domain) || nameInText(input.text, input.businessName, input.domain);
+  const aliases = businessMentionAliases(input.businessName, input.domain);
+  const nameMention = textMentionsBusiness(input.text, aliases);
+  const domainMention = textMentionsDomain(input.text, input.domain);
+  const wrongMarket = answerLooksLikeWrongMarket(input.text, input.expectedCountryLabel ?? null);
+  let mentionEvidence = nameMention
+    ? mentionEvidenceSnippet(input.text, aliases)
+    : domainMention
+      ? domainEvidenceSnippet(input.text, input.domain)
+      : null;
+  let mentioned = (nameMention || domainMention) && !wrongMarket;
+  if (mentioned && !input.officialSiteCited && !mentionEvidence) {
+    mentioned = false;
+    mentionEvidence = null;
+  }
   const recommended = textRecommendsBusiness(input.text, input.businessName, input.domain);
   const cited = input.officialSiteCited;
   const en = input.locale === "en";
@@ -140,6 +167,7 @@ export function classifyAnswerSignals(input: {
     businessRecommended: recommended,
     officialSiteCited: cited,
     verdictReason,
+    mentionEvidence,
   };
 }
 

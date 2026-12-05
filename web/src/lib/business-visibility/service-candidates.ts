@@ -30,6 +30,7 @@ const NAV_NOISE = new Set(
     "free trial", "start free trial", "download", "locations", "more",
     "יתרונות", "החוויה", "למה לבחור בנו", "למה אנחנו", "המלצות", "איך זה עובד",
     "advantages", "the experience", "why choose us", "why us", "how it works", "our story",
+    "הרווחה וחוויית הפינוק", "חוויית הפינוק", "הרווחה", "wellness and relaxation",
   ].map((s) => s.toLowerCase()),
 );
 

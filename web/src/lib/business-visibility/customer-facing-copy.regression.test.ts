@@ -110,7 +110,9 @@ describe("customer-facing copy regression", () => {
       openAi: null,
       profiles: [],
       possibleProfiles: [],
-      profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0 },
+      profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0, externalWebMentions: 0 },
+      publicProfileSearchCompleted: true,
+      externalWebMentions: [],
       domainAuthority: {
         available: false,
         note: "מדדי סמכות וקישורים אינם כלולים בבדיקה זו.",
@@ -125,7 +127,13 @@ describe("customer-facing copy regression", () => {
         sampleLinks: [],
       },
       siteHealth: { score: 80, pagesLine: "בדקנו 3 עמודים" },
-      recommendations: recs.map((r) => ({ title: r.title, saw: r.saw, action: r.action, url: null })),
+      recommendations: recs.map((r) => ({
+        title: r.title,
+        priority: r.priority === "high" ? "עדיפות גבוהה" : "עדיפות בינונית",
+        saw: r.saw,
+        action: r.action,
+        url: r.pageUrl ?? null,
+      })),
     };
     const { html, text } = buildReportEmail(snap, "user", { email: "test@example.com", name: null });
     assertNoForbidden(html);

@@ -177,14 +177,23 @@ export function buildReportEmail(
     sections.push(section(++n, en ? "OpenAI answers" : "תשובות OpenAI", muted(snap.openAi.headline) + answers, align));
   }
 
+  const webMentionSummary = snap.publicProfileSearchCompleted
+    ? en
+      ? `Web mentions: ${snap.profileCounts.externalWebMentions}`
+      : `אזכורי רשת: ${snap.profileCounts.externalWebMentions}`
+    : en
+      ? "Web mentions: could not complete this check"
+      : "אזכורי רשת: לא ניתן היה להשלים את הבדיקה";
+
   const profileCountsLine =
-    snap.profileCounts.linkedFromSite + snap.profileCounts.verifiedPublicMentions + snap.profileCounts.possibleMatches > 0
+    snap.profileCounts.linkedFromSite + snap.profileCounts.verifiedPublicMentions + snap.profileCounts.possibleMatches > 0 ||
+    !snap.publicProfileSearchCompleted
       ? muted(
           en
-            ? `Linked from site: ${snap.profileCounts.linkedFromSite} · Verified in public search: ${snap.profileCounts.verifiedPublicMentions} · Possible matches: ${snap.profileCounts.possibleMatches}`
-            : `קישורים מהאתר: ${snap.profileCounts.linkedFromSite} · אומתו בחיפוש ציבורי: ${snap.profileCounts.verifiedPublicMentions} · התאמות אפשריות: ${snap.profileCounts.possibleMatches}`,
+            ? `Linked from site: ${snap.profileCounts.linkedFromSite} · Verified in public search: ${snap.profileCounts.verifiedPublicMentions} · ${webMentionSummary} · Possible matches: ${snap.profileCounts.possibleMatches}`
+            : `קישורים מהאתר: ${snap.profileCounts.linkedFromSite} · אומתו בחיפוש ציבורי: ${snap.profileCounts.verifiedPublicMentions} · ${webMentionSummary} · התאמות אפשריות: ${snap.profileCounts.possibleMatches}`,
         )
-      : "";
+      : muted(webMentionSummary);
 
   const profilesProfilesBody =
     profileCountsLine +
@@ -201,6 +210,21 @@ export function buildReportEmail(
           )
           .join("")
       : muted(en ? "No confirmed profiles in this check." : "לא נמצאו פרופילים מאומתים בבדיקה זו.")) +
+    (snap.externalWebMentions.length
+      ? `<div style="margin-top:14px;padding-top:10px;border-top:1px solid ${LINE};"><strong>${esc(
+          en ? "Verified web mentions" : "אזכורי רשת מאומתים",
+        )}</strong>${snap.externalWebMentions
+          .map((m) => {
+            const title = m.title ? ` — ${esc(m.title)}` : "";
+            const href = safeHref(m.url)
+              ? ` · ${link({ label: en ? "Open mention" : "פתיחת האזכור", url: m.url! })}`
+              : "";
+            return row(esc(m.source) + title, "positive", en ? "Verified in public search" : "אומת בחיפוש ציבורי", en, href);
+          })
+          .join("")}</div>`
+      : !snap.publicProfileSearchCompleted
+        ? muted(en ? "Web mentions: could not complete this check" : "אזכורי רשת: לא ניתן היה להשלים את הבדיקה")
+        : "") +
     (snap.possibleProfiles.length
       ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed ${LINE};"><strong>${
           en ? "Possible matches (review manually)" : "התאמות אפשריות (כדאי לבדוק ידנית)"
@@ -276,7 +300,7 @@ export function buildReportEmail(
   sections.push(
     section(
       ++n,
-      en ? "Web presence and domain authority" : "נוכחות העסק ברשת וסמכות האתר",
+      en ? "Business presence online" : "נוכחות העסק באינטרנט",
       profilesProfilesBody + domainAuthorityBody,
       align,
     ),
@@ -302,8 +326,9 @@ export function buildReportEmail(
           .map(
             (r, i) => `<div style="padding:12px 0;border-top:1px solid ${LINE};">
   <div style="font-weight:700;">${i + 1}. ${esc(r.title)}</div>
-  <div style="color:${MUTED};margin-top:2px;">${esc(r.saw)}</div>
-  <div style="margin-top:4px;">${esc(r.action)}</div>
+  <div style="font-size:13px;color:${MUTED};margin-top:2px;">${esc(r.priority)}</div>
+  <div style="color:${MUTED};margin-top:4px;"><strong>${en ? "Finding:" : "ממצא:"}</strong> ${esc(r.saw)}</div>
+  <div style="margin-top:4px;"><strong>${en ? "Suggested action:" : "פעולה מומלצת:"}</strong> ${esc(r.action)}</div>
   ${safeHref(r.url) ? `<div style="margin-top:4px;font-size:13px;">${link({ label: r.url!, url: r.url! })}</div>` : ""}
 </div>`,
           )
