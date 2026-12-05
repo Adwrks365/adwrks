@@ -57,6 +57,14 @@ export async function runBusinessVisibilitySuite(input: {
     input.googleQueries?.filter(Boolean).slice(0, 3) ??
     buildGoogleVisibilityQueries(profile, input.siteReport, input.locale);
 
+  const checkId = randomUUID();
+  const publicSearchLocationCode =
+    input.searchLocation?.granularity === "city"
+      ? input.searchLocation.locationCode
+      : input.searchLocation?.granularity === "country"
+        ? 2376
+        : undefined;
+
   const runAi = async (): Promise<{ rows: BusinessVisibilityReport["aiQueries"]; failed: boolean }> => {
     try {
       const rows = isAiDemo
@@ -129,18 +137,28 @@ export async function runBusinessVisibilitySuite(input: {
       return { result: mockPublicProfileSearch(profile, input.locale), failed: false };
     }
     try {
-      return { result: await searchPublicProfiles({ locale: input.locale, profile }), failed: false };
+      return {
+        result: await searchPublicProfiles({
+          locale: input.locale,
+          profile,
+          checkId,
+          locationCode: publicSearchLocationCode,
+        }),
+        failed: false,
+      };
     } catch {
       return {
         failed: true,
         result: {
           enabled: false,
+          searchRan: false,
           note:
             input.locale === "en"
               ? "Public profile search failed — only on-site links were used."
               : "חיפוש פרופילים ציבורי נכשל — נעשה שימוש רק בקישורים מהאתר.",
           findings: [],
           possibleMatches: [],
+          externalWebMentions: [],
         },
       };
     }
@@ -169,6 +187,7 @@ export async function runBusinessVisibilitySuite(input: {
   const {
     profiles,
     possibleProfileMatches,
+    externalWebMentions,
     note: profilesCoverageNote,
     counts: profilePresenceCounts,
   } = mergeProfileFindings(fromSite, publicSearch);
@@ -221,7 +240,7 @@ export async function runBusinessVisibilitySuite(input: {
         where: "",
       },
     ];
-  } else if (recommendations.length < 3 && verifiedPublic === 0 && publicSearch.enabled) {
+  } else if (recommendations.length < 3 && verifiedPublic === 0 && publicSearch.searchRan) {
     recommendations = [
       ...recommendations,
       {
@@ -261,7 +280,6 @@ export async function runBusinessVisibilitySuite(input: {
       ? `We checked ${input.siteReport.pagesScanned} pages on the site`
       : `בדקנו ${input.siteReport.pagesScanned} עמודים באתר`;
 
-  const checkId = randomUUID();
   const report: BusinessVisibilityReport = {
     ok: true,
     checkId,
@@ -283,6 +301,7 @@ export async function runBusinessVisibilitySuite(input: {
     visibilityUsage: input.visibilityUsage ?? null,
     profiles,
     possibleProfileMatches,
+    externalWebMentions,
     profilePresenceCounts,
     profilesCoverageNote,
     domainAuthority,

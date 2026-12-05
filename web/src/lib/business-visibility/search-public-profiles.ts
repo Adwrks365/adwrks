@@ -64,14 +64,24 @@ function classifyUrl(url: string): string | null {
 
 export type PublicProfileSearchResult = {
   enabled: boolean;
+  /** Public SERP search actually returned rows (not the same as enabled credentials). */
+  searchRan: boolean;
   note: string;
   findings: PublicProfileFinding[];
   possibleMatches: PublicProfileFinding[];
+  externalWebMentions: PublicProfileFinding[];
 };
+
+function logPublicSearch(checkId: string | undefined, message: string): void {
+  if (!checkId) return;
+  console.info(`[business-visibility:${checkId}] public-profile-search ${message}`);
+}
 
 export async function searchPublicProfiles(input: {
   locale: BusinessVisibilityLocale;
   profile: BusinessProfile;
+  checkId?: string;
+  locationCode?: number;
 }): Promise<PublicProfileSearchResult> {
   const login = process.env.DATAFORSEO_LOGIN?.trim();
   const password = process.env.DATAFORSEO_PASSWORD?.trim();
@@ -80,17 +90,30 @@ export async function searchPublicProfiles(input: {
       ? "This check covered only profiles linked from the website. Public profile search was not available."
       : "הבדיקה כיסתה רק פרופילים שקושרו מהאתר. חיפוש פרופילים ציבורי לא היה זמין.";
 
+  const empty = {
+    enabled: false,
+    searchRan: false,
+    note: offline,
+    findings: [],
+    possibleMatches: [],
+    externalWebMentions: [],
+  };
+
   if (!login || !password) {
-    return { enabled: false, note: offline, findings: [], possibleMatches: [] };
+    logPublicSearch(input.checkId, "skipped missing_dataforseo_credentials");
+    return empty;
   }
 
-  const location = LOCATION_CODES[input.profile.targetMarket.countryCode] ?? LOCATION_CODES.IL!;
+  const location = input.locationCode ?? LOCATION_CODES[input.profile.targetMarket.countryCode] ?? LOCATION_CODES.IL!;
   const name = input.profile.businessName ?? input.profile.domain;
   const queries = [`${name} ${input.profile.targetMarket.countryLabel}`, `${input.profile.domain}`];
 
   const verified: PublicProfileFinding[] = [];
   const possible: PublicProfileFinding[] = [];
+  const webMentions: PublicProfileFinding[] = [];
   const seenUrls = new Set<string>();
+  let lastHttp: number | null = null;
+  let lastError: string | null = null;
 
   const responses = await Promise.all(
     queries.map(async (query) => {
@@ -112,11 +135,17 @@ export async function searchPublicProfiles(input: {
           ]),
           signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
         });
-        if (!res.ok) return null;
+        if (!res.ok) {
+          lastHttp = res.status;
+          logPublicSearch(input.checkId, `http_${res.status} query=${JSON.stringify(query).slice(0, 80)}`);
+          return null;
+        }
         const json = (await res.json()) as { tasks?: { result?: { items?: SerpItem[] }[] }[] };
         const result = json.tasks?.[0]?.result?.[0];
         return result ? { query, items: result.items ?? [] } : null;
-      } catch {
+      } catch (err) {
+        lastError = err instanceof Error ? err.name : "fetch_error";
+        logPublicSearch(input.checkId, `error ${lastError} query=${JSON.stringify(query).slice(0, 80)}`);
         return null;
       }
     }),
@@ -142,35 +171,57 @@ export async function searchPublicProfiles(input: {
         continue;
       }
       const platform = classifyUrl(resolved.url);
-      if (!platform || platform === "Web") continue;
+      if (!platform) continue;
       const match = evaluatePublicPresenceMatch({
         url: resolved.url,
         title: item.title,
         profile: input.profile,
       });
+      const webPlatform = input.locale === "en" ? "Web mention" : "אזכור ברשת";
+      const platformLabel = platform === "Web" ? webPlatform : platform;
       const finding: PublicProfileFinding = {
-        platform,
+        platform: platformLabel,
         url: resolved.url,
         status: match.verified ? "verified" : "needs_verification",
         presenceKind: match.verified ? "mention" : "unverified_match",
         sourceType: platform,
         evidence: presenceEvidenceText(
           {
-            platform,
+            platform: platformLabel,
             url: resolved.url,
             status: match.verified ? "verified" : "needs_verification",
             presenceKind: match.verified ? "mention" : "unverified_match",
-            evidence: "",
+            evidence: item.title?.trim() ?? "",
           },
           input.locale,
         ),
       };
+      if (platform === "Web") {
+        if (match.verified) webMentions.push(finding);
+        else possible.push(finding);
+        continue;
+      }
       if (match.verified) verified.push(finding);
       else possible.push(finding);
     }
   }
 
-  if (answeredQueries === 0) return { enabled: false, note: offline, findings: [], possibleMatches: [] };
+  if (answeredQueries === 0) {
+    const failedNote =
+      input.locale === "en"
+        ? lastHttp
+          ? `Public profile search was unavailable (provider HTTP ${lastHttp}). Results below are from links on the website only — not “zero mentions found”.`
+          : lastError === "TimeoutError"
+            ? "Public profile search timed out. Only profiles linked from the site are shown."
+            : offline
+        : lastHttp
+          ? `חיפוש פרופילים ציבורי לא היה זמין (HTTP ${lastHttp}). להלן רק מה שקושר מהאתר — לא «נמצאו 0 אזכורים».`
+          : lastError === "TimeoutError"
+            ? "חיפוש פרופילים ציבורי נכשל בגלל timeout. מוצגים רק קישורים מהאתר."
+            : offline;
+    logPublicSearch(input.checkId, `no_results http=${lastHttp ?? "—"} err=${lastError ?? "—"}`);
+    return { ...empty, note: failedNote };
+  }
 
   const unresolvedNote =
     unresolvedLinks > 0
@@ -183,11 +234,18 @@ export async function searchPublicProfiles(input: {
       ? "Public profile search ran in addition to links found on the site."
       : "בוצע גם חיפוש ציבורי, בנוסף לקישורים מהאתר.") + unresolvedNote;
 
+  logPublicSearch(
+    input.checkId,
+    `ok profiles=${verified.length} possible=${possible.length} web=${webMentions.length} queries=${answeredQueries}`,
+  );
+
   return {
     enabled: true,
-    note: `${note} ${input.locale === "en" ? `Indexes/articles: ${verified.length + possible.length}.` : `אינדקסים/אזכורים: ${verified.length + possible.length}.`}`,
+    searchRan: true,
+    note: `${note} ${input.locale === "en" ? `Profiles: ${verified.length}, possible: ${possible.length}, web mentions: ${webMentions.length}.` : `פרופילים: ${verified.length}, אפשריים: ${possible.length}, אזכורי רשת: ${webMentions.length}.`}`,
     findings: dedupeByUrl(verified),
     possibleMatches: dedupeByUrl(possible),
+    externalWebMentions: dedupeByUrl(webMentions),
   };
 }
 
@@ -195,6 +253,7 @@ export type ProfilePresenceCounts = {
   linkedFromSite: number;
   verifiedPublicMentions: number;
   possibleMatches: number;
+  externalWebMentions: number;
 };
 
 function isDuplicateOfSiteLink(row: PublicProfileFinding, fromSite: readonly PublicProfileFinding[]): boolean {
@@ -217,6 +276,7 @@ export function mergeProfileFindings(
 ): {
   profiles: PublicProfileFinding[];
   possibleProfileMatches: PublicProfileFinding[];
+  externalWebMentions: PublicProfileFinding[];
   note: string;
   counts: ProfilePresenceCounts;
 } {
@@ -225,11 +285,15 @@ export function mergeProfileFindings(
   const possibleProfileMatches = dedupeByUrl(
     fromSearch.possibleMatches.filter((row) => !isDuplicateOfSiteLink(row, fromSite)),
   );
+  const webMentions = dedupeByUrl(
+    fromSearch.externalWebMentions.filter((row) => !isDuplicateOfSiteLink(row, fromSite)),
+  );
   const profiles = mergePresenceFindings([...fromSite, ...searchVerified]);
   const counts: ProfilePresenceCounts = {
     linkedFromSite: siteLinked.length,
     verifiedPublicMentions: searchVerified.length,
     possibleMatches: possibleProfileMatches.length,
+    externalWebMentions: webMentions.length,
   };
-  return { profiles, possibleProfileMatches, note: fromSearch.note, counts };
+  return { profiles, possibleProfileMatches, externalWebMentions: webMentions, note: fromSearch.note, counts };
 }

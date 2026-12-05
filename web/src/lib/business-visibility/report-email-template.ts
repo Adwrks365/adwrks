@@ -276,7 +276,7 @@ export function buildReportEmail(
   sections.push(
     section(
       ++n,
-      en ? "Web presence and domain authority" : "נוכחות העסק ברשת וסמכות האתר",
+      en ? "Business presence online" : "נוכחות העסק באינטרנט",
       profilesProfilesBody + domainAuthorityBody,
       align,
     ),

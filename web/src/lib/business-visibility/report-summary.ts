@@ -152,13 +152,17 @@ export function describeGoogleAiOverviews(rows: readonly VisibilityRow[], locale
   return parts.join(" ");
 }
 
-function pageLabelFromUrl(url: string, homeUrl: string, locale: L): string {
+function pageLabelFromUrl(url: string, homeUrl: string, locale: L, documentTitle?: string | null): string {
+  const title = documentTitle?.replace(/\s+/g, " ").trim();
+  if (title && title.length >= 3 && title.length <= 80) return title;
   try {
     const u = new URL(url);
     const home = new URL(homeUrl);
     if (u.pathname.replace(/\/$/, "") === home.pathname.replace(/\/$/, "")) return locale === "en" ? "Homepage" : "דף הבית";
     const leaf = decodeURIComponent(u.pathname.replace(/\/$/, "").split("/").filter(Boolean).pop() ?? "");
-    return leaf.replace(/[-_]+/g, " ") || u.hostname;
+    const slug = leaf.replace(/[-_]+/g, " ");
+    if (slug && /[\p{Script=Hebrew}]/u.test(slug)) return slug;
+    return slug || u.hostname;
   } catch {
     return url;
   }

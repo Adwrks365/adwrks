@@ -76,6 +76,8 @@ export type AiQueryResult = {
   webSearchUsed?: boolean;
   webSearchCompleted?: boolean;
   verdictReason?: string;
+  /** Short excerpt when the business name or domain appears in the answer (diagnostics / consistency). */
+  mentionEvidence?: string | null;
 };
 
 export type AiDiscoverySummary = {
@@ -172,10 +174,13 @@ export type BusinessVisibilityReport = {
   visibilityUsage: VisibilityUsageSummary | null;
   profiles: PublicProfileFinding[];
   possibleProfileMatches: PublicProfileFinding[];
+  /** Verified web/article mentions from public search (not social/maps profiles). */
+  externalWebMentions: PublicProfileFinding[];
   profilePresenceCounts: {
     linkedFromSite: number;
     verifiedPublicMentions: number;
     possibleMatches: number;
+    externalWebMentions: number;
   };
   profilesCoverageNote: string;
   domainAuthority: DomainAuthorityReport | null;

@@ -746,8 +746,8 @@ export function BusinessVisibilityResults({
       >
         <p className="site-check-profiles-note">
           {en
-            ? `Linked from site: ${profileCounts.linkedFromSite} · Verified in public search: ${profileCounts.verifiedPublicMentions} · Possible matches needing review: ${profileCounts.possibleMatches}`
-            : `קישורים מהאתר: ${profileCounts.linkedFromSite} · אומתו בחיפוש ציבורי: ${profileCounts.verifiedPublicMentions} · התאמות שדורשות בדיקה: ${profileCounts.possibleMatches}`}
+            ? `Linked from site: ${profileCounts.linkedFromSite} · Verified profiles in search: ${profileCounts.verifiedPublicMentions} · Web mentions: ${profileCounts.externalWebMentions} · Needs review: ${profileCounts.possibleMatches}`
+            : `קישורים מהאתר: ${profileCounts.linkedFromSite} · פרופילים שאומתו בחיפוש: ${profileCounts.verifiedPublicMentions} · אזכורי רשת: ${profileCounts.externalWebMentions} · לבדיקה: ${profileCounts.possibleMatches}`}
         </p>
         {shownProfiles.length > 0 ? (
           <ul className="site-check-finding-rows">

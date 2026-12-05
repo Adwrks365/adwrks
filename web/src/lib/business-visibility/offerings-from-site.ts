@@ -24,6 +24,7 @@ function pushUnique(text: string, out: string[]): void {
 }
 
 function pushHeadingAsOffering(heading: string, out: string[]): void {
+  if (isPricingOrGenericHeading(heading)) return;
   const base = normalize(heading);
   pushUnique(base, out);
   const withoutArea = stripAreas(base, COMMON_AREAS_HE);

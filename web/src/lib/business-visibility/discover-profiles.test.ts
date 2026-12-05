@@ -43,7 +43,12 @@ test("shows a possible public match even when the site did not link to it", () =
   const absent = profileForLink("https://www.google.com/maps/");
   const possible = { ...absent, url: "https://maps.app.goo.gl/listing123", status: "needs_verification" as const };
   const result = mergeProfileFindings([absent], {
-    enabled: true, note: "", findings: [], possibleMatches: [possible],
+    enabled: true,
+    searchRan: true,
+    note: "",
+    findings: [],
+    possibleMatches: [possible],
+    externalWebMentions: [],
   });
   assert.deepEqual(result.possibleProfileMatches, [possible]);
   assert.equal(result.profiles.find((p) => p.url === possible.url), undefined);

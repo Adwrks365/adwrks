@@ -1,4 +1,8 @@
-import { businessMentionAliases, textMentionsBusiness } from "./mention-aliases";
+import {
+  businessMentionAliases,
+  mentionEvidenceSnippet,
+  textMentionsBusiness,
+} from "./mention-aliases";
 import type { PlannedAiQuery } from "./build-ai-queries";
 import type { BusinessProfile } from "./types";
 import type { AiCitation } from "./types";
@@ -9,6 +13,7 @@ export type MentionSignals = {
   businessRecommended: boolean;
   officialSiteCited: boolean;
   verdictReason: string;
+  mentionEvidence: string | null;
 };
 
 function domainInText(text: string, domain: string): boolean {
@@ -33,6 +38,17 @@ function citationTarget(raw: string): string | null {
 
 function nameInText(text: string, businessName: string | null, domain: string): boolean {
   return textMentionsBusiness(text, businessMentionAliases(businessName, domain));
+}
+
+const FOREIGN_MARKET =
+  /\b(?:California|United States|USA|UK|London|Europe|Eilat only|אילת בלבד)\b/i;
+
+/** Answer dominated by other businesses or another market — not a verified positive for this profile. */
+export function answerLooksLikeWrongMarket(text: string, expectedCountryLabel: string | null): boolean {
+  if (FOREIGN_MARKET.test(text) && expectedCountryLabel && /ישראל|israel/i.test(expectedCountryLabel)) {
+    return true;
+  }
+  return false;
 }
 
 const NEGATION_NEAR =
@@ -100,8 +116,14 @@ export function classifyAnswerSignals(input: {
   locale: "he" | "en";
   officialSiteCited: boolean;
   apiCitations: AiCitation[];
+  expectedCountryLabel?: string | null;
 }): MentionSignals {
-  const mentioned = domainInText(input.text, input.domain) || nameInText(input.text, input.businessName, input.domain);
+  const aliases = businessMentionAliases(input.businessName, input.domain);
+  const nameMention = textMentionsBusiness(input.text, aliases);
+  const domainMention = domainInText(input.text, input.domain);
+  const mentioned =
+    (nameMention || domainMention) && !answerLooksLikeWrongMarket(input.text, input.expectedCountryLabel ?? null);
+  const mentionEvidence = mentioned ? mentionEvidenceSnippet(input.text, aliases) : null;
   const recommended = textRecommendsBusiness(input.text, input.businessName, input.domain);
   const cited = input.officialSiteCited;
   const en = input.locale === "en";
@@ -140,6 +162,7 @@ export function classifyAnswerSignals(input: {
     businessRecommended: recommended,
     officialSiteCited: cited,
     verdictReason,
+    mentionEvidence,
   };
 }
 

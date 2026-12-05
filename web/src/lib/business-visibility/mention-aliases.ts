@@ -2,11 +2,11 @@ import { businessNameFromPageTitle } from "./business-name-from-title";
 import {
   brandNameVariants,
   domainTokensForDiscoveryFilter,
-  domainTokensForMentionDetection,
+  GENERIC_BRAND_TOKENS,
 } from "./brand-identity";
 
 const WEAK_DISCOVERY_ALIAS =
-  /^(?:spa|shop|store|app|web|blog|pro|net|il|co|uk|us|io|sov|seo|ads)$/i;
+  /^(?:spa|shop|store|app|web|blog|pro|net|il|co|uk|us|io|sov|seo|ads|beauty|company|services?)$/i;
 
 const GENERIC_LEAD_WORD =
   /^(?:חברת|חברות|שירותי|שירות|קבוצת|מרכז|הכי|the|company|group|services?|best|top)$/i;
@@ -43,14 +43,32 @@ function addBrandAliases(set: Set<string>, businessName: string | null | undefin
   }
 }
 
+function isStrongMentionAlias(alias: string, businessName: string | null): boolean {
+  const trimmed = alias.trim();
+  if (trimmed.length < 2) return false;
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return !words.every((w) => GENERIC_BRAND_TOKENS.has(w.toLowerCase()));
+  }
+  const lower = trimmed.toLowerCase();
+  if (GENERIC_BRAND_TOKENS.has(lower) || WEAK_DISCOVERY_ALIAS.test(trimmed)) return false;
+  if (trimmed.length >= 8) return true;
+  if (trimmed.length >= 5) return true;
+  if (businessName && trimmed.length >= 3) {
+    const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(trimmed)}(?:[^\\p{L}\\p{N}]|$)`, "iu");
+    return re.test(businessName);
+  }
+  return false;
+}
+
 /** Names that count as a mention in AI text (short brand vs long page title). */
 export function businessMentionAliases(businessName: string | null, domain: string): string[] {
   const aliases = new Set<string>();
   addBrandAliases(aliases, businessName);
-  for (const t of domainTokensForMentionDetection(domain, businessName)) {
+  for (const t of domainTokensForDiscoveryFilter(domain, businessName)) {
     aliases.add(t);
   }
-  return [...aliases].filter((a) => a.length >= 2);
+  return [...aliases].filter((a) => isStrongMentionAlias(a, businessName));
 }
 
 /** Stricter list for discovery-query leak checks (weak domain tokens excluded). */
@@ -69,11 +87,33 @@ export function discoveryBrandAliases(businessName: string | null, domain: strin
   });
 }
 
+export function mentionRegex(alias: string): RegExp {
+  const esc = escapeRegex(alias.trim());
+  const words = alias.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return new RegExp(esc.replace(/\s+/g, "\\s+"), "iu");
+  }
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc}(?:[^\\p{L}\\p{N}]|$)`, "iu");
+}
+
 export function textMentionsBusiness(text: string, aliases: readonly string[]): boolean {
   for (const alias of aliases) {
-    if (new RegExp(escapeRegex(alias), "i").test(text)) return true;
+    if (mentionRegex(alias).test(text)) return true;
   }
   return false;
+}
+
+export function mentionEvidenceSnippet(text: string, aliases: readonly string[], maxLen = 160): string | null {
+  for (const alias of aliases) {
+    const re = mentionRegex(alias);
+    const m = re.exec(text);
+    if (!m || m.index == null) continue;
+    const start = Math.max(0, m.index - 48);
+    const end = Math.min(text.length, m.index + m[0].length + 72);
+    const slice = text.slice(start, end).replace(/\s+/g, " ").trim();
+    return slice.length > maxLen ? `${slice.slice(0, maxLen - 1)}…` : slice;
+  }
+  return null;
 }
 
 export function discoveryQueryIncludesBrand(

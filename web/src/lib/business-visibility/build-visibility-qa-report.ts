@@ -107,7 +107,13 @@ function enrichQaPresenceDemo(report: BusinessVisibilityReport, locale: Business
     ...report,
     profiles: [linked, verified, ...report.profiles.filter((p) => p.platform !== "Instagram")],
     possibleProfileMatches: [possible],
-    profilePresenceCounts: { linkedFromSite: 1, verifiedPublicMentions: 1, possibleMatches: 1 },
+    profilePresenceCounts: {
+      linkedFromSite: 1,
+      verifiedPublicMentions: 1,
+      possibleMatches: 1,
+      externalWebMentions: 0,
+    },
+    externalWebMentions: [],
     domainAuthority: report.domainAuthority
       ? {
           ...report.domainAuthority,

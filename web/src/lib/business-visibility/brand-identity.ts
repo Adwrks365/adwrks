@@ -1,6 +1,24 @@
-/** Generic hyphenated domain tokens that must not alone imply a business match. */
-const GENERIC_DOMAIN_PARTS = new Set([
+/** Industry / role words that must not alone identify a specific business in AI text. */
+export const GENERIC_BRAND_TOKENS = new Set([
   "spa",
+  "beauty",
+  "company",
+  "services",
+  "service",
+  "seo",
+  "ads",
+  "shop",
+  "store",
+  "moving",
+  "movers",
+  "הובלות",
+  "הובלה",
+  "ספא",
+  "יופי",
+  "שירותים",
+  "שירות",
+  "חברה",
+  "חברת",
   "shop",
   "store",
   "app",
@@ -70,6 +88,7 @@ export function brandNameVariants(businessName: string | null | undefined): stri
 
 function nameContainsToken(nameComparable: string, token: string): boolean {
   const t = token.toLowerCase();
+  if (GENERIC_BRAND_TOKENS.has(t)) return false;
   if (nameComparable.includes(t)) return true;
   return nameComparable.split(/\s+/).some((w) => w === t || w.startsWith(t) || t.startsWith(w));
 }
@@ -83,25 +102,19 @@ export function domainTokensForDiscoveryFilter(domain: string, businessName: str
   if (!bare) return [];
   const nameCmp = businessName ? normalizeComparable(normalizeBrandComparable(businessName)) : "";
   const out = new Set<string>();
-  if (bare.length >= 4 && !GENERIC_DOMAIN_PARTS.has(bare)) {
+  if (bare.length >= 4 && !GENERIC_BRAND_TOKENS.has(bare)) {
     out.add(bare);
   }
   for (const part of bare.split(/[-_]/)) {
     const p = part.trim();
     if (p.length < 3) continue;
-    if (GENERIC_DOMAIN_PARTS.has(p) && !nameContainsToken(nameCmp, p)) continue;
+    if (GENERIC_BRAND_TOKENS.has(p) && !nameContainsToken(nameCmp, p)) continue;
     if (p.length >= 4 || nameContainsToken(nameCmp, p)) out.add(p);
   }
   return [...out];
 }
 
-/** Strong tokens for detecting business mentions in AI answers (includes verified domain parts). */
+/** Strong domain tokens for mention detection — same strict rules as discovery (no generic spa/shop alone). */
 export function domainTokensForMentionDetection(domain: string, businessName: string | null): string[] {
-  const bare = domain.replace(/^www\./i, "").split(".")[0]?.toLowerCase() ?? "";
-  const tokens = domainTokensForDiscoveryFilter(domain, businessName);
-  if (bare.length >= 3 && !tokens.includes(bare)) {
-    const nameCmp = businessName ? normalizeComparable(normalizeBrandComparable(businessName)) : "";
-    if (bare.length >= 5 || nameContainsToken(nameCmp, bare)) tokens.push(bare);
-  }
-  return tokens;
+  return domainTokensForDiscoveryFilter(domain, businessName);
 }
