@@ -2,6 +2,7 @@ import { SITE } from "@/lib/site";
 import {
   backlinkSampleRowLabel,
   backlinkSamplesHeading,
+  domainAuthorityExtendedMetricsEnabled,
   referringDomainsNofollowLabel,
 } from "@/lib/business-visibility/domain-authority-labels";
 import type { FindingTone, ReportEmailLink, ReportEmailSnapshot } from "./report-email-snapshot";
@@ -170,7 +171,11 @@ export function buildReportEmail(
   <div style="font-size:12px;color:${MUTED};">${esc(kind)}</div>
   <div style="font-weight:700;margin-bottom:4px;">${esc(a.query)}</div>
   <div>${badge(a.tone, en)} <span style="color:${MUTED};">${esc(a.status)}</span></div>
-  ${a.teaser ? `<p style="margin:8px 0 0;">${esc(a.teaser)}</p>` : ""}${businesses}${sources}
+  ${a.teaser ? `<p style="margin:8px 0 0;">${esc(a.teaser)}</p>` : ""}${
+          a.evidenceExcerpt
+            ? `<p style="margin:8px 0 0;font-size:13px;color:${MUTED};"><strong>${esc(en ? "From the AI answer" : "מתוך תשובת ה־AI")}:</strong> ${esc(a.evidenceExcerpt)}</p>`
+            : ""
+        }${businesses}${sources}
 </div>`;
       })
       .join("");
@@ -261,21 +266,21 @@ export function buildReportEmail(
           : `דומיינים מקשרים: <strong dir="ltr">${da.referringDomains}</strong>`,
       );
     }
-    if (da.dofollow != null) {
+    if (domainAuthorityExtendedMetricsEnabled() && da.dofollow != null) {
       metrics.push(en ? `Dofollow backlinks: <strong dir="ltr">${da.dofollow}</strong>` : `קישורי dofollow: <strong dir="ltr">${da.dofollow}</strong>`);
     }
-    if (da.nofollow != null) {
+    if (domainAuthorityExtendedMetricsEnabled() && da.nofollow != null) {
       metrics.push(en ? `Nofollow backlinks: <strong dir="ltr">${da.nofollow}</strong>` : `קישורי nofollow: <strong dir="ltr">${da.nofollow}</strong>`);
     }
-    if (da.referringDomainsNofollow != null) {
+    if (domainAuthorityExtendedMetricsEnabled() && da.referringDomainsNofollow != null) {
       const label = referringDomainsNofollowLabel(en ? "en" : "he");
       metrics.push(`${label}: <strong dir="ltr">${da.referringDomainsNofollow}</strong>`);
     }
-    if (da.spamScore != null) {
+    if (domainAuthorityExtendedMetricsEnabled() && da.spamScore != null) {
       metrics.push(en ? `Spam score: <strong dir="ltr">${da.spamScore}</strong>` : `ציון ספאם: <strong dir="ltr">${da.spamScore}</strong>`);
     }
     const samples =
-      da.sampleLinks.length > 0
+      domainAuthorityExtendedMetricsEnabled() && da.sampleLinks.length > 0
         ? `<div style="margin-top:10px;font-size:13px;"><div style="color:${INK};font-weight:600;margin-bottom:4px;">${esc(
             backlinkSamplesHeading(en ? "en" : "he", sampleProvider),
           )}</div>${da.sampleLinks

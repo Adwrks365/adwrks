@@ -1,28 +1,60 @@
 import type { BusinessVisibilityLocale, PublicProfileFinding } from "./types";
 
+export function presencePlatformIcon(platform: string): string {
+  const p = platform.toLowerCase();
+  if (p.includes("google maps") || p.includes("maps")) return "📍";
+  if (p.includes("instagram")) return "📷";
+  if (p.includes("facebook")) return "👤";
+  if (p.includes("linkedin")) return "💼";
+  if (p.includes("youtube")) return "▶️";
+  if (p.includes("g2")) return "⭐";
+  if (p.includes("tripadvisor")) return "🦉";
+  if (p.includes("web") || p.includes("אזכור")) return "🔗";
+  return "🌐";
+}
+
 export function presenceSourceLabel(finding: PublicProfileFinding, locale: BusinessVisibilityLocale): string {
-  if (finding.presenceKind === "business_profile" || finding.sourceType === "קישור יוצא מהאתר" || finding.sourceType === "outbound from site") {
-    return locale === "en" ? "Linked from your website" : "קישור מהאתר שלכם";
+  const en = locale === "en";
+  const linked = finding.linkedFromSite;
+  const verifiedSearch = finding.verifiedInPublicSearch;
+  if (linked && verifiedSearch) {
+    return en ? "Linked from your site and verified in public search" : "קישור מהאתר ואומת בחיפוש ציבורי";
   }
-  if (finding.status === "verified") {
-    return locale === "en" ? "Verified in public search" : "אומת בחיפוש ציבורי";
+  if (finding.presenceKind === "business_profile" || linked) {
+    return en ? "Linked from your website" : "קישור מהאתר שלכם";
   }
-  return locale === "en" ? "Possible match — needs review" : "התאמה אפשרית — כדאי לבדוק";
+  if (verifiedSearch || finding.status === "verified") {
+    return en ? "Verified in public search" : "אומת בחיפוש ציבורי";
+  }
+  return en ? "Possible match — needs review" : "התאמה אפשרית — כדאי לבדוק";
 }
 
 export function presenceEvidenceText(finding: PublicProfileFinding, locale: BusinessVisibilityLocale): string {
+  const en = locale === "en";
+  const parts: string[] = [];
+  if (finding.linkedFromSite) {
+    parts.push(en ? "Outbound profile link on scanned pages." : "קישור יוצא לפרופיל בעמודים שנסרקו.");
+  }
+  if (finding.verifiedInPublicSearch) {
+    parts.push(
+      en
+        ? "Matched in public search using name plus service, location, or the same profile handle as on your site."
+        : "הותאם בחיפוש ציבורי לפי שם יחד עם שירות, מיקום או אותו מזהה פרופיל כמו באתר.",
+    );
+  }
+  if (parts.length) return parts.join(" ");
   if (finding.presenceKind === "business_profile") {
-    return locale === "en"
+    return en
       ? "We found an outbound link to this profile on the scanned pages."
       : "מצאנו קישור יוצא לפרופיל הזה בעמודים שנסרקו.";
   }
   if (finding.status === "verified") {
-    return locale === "en"
-      ? "Found in a public search and matched your business name together with your website or a listed service."
-      : "נמצא בחיפוש ציבורי והותאם לשם העסק יחד עם האתר או אחד מהשירותים שמופיעים בדוח.";
+    return en
+      ? "Found in public search with corroborating details."
+      : "נמצא בחיפוש ציבורי עם פרטים תומכים.";
   }
-  return locale === "en"
-    ? "Found in a public search — please confirm this profile belongs to your business."
+  return en
+    ? "Found in public search — please confirm this profile belongs to your business."
     : "נמצא בחיפוש ציבורי — כדאי לוודא שהפרופיל שייך לעסק שלכם.";
 }
 

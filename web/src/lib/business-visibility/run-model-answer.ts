@@ -46,6 +46,7 @@ function parseAnswer(
 ): {
   businessMentioned: boolean;
   businessRecommended: boolean;
+  businessListed: boolean;
   officialSiteCited: boolean;
   citations: AiCitation[];
   verdictReason: string;
@@ -85,6 +86,7 @@ function parseAnswer(
   return {
     businessMentioned,
     businessRecommended,
+    businessListed: signals.businessListed,
     officialSiteCited: signals.officialSiteCited,
     citations: dedupeCitations(citations),
     verdictReason,
@@ -240,6 +242,7 @@ export async function runModelAnswers(input: {
         verdict: "unverified",
         businessMentioned: null,
         businessRecommended: null,
+        businessListed: null,
         officialSiteCited: null,
         summary:
           error === "missing_api_key"
@@ -297,6 +300,7 @@ export async function runModelAnswers(input: {
       verdict,
       businessMentioned,
       businessRecommended,
+      businessListed: parsed.businessListed,
       officialSiteCited: parsed.officialSiteCited,
       summary: text,
       citations: parsed.citations.slice(0, 8),

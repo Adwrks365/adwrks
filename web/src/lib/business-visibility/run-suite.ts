@@ -137,6 +137,14 @@ export async function runBusinessVisibilitySuite(input: {
     }
   };
 
+  const fromSite = discoverPublicProfiles({
+    locale: input.locale,
+    domain: profile.domain,
+    businessModel: profile.businessModel,
+    pages: input.pages,
+  });
+  const siteLinkedProfileUrls = fromSite.map((p) => p.url).filter((u): u is string => Boolean(u));
+
   const runProfiles = async (): Promise<{ result: Awaited<ReturnType<typeof searchPublicProfiles>>; failed: boolean }> => {
     if (isAiDemo) {
       return { result: mockPublicProfileSearch(profile, input.locale), failed: false };
@@ -148,6 +156,7 @@ export async function runBusinessVisibilitySuite(input: {
           profile,
           checkId,
           locationCode: publicSearchLocationCode,
+          siteLinkedProfileUrls,
         }),
         failed: false,
       };
@@ -183,12 +192,6 @@ export async function runBusinessVisibilitySuite(input: {
   const publicSearch = publicProfiles.result;
   const partial = input.siteReport.partialScan || ai.failed || google.failed || publicProfiles.failed;
 
-  const fromSite = discoverPublicProfiles({
-    locale: input.locale,
-    domain: profile.domain,
-    businessModel: profile.businessModel,
-    pages: input.pages,
-  });
   const {
     profiles,
     possibleProfileMatches,

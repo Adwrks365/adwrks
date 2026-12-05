@@ -70,6 +70,7 @@ export function discoverPublicProfiles(input: {
       url: match.url,
       status: platform === "Google Maps" ? "verified" : "needs_verification",
       presenceKind: "business_profile",
+      linkedFromSite: true,
       sourceType: input.locale === "en" ? "outbound from site" : "קישור יוצא מהאתר",
       evidence:
         input.locale === "en"

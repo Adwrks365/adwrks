@@ -118,6 +118,8 @@ export type SiteCheckCopy = {
   visibilitySectionProfiles: string;
   visibilityExternalWebIncomplete: string;
   visibilityExternalWebMentionsTitle: string;
+  visibilityProfilesFoundTitle: string;
+  visibilityAiEvidenceFromAnswer: string;
   visibilitySectionPromote: string;
   visibilityManualRecTitle: string;
   visibilityManualRecAction: string;
@@ -302,6 +304,8 @@ const HE: SiteCheckCopy = {
   visibilitySectionProfiles: "נוכחות העסק באינטרנט",
   visibilityExternalWebIncomplete: "אזכורי רשת: לא ניתן היה להשלים את הבדיקה",
   visibilityExternalWebMentionsTitle: "אזכורי רשת מאומתים",
+  visibilityProfilesFoundTitle: "פרופילים ואינדקסים שנמצאו",
+  visibilityAiEvidenceFromAnswer: "מתוך תשובת ה־AI",
   visibilitySectionPromote: "צעדים נוספים",
   visibilityManualRecTitle: "בדיקה ידנית מומלצת",
   visibilityManualRecAction:
@@ -527,6 +531,8 @@ const EN: SiteCheckCopy = {
   visibilitySectionProfiles: "Business presence online",
   visibilityExternalWebIncomplete: "Web mentions: could not complete this check",
   visibilityExternalWebMentionsTitle: "Verified web mentions",
+  visibilityProfilesFoundTitle: "Profiles and listings found",
+  visibilityAiEvidenceFromAnswer: "From the AI answer",
   visibilitySectionPromote: "More steps",
   visibilityManualRecTitle: "Manual follow-up recommended",
   visibilityManualRecAction:
