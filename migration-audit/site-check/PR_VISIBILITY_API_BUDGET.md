@@ -11,7 +11,7 @@
 
 | Option | Status | Cost |
 |--------|--------|------|
-| **Supabase Postgres** (recommended) | Project already used for article ratings (`SUPABASE_URL` + service key). Apply `web/supabase/migrations/20261205120000_visibility_budget.sql` once. | Included in existing Supabase plan; no new vendor. |
+| **Supabase Postgres — dedicated ADWRKS project** | Use `VISIBILITY_BUDGET_SUPABASE_*` env vars. **Do not** use Insytix ref `wogiywmqsluwqpacmeca`. Apply `web/supabase/migrations/20261205120000_visibility_budget.sql` once on that project only. | Included in Supabase plan; no new vendor. |
 | In-memory (`VISIBILITY_BUDGET_STORE=memory`) | Dev/tests only — not safe for multi-instance Production. | $0 |
 | Vercel KV / Upstash Redis | Not added — would be a new paid add-on (~$$/mo) without reuse benefit. | Defer unless Supabase unavailable. |
 

@@ -1,11 +1,13 @@
 -- Visibility tool: global daily report count + spend cap (atomic, shared across Vercel instances).
--- Apply via Supabase SQL editor or CLI before enabling live visibility providers in Production.
+-- Apply only on the dedicated ADWRKS Supabase project (see PR_VISIBILITY_API_BUDGET.md).
+-- Do NOT apply on Insytix / NexEstate or other projects.
 
 create table if not exists public.visibility_budget_daily (
   day_key date primary key,
   report_count integer not null default 0 check (report_count >= 0),
   spend_reserved_usd numeric(12, 6) not null default 0 check (spend_reserved_usd >= 0),
   spend_committed_usd numeric(12, 6) not null default 0 check (spend_committed_usd >= 0),
+  spend_overrun_usd numeric(12, 6) not null default 0 check (spend_overrun_usd >= 0),
   updated_at timestamptz not null default now()
 );
 
@@ -13,9 +15,12 @@ create table if not exists public.visibility_budget_reservations (
   id uuid primary key,
   day_key date not null references public.visibility_budget_daily (day_key) on delete cascade,
   reserved_usd numeric(12, 6) not null check (reserved_usd >= 0),
-  finalized_usd numeric(12, 6) not null default 0 check (finalized_usd >= 0),
+  finalized_usd numeric(12, 6),
+  overrun_usd numeric(12, 6) not null default 0 check (overrun_usd >= 0),
+  finalized boolean not null default false,
   released boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint visibility_budget_reservations_settled_check check (not (finalized and released))
 );
 
 create index if not exists visibility_budget_reservations_day_key_idx
@@ -24,16 +29,22 @@ create index if not exists visibility_budget_reservations_day_key_idx
 alter table public.visibility_budget_daily enable row level security;
 alter table public.visibility_budget_reservations enable row level security;
 
--- Service role only (server uses secret key).
-create policy "service_role_all_visibility_budget_daily"
-  on public.visibility_budget_daily for all
-  using (auth.role() = 'service_role')
-  with check (auth.role() = 'service_role');
+revoke all on table public.visibility_budget_daily from public, anon, authenticated;
+revoke all on table public.visibility_budget_reservations from public, anon, authenticated;
+grant all on table public.visibility_budget_daily to service_role;
+grant all on table public.visibility_budget_reservations to service_role;
 
+drop policy if exists "service_role_all_visibility_budget_daily" on public.visibility_budget_daily;
+create policy "service_role_all_visibility_budget_daily"
+  on public.visibility_budget_daily for all to service_role
+  using (true)
+  with check (true);
+
+drop policy if exists "service_role_all_visibility_budget_reservations" on public.visibility_budget_reservations;
 create policy "service_role_all_visibility_budget_reservations"
-  on public.visibility_budget_reservations for all
-  using (auth.role() = 'service_role')
-  with check (auth.role() = 'service_role');
+  on public.visibility_budget_reservations for all to service_role
+  using (true)
+  with check (true);
 
 create or replace function public.visibility_budget_acquire(
   p_day date,
@@ -45,15 +56,32 @@ create or replace function public.visibility_budget_acquire(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_row public.visibility_budget_daily%rowtype;
   v_reservation_id uuid := gen_random_uuid();
   v_total_spend numeric;
+  v_delta integer;
+  v_reserve numeric;
+  v_max_reports integer;
+  v_max_spend numeric;
 begin
-  if p_report_delta < 0 or p_reserve_usd < 0 or p_max_reports < 0 or p_max_spend_usd < 0 then
+  if p_day is null then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_args', 'detail', 'null_day');
+  end if;
+
+  v_delta := coalesce(p_report_delta, 0);
+  v_reserve := coalesce(p_reserve_usd, 0);
+  v_max_reports := coalesce(p_max_reports, 0);
+  v_max_spend := coalesce(p_max_spend_usd, 0);
+
+  if v_delta < 0 or v_reserve < 0 or v_max_reports < 0 or v_max_spend < 0 then
     return jsonb_build_object('ok', false, 'reason', 'invalid_args');
+  end if;
+
+  if v_max_reports = 0 and v_delta > 0 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_args', 'detail', 'max_reports_zero');
   end if;
 
   insert into public.visibility_budget_daily (day_key)
@@ -65,36 +93,40 @@ begin
   where day_key = p_day
   for update;
 
-  v_total_spend := v_row.spend_reserved_usd + v_row.spend_committed_usd + coalesce(p_reserve_usd, 0);
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'store_unavailable');
+  end if;
 
-  if p_report_delta > 0 and (v_row.report_count + p_report_delta) > p_max_reports then
+  v_total_spend := v_row.spend_reserved_usd + v_row.spend_committed_usd + v_reserve;
+
+  if v_delta > 0 and (v_row.report_count + v_delta) > v_max_reports then
     return jsonb_build_object(
       'ok', false,
       'reason', 'site_daily_limit',
       'report_count', v_row.report_count,
-      'max_reports', p_max_reports
+      'max_reports', v_max_reports
     );
   end if;
 
-  if v_total_spend > p_max_spend_usd then
+  if v_total_spend > v_max_spend then
     return jsonb_build_object(
       'ok', false,
       'reason', 'budget_exhausted',
       'spend_reserved_usd', v_row.spend_reserved_usd,
       'spend_committed_usd', v_row.spend_committed_usd,
-      'max_spend_usd', p_max_spend_usd
+      'max_spend_usd', v_max_spend
     );
   end if;
 
   update public.visibility_budget_daily
   set
-    report_count = report_count + coalesce(p_report_delta, 0),
-    spend_reserved_usd = spend_reserved_usd + coalesce(p_reserve_usd, 0),
+    report_count = report_count + v_delta,
+    spend_reserved_usd = spend_reserved_usd + v_reserve,
     updated_at = now()
   where day_key = p_day;
 
   insert into public.visibility_budget_reservations (id, day_key, reserved_usd)
-  values (v_reservation_id, p_day, coalesce(p_reserve_usd, 0));
+  values (v_reservation_id, p_day, v_reserve);
 
   select * into v_row from public.visibility_budget_daily where day_key = p_day;
 
@@ -115,12 +147,17 @@ create or replace function public.visibility_budget_finalize(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_res public.visibility_budget_reservations%rowtype;
   v_commit numeric;
+  v_overrun numeric;
 begin
+  if p_reservation_id is null then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_args');
+  end if;
+
   select * into v_res
   from public.visibility_budget_reservations
   where id = p_reservation_id
@@ -129,27 +166,44 @@ begin
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
-  if v_res.released then
-    return jsonb_build_object('ok', false, 'reason', 'already_released');
-  end if;
-  if v_res.finalized_usd > 0 then
-    return jsonb_build_object('ok', false, 'reason', 'already_finalized');
+
+  if v_res.finalized then
+    return jsonb_build_object(
+      'ok', true,
+      'noop', true,
+      'committed_usd', coalesce(v_res.finalized_usd, 0),
+      'overrun_usd', v_res.overrun_usd
+    );
   end if;
 
-  v_commit := least(greatest(coalesce(p_committed_usd, 0), 0), v_res.reserved_usd);
+  if v_res.released then
+    return jsonb_build_object('ok', true, 'noop', true, 'reason', 'already_released');
+  end if;
+
+  v_commit := greatest(coalesce(p_committed_usd, 0), 0);
+  v_overrun := greatest(v_commit - v_res.reserved_usd, 0);
 
   update public.visibility_budget_daily
   set
     spend_reserved_usd = greatest(spend_reserved_usd - v_res.reserved_usd, 0),
     spend_committed_usd = spend_committed_usd + v_commit,
+    spend_overrun_usd = spend_overrun_usd + v_overrun,
     updated_at = now()
   where day_key = v_res.day_key;
 
   update public.visibility_budget_reservations
-  set finalized_usd = v_commit
+  set
+    finalized = true,
+    finalized_usd = v_commit,
+    overrun_usd = v_overrun
   where id = p_reservation_id;
 
-  return jsonb_build_object('ok', true, 'committed_usd', v_commit);
+  return jsonb_build_object(
+    'ok', true,
+    'committed_usd', v_commit,
+    'overrun_usd', v_overrun,
+    'over_budget', v_overrun > 0
+  );
 end;
 $$;
 
@@ -157,11 +211,15 @@ create or replace function public.visibility_budget_release(p_reservation_id uui
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_res public.visibility_budget_reservations%rowtype;
 begin
+  if p_reservation_id is null then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_args');
+  end if;
+
   select * into v_res
   from public.visibility_budget_reservations
   where id = p_reservation_id
@@ -170,8 +228,18 @@ begin
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
-  if v_res.released or v_res.finalized_usd > 0 then
-    return jsonb_build_object('ok', true, 'noop', true);
+
+  if v_res.finalized then
+    return jsonb_build_object(
+      'ok', true,
+      'noop', true,
+      'reason', 'already_finalized',
+      'committed_usd', coalesce(v_res.finalized_usd, 0)
+    );
+  end if;
+
+  if v_res.released then
+    return jsonb_build_object('ok', true, 'noop', true, 'reason', 'already_released');
   end if;
 
   update public.visibility_budget_daily
@@ -187,6 +255,14 @@ begin
   return jsonb_build_object('ok', true);
 end;
 $$;
+
+revoke all on function public.visibility_budget_acquire(date, integer, numeric, integer, numeric) from public;
+revoke all on function public.visibility_budget_finalize(uuid, numeric) from public;
+revoke all on function public.visibility_budget_release(uuid) from public;
+
+revoke all on function public.visibility_budget_acquire(date, integer, numeric, integer, numeric) from anon, authenticated;
+revoke all on function public.visibility_budget_finalize(uuid, numeric) from anon, authenticated;
+revoke all on function public.visibility_budget_release(uuid) from anon, authenticated;
 
 grant execute on function public.visibility_budget_acquire(date, integer, numeric, integer, numeric) to service_role;
 grant execute on function public.visibility_budget_finalize(uuid, numeric) to service_role;

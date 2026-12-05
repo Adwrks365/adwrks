@@ -4,8 +4,8 @@ import {
   createMemoryVisibilityBudgetStore,
   resetMemoryVisibilityBudgetStore,
 } from "./store-memory";
-import { __setVisibilityBudgetStoreForTests } from "./store";
-import { beginPaidVisibilityReport, settlePaidVisibilityReport } from "./paid-report-gate";
+import { __resetVisibilityBudgetStoreCache, __setVisibilityBudgetStoreForTests } from "./store";
+import { applyVisibilitySettlement, beginPaidVisibilityReport } from "./paid-report-gate";
 
 const savedEnv: Record<string, string | undefined> = {};
 
@@ -27,12 +27,6 @@ afterEach(() => {
 describe("memory visibility budget store", () => {
   it("rejects when global report cap exceeded", async () => {
     const store = createMemoryVisibilityBudgetStore();
-    __setVisibilityBudgetStoreForTests(store);
-    env("VISIBILITY_BUDGET_STORE", "memory");
-    env("VISIBILITY_GLOBAL_DAILY_REPORTS", "2");
-    env("VISIBILITY_DAILY_SPEND_CAP_USD", "100");
-    env("SEARCH_VISIBILITY_USAGE_SECRET", "test-secret");
-
     const day = new Date().toISOString().slice(0, 10);
     const ok1 = await store.acquire({
       dayKey: day,
@@ -103,61 +97,50 @@ describe("memory visibility budget store", () => {
     assert.equal(blocked, 2);
   });
 
-  it("releases reservation without committing spend", async () => {
+  it("records overrun without capping committed amount", async () => {
     const store = createMemoryVisibilityBudgetStore();
     const day = new Date().toISOString().slice(0, 10);
     const acq = await store.acquire({
       dayKey: day,
       reportDelta: 1,
-      reserveUsd: 2,
+      reserveUsd: 0.3,
+      maxReports: 20,
+      maxSpendUsd: 50,
+    });
+    assert.equal(acq.ok, true);
+    if (!acq.ok) return;
+    const fin = await store.finalize(acq.reservation.id, 0.45);
+    assert.equal(fin.ok, true);
+    assert.equal(fin.committedUsd, 0.45);
+    assert.ok(Math.abs((fin.overrunUsd ?? 0) - 0.15) < 1e-6);
+    const snap = await store.snapshot(day);
+    assert.equal(snap?.spendCommittedUsd, 0.45);
+  });
+
+  it("finalize is idempotent including zero cost", async () => {
+    const store = createMemoryVisibilityBudgetStore();
+    const day = new Date().toISOString().slice(0, 10);
+    const acq = await store.acquire({
+      dayKey: day,
+      reportDelta: 1,
+      reserveUsd: 0.2,
       maxReports: 20,
       maxSpendUsd: 5,
     });
     assert.equal(acq.ok, true);
     if (!acq.ok) return;
-    await store.release(acq.reservation.id);
+    const a = await store.finalize(acq.reservation.id, 0);
+    const b = await store.finalize(acq.reservation.id, 0);
+    assert.equal(a.ok, true);
+    assert.equal(b.ok, true);
+    assert.equal(b.noop, true);
     const snap = await store.snapshot(day);
-    assert.equal(snap?.reportCount, 1);
-    assert.equal(snap?.spendReservedUsd, 0);
     assert.equal(snap?.spendCommittedUsd, 0);
-    const again = await store.acquire({
-      dayKey: day,
-      reportDelta: 0,
-      reserveUsd: 4,
-      maxReports: 20,
-      maxSpendUsd: 5,
-    });
-    assert.equal(again.ok, true);
+    assert.equal(snap?.spendReservedUsd, 0);
   });
-});
 
-describe("paid report gate storage failure", () => {
-  it("returns unavailable when supabase store cannot run", async () => {
-    env("VISIBILITY_BUDGET_STORE", "supabase");
-    env("SUPABASE_URL", "");
-    env("SUPABASE_SECRET_KEY", "");
-    env("SEARCH_VISIBILITY_USAGE_SECRET", "gate-test");
-
-    const failingStore = {
-      acquire: async () => ({ ok: false as const, reason: "store_unavailable" as const }),
-      finalize: async () => ({ ok: false }),
-      release: async () => ({ ok: true }),
-      snapshot: async () => null,
-    };
-    __setVisibilityBudgetStoreForTests(failingStore);
-
-    const gate = await beginPaidVisibilityReport({ route: "test" });
-    assert.equal(gate.ok, false);
-    if (gate.ok) return;
-    assert.equal(gate.message, "unavailable");
-    assert.equal(gate.reason, "budget_store_unavailable");
-  });
-});
-
-describe("settlePaidVisibilityReport", () => {
-  it("finalizes committed usd on success", async () => {
+  it("release is idempotent", async () => {
     const store = createMemoryVisibilityBudgetStore();
-    __setVisibilityBudgetStoreForTests(store);
     const day = new Date().toISOString().slice(0, 10);
     const acq = await store.acquire({
       dayKey: day,
@@ -168,15 +151,55 @@ describe("settlePaidVisibilityReport", () => {
     });
     assert.equal(acq.ok, true);
     if (!acq.ok) return;
-    await settlePaidVisibilityReport({
+    await store.release(acq.reservation.id);
+    const again = await store.release(acq.reservation.id);
+    assert.equal(again.ok, true);
+    assert.equal(again.noop, true);
+  });
+});
+
+describe("paid report gate storage failure", () => {
+  it("returns unavailable when budget config invalid on deploy", async () => {
+    env("VISIBILITY_BUDGET_STORE", "memory");
+    env("VERCEL_ENV", "production");
+    env("VISIBILITY_BUDGET_SUPABASE_PROJECT_REF", "adwrks-vis");
+    env("SEARCH_VISIBILITY_USAGE_SECRET", "gate-test");
+
+    const gate = await beginPaidVisibilityReport({ route: "test" });
+    assert.equal(gate.ok, false);
+    if (gate.ok) return;
+    assert.equal(gate.message, "unavailable");
+  });
+});
+
+describe("applyVisibilitySettlement", () => {
+  it("finalizes conservative reserve on unknown cost", async () => {
+    env("VISIBILITY_BUDGET_STORE", "memory");
+    env("NODE_ENV", "test");
+    delete process.env.VERCEL_ENV;
+    delete process.env.VISIBILITY_BUDGET_SUPABASE_PROJECT_REF;
+
+    __resetVisibilityBudgetStoreCache();
+    const store = createMemoryVisibilityBudgetStore();
+    __setVisibilityBudgetStoreForTests(store);
+    const day = new Date().toISOString().slice(0, 10);
+    const acq = await store.acquire({
+      dayKey: day,
+      reportDelta: 0,
+      reserveUsd: 0.42,
+      maxReports: 20,
+      maxSpendUsd: 5,
+    });
+    assert.equal(acq.ok, true);
+    if (!acq.ok) return;
+
+    await applyVisibilitySettlement({
       reservation: acq.reservation,
-      committedUsd: 0.4,
+      plan: { action: "finalize", committedUsd: 0.42, conservative: true },
       route: "test",
-      success: true,
     });
     const snap = await store.snapshot(day);
-    assert.ok(snap);
-    assert.equal(snap!.spendCommittedUsd, 0.4);
-    assert.equal(snap!.spendReservedUsd, 0);
+    assert.equal(snap?.spendCommittedUsd, 0.42);
+    assert.equal(snap?.spendReservedUsd, 0);
   });
 });

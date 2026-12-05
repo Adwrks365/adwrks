@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import {
-  VISIBILITY_DAILY_SPEND_CAP_USD,
-  VISIBILITY_GLOBAL_DAILY_REPORTS,
+  getSupabaseBudgetConfig,
   utcDayKey,
+  validateVisibilityBudgetConfig,
   visibilityBudgetAdminSecret,
+  visibilityDailySpendCapUsd,
+  visibilityGlobalDailyReports,
 } from "@/lib/visibility-budget/config";
 import { getVisibilityBudgetStore } from "@/lib/visibility-budget/store";
 
@@ -13,21 +15,25 @@ function authorized(request: Request): boolean {
   const secret = visibilityBudgetAdminSecret();
   if (!secret) return false;
   const header = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
-  const query = new URL(request.url).searchParams.get("secret")?.trim();
-  return header === secret || query === secret;
+  return header === secret;
 }
 
 export async function GET(request: Request) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
   }
+  const config = validateVisibilityBudgetConfig();
   const store = getVisibilityBudgetStore();
   const dayKey = utcDayKey();
-  const snapshot = await store.snapshot(dayKey);
+  const snapshot = store ? await store.snapshot(dayKey) : null;
+  const supabase = getSupabaseBudgetConfig();
   return NextResponse.json({
     dayKey,
-    globalDailyReports: VISIBILITY_GLOBAL_DAILY_REPORTS,
-    dailySpendCapUsd: VISIBILITY_DAILY_SPEND_CAP_USD,
+    configOk: config.ok,
+    configReason: config.ok ? null : config.reason,
+    projectRef: supabase?.projectRef ?? null,
+    globalDailyReports: visibilityGlobalDailyReports(),
+    dailySpendCapUsd: visibilityDailySpendCapUsd(),
     snapshot,
   });
 }

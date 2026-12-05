@@ -1,23 +1,33 @@
 import { DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD } from "@/lib/business-visibility/domain-authority";
-import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mode";
-import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
 import { visibilityCostEstimate } from "@/lib/search-visibility/cost-estimate";
 import { OPENAI_VISIBILITY_RESERVE_USD } from "./config";
+import { liveVisibilityComponents, type LiveVisibilityComponents } from "./paid-providers";
 
-/** ~2 public SERP tasks (depth 10) per full business visibility report. */
-const PUBLIC_PROFILE_SERP_RESERVE_USD = Number.parseFloat(
-  process.env.VISIBILITY_PUBLIC_PROFILE_RESERVE_USD ?? "0.012",
+/** 2× DataForSEO organic live tasks, depth 10 (public profile search). */
+export const PUBLIC_PROFILE_SERP_RESERVE_USD = Number.parseFloat(
+  process.env.VISIBILITY_PUBLIC_PROFILE_RESERVE_USD ?? "0.014",
 );
 
 export type VisibilitySpendEstimate = {
   reserveUsd: number;
   breakdown: Record<string, number>;
+  components: LiveVisibilityComponents;
 };
 
-function backlinksReserveUsd(): number {
-  const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
-  if (mode !== "live") return 0;
-  return DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD;
+function componentFlags(input?: {
+  phraseCount?: number;
+  includeOpenAi?: boolean;
+  includePublicProfileSearch?: boolean;
+  includeBacklinks?: boolean;
+  includeOrganicSerp?: boolean;
+}): LiveVisibilityComponents {
+  const live = liveVisibilityComponents();
+  return {
+    openAi: input?.includeOpenAi ?? live.openAi,
+    organicSerp: input?.includeOrganicSerp ?? live.organicSerp,
+    publicProfileSearch: input?.includePublicProfileSearch ?? live.publicProfileSearch,
+    backlinksSummary: input?.includeBacklinks ?? live.backlinksSummary,
+  };
 }
 
 /** Upper-bound reservation for one paid visibility report (business suite or standalone SERP). */
@@ -26,54 +36,42 @@ export function estimatePaidVisibilityReportUsd(input?: {
   includeOpenAi?: boolean;
   includePublicProfileSearch?: boolean;
   includeBacklinks?: boolean;
+  includeOrganicSerp?: boolean;
 }): VisibilitySpendEstimate {
+  const components = componentFlags(input);
   const phrases = Math.min(3, Math.max(1, input?.phraseCount ?? 3));
   const serp = visibilityCostEstimate();
   const perPhraseMax = serp.estimatedUsdMax / 3;
-  const googleUsd = Number((perPhraseMax * phrases).toFixed(4));
 
   const breakdown: Record<string, number> = {};
-  if (googleUsd > 0) breakdown.dataforseo_serp = googleUsd;
+  let reserveUsd = 0;
 
-  let reserveUsd = googleUsd;
+  if (components.organicSerp) {
+    const googleUsd = Number((perPhraseMax * phrases).toFixed(4));
+    breakdown.dataforseo_serp = googleUsd;
+    reserveUsd += googleUsd;
+  }
 
-  const aiLive = input?.includeOpenAi ?? businessAiProviderMode() === "live";
-  if (aiLive) {
+  if (components.openAi) {
     breakdown.openai = OPENAI_VISIBILITY_RESERVE_USD;
     reserveUsd += OPENAI_VISIBILITY_RESERVE_USD;
   }
 
-  const profileLive =
-    input?.includePublicProfileSearch ??
-    (businessAiProviderMode() === "live" || visibilityProviderMode() === "live");
-  if (profileLive) {
+  if (components.publicProfileSearch) {
     breakdown.dataforseo_public_profiles = PUBLIC_PROFILE_SERP_RESERVE_USD;
     reserveUsd += PUBLIC_PROFILE_SERP_RESERVE_USD;
   }
 
-  const backlinks = input?.includeBacklinks ?? backlinksReserveUsd() > 0;
-  if (backlinks && backlinksReserveUsd() > 0) {
-    breakdown.dataforseo_backlinks_summary = backlinksReserveUsd();
-    reserveUsd += backlinksReserveUsd();
+  if (components.backlinksSummary) {
+    breakdown.dataforseo_backlinks_summary = DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD;
+    reserveUsd += DATAFORSEO_BACKLINKS_SUMMARY_ESTIMATE_USD;
   }
 
-  return { reserveUsd: Number(reserveUsd.toFixed(4)), breakdown };
+  return {
+    reserveUsd: Number(reserveUsd.toFixed(4)),
+    breakdown,
+    components,
+  };
 }
 
-export function usesPaidVisibilityProviders(): boolean {
-  return businessAiProviderMode() === "live" || visibilityProviderMode() === "live";
-}
-
-/** Actual spend from a completed business visibility run (known provider meters only). */
-export function actualSpendFromBusinessRun(parts: {
-  googleProviderCostUsd?: number | null;
-  openAiReserveUsd?: number;
-  publicProfileUsd?: number;
-  backlinksUsd?: number;
-}): number {
-  let total = parts.googleProviderCostUsd ?? 0;
-  if (parts.openAiReserveUsd) total += parts.openAiReserveUsd;
-  if (parts.publicProfileUsd) total += parts.publicProfileUsd;
-  if (parts.backlinksUsd) total += parts.backlinksUsd;
-  return Number(Math.max(0, total).toFixed(4));
-}
+export { usesPaidVisibilityProviders, usesPaidSearchVisibilityRoute } from "./paid-providers";

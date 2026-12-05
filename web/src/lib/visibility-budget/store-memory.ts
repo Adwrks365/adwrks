@@ -12,8 +12,15 @@ type DayState = {
   spendCommittedUsd: number;
   reservations: Map<
     string,
-    { reservedUsd: number; finalizedUsd: number; released: boolean }
+    {
+      reservedUsd: number;
+      finalizedUsd: number | null;
+      overrunUsd: number;
+      finalized: boolean;
+      released: boolean;
+    }
   >;
+  spendOverrunUsd: number;
 };
 
 const globalRef = globalThis as typeof globalThis & {
@@ -51,6 +58,7 @@ function dayState(dayKey: string): DayState {
       reportCount: 0,
       spendReservedUsd: 0,
       spendCommittedUsd: 0,
+      spendOverrunUsd: 0,
       reservations: new Map(),
     };
     map.set(dayKey, row);
@@ -91,7 +99,13 @@ export function createMemoryVisibilityBudgetStore(): VisibilityBudgetStore {
         const reservedUsd = Math.max(0, input.reserveUsd);
         row.reportCount += Math.max(0, input.reportDelta);
         row.spendReservedUsd += reservedUsd;
-        row.reservations.set(id, { reservedUsd, finalizedUsd: 0, released: false });
+        row.reservations.set(id, {
+          reservedUsd,
+          finalizedUsd: null,
+          overrunUsd: 0,
+          finalized: false,
+          released: false,
+        });
         const reservation: BudgetReservation = {
           id,
           dayKey: input.dayKey,
@@ -112,12 +126,31 @@ export function createMemoryVisibilityBudgetStore(): VisibilityBudgetStore {
         for (const row of days().values()) {
           const res = row.reservations.get(reservationId);
           if (!res) continue;
-          if (res.released || res.finalizedUsd > 0) return { ok: false };
-          const commit = Math.min(Math.max(0, committedUsd), res.reservedUsd);
+          if (res.finalized) {
+            return {
+              ok: true,
+              noop: true,
+              committedUsd: res.finalizedUsd ?? 0,
+              overrunUsd: res.overrunUsd,
+            };
+          }
+          if (res.released) {
+            return { ok: true, noop: true };
+          }
+          const commit = Math.max(0, committedUsd);
+          const overrun = Math.max(0, commit - res.reservedUsd);
           row.spendReservedUsd = Math.max(0, row.spendReservedUsd - res.reservedUsd);
           row.spendCommittedUsd += commit;
+          row.spendOverrunUsd += overrun;
+          res.finalized = true;
           res.finalizedUsd = commit;
-          return { ok: true };
+          res.overrunUsd = overrun;
+          return {
+            ok: true,
+            committedUsd: commit,
+            overrunUsd: overrun,
+            overBudget: overrun > 0,
+          };
         }
         return { ok: false };
       });
@@ -128,7 +161,12 @@ export function createMemoryVisibilityBudgetStore(): VisibilityBudgetStore {
         for (const row of days().values()) {
           const res = row.reservations.get(reservationId);
           if (!res) continue;
-          if (res.released || res.finalizedUsd > 0) return { ok: true };
+          if (res.finalized) {
+            return { ok: true, noop: true, committedUsd: res.finalizedUsd ?? 0 };
+          }
+          if (res.released) {
+            return { ok: true, noop: true };
+          }
           row.spendReservedUsd = Math.max(0, row.spendReservedUsd - res.reservedUsd);
           res.released = true;
           return { ok: true };

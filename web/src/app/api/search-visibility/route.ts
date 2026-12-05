@@ -7,17 +7,12 @@ import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visib
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 import type { SearchVisibilityLocale } from "@/lib/search-visibility/types";
 import type { SiteKind } from "@/lib/site-check/site-kind";
-import { committedUsdFromSearchVisibilityReport } from "@/lib/visibility-budget/committed-usd";
 import {
+  applyVisibilitySettlement,
   beginPaidVisibilityReport,
-  settlePaidVisibilityReport,
 } from "@/lib/visibility-budget/paid-report-gate";
-import {
-  VISIBILITY_DAILY_SPEND_CAP_USD,
-  VISIBILITY_GLOBAL_DAILY_REPORTS,
-  utcDayKey,
-} from "@/lib/visibility-budget/config";
-import { getVisibilityBudgetStore } from "@/lib/visibility-budget/store";
+import { isVisibilityBudgetStoreReady } from "@/lib/visibility-budget/store";
+import { assessSearchVisibilitySpend, planSettlement } from "@/lib/visibility-budget/settlement";
 
 export const maxDuration = 300;
 export const runtime = "nodejs";
@@ -37,22 +32,12 @@ function siteKindOf(value: unknown): SiteKind {
 export async function GET() {
   const mode = visibilityProviderMode();
   const usage = await readVisibilityUsage();
-  const store = getVisibilityBudgetStore();
-  const site = await store.snapshot(utcDayKey());
   return NextResponse.json({
     mode,
     usage,
     maxQueries: MAX_QUERIES,
     costEstimate: visibilityCostEstimate(),
-    siteBudget: site
-      ? {
-          globalDailyReports: VISIBILITY_GLOBAL_DAILY_REPORTS,
-          dailySpendCapUsd: VISIBILITY_DAILY_SPEND_CAP_USD,
-          reportsUsedToday: site.reportCount,
-          spendCommittedUsd: site.spendCommittedUsd,
-          spendReservedUsd: site.spendReservedUsd,
-        }
-      : null,
+    budgetEnforced: mode === "live" ? isVisibilityBudgetStoreReady() : null,
   });
 }
 
@@ -105,6 +90,7 @@ export async function POST(request: Request) {
       includeOpenAi: false,
       includePublicProfileSearch: false,
       includeBacklinks: false,
+      includeOrganicSerp: true,
     });
     if (!gate.ok) {
       return NextResponse.json(
@@ -149,27 +135,34 @@ export async function POST(request: Request) {
 
     if (!report) {
       if (gate?.ok) {
-        await settlePaidVisibilityReport({
+        const assessment = assessSearchVisibilitySpend(null, true);
+        const plan = planSettlement(
+          { ...assessment, committedUsd: assessment.committedUsd },
+          gate.reservation,
+          true,
+        );
+        await applyVisibilitySettlement({
           reservation: gate.reservation,
-          committedUsd: 0,
+          plan,
           route: "search-visibility",
-          success: false,
         });
       }
       return NextResponse.json({ ok: false, message: "unavailable" }, { status: 503 });
     }
 
+  const checkId = randomUUID();
     if (gate?.ok) {
-      const committed = committedUsdFromSearchVisibilityReport(
-        report.providerCostUsd,
-        gate.reservation.reservedUsd,
+      const assessment = assessSearchVisibilitySpend(report.providerCostUsd, false);
+      const plan = planSettlement(
+        { ...assessment, committedUsd: assessment.committedUsd },
+        gate.reservation,
+        false,
       );
-      await settlePaidVisibilityReport({
+      await applyVisibilitySettlement({
         reservation: gate.reservation,
-        committedUsd: committed,
+        plan,
         route: "search-visibility",
-        checkId: randomUUID(),
-        success: true,
+        checkId,
       });
     }
 
@@ -177,7 +170,6 @@ export async function POST(request: Request) {
       await consumeVisibilityReport();
     }
 
-    const checkId = randomUUID();
     const usageAfter = await readVisibilityUsage();
     return NextResponse.json({
       ...logAndStripProviderTraces(report, { checkId, scope: "search-visibility" }),
@@ -186,11 +178,16 @@ export async function POST(request: Request) {
     });
   } catch {
     if (gate?.ok) {
-      await settlePaidVisibilityReport({
+      const assessment = assessSearchVisibilitySpend(null, true);
+      const plan = planSettlement(
+        { ...assessment, committedUsd: 0, paidCallsAttempted: true, costKnown: false },
+        gate.reservation,
+        true,
+      );
+      await applyVisibilitySettlement({
         reservation: gate.reservation,
-        committedUsd: 0,
+        plan,
         route: "search-visibility",
-        success: false,
       });
     }
     return NextResponse.json({ ok: false, message: "unavailable" }, { status: 503 });

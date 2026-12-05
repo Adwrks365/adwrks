@@ -74,18 +74,39 @@ export function createSupabaseVisibilityBudgetStore(): VisibilityBudgetStore {
     },
 
     async finalize(reservationId, committedUsd) {
-      const raw = await supabaseRpc<{ ok?: boolean }>("visibility_budget_finalize", {
+      const raw = await supabaseRpc<{
+        ok?: boolean;
+        noop?: boolean;
+        committed_usd?: number;
+        overrun_usd?: number;
+        over_budget?: boolean;
+      }>("visibility_budget_finalize", {
         p_reservation_id: reservationId,
         p_committed_usd: committedUsd,
       });
-      return { ok: Boolean(raw?.ok) };
+      if (!raw?.ok) return { ok: false };
+      return {
+        ok: true,
+        noop: raw.noop,
+        committedUsd: raw.committed_usd != null ? Number(raw.committed_usd) : undefined,
+        overrunUsd: raw.overrun_usd != null ? Number(raw.overrun_usd) : undefined,
+        overBudget: raw.over_budget,
+      };
     },
 
     async release(reservationId) {
-      const raw = await supabaseRpc<{ ok?: boolean }>("visibility_budget_release", {
+      const raw = await supabaseRpc<{
+        ok?: boolean;
+        noop?: boolean;
+        committed_usd?: number;
+      }>("visibility_budget_release", {
         p_reservation_id: reservationId,
       });
-      return { ok: Boolean(raw?.ok) };
+      return {
+        ok: Boolean(raw?.ok),
+        noop: raw?.noop,
+        committedUsd: raw?.committed_usd != null ? Number(raw.committed_usd) : undefined,
+      };
     },
 
     async snapshot(dayKey) {

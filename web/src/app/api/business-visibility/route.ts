@@ -8,12 +8,12 @@ import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery
 import { runBusinessVisibilitySuite } from "@/lib/business-visibility/run-suite";
 import { readVisibilityUsage } from "@/lib/search-visibility/quota";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
-import { committedUsdFromBusinessVisibilityReport } from "@/lib/visibility-budget/committed-usd";
 import { usesPaidVisibilityProviders } from "@/lib/visibility-budget/estimate";
 import {
+  applyVisibilitySettlement,
   beginPaidVisibilityReport,
-  settlePaidVisibilityReport,
 } from "@/lib/visibility-budget/paid-report-gate";
+import { assessBusinessVisibilitySpend, planSettlement } from "@/lib/visibility-budget/settlement";
 
 /** DataForSEO with resolve_goto_urls can take up to ~260s per task; requests run in parallel. */
 export const maxDuration = 300;
@@ -131,24 +131,28 @@ export async function POST(request: Request) {
     });
 
     if (gate?.ok) {
-      const committed = committedUsdFromBusinessVisibilityReport(visibility, gate.reservation.reservedUsd);
-      await settlePaidVisibilityReport({
+      const assessment = assessBusinessVisibilitySpend(visibility);
+      const plan = planSettlement(assessment, gate.reservation, false);
+      await applyVisibilitySettlement({
         reservation: gate.reservation,
-        committedUsd: committed,
+        plan,
         route: "business-visibility",
         checkId: visibility.checkId,
-        success: true,
       });
     }
 
     return NextResponse.json(visibility);
   } catch (error) {
     if (gate?.ok) {
-      await settlePaidVisibilityReport({
+      const plan = planSettlement(
+        { committedUsd: 0, costKnown: true, paidCallsAttempted: true },
+        gate.reservation,
+        true,
+      );
+      await applyVisibilitySettlement({
         reservation: gate.reservation,
-        committedUsd: 0,
+        plan,
         route: "business-visibility",
-        success: false,
       });
     }
     console.error("[business-visibility]", error);

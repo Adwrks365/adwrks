@@ -24,6 +24,8 @@ export function logVisibilityBudgetSettle(data: {
   released: boolean;
   route: string;
   checkId?: string;
+  conservative?: boolean;
+  overrunUsd?: number;
 }): void {
   logVisibilityBudgetAdmin("settle", {
     reservationId: data.reservation.id,
@@ -31,7 +33,21 @@ export function logVisibilityBudgetSettle(data: {
     reservedUsd: data.reservation.reservedUsd,
     committedUsd: data.committedUsd,
     released: data.released,
+    conservative: data.conservative ?? false,
+    overrunUsd: data.overrunUsd ?? 0,
     route: data.route,
     checkId: data.checkId,
   });
+}
+
+export function logVisibilityBudgetOverrun(data: {
+  reservationId: string;
+  reservedUsd: number;
+  committedUsd: number;
+  overrunUsd: number;
+  route: string;
+  checkId?: string;
+  conservative: boolean;
+}): void {
+  logVisibilityBudgetAdmin("overrun_alert", data);
 }

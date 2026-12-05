@@ -36,9 +36,18 @@ export interface VisibilityBudgetStore {
     maxSpendUsd: number;
   }): Promise<BudgetAcquireResult>;
 
-  finalize(reservationId: string, committedUsd: number): Promise<{ ok: boolean }>;
+  finalize(
+    reservationId: string,
+    committedUsd: number,
+  ): Promise<{
+    ok: boolean;
+    noop?: boolean;
+    committedUsd?: number;
+    overrunUsd?: number;
+    overBudget?: boolean;
+  }>;
 
-  release(reservationId: string): Promise<{ ok: boolean }>;
+  release(reservationId: string): Promise<{ ok: boolean; noop?: boolean; committedUsd?: number }>;
 
   snapshot(dayKey: string): Promise<BudgetDaySnapshot | null>;
 }

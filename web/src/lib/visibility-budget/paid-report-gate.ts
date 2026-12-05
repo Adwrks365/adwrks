@@ -4,14 +4,16 @@ import {
   type VisibilityUsage,
 } from "@/lib/search-visibility/quota";
 import {
-  VISIBILITY_DAILY_SPEND_CAP_USD,
-  VISIBILITY_GLOBAL_DAILY_REPORTS,
   utcDayKey,
+  validateVisibilityBudgetConfig,
+  visibilityDailySpendCapUsd,
+  visibilityGlobalDailyReports,
 } from "./config";
 import { estimatePaidVisibilityReportUsd } from "./estimate";
-import { logVisibilityBudgetAcquire, logVisibilityBudgetSettle } from "./admin-log";
+import { logVisibilityBudgetAcquire, logVisibilityBudgetOverrun, logVisibilityBudgetSettle } from "./admin-log";
 import { getVisibilityBudgetStore } from "./store";
 import type { BudgetReservation } from "./store-types";
+import type { SettlementPlan } from "./settlement";
 
 export type VisibilityQuotaMessage =
   | "daily_limit"
@@ -43,7 +45,28 @@ export async function beginPaidVisibilityReport(input: {
   includeOpenAi?: boolean;
   includePublicProfileSearch?: boolean;
   includeBacklinks?: boolean;
+  includeOrganicSerp?: boolean;
 }): Promise<PaidVisibilityGateResult> {
+  const configCheck = validateVisibilityBudgetConfig();
+  if (!configCheck.ok) {
+    return {
+      ok: false,
+      status: 503,
+      message: "unavailable",
+      reason: configCheck.reason,
+    };
+  }
+
+  const store = getVisibilityBudgetStore();
+  if (!store) {
+    return {
+      ok: false,
+      status: 503,
+      message: "unavailable",
+      reason: "budget_store_unavailable",
+    };
+  }
+
   const usageBefore = await readVisibilityUsage();
   if (!usageBefore) {
     return {
@@ -68,16 +91,18 @@ export async function beginPaidVisibilityReport(input: {
     includeOpenAi: input.includeOpenAi,
     includePublicProfileSearch: input.includePublicProfileSearch,
     includeBacklinks: input.includeBacklinks,
+    includeOrganicSerp: input.includeOrganicSerp,
   });
 
-  const store = getVisibilityBudgetStore();
   const dayKey = utcDayKey();
+  const maxReports = visibilityGlobalDailyReports();
+  const maxSpend = visibilityDailySpendCapUsd();
   const acquired = await store.acquire({
     dayKey,
     reportDelta: 1,
     reserveUsd,
-    maxReports: Math.max(1, VISIBILITY_GLOBAL_DAILY_REPORTS),
-    maxSpendUsd: Math.max(0, VISIBILITY_DAILY_SPEND_CAP_USD),
+    maxReports: Math.max(1, maxReports),
+    maxSpendUsd: maxSpend,
   });
 
   logVisibilityBudgetAcquire({
@@ -97,7 +122,7 @@ export async function beginPaidVisibilityReport(input: {
         ok: false,
         status: 429,
         message: "site_daily_limit",
-        limit: VISIBILITY_GLOBAL_DAILY_REPORTS,
+        limit: maxReports,
         remaining: 0,
       };
     }
@@ -135,29 +160,48 @@ export async function beginPaidVisibilityReport(input: {
   };
 }
 
-export async function settlePaidVisibilityReport(input: {
+export async function applyVisibilitySettlement(input: {
   reservation: BudgetReservation;
-  committedUsd: number;
+  plan: SettlementPlan;
   route: string;
   checkId?: string;
-  success: boolean;
 }): Promise<void> {
   const store = getVisibilityBudgetStore();
-  const commit = input.success
-    ? Math.min(Math.max(0, input.committedUsd), input.reservation.reservedUsd)
-    : 0;
+  if (!store) return;
 
-  if (input.success && commit > 0) {
-    await store.finalize(input.reservation.id, commit);
-  } else {
+  if (input.plan.action === "release") {
     await store.release(input.reservation.id);
+    logVisibilityBudgetSettle({
+      reservation: input.reservation,
+      committedUsd: 0,
+      released: true,
+      route: input.route,
+      checkId: input.checkId,
+      conservative: false,
+    });
+    return;
+  }
+
+  const result = await store.finalize(input.reservation.id, input.plan.committedUsd);
+  if (result.overBudget && (result.overrunUsd ?? 0) > 0) {
+    logVisibilityBudgetOverrun({
+      reservationId: input.reservation.id,
+      reservedUsd: input.reservation.reservedUsd,
+      committedUsd: result.committedUsd ?? input.plan.committedUsd,
+      overrunUsd: result.overrunUsd ?? 0,
+      route: input.route,
+      checkId: input.checkId,
+      conservative: input.plan.conservative,
+    });
   }
 
   logVisibilityBudgetSettle({
     reservation: input.reservation,
-    committedUsd: commit,
-    released: !input.success || commit === 0,
+    committedUsd: result.committedUsd ?? input.plan.committedUsd,
+    released: false,
     route: input.route,
     checkId: input.checkId,
+    conservative: input.plan.conservative,
+    overrunUsd: result.overrunUsd,
   });
 }
