@@ -220,7 +220,7 @@ for (const a of ARTICLES) {
     excerpt: a.excerptHe,
     date: stamp,
     modified,
-    featuredMedia: 20668,
+    featuredMedia: a.id === 22850 ? 22289 : 22415,
     categories: [229, 1],
     tags: [],
   });
@@ -238,7 +238,7 @@ for (const a of ARTICLES) {
     excerpt: a.excerptEn,
     date: stamp,
     modified,
-    featuredMedia: 20668,
+    featuredMedia: a.id === 22850 ? 22289 : 22415,
     categories: [229, 1],
     tags: [],
     pairedHePath: a.hePath,
