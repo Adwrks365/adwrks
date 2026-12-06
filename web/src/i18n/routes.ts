@@ -548,6 +548,16 @@ export const ROUTE_PAIRS: RoutePair[] = [
     "he": "/digital-marketing/page/6/",
     "en": "/en/digital-marketing/page/6/",
     "contentId": "category-1-page-6"
+  },
+  {
+    "he": "/איך-לבדוק-מיקום-בגוגל-בחינם/",
+    "en": "/en/how-to-check-google-rankings-free/",
+    "contentId": "post-22850"
+  },
+  {
+    "he": "/בחירת-ביטויי-חיפוש-לקידום/",
+    "en": "/en/choosing-search-phrases-seo/",
+    "contentId": "post-22851"
   }
 ];
 

@@ -92,6 +92,8 @@ function enPathForHePath(hePath) {
 
 /** Post translations: id -> { slug, title } */
 const POST_EN = {
+  22851: { slug: "choosing-search-phrases-seo", title: "How to Choose Search Phrases for SEO — Practical Guide" },
+  22850: { slug: "how-to-check-google-rankings-free", title: "How to Check Your Google Rankings for Free — Practical Guide" },
   21496: { slug: "website-speed-test", title: "Website Speed Test | Check Your Site for Free" },
   22727: { slug: "roi-calculator-2026", title: "ROI Calculator 2026: How to Calculate Paid Campaign Returns" },
   22368: { slug: "seo-2026-ai-answers", title: "SEO 2026: How to Appear in Google AI Overviews" },

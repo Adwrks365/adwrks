@@ -163,6 +163,68 @@ function DesktopAreasDropdown({
   );
 }
 
+function DesktopToggleDropdown({
+  item,
+  open,
+  onToggle,
+  onClose,
+  pathname,
+  closeAll,
+}: {
+  item: NavItem;
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  pathname: string;
+  closeAll: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const menuId = `nav-menu-${item.href.replace(/#/g, "")}`;
+  const active = item.children?.some((child) => isActive(pathname, child.href)) ?? false;
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [open, onClose]);
+
+  return (
+    <div ref={ref} className="site-nav-group relative">
+      <button
+        type="button"
+        className={`site-nav-link site-nav-link-dropdown ${active ? "is-active" : ""}`}
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={onToggle}
+      >
+        {item.label}
+        <NavChevron open={open} />
+      </button>
+      <div
+        id={menuId}
+        className={`site-nav-dropdown ${open ? "is-open" : ""}`}
+        role="menu"
+      >
+        {item.children?.map((child) => (
+          <NavLink
+            key={child.href}
+            href={child.href}
+            className={`site-nav-dropdown-item ${isActive(pathname, child.href) ? "is-active" : ""}`}
+            role="menuitem"
+            onClick={closeAll}
+          >
+            {child.label}
+          </NavLink>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function DesktopDropdown({
   item,
   open,
@@ -248,7 +310,7 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
   const blogPath = locale === "en" ? "/en/blog/" : "/blog/";
   const allArticlesLabel = locale === "en" ? "All articles" : "כל המאמרים";
   const allAreasLabel = locale === "en" ? "All service areas" : "לכל אזורי השירות";
-  const freeToolsPath = locale === "en" ? "/en/website-check/" : "/בדיקת-אתר/";
+  const freeToolsPath = "#free-tools-menu";
   const allFreeToolsLabel =
     locale === "en" ? "All free tools (overview)" : "כלים חינמיים — סקירה";
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -304,6 +366,18 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                 pathname={pathname}
                 closeAll={closeAll}
                 allAreasLabel={allAreasLabel}
+              />
+            ) : item.parentMenuToggleOnly && item.children ? (
+              <DesktopToggleDropdown
+                key={item.href}
+                item={item}
+                open={openDropdown === item.href}
+                onToggle={() =>
+                  setOpenDropdown((current) => (current === item.href ? null : item.href))
+                }
+                onClose={() => setOpenDropdown(null)}
+                pathname={pathname}
+                closeAll={closeAll}
               />
             ) : item.children ? (
               <DesktopDropdown
@@ -384,21 +458,21 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                     </button>
                     {mobileExpanded === item.href && (
                       <ul className="me-3 mt-1 space-y-1 border-r-2 border-sky-100 pe-3">
-                        <li>
-                          <NavLink
-                            href={item.href}
-                            className="block rounded-lg px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50"
-                            onClick={closeAll}
-                          >
-                            {item.areaGroups
-                              ? allAreasLabel
-                              : item.href === blogPath
-                                ? allArticlesLabel
-                                : item.href === freeToolsPath
-                                  ? allFreeToolsLabel
+                        {!item.parentMenuToggleOnly && (
+                          <li>
+                            <NavLink
+                              href={item.href}
+                              className="block rounded-lg px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50"
+                              onClick={closeAll}
+                            >
+                              {item.areaGroups
+                                ? allAreasLabel
+                                : item.href === blogPath
+                                  ? allArticlesLabel
                                   : item.label}
-                          </NavLink>
-                        </li>
+                            </NavLink>
+                          </li>
+                        )}
                         {item.areaGroups?.map((group) => (
                           <li key={group.id} className="pt-0.5">
                             <button

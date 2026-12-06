@@ -82,6 +82,8 @@ export type NavItem = {
   label: string;
   href: string;
   children?: NavItem[];
+  /** Parent opens/closes submenu only (no navigation). */
+  parentMenuToggleOnly?: boolean;
   /** Multi-column service-area menu (regions → cities). */
   areaGroups?: NavAreaGroup[];
 };
@@ -114,7 +116,8 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   {
     label: "כלים חינמיים",
-    href: "/בדיקת-אתר/",
+    href: "#free-tools-menu",
+    parentMenuToggleOnly: true,
     children: [
       { label: "בדיקת נראות בגוגל וב-AI", href: "/בדיקת-אתר/" },
       { label: "בדיקת מהירות אתר", href: "/בדיקת-מהירות-אתר/" },
@@ -138,8 +141,7 @@ export const FOLLOW_SOCIAL = [
   { label: "YouTube", href: SITE.social.youtube },
 ] as const;
 
-const FREE_TOOLS_NAV_HREF = "/בדיקת-אתר/" as const;
-const FREE_TOOLS_NAV_HREF_EN = "/en/website-check/" as const;
+const FREE_TOOLS_PARENT_FLAG = (n: NavItem) => Boolean(n.parentMenuToggleOnly);
 
 export const FOOTER_FREE_TOOL_LINKS = [
   { label: "בדיקת נראות בגוגל וב-AI", href: "/בדיקת-אתר/" },
@@ -152,7 +154,7 @@ export const FOOTER_FREE_TOOL_LINKS_EN = [
 ] as const;
 
 /** Top-level footer navigation (parent destinations; free tools listed separately). */
-export const FOOTER_NAV_LINKS = PRIMARY_NAV.filter((n) => n.href !== FREE_TOOLS_NAV_HREF).map(
+export const FOOTER_NAV_LINKS = PRIMARY_NAV.filter((n) => !FREE_TOOLS_PARENT_FLAG(n)).map(
   ({ label, href }) => ({ label, href }),
 );
 
@@ -199,7 +201,8 @@ export const PRIMARY_NAV_EN: NavItem[] = [
   },
   {
     label: "Free tools",
-    href: "/en/website-check/",
+    href: "#free-tools-menu",
+    parentMenuToggleOnly: true,
     children: [
       { label: "Visibility on Google and AI", href: "/en/website-check/" },
       { label: "Website speed test", href: "/en/website-speed-test/" },
@@ -286,7 +289,7 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
       primaryNav: primaryNavWithServiceAreas(PRIMARY_NAV_EN, "en"),
       footerLegalLinks: FOOTER_LEGAL_LINKS_EN,
       footerBrand: FOOTER_BRAND_EN,
-      footerNavLinks: PRIMARY_NAV_EN.filter((n) => n.href !== FREE_TOOLS_NAV_HREF_EN).map(
+      footerNavLinks: PRIMARY_NAV_EN.filter((n) => !FREE_TOOLS_PARENT_FLAG(n)).map(
         ({ label, href }) => ({ label, href }),
       ),
       footerServiceLinks: PRIMARY_NAV_EN.find((n) => n.children)?.children ?? [],
