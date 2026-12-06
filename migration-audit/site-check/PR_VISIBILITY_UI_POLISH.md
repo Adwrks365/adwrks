@@ -19,11 +19,11 @@ Design-only polish for `/בדיקת-אתר/` and `/en/website-check/`. No change
 | Check | Result |
 | --- | --- |
 | `npm run build` | Pass |
-| `marketing-content.test.ts` | Pass (16 FAQ HE/EN) |
-| `qa-pr60-mock-lead.mjs` @ `:3107` | Pass (mock contact, `site_check_complete` in bundle) |
-| HE / EN pages | Manual + screenshots |
-| RTL / LTR | Layout uses logical properties where added |
-| 320px+ | Mobile screenshots @ 390px; no intentional horizontal scroll in marketing grids |
+| `npx tsx --test` marketing + visibility regressions | Pass |
+| `qa-pr60-mock-lead.mjs` | Pass (mock contact, `site_check_complete` in bundle) |
+| `qa-visibility-page-final.mjs` | Pass (320/390/768/1280 HE+EN, FAQ keyboard, mock report layout) |
+| Hero vs report | `site-check-panel-intro`; workspace 42rem; trust hidden when live |
+| SEO/AEO/GEO | Acronyms in `<h3>` (not `aria-hidden`) |
 | Metadata / H1 / SSR | Unchanged in page registry and copy |
 
 ## Screenshots

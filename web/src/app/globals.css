@@ -15205,7 +15205,7 @@ body.contextual-popup-open {
 
 .site-check-workspace {
   margin-inline: auto;
-  max-width: 46rem;
+  max-width: 42rem;
   width: 100%;
 }
 
@@ -15236,9 +15236,23 @@ body.contextual-popup-open {
 .site-check-panel {
   background: #fff;
   border: 1px solid #e2e8f0;
+  border-radius: 1.15rem;
+  box-shadow: 0 12px 40px rgb(15 23 42 / 0.08);
+  padding: 1.25rem 1.15rem 1.2rem;
+}
+
+.site-check-panel-intro {
+  border-radius: 1rem;
+}
+
+.site-check-panel:not(:has(.site-check-live:not(.site-check-live--hidden))) {
   border-radius: 1.25rem;
   box-shadow: 0 16px 48px rgb(15 23 42 / 0.09);
   padding: 1.5rem 1.35rem 1.35rem;
+}
+
+.site-check-panel:has(.site-check-live:not(.site-check-live--hidden)) .site-check-hero-trust {
+  display: none;
 }
 
 .site-check-url-label {
@@ -17872,18 +17886,27 @@ body.contextual-popup-open {
   text-align: center;
 }
 
+.site-check-marketing-pillar-title {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.02rem;
+  gap: 0.45rem;
+  margin: 0 0 0.55rem;
+}
+
 .site-check-marketing-pillar-acronym {
   color: #0284c7;
   font-size: clamp(1.65rem, 3vw, 2rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 1;
-  margin: 0 0 0.5rem;
 }
 
-.site-check-marketing-pillar-title {
+.site-check-marketing-pillar-label {
+  color: #0f172a;
   font-size: 1.02rem;
-  margin: 0 0 0.55rem;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .site-check-marketing-pillar-text {

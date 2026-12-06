@@ -152,10 +152,10 @@ export function SiteCheckMarketingSections({ locale }: Props) {
             const { acronym, label } = parsePillarHeading(block.heading);
             return (
               <li key={block.heading} className="site-check-marketing-pillar">
-                <p className="site-check-marketing-pillar-acronym" aria-hidden="true">
-                  {acronym}
-                </p>
-                <h3 className="site-check-marketing-pillar-title">{label}</h3>
+                <h3 className="site-check-marketing-pillar-title">
+                  <span className="site-check-marketing-pillar-acronym">{acronym}</span>
+                  <span className="site-check-marketing-pillar-label">{label}</span>
+                </h3>
                 {block.paragraphs.map((p) => (
                   <p key={p} className="site-check-marketing-pillar-text">
                     {p}

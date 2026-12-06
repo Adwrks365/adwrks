@@ -581,47 +581,49 @@ export function SiteCheckTool({
       </header>
 
       <div className="site-check-panel">
-        <form className="site-check-url-form" onSubmit={onCheck}>
-          <label htmlFor="site-check-url" className="site-check-url-label">
-            {copy.urlLabel}
-          </label>
-          <div className="site-check-url-bar">
-            <input
-              id="site-check-url"
-              name="url"
-              type="text"
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              dir="ltr"
-              required
-              placeholder={copy.urlPlaceholder}
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              className="site-check-url-input"
-            />
-            <button
-              type="submit"
-              className="btn btn-primary btn-lg site-check-url-btn"
-              disabled={status === "running"}
-            >
-              {status !== "running" ? (
-                <span className="site-check-url-btn-inner">
-                  <SiteCheckIconArrowSubmit className="site-check-url-btn-icon" />
-                  <span>{copy.submit}</span>
-                </span>
-              ) : (
-                copy.runningActive
-              )}
-            </button>
-          </div>
-        </form>
+        <div className="site-check-panel-intro">
+          <form className="site-check-url-form" onSubmit={onCheck}>
+            <label htmlFor="site-check-url" className="site-check-url-label">
+              {copy.urlLabel}
+            </label>
+            <div className="site-check-url-bar">
+              <input
+                id="site-check-url"
+                name="url"
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                dir="ltr"
+                required
+                placeholder={copy.urlPlaceholder}
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                className="site-check-url-input"
+              />
+              <button
+                type="submit"
+                className="btn btn-primary btn-lg site-check-url-btn"
+                disabled={status === "running"}
+              >
+                {status !== "running" ? (
+                  <span className="site-check-url-btn-inner">
+                    <SiteCheckIconArrowSubmit className="site-check-url-btn-icon" />
+                    <span>{copy.submit}</span>
+                  </span>
+                ) : (
+                  copy.runningActive
+                )}
+              </button>
+            </div>
+          </form>
 
-        <ul className="site-check-hero-trust">
-          <li>{copy.badge}</li>
-          <li>{copy.immediateNote}</li>
-        </ul>
+          <ul className="site-check-hero-trust">
+            <li>{copy.badge}</li>
+            <li>{copy.immediateNote}</li>
+          </ul>
+        </div>
 
         <div
           id="site-check-results"
