@@ -197,8 +197,10 @@ export type BusinessVisibilityReport = {
     externalWebMentions: number;
   };
   profilesCoverageNote: string;
-  /** False when public SERP profile search did not complete — external mention counts are not «zero findings». */
+  /** At least one public SERP query returned a usable task result. */
   publicProfileSearchCompleted: boolean;
+  /** Some public SERP queries succeeded and at least one failed (e.g. business name vs domain). */
+  publicProfileSearchPartial: boolean;
   domainAuthority: DomainAuthorityReport | null;
   nameConfusionNote: string | null;
   richResults: RichResultsFinding[];

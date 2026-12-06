@@ -204,6 +204,7 @@ function sovMockReport(): BusinessVisibilityReport {
     profilePresenceCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0, externalWebMentions: 1 },
     profilesCoverageNote: "",
     publicProfileSearchCompleted: true,
+    publicProfileSearchPartial: false,
     domainAuthority: null,
     nameConfusionNote: null,
     richResults: [],

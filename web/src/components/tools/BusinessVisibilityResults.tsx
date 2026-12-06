@@ -257,13 +257,7 @@ function VisibilityRunning({ copy, locale }: { copy: SiteCheckCopy; locale: "he"
           {mm}:{ss}
         </span>
       </p>
-      {elapsed >= 90 ? (
-        <p className="site-check-running-slow">
-          {en
-            ? "Google results are taking longer than usual — the provider is still resolving result links. Please keep this page open."
-            : "תוצאות גוגל לוקחות יותר זמן מהרגיל — הספק עדיין מזהה את יעדי הקישורים בתוצאות. נא להשאיר את העמוד פתוח."}
-        </p>
-      ) : null}
+      {elapsed >= 90 ? <p className="site-check-running-slow">{copy.visibilityRunningSlow}</p> : null}
     </div>
   );
 }
@@ -370,11 +364,15 @@ export function BusinessVisibilityResults({
         domain: vProfile.domain,
       })
     : null;
-  const shownProfiles = visibility.profiles.filter((p) => p.status !== "not_found");
+  const siteLinkedProfiles = visibility.profiles.filter((p) => p.linkedFromSite && p.url);
+  const searchOnlyProfiles = visibility.profiles.filter(
+    (p) => !p.linkedFromSite && p.url && p.status !== "not_found",
+  );
   const possibleProfiles = visibility.possibleProfileMatches ?? [];
   const profileCounts = visibility.profilePresenceCounts;
   const verifiedWebMentions = visibility.externalWebMentions.filter((p) => p.status === "verified");
   const publicSearchCompleted = visibility.publicProfileSearchCompleted;
+  const publicSearchPartial = visibility.publicProfileSearchPartial;
   const discoveryRows = visibility.aiQueries.filter((r) => r.kind !== "brand_recognition");
   const brandRow = visibility.aiQueries.find((r) => r.kind === "brand_recognition");
   const missingGoogle = googleRows.filter((r) => r.partialError);
@@ -755,49 +753,90 @@ export function BusinessVisibilityResults({
           ) : null
         }
       >
+        {publicSearchPartial ? (
+          <p className="site-check-partial-missing" role="status">
+            <strong>{en ? "This check completed partially." : "הבדיקה הושלמה באופן חלקי."}</strong>{" "}
+            {en
+              ? "One public search query did not return usable results. Site links and the rest of the report are still shown below."
+              : "שאילתת חיפוש ציבורית אחת לא החזירה תוצאות שמישות. קישורים מהאתר ושאר הדוח מוצגים למטה."}
+          </p>
+        ) : null}
         <p className="site-check-profiles-note">
           {en
-            ? `Linked from site: ${profileCounts.linkedFromSite} · Verified profiles in search: ${profileCounts.verifiedPublicMentions} · ${
+            ? `Linked from site: ${profileCounts.linkedFromSite} · Verified in public search: ${profileCounts.verifiedPublicMentions} · ${
                 publicSearchCompleted
-                  ? `Web mentions: ${profileCounts.externalWebMentions}`
+                  ? `External web mentions: ${profileCounts.externalWebMentions}`
                   : copy.visibilityExternalWebIncomplete
               } · Needs review: ${profileCounts.possibleMatches}`
-            : `קישורים מהאתר: ${profileCounts.linkedFromSite} · פרופילים שאומתו בחיפוש: ${profileCounts.verifiedPublicMentions} · ${
+            : `קישורים מהאתר: ${profileCounts.linkedFromSite} · אומתו בחיפוש ציבורי: ${profileCounts.verifiedPublicMentions} · ${
                 publicSearchCompleted
-                  ? `אזכורי רשת: ${profileCounts.externalWebMentions}`
+                  ? `אזכורים חיצוניים: ${profileCounts.externalWebMentions}`
                   : copy.visibilityExternalWebIncomplete
               } · לבדיקה: ${profileCounts.possibleMatches}`}
         </p>
-        {shownProfiles.length > 0 ? (
+        {siteLinkedProfiles.length > 0 ? (
           <>
-            <h4 className="site-check-ai-subsection">{copy.visibilityProfilesFoundTitle}</h4>
+            <h4 className="site-check-ai-subsection">
+              {en ? "Profiles linked from your website" : "פרופילים שקושרו מהאתר"}
+            </h4>
             <ul className="site-check-finding-rows">
-            {shownProfiles.map((p, i) => (
-              <li key={p.url ?? `${p.platform}-${i}`} className="site-check-finding-row">
-                <p className="site-check-finding-row-query" dir="auto">
-                  <span className="site-check-presence-icon" aria-hidden>
-                    {presencePlatformIcon(presencePlatformTitle(p))}
-                  </span>{" "}
-                  {presencePlatformTitle(p)}
-                </p>
-                <p className="site-check-finding-row-status">
-                  <StatusBadge tone={presenceProfileBadgeTone(p)} en={en} />
-                  <span>
-                    {presenceSourceLabel(p, locale)} — {presenceEvidenceText(p, locale)}
-                  </span>
-                  {p.url ? (
-                    <a href={p.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
-                      {en ? "Open profile" : "פתיחת פרופיל"}
-                    </a>
-                  ) : null}
-                </p>
-              </li>
-            ))}
-          </ul>
+              {siteLinkedProfiles.map((p, i) => (
+                <li key={p.url ?? `${p.platform}-${i}`} className="site-check-finding-row">
+                  <p className="site-check-finding-row-query" dir="auto">
+                    <span className="site-check-presence-icon" aria-hidden>
+                      {presencePlatformIcon(presencePlatformTitle(p))}
+                    </span>{" "}
+                    {presencePlatformTitle(p)}
+                  </p>
+                  <p className="site-check-finding-row-status">
+                    <StatusBadge tone={presenceProfileBadgeTone(p)} en={en} />
+                    <span>
+                      {presenceSourceLabel(p, locale)} — {presenceEvidenceText(p, locale)}
+                    </span>
+                    {p.url ? (
+                      <a href={p.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
+                        {en ? "Open profile" : "פתיחת פרופיל"}
+                      </a>
+                    ) : null}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </>
         ) : (
-          <p>{en ? "No confirmed profiles in this check." : "לא נמצאו פרופילים מאומתים בבדיקה זו."}</p>
+          <p className="site-check-profiles-note">
+            {en ? "No outbound profile links were found on the scanned pages." : "לא נמצאו קישורי פרופיל יוצאים בעמודים שנסרקו."}
+          </p>
         )}
+        {searchOnlyProfiles.length > 0 ? (
+          <details className="site-check-presence-possible">
+            <summary>
+              {en
+                ? `Profiles from public search (${searchOnlyProfiles.length}) — not linked from your site`
+                : `פרופילים מחיפוש ציבורי (${searchOnlyProfiles.length}) — ללא קישור מהאתר`}
+            </summary>
+            <ul className="site-check-finding-rows">
+              {searchOnlyProfiles.map((p, i) => (
+                <li key={p.url ?? `search-profile-${i}`} className="site-check-finding-row">
+                  <p className="site-check-finding-row-query" dir="auto">
+                    {presencePlatformTitle(p)}
+                  </p>
+                  <p className="site-check-finding-row-status">
+                    <StatusBadge tone={presenceProfileBadgeTone(p)} en={en} />
+                    <span>
+                      {presenceSourceLabel(p, locale)} — {presenceEvidenceText(p, locale)}
+                    </span>
+                    {p.url ? (
+                      <a href={p.url} className="site-check-inline-link" target="_blank" rel="noopener noreferrer">
+                        {en ? "Open profile" : "פתיחת פרופיל"}
+                      </a>
+                    ) : null}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         {publicSearchCompleted && verifiedWebMentions.length > 0 ? (
           <div className="site-check-external-web-mentions">
             <h4 className="site-check-ai-subsection">{copy.visibilityExternalWebMentionsTitle}</h4>

@@ -45,6 +45,10 @@ test("shows a possible public match even when the site did not link to it", () =
   const result = mergeProfileFindings([absent], {
     enabled: true,
     searchRan: true,
+    partial: false,
+    queriesSucceeded: 2,
+    queriesTotal: 2,
+    failedQueries: [],
     note: "",
     findings: [],
     possibleMatches: [possible],

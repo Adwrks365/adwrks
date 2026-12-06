@@ -86,6 +86,7 @@ export type SiteCheckCopy = {
   visibilityRunning: string;
   visibilityRunningMain: string;
   visibilityRunningEta: string;
+  visibilityRunningSlow: string;
   visibilityManualCheckButton: string;
   visibilityConfirmRecapTitle: string;
   visibilityStep2ScanDone: string;
@@ -269,6 +270,8 @@ const HE: SiteCheckCopy = {
   visibilityRunning: "בודקים נראות…",
   visibilityRunningMain: "בודקים איפה העסק מופיע בגוגל ובתשובות AI…",
   visibilityRunningEta: "הבדיקה נמשכת בדרך כלל בין דקה לארבע דקות. אפשר להשאיר את העמוד פתוח.",
+  visibilityRunningSlow:
+    "אנחנו עדיין אוספים את הנתונים ומשלימים את דוח הנראות שלכם. הבדיקה עשויה להימשך עוד מספר רגעים. נא להשאיר את העמוד פתוח.",
   visibilityManualCheckButton: "בקשו בדיקה ידנית",
   visibilityConfirmRecapTitle: "לפני הבדיקה — וודאו שהפרטים נכונים",
   visibilityStep2ScanDone: "הסריקה הראשונית של האתר הושלמה בהצלחה.",
@@ -495,6 +498,8 @@ const EN: SiteCheckCopy = {
   visibilityRunning: "Checking visibility…",
   visibilityRunningMain: "Checking where the business shows up in Google and AI answers…",
   visibilityRunningEta: "This usually takes one to four minutes. You can keep this page open.",
+  visibilityRunningSlow:
+    "We are still gathering data and completing your visibility report. The check may take a few more moments. Please keep this page open.",
   visibilityManualCheckButton: "Request a manual check",
   visibilityConfirmRecapTitle: "Before we run — confirm these details",
   visibilityStep2ScanDone: "The initial site scan completed successfully.",

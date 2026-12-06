@@ -70,10 +70,21 @@ function classifyUrl(url: string): string | null {
   return "Web";
 }
 
+export type PublicProfileSearchQueryFailure = {
+  query: string;
+  failureReason: string;
+  taskStatusCode: number | null;
+};
+
 export type PublicProfileSearchResult = {
   enabled: boolean;
   /** Public SERP search actually returned rows (not the same as enabled credentials). */
   searchRan: boolean;
+  /** One or more queries succeeded while another failed. */
+  partial: boolean;
+  queriesSucceeded: number;
+  queriesTotal: number;
+  failedQueries: PublicProfileSearchQueryFailure[];
   note: string;
   findings: PublicProfileFinding[];
   possibleMatches: PublicProfileFinding[];
@@ -110,9 +121,16 @@ export async function searchPublicProfiles(input: {
       ? "This check covered only profiles linked from the website. Public profile search was not available."
       : "הבדיקה כיסתה רק פרופילים שקושרו מהאתר. חיפוש פרופילים ציבורי לא היה זמין.";
 
+  const name = input.profile.businessName ?? input.profile.domain;
+  const queries = [`${name} ${input.profile.targetMarket.countryLabel}`, `${input.profile.domain}`];
+
   const empty = {
     enabled: false,
     searchRan: false,
+    partial: false,
+    queriesSucceeded: 0,
+    queriesTotal: queries.length,
+    failedQueries: [] as PublicProfileSearchQueryFailure[],
     note: offline,
     findings: [],
     possibleMatches: [],
@@ -125,8 +143,6 @@ export async function searchPublicProfiles(input: {
   }
 
   const location = input.locationCode ?? LOCATION_CODES[input.profile.targetMarket.countryCode] ?? LOCATION_CODES.IL!;
-  const name = input.profile.businessName ?? input.profile.domain;
-  const queries = [`${name} ${input.profile.targetMarket.countryLabel}`, `${input.profile.domain}`];
 
   const verified: PublicProfileFinding[] = [];
   const possible: PublicProfileFinding[] = [];
@@ -290,14 +306,14 @@ export async function searchPublicProfiles(input: {
           : lastError === "TimeoutError"
             ? "The public profile search timed out. Links found on your website are still shown below."
             : providerTaskFailure
-              ? "The public profile search could not be completed with the provider. Links found on your website are still shown below."
+              ? "The public profile search could not be completed. Links found on your website are still shown below."
               : "The public profile search did not return usable results. Links found on your website are still shown below."
         : lastHttp
           ? "חיפוש הפרופילים הציבורי לא הושלם כרגע. קישורים שנמצאו באתר מוצגים למטה."
           : lastError === "TimeoutError"
             ? "חיפוש הפרופילים הציבורי חרג מזמן ההמתנה. קישורים מהאתר מוצגים למטה."
             : providerTaskFailure
-              ? "חיפוש הפרופילים הציבורי לא הושלם מול הספק. קישורים מהאתר מוצגים למטה."
+              ? "חיפוש הפרופילים הציבורי לא הושלם. קישורים מהאתר מוצגים למטה."
               : "חיפוש הפרופילים הציבורי לא החזיר תוצאות שמישות. קישורים מהאתר מוצגים למטה.";
     logPublicSearch(
       input.checkId,
@@ -312,19 +328,57 @@ export async function searchPublicProfiles(input: {
         ? ` ${unresolvedLinks} search result link(s) were redirects with no identifiable destination and were not used.`
         : ` ${unresolvedLinks} קישורים בתוצאות החיפוש היו הפניות שלא ניתן לזהות את יעדן, ולא נעשה בהם שימוש.`
       : "";
+  const failedQueries: PublicProfileSearchQueryFailure[] = [];
+  for (const response of responses) {
+    if (response.kind === "ok") continue;
+    if (response.kind === "provider_error") {
+      failedQueries.push({
+        query: response.query,
+        failureReason: response.failureReason,
+        taskStatusCode: response.meta.taskStatusCode,
+      });
+    } else if (response.kind === "http_error") {
+      failedQueries.push({
+        query: response.query,
+        failureReason: `http_${response.httpStatus}`,
+        taskStatusCode: null,
+      });
+    } else {
+      failedQueries.push({
+        query: response.query,
+        failureReason: response.errorName,
+        taskStatusCode: null,
+      });
+    }
+  }
+
+  const partial = answeredQueries > 0 && failedQueries.length > 0;
+  const partialLead =
+    partial && input.locale === "en"
+      ? "The public profile search completed partially — one query did not return results. "
+      : partial
+        ? "חיפוש הפרופילים הציבורי הושלם באופן חלקי — שאילתה אחת לא החזירה תוצאות. "
+        : "";
+
   const note =
+    partialLead +
     (input.locale === "en"
       ? "Public profile search ran in addition to links found on the site."
-      : "בוצע גם חיפוש ציבורי, בנוסף לקישורים מהאתר.") + unresolvedNote;
+      : "בוצע גם חיפוש ציבורי, בנוסף לקישורים מהאתר.") +
+    unresolvedNote;
 
   logPublicSearch(
     input.checkId,
-    `ok profiles=${verified.length} possible=${possible.length} web=${webMentions.length} queries=${answeredQueries}`,
+    `ok profiles=${verified.length} possible=${possible.length} web=${webMentions.length} queries=${answeredQueries} partial=${partial}`,
   );
 
   return {
     enabled: true,
     searchRan: true,
+    partial,
+    queriesSucceeded: answeredQueries,
+    queriesTotal: queries.length,
+    failedQueries,
     note: `${note} ${input.locale === "en" ? `Profiles: ${verified.length}, possible: ${possible.length}, web mentions: ${webMentions.length}.` : `פרופילים: ${verified.length}, אפשריים: ${possible.length}, אזכורי רשת: ${webMentions.length}.`}`,
     findings: dedupeByUrl(verified),
     possibleMatches: dedupeByUrl(possible),

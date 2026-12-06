@@ -125,6 +125,7 @@ function enrichQaPresenceDemo(report: BusinessVisibilityReport, locale: Business
       },
     ],
     publicProfileSearchCompleted: true,
+    publicProfileSearchPartial: false,
     domainAuthority: report.domainAuthority
       ? {
           ...report.domainAuthority,

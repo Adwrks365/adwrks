@@ -166,6 +166,10 @@ export async function runBusinessVisibilitySuite(input: {
         result: {
           enabled: false,
           searchRan: false,
+          partial: false,
+          queriesSucceeded: 0,
+          queriesTotal: 2,
+          failedQueries: [],
           note:
             input.locale === "en"
               ? "Public profile search failed — only on-site links were used."
@@ -200,7 +204,8 @@ export async function runBusinessVisibilitySuite(input: {
   const aiQueries = ai.rows;
   const googleSearch = google.report;
   const publicSearch = publicProfiles.result;
-  const partial = input.siteReport.partialScan || ai.failed || google.failed || publicProfiles.failed;
+  const partial =
+    input.siteReport.partialScan || ai.failed || google.failed || publicProfiles.failed || publicSearch.partial;
 
   const {
     profiles,
@@ -326,6 +331,7 @@ export async function runBusinessVisibilitySuite(input: {
     profilePresenceCounts,
     profilesCoverageNote,
     publicProfileSearchCompleted: publicSearch.searchRan,
+    publicProfileSearchPartial: publicSearch.partial,
     domainAuthority,
     nameConfusionNote,
     richResults,

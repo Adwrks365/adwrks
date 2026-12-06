@@ -14,6 +14,10 @@ export function mockPublicProfileSearch(
   return {
     enabled: true,
     searchRan: true,
+    partial: false,
+    queriesSucceeded: 2,
+    queriesTotal: 2,
+    failedQueries: [],
     note,
     findings: [
       {

@@ -42,6 +42,10 @@ describe("mergeProfileFindings", () => {
     const result = mergeProfileFindings(fromSite, {
       enabled: true,
       searchRan: true,
+      partial: false,
+      queriesSucceeded: 2,
+      queriesTotal: 2,
+      failedQueries: [],
       note: "",
       findings: [],
       possibleMatches: [duplicate],
