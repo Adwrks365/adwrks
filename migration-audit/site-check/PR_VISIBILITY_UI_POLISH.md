@@ -42,7 +42,9 @@ Capture script: `web/scripts/capture-visibility-page-screenshots.mjs`
 
 ## Vercel Preview
 
-_Link added after PR is opened._
+- https://adwrks-git-feat-visibility-page-ui-polish-adwrks.vercel.app
+- HE: `/בדיקת-אתר/` · EN: `/en/website-check/`
+- PR: https://github.com/Adwrks365/adwrks/pull/62
 
 ## Merge policy
 
