@@ -8,7 +8,7 @@ export function buildSiteCheckJsonLd(locale: Locale, copy: SiteCheckCopy): unkno
   const pageUrl = absoluteUrl(copy.path);
   const homePath = locale === "en" ? "/en/" : "/";
   const homeLabel = locale === "en" ? "Home" : "דף הבית";
-  const pageName = locale === "en" ? "Website check" : "בדיקת אתר";
+  const breadcrumbLabel = locale === "en" ? "Website check" : "בדיקת אתר";
 
   return [
     {
@@ -25,7 +25,7 @@ export function buildSiteCheckJsonLd(locale: Locale, copy: SiteCheckCopy): unkno
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "@id": `${pageUrl}#app`,
-      name: pageName,
+      name: copy.title,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       url: pageUrl,
@@ -39,7 +39,7 @@ export function buildSiteCheckJsonLd(locale: Locale, copy: SiteCheckCopy): unkno
       "@id": `${pageUrl}#breadcrumb`,
       itemListElement: [
         { "@type": "ListItem", position: 1, name: homeLabel, item: absoluteUrl(homePath) },
-        { "@type": "ListItem", position: 2, name: pageName, item: pageUrl },
+        { "@type": "ListItem", position: 2, name: breadcrumbLabel, item: pageUrl },
       ],
     },
     {

@@ -199,7 +199,7 @@ export const SEO_DISCOVERABILITY = {
 export const SEO_MID_CTA = {
   eyebrow: "Before you start",
   title: "Want to assess your site's organic potential?",
-  body: "We'll review your site and competition — and propose tailored scope and pricing.",
+  body: "We'll review your site, Google and AI visibility, and competition — and propose tailored scope and pricing. Prefer to start yourself? Use the free check.",
   checkHref: "/en/website-check/",
   checkLabel: "Start with a first look at the site",
 };

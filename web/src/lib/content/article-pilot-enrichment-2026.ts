@@ -5,6 +5,7 @@ import {
   htmlHasArticleLead,
   injectArticleFaq,
   injectArticleLead,
+  upsertArticleLead,
 } from "@/lib/content/article-content-blocks";
 import { htmlHasArticleFaq } from "@/lib/content/article-faq-detect";
 
@@ -41,6 +42,7 @@ const PILOTS: Record<string, PilotConfig> = {
       buildArticleLeadBlock("he", [
         "Google מציג יותר סיכומי AI (AI Overviews) בראש תוצאות החיפוש. המאמר מסביר מה זה משנה בפרקטיקה של קידום אתרים, כתיבה ומבנה דפים.",
         "תמצאו הסבר על AEO, איכות תוכן, נתונים מובנים וטעויות נפוצות — בלי להבטיח הופעה בכל שאילתה.",
+        "רוצים לראות איך העסק שלכם נראה היום בגוגל וב-AI? <a href=\"/בדיקת-אתר/\">בדיקת נראות חינמית</a>.",
       ]),
     skipFaqIfPresent: true,
   },
@@ -71,8 +73,13 @@ export function applyArticlePilotEnrichment2026(html: string, path: string, loca
   if (!pilot) return html;
 
   let next = html;
-  if (pilot.lead && !htmlHasArticleLead(html)) {
-    next = injectArticleLead(next, pilot.lead(locale));
+  if (pilot.lead) {
+    next =
+      key === "/seo-2026-ai-answers/"
+        ? upsertArticleLead(next, pilot.lead(locale))
+        : htmlHasArticleLead(html)
+          ? next
+          : injectArticleLead(next, pilot.lead(locale));
   }
   if (pilot.faq && !htmlHasArticleFaq(html)) {
     next = injectArticleFaq(next, pilot.faq(locale), pilot.postMarker);

@@ -451,6 +451,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
       buildArticleLeadBlock("he", [
         "AEO (אופטימיזציה למנועי תשובות) שואף שהתוכן שלכם יספק תשובות ישירות לשאלות. הוא לא מחליף SEO, אלא נשען עליו.",
         "המאמר מסביר את ההבדלים בין AEO ל-SEO, איך משלבים ביניהם ומה אפשר לשפר בתוכן. ראו גם <a href=\"/seo/\">קידום אתרים (SEO)</a>.",
+        "לבדיקה חינמית של נראות העסק בגוגל ובתשובות AI: <a href=\"/בדיקת-אתר/\">כלי בדיקת האתר</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("he", [
@@ -477,6 +478,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
       buildArticleLeadBlock("en", [
         "AEO (answer engine optimization) aims to make your content provide direct answers to questions. It does not replace SEO; it builds on it.",
         "This article explains how AEO differs from SEO, how they work together, and what to improve in your content. See also <a href=\"/en/seo/\">SEO services</a>.",
+        "For a free snapshot of your visibility on Google and AI answers, use our <a href=\"/en/website-check/\">website check tool</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("en", [
