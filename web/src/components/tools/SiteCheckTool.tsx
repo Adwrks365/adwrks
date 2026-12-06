@@ -4,6 +4,7 @@ import { FormEvent, Suspense, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PrivacyConsent } from "@/components/forms/PrivacyConsent";
 import { pushLeadSubmitEvent } from "@/components/GoogleTags";
+import { pushGa4Event } from "@/lib/google-tag-queue";
 import type { Locale } from "@/i18n/routing";
 import { measureOpenAiLeadCreated } from "@/lib/openai-pixel";
 import { submitContactForm } from "@/lib/forms/submit-contact-form";
@@ -340,9 +341,7 @@ export function SiteCheckTool({
       if (data.businessProfile) {
         setVisibilityStatus("confirm");
       }
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: "site_check_complete", page_locale: locale });
-      window.gtag?.("event", "site_check_complete", { page_locale: locale });
+      pushGa4Event("site_check_complete", { page_locale: locale });
       scrollToLiveArea();
     } catch {
       setError(copy.errorGeneric);
