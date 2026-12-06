@@ -1,5 +1,12 @@
 import type { BusinessVisibilityLocale } from "./types";
 
+/** Successful API call but no authority row/metrics for this domain — not a parse error. */
+export function domainAuthorityNoDataForDomainNote(locale: BusinessVisibilityLocale): string {
+  return locale === "en"
+    ? "No site authority data was returned for this domain in this check."
+    : "לא התקבלו נתוני סמכות לאתר עבור הדומיין בבדיקה זו.";
+}
+
 export function referringDomainsNofollowLabel(locale: BusinessVisibilityLocale): string {
   return locale === "en"
     ? "Referring domains with at least one nofollow link"

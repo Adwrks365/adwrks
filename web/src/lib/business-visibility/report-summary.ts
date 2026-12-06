@@ -269,89 +269,145 @@ export function buildVisibilityRecommendations(input: {
   const sampleCtx = organicSampleContext(locale, input.googleMeta ?? null);
   const found = rows.filter((r) => organicRowState(r) === "found");
   const notFound = rows.filter((r) => organicRowState(r) === "not_found");
+  const bestFound = found.reduce<number | null>(
+    (m, r) => (m == null || (r.organicPosition ?? 99) < m ? (r.organicPosition ?? null) : m),
+    null,
+  );
+
+  const discoveryAnswered = input.discoveryRows.filter(
+    (r) => r.kind !== "brand_recognition" && aiAnswerCountsTowardVerifiedVisibility(r),
+  );
 
   if (notFound.length > 0 && found.length === 0) {
     const first = notFound[0]!;
     const others = notFound.length - 1;
     recs.push({
-      title: locale === "en" ? "Verify ranking before making changes" : "לאמת את הדירוג לפני שינויים",
-      priority: "high",
+      title:
+        locale === "en" ? "See whether you rank for these searches" : "לבדוק אם האתר מופיע בביטויי החיפוש",
+      priority: "medium",
       saw:
         locale === "en"
-          ? `The site was not in the ${first.organicDepthChecked} organic results checked for “${first.query}”${others > 0 ? ` or ${others === 1 ? "one other phrase" : `${others} other phrases`}` : ""}.${sampleCtx} This is one check — it does not mean the site is absent from Google altogether.`
-          : `האתר לא נמצא ב־${first.organicDepthChecked} התוצאות האורגניות שנבדקו עבור "${first.query}"${others > 0 ? ` ובעוד ${others === 1 ? "ביטוי אחד" : `${others} ביטויים`}` : ""}.${sampleCtx} זו בדיקה נקודתית — לא אומרת שהאתר לא מופיע בגוגל באופן כללי.`,
+          ? `In this check the site did not appear in the first ${first.organicDepthChecked} organic results for “${first.query}”${others > 0 ? ` or ${others === 1 ? "one other phrase" : `${others} other phrases`}` : ""}.${sampleCtx} That is what we saw in this sample only.`
+          : `בבדיקה הזו האתר לא הופיע ב־${first.organicDepthChecked} התוצאות האורגניות הראשונות עבור "${first.query}"${others > 0 ? ` ובעוד ${others === 1 ? "ביטוי אחד" : `${others} ביטויים`}` : ""}.${sampleCtx} זה הממצא במדגם הזה בלבד.`,
       action:
         locale === "en"
-          ? "First verify the ranking with rank tracking or a repeat search using the same location and device as this check. Only then decide whether to adjust or promote a page."
-          : "קודם לאמת את הדירוג במעקב דירוגים או בחיפוש חוזר באותו מיקום ומכשיר כמו בבדיקה. רק אחר כך להחליט אם לשנות או לקדם עמוד.",
+          ? "Repeat the search in Google with the same area you chose here, or use rank tracking, before deciding to change or promote a page."
+          : "כדאי לחזור על החיפוש בגוגל עם אותו אזור שבחרתם בבדיקה, או להשתמש במעקב דירוגים, לפני שמחליטים על קידום או שינוי עמוד.",
       where: "",
     });
-  } else if (notFound.length > 0) {
+  } else if (notFound.length > 0 && found.length > 0) {
     const q = notFound[0]!;
+    const win = found[0]!;
+    const winLabel = win.organicUrl
+      ? pageLabelFromUrl(win.organicUrl, input.homeUrl, locale, pageTitles)
+      : locale === "en"
+        ? "A page on your site"
+        : "עמוד מהאתר";
     recs.push({
-      title: locale === "en" ? `Verify “${q.query}” before changes` : `לאמת את "${q.query}" לפני שינויים`,
-      priority: "high",
+      title:
+        locale === "en" ? `Also show up for “${q.query}”` : `גם להיראות בביטוי "${q.query}"`,
+      priority: "medium",
       saw:
         locale === "en"
-          ? `Not in the ${q.organicDepthChecked} organic results checked in this run.${sampleCtx} Not proof the site is missing from Google overall.`
-          : `האתר לא נמצא ב־${q.organicDepthChecked} התוצאות האורגניות שנבדקו בבדיקה זו.${sampleCtx} לא הוכחה היעדרות כללית מגוגל.`,
+          ? `Good news: ${winLabel} already ranks at position ${win.organicPosition} for “${win.query}”. For “${q.query}” it was not in the first ${q.organicDepthChecked} results in this sample.${sampleCtx}`
+          : `חדשות טובות: ${winLabel} כבר מופיע במקום ${win.organicPosition} ב"${win.query}". ב"${q.query}" הוא לא הופיע ב־${q.organicDepthChecked} התוצאות הראשונות במדגם הזה.${sampleCtx}`,
       action:
         locale === "en"
-          ? "Verify ranking for the same location and device, then choose the right page — avoid major page changes based on this sample alone."
-          : "לאמת את הדירוג באותו מיקום ומכשיר, ואז לבחור את העמוד המתאים — בלי שינויים דרמטיים רק על בסיס המדגם הזה.",
-      where: "",
+          ? `Pick the page that should answer “${q.query}” (you can start from the page that already ranks for “${win.query}”) and plan gradual visibility work — not major changes from this sample alone.`
+          : `לבחור איזה עמוד אמור לענות על "${q.query}" (אפשר להתבסס על העמוד שכבר מדורג ב"${win.query}") ולתכנן שיפור הדרגתי — בלי שינויים דרמטיים רק מהמדגם הזה.`,
+      where: win.organicUrl ? winLabel : "",
+      pageUrl: win.organicUrl ?? undefined,
     });
   }
 
   const lowRank = found.find((r) => (r.organicPosition ?? 0) > 3 && r.organicUrl);
   if (lowRank?.organicUrl) {
-    const label = pageLabelFromUrl(lowRank.organicUrl, input.homeUrl, locale, pageTitles);
+    const label = pageLabelFromUrl(lowRank.organicUrl, input.homeUrl, locale, pageTitles, lowRank.organicPageLabel);
     recs.push({
-      title: locale === "en" ? `“${lowRank.query}”: position ${lowRank.organicPosition}` : `"${lowRank.query}": מקום ${lowRank.organicPosition}`,
+      title:
+        locale === "en"
+          ? `Move up for “${lowRank.query}”`
+          : `לעלות בתוצאות עבור "${lowRank.query}"`,
       priority: "medium",
       saw:
         locale === "en"
-          ? `${label} ranks at position ${lowRank.organicPosition} for this phrase.`
-          : `${label} מופיע במקום ${lowRank.organicPosition} בביטוי הזה.`,
+          ? `${label} ranks at position ${lowRank.organicPosition} for this phrase${bestFound != null && found.length > 1 ? ` (your best position in this check is ${bestFound}).` : "."}`
+          : `${label} מופיע במקום ${lowRank.organicPosition} בביטוי הזה${bestFound != null && found.length > 1 ? ` (המיקום הטוב ביותר בבדיקה: ${bestFound}).` : "."}`,
       action:
         locale === "en"
-          ? "Open the page and compare it with the results above it — heading, opening, and what the customer is looking for."
-          : "כדאי לפתוח את העמוד ולהשוות אותו לתוצאות שמעליו — כותרת, פתיח ומה שהלקוח מחפש.",
+          ? "Review how this page appears in search results compared with listings above it, and plan small improvements to relevance and clarity for this phrase."
+          : "לעבור על איך העמוד הזה נראה בתוצאות החיפוש לעומת המדורגים מעליו, ולתכנן שיפורים קטנים ברלוונטיות ובבהירות לביטוי הזה.",
       where: label,
       pageUrl: lowRank.organicUrl,
     });
   }
 
-  const answered = input.discoveryRows.filter((r) => aiAnswerCountsTowardVerifiedVisibility(r));
+  const answered = discoveryAnswered;
   const mentioned = answered.filter((r) => r.businessMentioned === true);
+  const listedInDiscovery = answered.filter((r) => r.businessListed === true);
+  const recommendedInDiscovery = answered.filter((r) => r.businessRecommended === true);
   const service = input.services[0];
-  const serviceInArea = service ? (input.area ? (locale === "en" ? `${service} in ${input.area}` : `${service} ב${input.area}`) : service) : null;
+  const serviceInArea = service
+    ? input.area
+      ? locale === "en"
+        ? `${service} in ${input.area}`
+        : `${service} ב${input.area}`
+      : service
+    : null;
   if (answered.length > 0 && mentioned.length === 0) {
     recs.push({
-      title: locale === "en" ? "Not mentioned in AI answers" : "העסק לא הוזכר בתשובות ה־AI",
+      title: locale === "en" ? "Show up in customer-style AI questions" : "להיראות בשאלות גילוי של לקוחות",
+      priority: "low",
+      saw:
+        locale === "en"
+          ? `In ${answered.length === 1 ? "the customer-style question" : `the ${answered.length} customer-style questions`} we asked (not the “what does this business do?” brand question), your business was not named. This is one sample only.`
+          : `ב${answered.length === 1 ? "שאלת הגילוי" : `ב־${answered.length} שאלות הגילוי`} ששאלנו (לא בשאלת המותג «מה העסק מציע»), שם העסק לא הוזכר. זה מדגם אחד בלבד.`,
+      action:
+        locale === "en"
+          ? `Note which competitors appeared for ${serviceInArea ?? "these questions"} and decide whether you want to be visible in similar AI answers over time.`
+          : `לשים לב אילו מתחרים הופיעו על ${serviceInArea ?? "השאלות האלה"}, ולהחליט אם חשוב לכם להיראות גם בתשובות דומות בהמשך.`,
+      where: "",
+    });
+  } else if (recommendedInDiscovery.length > 0 && !answered.some((r) => r.officialSiteCited)) {
+    recs.push({
+      title: locale === "en" ? "Turn AI recommendations into site visits" : "להפוך המלצות AI לביקורים באתר",
       priority: "medium",
       saw:
         locale === "en"
-          ? `The business was not mentioned in ${answered.length === 1 ? "the answer" : `the ${answered.length} answers`} we checked — this sample only, not proof it never appears in AI answers elsewhere.`
-          : `העסק לא הוזכר ${answered.length === 1 ? "בתשובה שנבדקה" : `ב־${answered.length} התשובות שנבדקו`} — בדיקה זו בלבד, לא הוכחה שהעסק לא מופיע באף מקום.`,
+          ? `Your business was explicitly recommended in ${recommendedInDiscovery.length} customer-style AI ${recommendedInDiscovery.length === 1 ? "answer" : "answers"}, without a link to your site.`
+          : `העסק הומלץ במפורש ב־${recommendedInDiscovery.length} מתשובות הגילוי, בלי קישור לאתר.`,
       action:
         locale === "en"
-          ? `Check which page on your site matches ${serviceInArea ?? "this service"} and that it states the service and area clearly.`
-          : `כדאי לבדוק איזה עמוד באתר מתאים ל${serviceInArea ?? "שירות"}, ושהוא מתאר בבירור את השירות והאזור.`,
+          ? "Keep strengthening pages that match these questions so search assistants have a clear page to link to when they mention you."
+          : "להמשיך לחזק את העמודים שמתאימים לשאלות האלה, כדי שלמנועי החיפוש יהיה עמוד ברור לקישור כשהם מזכירים אתכם.",
+      where: "",
+    });
+  } else if (listedInDiscovery.length > 0 && !answered.some((r) => r.officialSiteCited)) {
+    recs.push({
+      title: locale === "en" ? "Get your site linked when you appear in AI lists" : "לקבל קישור לאתר כשמופיעים ברשימות AI",
+      priority: "low",
+      saw:
+        locale === "en"
+          ? `You appeared among options in ${listedInDiscovery.length} customer-style ${listedInDiscovery.length === 1 ? "answer" : "answers"}, without your official site as a source.`
+          : `הופיעתם כאפשרות ב־${listedInDiscovery.length} מתשובות הגילוי, בלי שהאתר הרשמי שימש מקור.`,
+      action:
+        locale === "en"
+          ? "When you update service and location pages over time, assistants can more easily cite the right URL alongside your name."
+          : "כשמעדכנים בעתיד עמודי שירות ואזור, קל יותר למנועי החיפוש לצטט את הכתובת הנכונה לצד שם העסק.",
       where: "",
     });
   } else if (mentioned.length > 0 && !answered.some((r) => r.officialSiteCited)) {
     recs.push({
-      title: locale === "en" ? "Appeared in AI answers without your site link" : "הופיע בתשובות AI בלי קישור לאתר",
-      priority: "medium",
+      title: locale === "en" ? "Add your site link in AI answers" : "לזכות בקישור לאתר בתשובות AI",
+      priority: "low",
       saw:
         locale === "en"
-          ? `Mentioned in ${mentioned.length} of ${answered.length} answers, without a link to your site.`
-          : `הוזכר ב־${mentioned.length} מתוך ${answered.length} תשובות, בלי קישור לאתר.`,
+          ? `Named in ${mentioned.length} of ${answered.length} customer-style answers, without your site as a cited source.`
+          : `הוזכרתם ב־${mentioned.length} מתוך ${answered.length} תשובות גילוי, בלי שהאתר צוטט כמקור.`,
       action:
         locale === "en"
-          ? "Check that the relevant service page states the service and area clearly, so there is a page worth citing."
-          : "כדאי לבדוק שעמוד השירות הרלוונטי מתאר את השירות והאזור בבירור, כך שיהיה עמוד שאפשר לצטט.",
+          ? "Continue building clear service pages — when assistants cite a source, they are more likely to point to a specific, relevant page."
+          : "להמשיך לבנות עמודי שירות ברורים — כשמנועי החיפוש מצטטים מקור, סביר יותר שיפנו לעמוד רלוונטי.",
       where: "",
     });
   }

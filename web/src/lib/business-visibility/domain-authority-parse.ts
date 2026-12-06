@@ -1,4 +1,5 @@
 import type { BusinessVisibilityLocale, DomainAuthorityReport } from "./types";
+import { domainAuthorityNoDataForDomainNote } from "./domain-authority-labels";
 import { diagnoseBacklinksSummaryParse, readBacklinksMetric } from "./domain-authority-parse-diag";
 
 const DATAFORSEO_TASK_OK = 20000;
@@ -70,7 +71,7 @@ export function parseDataForSeoBacklinksSummary(
     return {
       available: false,
       provider: "unavailable",
-      note: en ? "No backlink summary in provider response." : "לא התקבל סיכום קישורים בתגובת הספק.",
+      note: domainAuthorityNoDataForDomainNote(locale),
     };
   }
 
@@ -86,14 +87,13 @@ export function parseDataForSeoBacklinksSummary(
   const hasMetrics = rank != null || backlinks != null || referringDomains != null;
   if (!hasMetrics) {
     const diag = diagnoseBacklinksSummaryParse(json);
-    const emptyIndex = diag.parseFailure === "provider_empty_index";
+    const noData =
+      diag.parseFailure === "provider_empty_index" || diag.parseFailure === "no_result_row";
     return {
       available: false,
       provider: "unavailable",
-      note: emptyIndex
-        ? en
-          ? "No backlink metrics are available for this domain in the index yet."
-          : "אין עדיין מדדי קישורים זמינים לדומיין הזה במאגר הנתונים."
+      note: noData
+        ? domainAuthorityNoDataForDomainNote(locale)
         : en
           ? "Backlinks summary had no usable metrics."
           : "בסיכום הקישורים לא היו מדדים שמישים.",

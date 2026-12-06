@@ -11,6 +11,7 @@ import {
   type RawBacklinksResponse,
 } from "./domain-authority-parse";
 import { fetchLiveBacklinksSample } from "./domain-authority-backlinks-sample";
+import { domainAuthorityNoDataForDomainNote } from "./domain-authority-labels";
 import { readDataForSeoTaskMeta, type RawDataForSeoJson } from "@/lib/search-visibility/dataforseo-response";
 import { logDataForSeoServerEvent } from "@/lib/search-visibility/dataforseo-server-log";
 
@@ -149,8 +150,12 @@ async function fetchLiveBacklinksSummary(
           parseFailure: parseDiag.parseFailure,
         },
       });
-      if (parseDiag.parseFailure === "provider_empty_index") {
-        return summary;
+      if (parseDiag.parseFailure === "provider_empty_index" || parseDiag.parseFailure === "no_result_row") {
+        return {
+          ...summary,
+          available: false,
+          note: domainAuthorityNoDataForDomainNote(locale),
+        };
       }
       return { ...summary, note: domainAuthorityUnavailableNowNote(locale) };
     }

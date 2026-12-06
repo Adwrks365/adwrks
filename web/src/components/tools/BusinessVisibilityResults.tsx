@@ -25,6 +25,7 @@ import {
   presencePlatformTitle,
   presenceProfileBadgeTone,
   presenceSourceLabel,
+  isGoogleMapsProfileFinding,
 } from "@/lib/business-visibility/presence-display";
 import { formatMentionEvidenceForDisplay } from "@/lib/business-visibility/format-ai-evidence";
 import { businessMentionAliases } from "@/lib/business-visibility/mention-aliases";
@@ -365,6 +366,7 @@ export function BusinessVisibilityResults({
       })
     : null;
   const siteLinkedProfiles = visibility.profiles.filter((p) => p.linkedFromSite && p.url);
+  const hasSiteLinkedMapsProfile = siteLinkedProfiles.some((p) => isGoogleMapsProfileFinding(p));
   const searchOnlyProfiles = visibility.profiles.filter(
     (p) => !p.linkedFromSite && p.url && p.status !== "not_found",
   );
@@ -746,10 +748,8 @@ export function BusinessVisibilityResults({
         open={openSections.profiles}
         onToggle={() => toggleSection("profiles")}
         intro={
-          vProfile.businessModel === "local" || vProfile.businessModel === "mixed" ? (
-            <p className="site-check-profiles-note">
-              {en ? "Maps ranking was not measured in this check." : "דירוג במפות לא נמדד בבדיקה זו."}
-            </p>
+          (vProfile.businessModel === "local" || vProfile.businessModel === "mixed") && !hasSiteLinkedMapsProfile ? (
+            <p className="site-check-profiles-note">{copy.visibilityMapsRankingNotMeasured}</p>
           ) : null
         }
       >
@@ -1020,10 +1020,10 @@ export function BusinessVisibilityResults({
                 <p className="site-check-rec-priority">{recommendationPriorityLabel(rec.priority, locale)}</p>
                 <p className="site-check-finding-headline">{rec.title}</p>
                 <p className="site-check-rec-saw">
-                  <span className="site-check-rec-label">{en ? "Finding:" : "ממצא:"}</span> {rec.saw}
+                  <span className="site-check-rec-label">{copy.visibilityRecFindingLabel}</span> {rec.saw}
                 </p>
                 <p>
-                  <span className="site-check-rec-label">{en ? "Suggested action:" : "פעולה מומלצת:"}</span> {rec.action}
+                  <span className="site-check-rec-label">{copy.visibilityRecActionLabel}</span> {rec.action}
                 </p>
                 {rec.pageUrl ? (
                   <p>

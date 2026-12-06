@@ -119,6 +119,9 @@ export type SiteCheckCopy = {
   visibilitySectionProfiles: string;
   visibilityExternalWebIncomplete: string;
   visibilityExternalWebMentionsTitle: string;
+  visibilityMapsRankingNotMeasured: string;
+  visibilityRecFindingLabel: string;
+  visibilityRecActionLabel: string;
   visibilityProfilesFoundTitle: string;
   visibilityAiEvidenceFromAnswer: string;
   visibilitySectionPromote: string;
@@ -307,6 +310,9 @@ const HE: SiteCheckCopy = {
   visibilitySectionProfiles: "נוכחות העסק באינטרנט",
   visibilityExternalWebIncomplete: "אזכורי רשת: לא ניתן היה להשלים את הבדיקה",
   visibilityExternalWebMentionsTitle: "אזכורי רשת מאומתים",
+  visibilityMapsRankingNotMeasured: "דירוג במפות לא נמדד בבדיקה זו. אם יש קישור לפרופיל המפות באתר — הוא מוצג למטה.",
+  visibilityRecFindingLabel: "מה מצאנו?",
+  visibilityRecActionLabel: "מה כדאי לעשות?",
   visibilityProfilesFoundTitle: "פרופילים ואינדקסים שנמצאו",
   visibilityAiEvidenceFromAnswer: "מתוך תשובת ה־AI",
   visibilitySectionPromote: "צעדים נוספים",
@@ -536,6 +542,10 @@ const EN: SiteCheckCopy = {
   visibilitySectionProfiles: "Business presence online",
   visibilityExternalWebIncomplete: "Web mentions: could not complete this check",
   visibilityExternalWebMentionsTitle: "Verified web mentions",
+  visibilityMapsRankingNotMeasured:
+    "Map placement was not measured in this check. If your site links to a Maps profile, it is listed below.",
+  visibilityRecFindingLabel: "What we found",
+  visibilityRecActionLabel: "What to do next",
   visibilityProfilesFoundTitle: "Profiles and listings found",
   visibilityAiEvidenceFromAnswer: "From the AI answer",
   visibilitySectionPromote: "More steps",

@@ -83,7 +83,8 @@ describe("customer-facing copy regression", () => {
     for (const r of recs) {
       assertNoForbidden(`${r.title} ${r.saw} ${r.action}`);
     }
-    assert.match(recs[0]!.title, /לאמת/);
+    assert.ok(recs[0]!.title.length > 3);
+    assert.doesNotMatch(`${recs[0]!.saw} ${recs[0]!.action}`, /לא הוכחה היעדרות כללית|אותו מיקום ומכשיר/);
 
     const snap: ReportEmailSnapshot = {
       v: 1,
