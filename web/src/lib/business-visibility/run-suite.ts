@@ -23,7 +23,12 @@ import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trac
 import { buildOrganicSamplingNote, logSerpProviderDiagnostics } from "@/lib/search-visibility/serp-sampling-disclosure";
 import { domainAuthorityTransientFailure, fetchDomainAuthority } from "./domain-authority";
 import { mockPublicProfileSearch } from "./mock-public-search";
-import { mergeProfileFindings, searchPublicProfiles } from "./search-public-profiles";
+import {
+  mergeProfileFindings,
+  searchPublicProfiles,
+  type ProfilePresenceCounts,
+  type PublicProfileSearchResult,
+} from "./search-public-profiles";
 import { signVisibilityLeadContext } from "./lead-context-token";
 import { buildReportEmailSnapshot, signReportEmail } from "./report-email-snapshot";
 import { visibilityDemoAllowed } from "./visibility-demo-env";
@@ -35,6 +40,22 @@ import {
   resolveProviderSearchLocation,
   type SearchLocationSelection,
 } from "@/lib/search-visibility/provider-search-location";
+
+/** Only suggest strengthening listings when public search fully succeeded and sample found no verified presence. */
+export function shouldSuggestStrengthenPublicListings(input: {
+  publicSearch: Pick<
+    PublicProfileSearchResult,
+    "searchRan" | "partial" | "queriesSucceeded" | "queriesTotal" | "failedQueries"
+  >;
+  counts: ProfilePresenceCounts;
+}): boolean {
+  if (!input.publicSearch.searchRan || input.publicSearch.partial) return false;
+  if (input.publicSearch.failedQueries.length > 0) return false;
+  if (input.publicSearch.queriesSucceeded !== input.publicSearch.queriesTotal) return false;
+  if (input.counts.possibleMatches > 0) return false;
+  const verifiedPublicPresence = input.counts.verifiedPublicMentions + input.counts.externalWebMentions;
+  return verifiedPublicPresence === 0;
+}
 
 export async function runBusinessVisibilitySuite(input: {
   locale: BusinessVisibilityLocale;
@@ -241,7 +262,6 @@ export async function runBusinessVisibilitySuite(input: {
     discoveryRows,
     scannedPages: input.pages,
   });
-  const verifiedPublic = profiles.filter((p) => p.status === "verified").length;
   if (
     recommendations.length < 3 &&
     domainAuthority?.available &&
@@ -265,7 +285,10 @@ export async function runBusinessVisibilitySuite(input: {
         where: "",
       },
     ];
-  } else if (recommendations.length < 3 && verifiedPublic === 0 && publicSearch.searchRan) {
+  } else if (
+    recommendations.length < 3 &&
+    shouldSuggestStrengthenPublicListings({ publicSearch, counts: profilePresenceCounts })
+  ) {
     recommendations = [
       ...recommendations,
       {
