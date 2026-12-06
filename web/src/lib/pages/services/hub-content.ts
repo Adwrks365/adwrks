@@ -49,6 +49,12 @@ export const HUB_SERVICES = [
   },
 ] as const;
 
+export const HUB_FREE_TOOLS = {
+  lead: "לפני שמגדילים תקציב, אפשר לבדוק את נקודת המוצא בחינם:",
+  visibility: { href: "/בדיקת-אתר/", label: "בדיקת נראות בגוגל וב-AI" },
+  speed: { href: "/בדיקת-מהירות-אתר/", label: "בדיקת מהירות אתר" },
+} as const;
+
 export const HUB_INTEGRATION = {
   label: "איך השירותים עובדים יחד",
   title: "מעטפת שיווק דיגיטלי 360°",

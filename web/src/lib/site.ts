@@ -112,6 +112,14 @@ export const PRIMARY_NAV: NavItem[] = [
       { label: "קידום אורגני", href: "/digital-marketing/seo/" },
     ],
   },
+  {
+    label: "כלים חינמיים",
+    href: "/בדיקת-אתר/",
+    children: [
+      { label: "בדיקת נראות בגוגל וב-AI", href: "/בדיקת-אתר/" },
+      { label: "בדיקת מהירות אתר", href: "/בדיקת-מהירות-אתר/" },
+    ],
+  },
   { label: "יצירת קשר", href: "/contact-us/" },
 ];
 
@@ -172,6 +180,14 @@ export const PRIMARY_NAV_EN: NavItem[] = [
       { label: "Paid Advertising", href: "/en/digital-marketing/ads/" },
       { label: "Website Building", href: "/en/digital-marketing/websites/" },
       { label: "Organic SEO", href: "/en/digital-marketing/seo/" },
+    ],
+  },
+  {
+    label: "Free tools",
+    href: "/en/website-check/",
+    children: [
+      { label: "Visibility on Google and AI", href: "/en/website-check/" },
+      { label: "Website speed test", href: "/en/website-speed-test/" },
     ],
   },
   { label: "Contact", href: "/en/contact-us/" },
