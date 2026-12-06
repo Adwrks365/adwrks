@@ -23,6 +23,7 @@ import {
   presenceEvidenceText,
   presencePlatformIcon,
   presencePlatformTitle,
+  presenceProfileBadgeTone,
   presenceSourceLabel,
 } from "@/lib/business-visibility/presence-display";
 import { formatMentionEvidenceForDisplay } from "@/lib/business-visibility/format-ai-evidence";
@@ -780,7 +781,7 @@ export function BusinessVisibilityResults({
                   {presencePlatformTitle(p)}
                 </p>
                 <p className="site-check-finding-row-status">
-                  <StatusBadge tone={p.status === "verified" ? "positive" : "unverified"} en={en} />
+                  <StatusBadge tone={presenceProfileBadgeTone(p)} en={en} />
                   <span>
                     {presenceSourceLabel(p, locale)} — {presenceEvidenceText(p, locale)}
                   </span>
