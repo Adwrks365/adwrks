@@ -35,7 +35,26 @@ function localeForPath(p) {
 }
 
 const allPaths = new Set(routable.paths ?? routable);
+const VISIBILITY = ["/בדיקת-אתר/", "/en/website-check/"];
 let failed = 0;
+
+function countProseLinks(html, href) {
+  const needle = `href="${href}"`;
+  let count = 0;
+  let idx = 0;
+  while ((idx = html.indexOf(needle, idx)) !== -1) {
+    const blockStart = Math.max(html.lastIndexOf("<p", idx), html.lastIndexOf("<li", idx));
+    if (blockStart !== -1 && blockStart < idx) count++;
+    idx += needle.length;
+  }
+  return count;
+}
+
+function wrongLocaleHref(html, locale) {
+  if (locale === "en" && html.includes('href="/בדיקת-')) return true;
+  if (locale === "he" && html.includes('href="/en/website-check/')) return true;
+  return false;
+}
 
 for (const p of CLUSTER_WAVE1_PATHS) {
   const locale = localeForPath(p);
@@ -55,6 +74,15 @@ for (const p of CLUSTER_WAVE1_PATHS) {
   }
   if (!allPaths.has(p)) {
     console.error(`FAIL not routable: ${p}`);
+    failed++;
+  }
+  if (wrongLocaleHref(html, locale)) {
+    console.error(`FAIL locale mismatch links: ${p}`);
+    failed++;
+  }
+  const proseCount = countProseLinks(html, visibility);
+  if (proseCount > 1) {
+    console.error(`FAIL duplicate visibility link in prose (${proseCount}x): ${p}`);
     failed++;
   }
   const anchors = extractAnchors(html).filter((a) => a.href === visibility);
@@ -80,6 +108,27 @@ for (const [vis, speed] of TOOL_PATHS) {
     failed++;
   } else {
     console.log(`OK routable tools: ${vis} + ${speed}`);
+  }
+}
+
+const httpBase = process.argv[2];
+if (httpBase) {
+  const targets = new Set([
+    ...CLUSTER_WAVE1_PATHS,
+    ...EXTRA_ARTICLE_CHECKS.map((r) => r.path),
+    ...TOOL_PATHS.flatMap(([a, b]) => [a, b]),
+    "/",
+    "/en/",
+  ]);
+  for (const path of targets) {
+    const url = `${httpBase.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
+    const res = await fetch(url, { redirect: "follow" });
+    if (res.status !== 200) {
+      console.error(`FAIL HTTP ${res.status}: ${url}`);
+      failed++;
+    } else {
+      console.log(`OK HTTP 200: ${path}`);
+    }
   }
 }
 

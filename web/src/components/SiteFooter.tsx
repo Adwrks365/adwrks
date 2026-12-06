@@ -218,6 +218,14 @@ export function SiteFooter({ locale = "he" }: SiteFooterProps) {
                 </li>
               ))}
             </ul>
+            <h3 className="site-footer-subheading">{site.footerFreeToolsHeading}</h3>
+            <ul className="site-footer-links">
+              {site.footerFreeToolLinks.map((item) => (
+                <li key={item.href}>
+                  <FooterLink href={item.href}>{item.label}</FooterLink>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="site-footer-col site-footer-contact-col">

@@ -172,6 +172,8 @@ function DesktopDropdown({
   closeAll,
   blogPath,
   allArticlesLabel,
+  freeToolsPath,
+  allFreeToolsLabel,
 }: {
   item: NavItem;
   open: boolean;
@@ -181,6 +183,8 @@ function DesktopDropdown({
   closeAll: () => void;
   blogPath: string;
   allArticlesLabel: string;
+  freeToolsPath: string;
+  allFreeToolsLabel: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const active = isActive(pathname, item.href);
@@ -213,7 +217,11 @@ function DesktopDropdown({
           role="menuitem"
           onClick={closeAll}
         >
-          {item.href === blogPath ? allArticlesLabel : item.label}
+          {item.href === blogPath
+            ? allArticlesLabel
+            : item.href === freeToolsPath
+              ? allFreeToolsLabel
+              : item.label}
         </NavLink>
         {item.children?.map((child) => (
           <NavLink
@@ -240,6 +248,9 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
   const blogPath = locale === "en" ? "/en/blog/" : "/blog/";
   const allArticlesLabel = locale === "en" ? "All articles" : "כל המאמרים";
   const allAreasLabel = locale === "en" ? "All service areas" : "לכל אזורי השירות";
+  const freeToolsPath = locale === "en" ? "/en/website-check/" : "/בדיקת-אתר/";
+  const allFreeToolsLabel =
+    locale === "en" ? "All free tools (overview)" : "כלים חינמיים — סקירה";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [mobileAreaRegion, setMobileAreaRegion] = useState<string | null>(null);
@@ -305,6 +316,8 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                 closeAll={closeAll}
                 blogPath={blogPath}
                 allArticlesLabel={allArticlesLabel}
+                freeToolsPath={freeToolsPath}
+                allFreeToolsLabel={allFreeToolsLabel}
               />
             ) : (
               <NavLink
@@ -377,7 +390,13 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                             className="block rounded-lg px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50"
                             onClick={closeAll}
                           >
-                            {item.areaGroups ? allAreasLabel : item.href === blogPath ? allArticlesLabel : item.label}
+                            {item.areaGroups
+                              ? allAreasLabel
+                              : item.href === blogPath
+                                ? allArticlesLabel
+                                : item.href === freeToolsPath
+                                  ? allFreeToolsLabel
+                                  : item.label}
                           </NavLink>
                         </li>
                         {item.areaGroups?.map((group) => (
