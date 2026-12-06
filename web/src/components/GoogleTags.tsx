@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 import type { Locale } from "@/i18n/routing";
 import { GA4_MEASUREMENT_ID } from "@/lib/analytics";
-import { ensureGoogleTagQueue, pushGa4Event, pushLeadSubmitEvent } from "@/lib/google-tag-queue";
+import { ensureGoogleTagQueue, pushGa4PageView, pushLeadSubmitEvent } from "@/lib/google-tag-queue";
 
 export { pushLeadSubmitEvent };
 
@@ -75,19 +75,11 @@ function GoogleTagsLoader() {
 function PageViewTracker({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const lastSent = useRef<string | null>(null);
 
   useEffect(() => {
     const query = searchParams.toString();
     const pagePath = query ? `${pathname}?${query}` : pathname;
-    const pageKey = `${locale}:${pagePath}`;
-    if (lastSent.current === pageKey) return;
-    lastSent.current = pageKey;
-    pushGa4Event("page_view", {
-      page_path: pagePath,
-      page_location: `${window.location.origin}${pagePath}`,
-      page_locale: locale,
-    });
+    pushGa4PageView(pagePath, locale);
   }, [pathname, searchParams, locale]);
 
   return null;

@@ -52,3 +52,24 @@ export function pushGa4Event(eventName: string, params: Record<string, unknown> 
 export function pushLeadSubmitEvent(locale: Locale, formId: string) {
   pushGa4Event("lead_submit", { page_locale: locale, form_id: formId });
 }
+
+const PAGE_VIEW_DEDUPE_MS = 2000;
+const recentPageViews = new Map<string, number>();
+
+/**
+ * One GA4 page_view per navigation. A short dedupe window absorbs layout remounts /
+ * Strict Mode-style duplicate effects without blocking a later revisit to the same URL.
+ */
+export function pushGa4PageView(pagePath: string, locale: Locale) {
+  if (typeof window === "undefined") return;
+  const key = `${locale}:${pagePath}`;
+  const now = Date.now();
+  const last = recentPageViews.get(key);
+  if (last !== undefined && now - last < PAGE_VIEW_DEDUPE_MS) return;
+  recentPageViews.set(key, now);
+  pushGa4Event("page_view", {
+    page_path: pagePath,
+    page_location: `${window.location.origin}${pagePath}`,
+    page_locale: locale,
+  });
+}
