@@ -31,7 +31,7 @@ export function SiteCheckPage({ view }: SiteCheckPageProps) {
 
       <SiteCheckMarketingSections locale={locale} />
 
-      <Section tone="white" title={copy.faqTitle} align="start" narrow className="site-check-faq-section">
+      <Section tone="white" title={copy.faqTitle} align="center" narrow className="site-check-faq-section">
         <ServiceFaq items={copy.faq} className="site-check-faq" />
       </Section>
     </article>
