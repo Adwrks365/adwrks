@@ -23,7 +23,7 @@ const PATCHES: Record<string, Wave2Patch> = {
 <li>השוו מיקום אורגני בגוגל לעומת סקירת AI Overview לאותם ביטויים.</li>
 <li>קראו אם המותג מופיע, מומלץ או רשום כאפשרות בשאלות AI בדוח.</li>
 </ul>
-<p>הריצו את בדיקת הנראות בראש המאמר לפני שמשנים אסטרטגיה. למדריך AI Overviews: <a href="/seo-2026-ai-answers/">SEO 2026 וסקירות AI</a>.</p>
+<p>לפני שמשנים אסטרטגיה, <a href="/בדיקת-אתר/">היכנסו לכלי בדיקת הנראות</a> לדגימה. למדריך AI Overviews: <a href="/seo-2026-ai-answers/">SEO 2026 וסקירות AI</a>.</p>
 </section>`,
       en: "",
     },
@@ -41,7 +41,7 @@ const PATCHES: Record<string, Wave2Patch> = {
 <li>Compare organic Google positions with AI Overview presence for the same phrases.</li>
 <li>Read whether the brand is listed, recommended, or cited in the AI section of the report.</li>
 </ul>
-<p>Use the visibility check linked in the lead before changing strategy. For AI Overviews in depth, see <a href="/en/seo-2026-ai-answers/">SEO 2026 and AI Overviews</a>.</p>
+<p>Before changing strategy, <a href="/en/website-check/">open our free visibility check</a> for a snapshot. For AI Overviews in depth, see <a href="/en/seo-2026-ai-answers/">SEO 2026 and AI Overviews</a>.</p>
 </section>`,
     },
   },
@@ -55,7 +55,7 @@ const PATCHES: Record<string, Wave2Patch> = {
 <li>לכל שירות מרכזי — עמוד עם כותרת, תשובה קצרה בתחילת העמוד ופירוט אחר כך.</li>
 <li>שאלות ותשובות אמיתיות (FAQ) עם ניסוח שנשמע כמו שאילתת חיפוש.</li>
 <li>נתונים מובנים שמתאימים לתוכן (שירות, מאמר, FAQ) — בלי ספאם סכמות.</li>
-<li>בדיקה חודשית: האם מופיעה סקירת AI Overview לביטויים שמביאים פניות — הריצו את הכלי בראש המאמר (דגימה).</li>
+<li>בדיקה חודשית: האם מופיעה סקירת AI Overview לביטויים שמביאים פניות — <a href="/בדיקת-אתר/">היכנסו לכלי בדיקת הנראות</a> (דגימה בלבד, ללא הבטחת הופעה).</li>
 <li>תיעוד: האם האתר צוטט בסקירה או רק הופיע אורגנית מתחתיה.</li>
 </ol>
 <p>למושגים AEO מול SEO קלאסי: <a href="/מהו-aeo-האם-יחליף-את-seo/">מהו AEO</a>.</p>
@@ -74,7 +74,7 @@ const PATCHES: Record<string, Wave2Patch> = {
 <li>Each core service has a page with a clear title, a short answer up front, then depth.</li>
 <li>Real FAQ blocks phrased like search queries.</li>
 <li>Structured data that matches the page type — no schema stuffing.</li>
-<li>Monthly review: do AI Overviews appear for phrases that drive leads — use the check linked in the lead (a snapshot).</li>
+<li>Monthly review: do AI Overviews appear for phrases that drive leads — <a href="/en/website-check/">open the free visibility check</a> (a snapshot only; not a guarantee of placement).</li>
 <li>Log whether you were cited in the overview or only ranked below it.</li>
 </ol>
 <p>For AEO vs classic SEO, see <a href="/en/what-is-aeo/">what is AEO</a>.</p>
@@ -89,8 +89,8 @@ const PATCHES: Record<string, Wave2Patch> = {
 <h2 class="adwrks-cluster-wave2__title">בדיקה עצמית לפני שמגייסים מומחה</h2>
 <p>שלוש שכבות שמשלימות זו את זו — בלי להחליף ליווי מקצועי:</p>
 <ol>
-<li><strong>נראות ומיקום (דגימה)</strong> — עד שלושה ביטויי גילוי בכלי הנראות שבפסקת הפתיחה: גוגל אורגני, סקירת AI ותשובות OpenAI בדוח.</li>
-<li><strong>מהירות וחוויית שימוש</strong> — <a href="/בדיקת-מהירות-אתר/">בדיקת מהירות</a> ל-Core Web Vitals; תקלות טכניות קטנות אפשר לתעדף לפני תוכן חדש.</li>
+<li><strong>נראות ומיקום (דגימה)</strong> — עד שלושה ביטויי גילוי בכלי בדיקת הנראות (למעלה): גוגל אורגני, סקירת AI (כשמוצגת) ותשובות OpenAI בדוח.</li>
+<li><strong>מהירות וחוויית שימוש</strong> — <a href="/בדיקת-מהירות-אתר/">בדיקת מהירות</a> ל-Core Web Vitals כאינדיקציה לחוויית משתמש — לא כערובה לדירוג; תקלות טכניות קטנות אפשר לתעדף לפני תוכן חדש.</li>
 <li><strong>מעקב שוטף</strong> — ב-Google Search Console: חשיפות, קליקים ושגיאות אינדוקס. הכלי החינמי נותן תמונת מצב חיצונית; Search Console נשאר מקור האמת של גוגל.</li>
 </ol>
 </section>`,
@@ -106,8 +106,8 @@ const PATCHES: Record<string, Wave2Patch> = {
 <h2 class="adwrks-cluster-wave2__title">Self-check before you hire an expert</h2>
 <p>Three layers that complement each other — not a substitute for professional SEO:</p>
 <ol>
-<li><strong>Visibility snapshot</strong> — up to three discovery phrases using the free check linked in the lead: organic Google, AI Overview, and OpenAI answers in the report.</li>
-<li><strong>Speed and UX</strong> — <a href="/en/website-speed-test/">speed test</a> for Core Web Vitals; fix critical technical issues before adding lots of new content.</li>
+<li><strong>Visibility snapshot</strong> — up to three discovery phrases in the free visibility check (above): organic Google, AI Overview (when shown), and OpenAI answers in the report.</li>
+<li><strong>Speed and UX</strong> — <a href="/en/website-speed-test/">speed test</a> for Core Web Vitals as UX signals — not a ranking guarantee; fix critical technical issues before adding lots of new content.</li>
 <li><strong>Ongoing measurement</strong> — Google Search Console for impressions, clicks, and indexing. The free check is an external snapshot; Search Console remains Google’s source of truth.</li>
 </ol>
 </section>`,
@@ -120,7 +120,7 @@ const PATCHES: Record<string, Wave2Patch> = {
       he: "",
       en: `<section class="adwrks-cluster-wave2" data-adwrks-content="${CLUSTER_WAVE2_MARKER}" data-adwrks-wave2="future-seo-en">
 <h2 class="adwrks-cluster-wave2__title">From trends to a baseline check</h2>
-<p>Long-term SEO trends only help if you know your starting point. Use the visibility check in the lead, then run <a href="/en/website-speed-test/">PageSpeed testing</a> — speed and visibility are related but measured separately.</p>
+<p>Long-term SEO trends only help if you know your starting point. After a visibility snapshot (see above), run <a href="/en/website-speed-test/">PageSpeed testing</a> — speed and visibility are related but measured separately.</p>
 <p>Practical playbook: <a href="/en/seo-2026-ai-answers/">SEO 2026 and AI Overviews</a> · concepts: <a href="/en/what-is-aeo/">what is AEO</a>.</p>
 </section>`,
     },
@@ -131,7 +131,7 @@ const PATCHES: Record<string, Wave2Patch> = {
     block: {
       he: `<section class="adwrks-cluster-wave2" data-adwrks-content="${CLUSTER_WAVE2_MARKER}" data-adwrks-wave2="future-seo-he">
 <h2 class="adwrks-cluster-wave2__title">ממגמות לבדיקת מצב בפועל</h2>
-<p>אחרי קריאת המגמות, כדאי להריץ את בדיקת הנראות שבפתיחת המאמר ואז <a href="/בדיקת-מהירות-אתר/">בדיקת מהירות</a>. המשך מעשי: <a href="/seo-2026-ai-answers/">SEO 2026 וסקירות AI</a> · <a href="/מהו-aeo-האם-יחליף-את-seo/">מהו AEO</a>.</p>
+<p>אחרי קריאת המגמות ובדיקת הנראות (למעלה), המשיכו עם <a href="/בדיקת-מהירות-אתר/">בדיקת מהירות</a>. המשך מעשי: <a href="/seo-2026-ai-answers/">SEO 2026 וסקירות AI</a> · <a href="/מהו-aeo-האם-יחליף-את-seo/">מהו AEO</a>.</p>
 </section>`,
       en: "",
     },

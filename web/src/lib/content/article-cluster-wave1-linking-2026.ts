@@ -17,7 +17,7 @@ const PATCHES: Record<string, Wave1Patch> = {
     postMarker: "elementor-21115",
     skipIfHrefPresent: "/בדיקת-אתר/",
     sentence: {
-      he: "לפני שלב המחקר, אפשר להריץ <a href=\"/בדיקת-אתר/\">בדיקת נראות חינמית</a> עם עד שלושה ביטויים — תמונת מצב בגוגל וב-AI, לא הבטחת דירוג.",
+      he: "לפני שלב המחקר, <a href=\"/בדיקת-אתר/\">היכנסו לכלי בדיקת הנראות</a> עם עד שלושה ביטויים — תמונת מצב בגוגל וב-AI, לא הבטחת דירוג.",
       en: "",
     },
   },
@@ -89,7 +89,7 @@ const PATCHES: Record<string, Wave1Patch> = {
     postMarker: "elementor-21817",
     skipIfHrefPresent: "/בדיקת-אתר/",
     sentence: {
-      he: "רוצים לראות איך העסק נראה היום? נסו <a href=\"/בדיקת-אתר/\">בדיקת נראות חינמית</a> לפני שמשנים אסטרטגיה.",
+      he: "רוצים לראות איך העסק נראה היום? <a href=\"/בדיקת-אתר/\">היכנסו לכלי בדיקת הנראות</a> לפני שמשנים אסטרטגיה.",
       en: "",
     },
   },
@@ -99,7 +99,7 @@ const PATCHES: Record<string, Wave1Patch> = {
     skipIfHrefPresent: "/en/website-check/",
     sentence: {
       he: "",
-      en: "Before keyword research, run our <a href=\"/en/website-check/\">free visibility check</a> with up to three phrases — a snapshot on Google and AI, not a ranking guarantee.",
+      en: "Before keyword research, <a href=\"/en/website-check/\">open our free visibility check</a> with up to three phrases — a snapshot on Google and AI, not a ranking guarantee.",
     },
   },
   "/en/paid-vs-organic-seo/": {
@@ -153,7 +153,7 @@ const PATCHES: Record<string, Wave1Patch> = {
     skipIfHrefPresent: "/en/website-check/",
     sentence: {
       he: "",
-      en: "Want a current snapshot? Try the <a href=\"/en/website-check/\">free visibility check</a> before you change strategy.",
+      en: "Want a current snapshot? <a href=\"/en/website-check/\">Open the free visibility check</a> before you change strategy.",
     },
   },
   "/en/website-speed-optimization-2026-pagespeed/": {
