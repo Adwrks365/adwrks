@@ -6,6 +6,7 @@ import { BATCH7_EN_PATHS } from "@/lib/content/article-batch7-enrichment-2026";
 import { FINAL_ROLLOUT_PATHS } from "@/lib/content/article-final-rollout-enrichment-2026";
 import { AUTHORITY_LINKING_PATHS as AUTHORITY_LINKING_ARTICLE_PATHS } from "@/lib/content/article-authority-linking-2026";
 import { CLUSTER_WAVE1_PATHS } from "@/lib/content/article-cluster-wave1-linking-2026";
+import { CLUSTER_WAVE2_PATHS } from "@/lib/content/article-cluster-wave2-content-2026";
 
 /** Static paths from enrichment modules — single place for rollout audits. */
 const BATCH2_HE = [
@@ -92,6 +93,7 @@ const MAP: Array<{ path: string; locale?: Locale; source: string }> = [
 /** Sprint link patches — not counted as content enrichment batches (see `getArticleEnrichmentSource`). */
 export const AUTHORITY_LINKING_PATHS = AUTHORITY_LINKING_ARTICLE_PATHS;
 export const CLUSTER_WAVE1_LINKING_PATHS = CLUSTER_WAVE1_PATHS;
+export const CLUSTER_WAVE2_CONTENT_PATHS = CLUSTER_WAVE2_PATHS;
 
 export function getArticleEnrichmentSource(pagePath: string, locale: Locale): string | null {
   const key = normalizePath(pagePath);

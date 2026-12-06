@@ -5878,6 +5878,21 @@ section.home-hero-v2.home-hero-v2-lcp {
   margin: 0.85rem 0 0.35rem;
 }
 
+.adwrks-cluster-wave2 {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.adwrks-cluster-wave2__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0 0 0.65rem;
+  color: #0f172a;
+}
+
 .site-footer-col {
   padding-top: 0.1rem;
 }
