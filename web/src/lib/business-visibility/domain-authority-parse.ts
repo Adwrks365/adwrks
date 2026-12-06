@@ -1,12 +1,16 @@
 import type { BusinessVisibilityLocale, DomainAuthorityReport } from "./types";
+import { diagnoseBacklinksSummaryParse, readBacklinksMetric } from "./domain-authority-parse-diag";
 
 const DATAFORSEO_TASK_OK = 20000;
+
+export { diagnoseBacklinksSummaryParse, type BacklinksSummaryParseDiagnostic } from "./domain-authority-parse-diag";
 
 export type RawBacklinksResponse = {
   status_code?: number;
   tasks?: {
     status_code?: number;
     status_message?: string;
+    result_count?: number;
     result?: {
       target?: string;
       rank?: number;
@@ -70,27 +74,29 @@ export function parseDataForSeoBacklinksSummary(
     };
   }
 
-  const rank = typeof summary.rank === "number" ? summary.rank : null;
-  const backlinks = typeof summary.backlinks === "number" ? summary.backlinks : null;
+  const rank = readBacklinksMetric(summary.rank);
+  const backlinks = readBacklinksMetric(summary.backlinks);
   const referringDomains =
-    typeof summary.referring_domains === "number"
-      ? summary.referring_domains
-      : typeof summary.referring_main_domains === "number"
-        ? summary.referring_main_domains
-        : null;
-  const dofollow = typeof summary.dofollow === "number" ? summary.dofollow : null;
-  const nofollow = typeof summary.nofollow === "number" ? summary.nofollow : null;
-  const referringDomainsNofollow =
-    typeof summary.referring_domains_nofollow === "number" ? summary.referring_domains_nofollow : null;
-  const spamScore =
-    typeof summary.backlinks_spam_score === "number" ? summary.backlinks_spam_score : null;
+    readBacklinksMetric(summary.referring_domains) ?? readBacklinksMetric(summary.referring_main_domains);
+  const dofollow = readBacklinksMetric(summary.dofollow);
+  const nofollow = readBacklinksMetric(summary.nofollow);
+  const referringDomainsNofollow = readBacklinksMetric(summary.referring_domains_nofollow);
+  const spamScore = readBacklinksMetric(summary.backlinks_spam_score);
 
   const hasMetrics = rank != null || backlinks != null || referringDomains != null;
   if (!hasMetrics) {
+    const diag = diagnoseBacklinksSummaryParse(json);
+    const emptyIndex = diag.parseFailure === "provider_empty_index";
     return {
       available: false,
       provider: "unavailable",
-      note: en ? "Backlinks summary had no usable metrics." : "בסיכום הקישורים לא היו מדדים שמישים.",
+      note: emptyIndex
+        ? en
+          ? "No backlink metrics are available for this domain in the index yet."
+          : "אין עדיין מדדי קישורים זמינים לדומיין הזה במאגר הנתונים."
+        : en
+          ? "Backlinks summary had no usable metrics."
+          : "בסיכום הקישורים לא היו מדדים שמישים.",
     };
   }
 

@@ -5,7 +5,11 @@ import {
   useMemoryOnlyDomainAuthorityCache,
   withDomainAuthorityCache,
 } from "./domain-authority-cache";
-import { parseDataForSeoBacklinksSummary, type RawBacklinksResponse } from "./domain-authority-parse";
+import {
+  diagnoseBacklinksSummaryParse,
+  parseDataForSeoBacklinksSummary,
+  type RawBacklinksResponse,
+} from "./domain-authority-parse";
 import { fetchLiveBacklinksSample } from "./domain-authority-backlinks-sample";
 import { readDataForSeoTaskMeta, type RawDataForSeoJson } from "@/lib/search-visibility/dataforseo-response";
 import { logDataForSeoServerEvent } from "@/lib/search-visibility/dataforseo-server-log";
@@ -121,17 +125,33 @@ async function fetchLiveBacklinksSummary(
       return domainAuthorityTransientFailure(locale);
     }
 
+    const parseDiag = diagnoseBacklinksSummaryParse(json);
     const summary = parseDataForSeoBacklinksSummary(json, locale);
     if (!summary.available) {
+      const failureReason =
+        parseDiag.parseFailure === "provider_empty_index"
+          ? "provider_empty_index"
+          : parseDiag.parseFailure === "no_numeric_metrics"
+            ? "parse_no_numeric_metrics"
+            : "parse_unavailable";
       logDataForSeoServerEvent("backlinks-summary", {
         checkId,
         endpoint: BACKLINKS_SUMMARY_ENDPOINT,
         durationMs,
         httpStatus: res.status,
         ...meta,
-        failureReason: "parse_unavailable",
-        extra: { target },
+        failureReason,
+        extra: {
+          target,
+          resultCount: parseDiag.resultCount,
+          rowKeys: parseDiag.rowKeys.join(","),
+          fieldTypes: JSON.stringify(parseDiag.fieldTypes),
+          parseFailure: parseDiag.parseFailure,
+        },
       });
+      if (parseDiag.parseFailure === "provider_empty_index") {
+        return summary;
+      }
       return { ...summary, note: domainAuthorityUnavailableNowNote(locale) };
     }
 

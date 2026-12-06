@@ -63,6 +63,7 @@ export type ReportEmailSnapshot = {
   possibleProfiles: { platform: string; tone: FindingTone; statusLabel: string; text: string; url: string | null }[];
   profileCounts: { linkedFromSite: number; verifiedPublicMentions: number; possibleMatches: number; externalWebMentions: number };
   publicProfileSearchCompleted: boolean;
+  publicProfileSearchPartial: boolean;
   externalWebMentions: { source: string; title: string | null; url: string | null }[];
   domainAuthority: {
     available: boolean;
@@ -212,6 +213,7 @@ export function buildReportEmailSnapshot(
     })),
     profileCounts: report.profilePresenceCounts,
     publicProfileSearchCompleted: report.publicProfileSearchCompleted,
+    publicProfileSearchPartial: report.publicProfileSearchPartial,
     externalWebMentions: report.externalWebMentions
       .filter((p) => p.status === "verified")
       .map((p) => ({

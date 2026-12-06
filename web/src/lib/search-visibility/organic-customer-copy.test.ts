@@ -127,6 +127,7 @@ describe("organic depth per phrase", () => {
       possibleProfiles: [],
       profileCounts: { linkedFromSite: 0, verifiedPublicMentions: 0, possibleMatches: 0, externalWebMentions: 0 },
       publicProfileSearchCompleted: true,
+      publicProfileSearchPartial: false,
       externalWebMentions: [],
       domainAuthority: {
         available: false,

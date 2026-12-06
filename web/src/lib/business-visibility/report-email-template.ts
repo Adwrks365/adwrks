@@ -201,6 +201,13 @@ export function buildReportEmail(
       : muted(webMentionSummary);
 
   const profilesProfilesBody =
+    (snap.publicProfileSearchPartial
+      ? muted(
+          en
+            ? "This check completed partially — one public search query did not return usable results."
+            : "הבדיקה הושלמה באופן חלקי — שאילתת חיפוש ציבורית אחת לא החזירה תוצאות שמישות.",
+        )
+      : "") +
     profileCountsLine +
     (snap.profiles.length
       ? snap.profiles
