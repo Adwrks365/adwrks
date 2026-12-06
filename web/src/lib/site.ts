@@ -112,6 +112,14 @@ export const PRIMARY_NAV: NavItem[] = [
       { label: "קידום אורגני", href: "/digital-marketing/seo/" },
     ],
   },
+  {
+    label: "כלים חינמיים",
+    href: "/בדיקת-אתר/",
+    children: [
+      { label: "בדיקת נראות בגוגל וב-AI", href: "/בדיקת-אתר/" },
+      { label: "בדיקת מהירות אתר", href: "/בדיקת-מהירות-אתר/" },
+    ],
+  },
   { label: "יצירת קשר", href: "/contact-us/" },
 ];
 
@@ -130,8 +138,23 @@ export const FOLLOW_SOCIAL = [
   { label: "YouTube", href: SITE.social.youtube },
 ] as const;
 
-/** Top-level footer navigation (parent destinations). */
-export const FOOTER_NAV_LINKS = PRIMARY_NAV.map(({ label, href }) => ({ label, href }));
+const FREE_TOOLS_NAV_HREF = "/בדיקת-אתר/" as const;
+const FREE_TOOLS_NAV_HREF_EN = "/en/website-check/" as const;
+
+export const FOOTER_FREE_TOOL_LINKS = [
+  { label: "בדיקת נראות בגוגל וב-AI", href: "/בדיקת-אתר/" },
+  { label: "בדיקת מהירות אתר", href: "/בדיקת-מהירות-אתר/" },
+] as const;
+
+export const FOOTER_FREE_TOOL_LINKS_EN = [
+  { label: "Visibility on Google and AI", href: "/en/website-check/" },
+  { label: "Website speed test", href: "/en/website-speed-test/" },
+] as const;
+
+/** Top-level footer navigation (parent destinations; free tools listed separately). */
+export const FOOTER_NAV_LINKS = PRIMARY_NAV.filter((n) => n.href !== FREE_TOOLS_NAV_HREF).map(
+  ({ label, href }) => ({ label, href }),
+);
 
 /** Footer brand column — owner-supplied copy, split for readable line length. */
 export const FOOTER_BRAND = {
@@ -172,6 +195,14 @@ export const PRIMARY_NAV_EN: NavItem[] = [
       { label: "Paid Advertising", href: "/en/digital-marketing/ads/" },
       { label: "Website Building", href: "/en/digital-marketing/websites/" },
       { label: "Organic SEO", href: "/en/digital-marketing/seo/" },
+    ],
+  },
+  {
+    label: "Free tools",
+    href: "/en/website-check/",
+    children: [
+      { label: "Visibility on Google and AI", href: "/en/website-check/" },
+      { label: "Website speed test", href: "/en/website-speed-test/" },
     ],
   },
   { label: "Contact", href: "/en/contact-us/" },
@@ -229,6 +260,8 @@ export type SiteConfig = {
   footerBrand: { heading: string; paragraphs: readonly string[] };
   footerNavLinks: { label: string; href: string }[];
   footerServiceLinks: NavItem[];
+  footerFreeToolLinks: readonly { label: string; href: string }[];
+  footerFreeToolsHeading: string;
   footerLocationLinks: readonly { label: string; href: string }[];
 };
 
@@ -253,8 +286,12 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
       primaryNav: primaryNavWithServiceAreas(PRIMARY_NAV_EN, "en"),
       footerLegalLinks: FOOTER_LEGAL_LINKS_EN,
       footerBrand: FOOTER_BRAND_EN,
-      footerNavLinks: PRIMARY_NAV_EN.map(({ label, href }) => ({ label, href })),
+      footerNavLinks: PRIMARY_NAV_EN.filter((n) => n.href !== FREE_TOOLS_NAV_HREF_EN).map(
+        ({ label, href }) => ({ label, href }),
+      ),
       footerServiceLinks: PRIMARY_NAV_EN.find((n) => n.children)?.children ?? [],
+      footerFreeToolLinks: FOOTER_FREE_TOOL_LINKS_EN,
+      footerFreeToolsHeading: "Free tools",
       footerLocationLinks: [
         { label: "Google Maps", href: SITE.mapsUrl },
         { label: "Waze", href: SITE.wazeUrl },
@@ -270,6 +307,8 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
     footerBrand: FOOTER_BRAND,
     footerNavLinks: FOOTER_NAV_LINKS,
     footerServiceLinks: FOOTER_SERVICE_LINKS,
+    footerFreeToolLinks: FOOTER_FREE_TOOL_LINKS,
+    footerFreeToolsHeading: "כלים חינמיים",
     footerLocationLinks: FOOTER_LOCATION_LINKS,
   };
 }

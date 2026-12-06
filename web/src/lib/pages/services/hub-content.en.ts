@@ -49,6 +49,12 @@ export const HUB_SERVICES = [
   },
 ] as const;
 
+export const HUB_FREE_TOOLS = {
+  lead: "Before you scale budget, a free baseline check can help:",
+  visibility: { href: "/en/website-check/", label: "Visibility on Google and AI" },
+  speed: { href: "/en/website-speed-test/", label: "Website speed test" },
+} as const;
+
 export const HUB_INTEGRATION = {
   label: "How the services work together",
   title: "360° digital marketing envelope",

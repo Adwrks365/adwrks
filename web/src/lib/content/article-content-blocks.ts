@@ -74,7 +74,7 @@ export function htmlHasArticleLead(html: string): boolean {
   return /adwrks-article-lead__title[^>]*>\s*(בקצרה|At a glance)\s*</i.test(html);
 }
 
-const LEAD_ASIDE_RE =
+export const LEAD_ASIDE_RE =
   /<aside[^>]*class="[^"]*adwrks-article-lead[^"]*"[^>]*data-adwrks-content="adwrks-article-lead-2026"[\s\S]*?<\/aside>/i;
 
 const INJECTED_FAQ_SECTION_RE =

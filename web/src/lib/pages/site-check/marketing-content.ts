@@ -169,8 +169,8 @@ const HE_MARKETING: SiteCheckMarketing = {
       },
       {
         title: "מבנה ותקינות טכנית",
-        text: "כותרות, מהירות, אינדוקס ונתונים מובנים מקלים על סריקה ואמינות.",
-        link: { href: "/website-building/", label: "בניית ותחזוקת אתרים" },
+        text: "כותרות, אינדוקס ונתונים מובנים מקלים על סריקה ואמינות. מהירות טעינה נבדקת בנפרד.",
+        link: { href: "/בדיקת-מהירות-אתר/", label: "בדיקת מהירות חינמית" },
       },
       {
         title: "סמכות ואמינות",
@@ -397,8 +397,8 @@ const EN_MARKETING: SiteCheckMarketing = {
       },
       {
         title: "Structure and technical health",
-        text: "Titles, speed, indexing, and structured data make crawling and trust easier.",
-        link: { href: "/en/website-building/", label: "Website build and care" },
+        text: "Titles, indexing, and structured data make crawling and trust easier. Page speed is measured separately.",
+        link: { href: "/en/website-speed-test/", label: "Free speed test" },
       },
       {
         title: "Authority and trust",

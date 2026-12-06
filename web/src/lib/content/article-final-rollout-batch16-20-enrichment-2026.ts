@@ -508,7 +508,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
       buildArticleLeadBlock("he", [
         "בדיקת מהירות אתר מראה כמה מהר האתר נטען בנייד ובמחשב לפי מדדי Google (PageSpeed Insights ו-Core Web Vitals).",
         "בעמוד תמצאו כלי בדיקה, צ'קליסט והסבר על שדרוג האתר הקיים לעומת בניית אתר חדש. התוצאות תלויות במצב האתר ובתשתית, ואין הבטחה לציון מסוים.",
-        "אחרי הבדיקה: <a href=\"/שיפור-מהירות-אתר-2026-pagespeed/\">שיפור מהירות אתר</a> · <a href=\"/website-building/\">בניית אתרים לעסקים</a> · <a href=\"/seo/\">קידום אורגני</a>.",
+        "אחרי הבדיקה: <a href=\"/שיפור-מהירות-אתר-2026-pagespeed/\">שיפור מהירות אתר</a> · <a href=\"/בדיקת-אתר/\">בדיקת נראות בגוגל וב-AI</a> · <a href=\"/seo/\">קידום אורגני</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("he", [
@@ -535,6 +535,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
       buildArticleLeadBlock("en", [
         "A website speed test shows how fast your site loads on mobile and desktop, using Google’s measurements (PageSpeed Insights and Core Web Vitals).",
         "This page includes a testing tool, a checklist, and guidance on upgrading your current site versus building a new one. Results depend on the site and its hosting; no specific score is guaranteed.",
+        "Next steps: <a href=\"/en/website-speed-optimization-2026-pagespeed/\">improve PageSpeed</a> · <a href=\"/en/website-check/\">visibility check on Google and AI</a> · <a href=\"/en/seo/\">organic SEO</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("en", [
