@@ -70,6 +70,23 @@ npm run build
 
 Manual: HE/EN desktop + mobile, view-source for static marketing HTML, FAQ schema, `#site-check-url` CTA, `?focus=seo` H1.
 
+## Tests (2026-12-06)
+
+| Check | Result |
+|-------|--------|
+| `site-check/**/*.test.ts` | 2/2 pass |
+| `business-visibility/**/*.test.ts` (no `DATAFORSEO_*`) | 122/122 pass |
+| `npm run build` | pass |
+| SSR HTML (local `next start :3105`, before running tool) | marketing H2/FAQ + JSON-LD `FAQPage` ×16 in initial HTML |
+
+## Vercel Preview
+
+- Deployment: https://vercel.com/adwrks/adwrks/AkjHhnJ6mKW9sBDL8Fq88cqBvTkV  
+- Host: `adwrks-git-feat-visibility-page-seo-aeo-content-adwrks.vercel.app` (SSO-protected in this environment)  
+- PR: https://github.com/Adwrks365/adwrks/pull/60  
+
 ## Screenshots
 
-_Add Vercel Preview captures (HE/EN, mobile + desktop) after CI._
+Local build captures (for PR review; add mobile on Preview after login):
+
+- `migration-audit/site-check/screenshots-pr60/he-desktop-hero.png`
