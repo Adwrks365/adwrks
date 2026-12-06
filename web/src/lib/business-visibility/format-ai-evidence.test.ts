@@ -29,6 +29,23 @@ test("customer-friendly copy when business absent", () => {
   assert.match(signals.verdictReason, /(Yam Spa|Head Spa|Eilat)/);
 });
 
+test("lists business named alongside competitors without explicit recommendation", () => {
+  const answer = "מומלצים: Yam Spa ברמת גן, SOV BEAUTY SPA ו-Head Spa Eilat.";
+  const signals = classifyAnswerSignals({
+    text: answer,
+    domain: "sov-spa.co.il",
+    businessName: "SOV BEAUTY SPA",
+    kind: "discovery_problem",
+    locale: "he",
+    officialSiteCited: false,
+    apiCitations: [],
+    expectedCountryLabel: "ישראל",
+  });
+  assert.equal(signals.businessMentioned, true);
+  assert.equal(signals.businessListed, true);
+  assert.equal(signals.businessRecommended, false);
+});
+
 test("distinguishes listed vs recommended wording", () => {
   const listed = "רשימה:\n1. אקספרס הובלות — שירות מקומי.";
   const signals = classifyAnswerSignals({

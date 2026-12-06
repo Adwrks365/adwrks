@@ -291,17 +291,26 @@ describe("recommendations use scanned page titles", () => {
 });
 
 describe("mock suite — profile archetypes", () => {
-  const prevAi = process.env.BUSINESS_VISIBILITY_AI;
+  const prevAiProvider = process.env.BUSINESS_VISIBILITY_AI_PROVIDER;
   const prevVis = process.env.SEARCH_VISIBILITY_PROVIDER;
+  const prevDfsLogin = process.env.DATAFORSEO_LOGIN;
+  const prevDfsPassword = process.env.DATAFORSEO_PASSWORD;
 
   after(() => {
-    process.env.BUSINESS_VISIBILITY_AI = prevAi;
+    if (prevAiProvider === undefined) delete process.env.BUSINESS_VISIBILITY_AI_PROVIDER;
+    else process.env.BUSINESS_VISIBILITY_AI_PROVIDER = prevAiProvider;
     process.env.SEARCH_VISIBILITY_PROVIDER = prevVis;
+    if (prevDfsLogin === undefined) delete process.env.DATAFORSEO_LOGIN;
+    else process.env.DATAFORSEO_LOGIN = prevDfsLogin;
+    if (prevDfsPassword === undefined) delete process.env.DATAFORSEO_PASSWORD;
+    else process.env.DATAFORSEO_PASSWORD = prevDfsPassword;
   });
 
   it("runs nationwide, store and non-IL profiles without paid providers", async () => {
-    process.env.BUSINESS_VISIBILITY_AI = "mock";
+    process.env.BUSINESS_VISIBILITY_AI_PROVIDER = "mock";
     process.env.SEARCH_VISIBILITY_PROVIDER = "mock";
+    delete process.env.DATAFORSEO_LOGIN;
+    delete process.env.DATAFORSEO_PASSWORD;
     const archetypes: BusinessProfile[] = [
       { ...SOV_PROFILE, businessModel: "services", serviceAreas: ["ישראל"] },
       {

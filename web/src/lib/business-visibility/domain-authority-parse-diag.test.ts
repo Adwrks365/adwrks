@@ -28,6 +28,20 @@ test("parse accepts string metrics from live API", () => {
   assert.equal(report.referringDomains, 45);
 });
 
+test("diagnoseBacklinksSummaryParse marks no_result_row when task succeeds with empty result", () => {
+  const diag = diagnoseBacklinksSummaryParse({
+    status_code: 20000,
+    tasks: [{ status_code: 20000, result_count: 0, result: [] }],
+  });
+  assert.equal(diag.parseFailure, "no_result_row");
+  const report = parseDataForSeoBacklinksSummary(
+    { status_code: 20000, tasks: [{ status_code: 20000, result_count: 0, result: [] }] },
+    "he",
+  );
+  assert.equal(report.available, false);
+  assert.match(report.note ?? "", /לא התקבלו נתוני סמכות/);
+});
+
 test("diagnoseBacklinksSummaryParse marks provider_empty_index", () => {
   const diag = diagnoseBacklinksSummaryParse({
     status_code: 20000,

@@ -2,6 +2,7 @@ import {
   businessMentionAliases,
   domainEvidenceSnippet,
   mentionEvidenceSnippet,
+  mentionRegex,
   textMentionsBusiness,
   textMentionsDomain,
 } from "./mention-aliases";
@@ -29,6 +30,12 @@ export function textListsBusiness(text: string, businessName: string | null, dom
   for (const alias of aliases) {
     const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (new RegExp(`(?:^|\\n)\\s*(?:\\d+[.)]|[-*•])\\s+[^\\n]{0,120}${esc}`, "im").test(body)) return true;
+    const re = mentionRegex(alias);
+    const colonSegment = body.split(/[:：]/).pop() ?? "";
+    if (colonSegment.includes(",") || /\s+ו[-–]?\s*/.test(colonSegment)) {
+      const chunks = colonSegment.split(/\s+ו[-–]?\s*|,\s*/);
+      if (chunks.length >= 2 && chunks.some((chunk) => re.test(chunk))) return true;
+    }
   }
   return false;
 }
@@ -148,18 +155,40 @@ export function classifyAnswerSignals(input: {
       ? domainEvidenceSnippet(input.text, input.domain)
       : null;
   let mentioned = (nameMention || domainMention) && !wrongMarket;
-  if (mentioned && !input.officialSiteCited && !mentionEvidence) {
+  const recommended = textRecommendsBusiness(input.text, input.businessName, input.domain);
+  const otherBusinesses = otherBusinessNamesInAnswer(input.text, input.businessName, input.domain);
+  let listed = textListsBusiness(input.text, input.businessName, input.domain);
+  if (
+    !listed &&
+    !recommended &&
+    input.kind !== "brand_recognition" &&
+    nameMention &&
+    otherBusinesses.length > 0
+  ) {
+    listed = true;
+  }
+  if (
+    input.kind !== "brand_recognition" &&
+    (listed || recommended) &&
+    (nameMention || domainMention) &&
+    !wrongMarket
+  ) {
+    mentioned = true;
+    if (!mentionEvidence && nameMention) {
+      mentionEvidence = mentionEvidenceSnippet(input.text, aliases);
+    }
+  } else if (
+    input.kind === "brand_recognition" &&
+    mentioned &&
+    !input.officialSiteCited &&
+    !mentionEvidence
+  ) {
     mentioned = false;
     mentionEvidence = null;
   }
-  const recommended = textRecommendsBusiness(input.text, input.businessName, input.domain);
-  const listed = textListsBusiness(input.text, input.businessName, input.domain);
   const cited = input.officialSiteCited;
   const en = input.locale === "en";
-  const othersNote = formatOtherBusinessesNote(
-    otherBusinessNamesInAnswer(input.text, input.businessName, input.domain),
-    en,
-  );
+  const othersNote = formatOtherBusinessesNote(otherBusinesses, en);
   const siteAsSource = en ? "Your site was used as an information source in the answer." : "האתר שימש כמקור מידע בתשובה.";
   const appearedNoLink = en
     ? "The business appeared in the answer without a link to your official site."

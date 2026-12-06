@@ -1,5 +1,15 @@
 import type { BusinessVisibilityLocale, PublicProfileFinding } from "./types";
 
+export function isGoogleMapsProfileFinding(finding: Pick<PublicProfileFinding, "platform">): boolean {
+  return /google\s*maps|^maps$/i.test(finding.platform.trim());
+}
+
+export function googleMapsRankingNotMeasuredNote(locale: BusinessVisibilityLocale): string {
+  return locale === "en"
+    ? "Map placement in Google Maps search was not measured in this check."
+    : "מיקום בחיפוש המפות לא נמדד בבדיקה זו.";
+}
+
 /** Customer-facing badge tone — site discovery is not a failure when search did not re-verify. */
 export function presenceProfileBadgeTone(
   finding: PublicProfileFinding,
@@ -66,6 +76,9 @@ export function presenceEvidenceText(finding: PublicProfileFinding, locale: Busi
         ? "Matched in public search using name plus service, location, or the same profile handle as on your site."
         : "הותאם בחיפוש ציבורי לפי שם יחד עם שירות, מיקום או אותו מזהה פרופיל כמו באתר.",
     );
+  }
+  if (isGoogleMapsProfileFinding(finding) && (finding.linkedFromSite || finding.status === "site_linked")) {
+    parts.push(googleMapsRankingNotMeasuredNote(locale));
   }
   if (parts.length) return parts.join(" ");
   if (finding.presenceKind === "business_profile") {

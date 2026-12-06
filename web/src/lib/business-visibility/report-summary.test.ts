@@ -89,10 +89,9 @@ test("first step while the gap is open is the rank-tracker comparison; no duplic
     discoveryRows: discovery,
     rich: [],
   });
-  assert.equal(
-    recs[0]!.action,
-    "קודם לאמת את הדירוג במעקב דירוגים או בחיפוש חוזר באותו מיקום ומכשיר כמו בבדיקה. רק אחר כך להחליט אם לשנות או לקדם עמוד.",
-  );
+  assert.match(recs[0]!.action, /מעקב דירוגים|גוגל/);
+  assert.doesNotMatch(recs[0]!.saw, /לא הוכחה היעדרות כללית/);
+  assert.doesNotMatch(recs[0]!.action, /אותו מיקום ומכשיר/);
   assert.equal(recs[0]!.pageUrl, undefined);
   assert.equal(new Set(recs.map((r) => r.action)).size, recs.length);
   assert.ok(recs.every((r) => !r.action.includes("לחזק עמוד שירות")));

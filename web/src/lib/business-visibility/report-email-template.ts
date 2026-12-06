@@ -339,8 +339,8 @@ export function buildReportEmail(
             (r, i) => `<div style="padding:12px 0;border-top:1px solid ${LINE};">
   <div style="font-weight:700;">${i + 1}. ${esc(r.title)}</div>
   <div style="font-size:13px;color:${MUTED};margin-top:2px;">${esc(r.priority)}</div>
-  <div style="color:${MUTED};margin-top:4px;"><strong>${en ? "Finding:" : "ממצא:"}</strong> ${esc(r.saw)}</div>
-  <div style="margin-top:4px;"><strong>${en ? "Suggested action:" : "פעולה מומלצת:"}</strong> ${esc(r.action)}</div>
+  <div style="color:${MUTED};margin-top:4px;"><strong>${en ? "What we found" : "מה מצאנו?"}</strong> ${esc(r.saw)}</div>
+  <div style="margin-top:4px;"><strong>${en ? "What to do next" : "מה כדאי לעשות?"}</strong> ${esc(r.action)}</div>
   ${safeHref(r.url) ? `<div style="margin-top:4px;font-size:13px;">${link({ label: r.url!, url: r.url! })}</div>` : ""}
 </div>`,
           )
