@@ -104,10 +104,9 @@ Artifact (redacted): `migration-audit/site-check/dataforseo-diag/pr57-live-probe
 
 **Interpretation:**
 
-- Unit test with **HTTP 200 + API `40100`** (empty `tasks`) reproduces the legacy log shape **`no_results http=— err=—`**; with PR #57 the same case logs **`reason=api_40100`**.
-- **Likely production root cause:** invalid or mismatched DataForSEO API credentials on Vercel (`40100` in JSON, often with HTTP 200). Local probe also returns **`40100`** for every endpoint.
-- Legacy code did not surface `api_40100`, so the report looked like “search unavailable” instead of an auth/configuration issue.
-- Local / CLI probe used credentials from `web/.env.dataforseo`; `vercel env run --environment production` on this machine **does not inject** hidden Production secrets (`login_set false`). Vercel project **does** define `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` on Production — runtime on Vercel may still differ from local probe.
-- **Operator action:** align local `.env.dataforseo` with [API access](https://app.dataforseo.com/api-access) (API password) and re-run the probe; or confirm Vercel secret values match the dashboard, then re-run one visibility check and read new structured logs.
+- Unit test with **HTTP 200 + API `40100`** (empty `tasks`) reproduces the legacy log shape **`no_results http=— err=—`**; with PR #57 the same case logs **`reason=api_40100`**. That pattern is **one** possible cause — not proven for production.
+- **Production 11:26 UTC (check `b540d84a-…`):** three organic live tasks returned **`status_code` 20000** — credentials on Vercel were valid for organic. **Do not** infer from local probe `40100` that production secrets are wrong.
+- Legacy public-profile / backlinks paths did not log `taskId`, API/task `status_code`, or `failureReason`; diagnosis requires post–PR #57 logs on a new check.
+- Local probe (`web/.env.dataforseo`) returned `40100` — reflects local env only. `vercel env run` here does not inject hidden Production secrets.
 
-**Merge gate:** complete a successful live probe (task `20000` + metrics / items) before merging PR #57 to Production.
+**After PR #57 deploy:** grep Vercel for `[business-visibility:<checkId>] public-profile-search` and `backlinks-summary` JSON lines; use `failureReason`, `taskStatusCode`, `taskStatusMessage` (server-only).
