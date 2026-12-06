@@ -44,6 +44,7 @@ const BATCH2_EN: Record<string, BatchConfig> = {
       buildArticleLeadBlock("en", [
         "Google shows more AI Overviews at the top of results. This article covers what that means for SEO, content structure, and on-page clarity.",
         "You will find AEO basics, content quality, structured data, and common mistakes — without promising placement in every query.",
+        "Want a first look at how your business appears on Google and in AI answers? Try the <a href=\"/en/website-check/\">free visibility check</a>.",
       ]),
   },
   "/en/google-shopping-guide/": {

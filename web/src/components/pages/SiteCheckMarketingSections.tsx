@@ -34,7 +34,6 @@ function FeatureIcon({ card }: { card: SiteCheckFeatureCard }) {
 
 export function SiteCheckMarketingSections({ locale }: Props) {
   const m = getSiteCheckMarketing(locale);
-  const en = locale === "en";
 
   return (
     <>
@@ -88,11 +87,7 @@ export function SiteCheckMarketingSections({ locale }: Props) {
             <li className="site-check-marketing-demo-rec">{m.demo.recLine}</li>
           </ul>
         </div>
-        <p className="site-check-marketing-demo-note">
-          {en
-            ? "The live tool above uses your real site and phrases — this box is static HTML for illustration."
-            : "הכלי החי למעלה משתמש באתר ובביטויים שלכם — התיבה כאן היא HTML סטטי להמחשה."}
-        </p>
+        <p className="site-check-marketing-demo-note">{m.demo.footerNote}</p>
       </Section>
 
       <Section tone="sky" title={m.googleVsAi.title} align="start" narrow className="site-check-marketing-section">

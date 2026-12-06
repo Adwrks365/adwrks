@@ -26,6 +26,7 @@ export type SiteCheckMarketing = {
     presenceLine: string;
     healthLine: string;
     recLine: string;
+    footerNote: string;
   };
   googleVsAi: {
     title: string;
@@ -50,12 +51,12 @@ const HE_MARKETING: SiteCheckMarketing = {
   includes: {
     title: "מה כוללת בדיקת הנראות של העסק?",
     intro:
-      "הכלי החינמי משלב סריקת אתר ראשונית עם דוח נראות — מדגם בזמן ומיקום שבחרתם, לא מחקר SEO מלא. כך תוכלו לראות מה נבדק בפועל ואיפה כדאי להמשיך.",
+      "בדיקה חינמית שמראה לכם איפה לקוחות עלולים למצוא אתכם היום — בגוגל, בסקירות AI ובתשובות של מודלים — ואיפה יש הזדמנות לצמוח. זו תמונת מצב ראשונית לפי מיקום וזמן שבחרתם, לא חוזה תוצאות.",
     cards: [
       {
         icon: "google",
         title: "מיקומים אורגניים בגוגל",
-        text: "עד שלושה ביטויי חיפוש שתבחרו — האם האתר מופיע בתוצאות האורגניות שנדגמו ומה המיקום במדגם.",
+        text: "עד שלושה ביטויי חיפוש שתבחרו — רואים אם האתר מופיע בתוצאות החיפוש הרגילות ואיזה מיקום קיבלתם בבדיקה.",
       },
       {
         icon: "ai-overview",
@@ -70,22 +71,22 @@ const HE_MARKETING: SiteCheckMarketing = {
       {
         icon: "presence",
         title: "נוכחות העסק באינטרנט",
-        text: "קישורי פרופילים מהאתר, חיפוש ציבורי נוסף כשהוא זמין, ואזכורים שאומתו בדגימה.",
+        text: "אילו פרופילים מקושרים מהאתר, אילו אזכורים מצאנו ברשת כשהבדיקה הצליחה — כדי לדעת אם המותג נראה עקבי מחוץ לאתר.",
       },
       {
         icon: "authority",
         title: "סמכות דומיין וקישורים נכנסים",
-        text: "כשיש נתונים זמינים מהספק — סיכום קישורים ודומיינים מקשרים. כשאין נתונים, זה יוצג במפורש בלי להמציא מדדים.",
+        text: "סיכום קישורים ואתרים שמפנים אליכם — כשהמידע זמין. אם אין נתונים, נציין זאת בבירור ולא נציג מספרים מומצאים.",
       },
       {
         icon: "technical",
         title: "תקינות האתר ו-SEO טכני",
-        text: "דגימת עמודים מהאתר: כותרות, תיאורים, H1, קישורים, דרכי יצירת קשר וציון תקינות משני.",
+        text: "בדיקת דוגמאות עמודים מהאתר: כותרות, תיאורים, מבנה, קישורים ודרכי יצירת קשר — וציון כללי לתקינות האתר.",
       },
       {
         icon: "recommend",
         title: "הזדמנויות והמלצות",
-        text: "עד שלוש המלצות מבוססות ממצאים מהבדיקה — מה מצאנו ומה כדאי לעשות הלאה.",
+        text: "עד שלוש המלצות מעשיות — היכן לטפל קודם כדי שיותר לקוחות יגלו אתכם בחיפוש.",
       },
     ],
   },
@@ -115,6 +116,8 @@ const HE_MARKETING: SiteCheckMarketing = {
     presenceLine: "נוכחות: קישור Google Maps מהאתר; מיקום במפות לא נמדד בבדיקה.",
     healthLine: "תקינות אתר: כותרות ויצירת קשר נראים תקינים בדגימה.",
     recLine: "המלצה: לשפר נראות לביטוי נוסף שבו האתר לא הופיע במדגם.",
+    footerNote:
+      "מעל מריצים בדיקה אמיתית עם האתר והביטויים שלכם — הדוגמה כאן רק להמחשת צורת הדוח.",
   },
   googleVsAi: {
     title: "מה ההבדל בין נראות בגוגל לנראות ב-AI?",
@@ -140,14 +143,14 @@ const HE_MARKETING: SiteCheckMarketing = {
       {
         heading: "למה לבדוק את שני הערוצים?",
         paragraphs: [
-          "עסק יכול לדרג בגוגל ועדיין לא להופיע בתשובת AI מסוימת, ולהפך. לקוחות מחפשים גם בחיפוש קלאסי וגם בשאילתות שיחה — מדידה בשניהם עוזרת לתעדף פעולות.",
+          "עסק יכול להיראות חזק בגוגל וחלש בתשובת AI מסוימת, ולהפך. כשבונים תקציב ותוכנית קידום, כדאי לדעת את שני הצדדים — איפה כבר מגיעים לקוחות ואיפה מפספסים הזדמנות.",
         ],
       },
     ],
   },
   audience: {
     title: "למי מתאימה הבדיקה?",
-    intro: "מתאימה לכל מי שרוצה תמונת מצב ראשונית לפני השקעה בקידום:",
+    intro: "מתאימה לבעלי עסקים שרוצים להבין את המצב לפני שהם משקיעים בקידום או בפרסום:",
     items: [
       "עסקים מקומיים ונותני שירותים",
       "חברות, ארגונים ואתרי תדמית",
@@ -157,7 +160,7 @@ const HE_MARKETING: SiteCheckMarketing = {
   },
   improve: {
     title: "איך משפרים את נראות העסק באינטרנט?",
-    intro: "הדוח מצביע על כיוונים — לא מחליף תוכנית עבודה מלאה:",
+    intro: "הדוח עוזר להחליט לאן להפנות מאמץ ותקציב — בלי להחליף ליווי מקצועי מלא:",
     tips: [
       {
         title: "תוכן שמתאים לכוונת החיפוש",
@@ -229,7 +232,7 @@ const HE_MARKETING: SiteCheckMarketing = {
     },
     {
       q: "מהי סמכות דומיין?",
-      a: "מדד משוער לכמה האתר נתפס כאמין ומקושר ממקורות אחרים ברשת. מוצג רק כשמתקבלים נתונים מהספק; אם אין נתונים לדומיין — לא מציגים אפס מדומה.",
+      a: "מדד משוער לכמה האתר נתפס כאמין ומקושר מאתרים אחרים. מוצג רק כשיש לנו מידע אמין על הדומיין; אם אין — לא נציג מספר שמייצג אפס.",
     },
     {
       q: "מה הם קישורים נכנסים?",
@@ -245,7 +248,7 @@ const HE_MARKETING: SiteCheckMarketing = {
     },
     {
       q: "למה התוצאות משתנות בין בדיקות שונות?",
-      a: "דירוגים ותשובות AI משתנים לפי מיקום, מכשיר, שפה, זמן ומדגם הספק. לכן מציינים מתי ובאיזה הקשר נבדק.",
+      a: "דירוגים ותשובות AI משתנים לפי מיקום, מכשיר, שפה וזמן. לכן כל דוח הוא תמונת מצב של אותה ריצה — שווה להשוות לאורך זמן ולא לסמוך על בדיקה בודדת.",
     },
     {
       q: "האם צריך לחבר את Google Search Console?",
@@ -257,7 +260,7 @@ const HE_MARKETING: SiteCheckMarketing = {
     },
     {
       q: "האם ציון תקינות אתר גבוה מבטיח דירוג גבוה בגוגל?",
-      a: "לא. הציון מבוסס על דגימת עמודים (כותרות, קישורים, יצירת קשר וכו'). דירוג אורגני תלוי גם בתחרות, תוכן וסמכות.",
+      a: "לא. הציון משקף דוגמאות עמודים שבדקנו (כותרות, קישורים, יצירת קשר וכו'). דירוג בגוגל תלוי גם בתחרות, בתוכן ובאמינות העסק ברשת.",
     },
     {
       q: "מה כדאי לעשות לאחר קבלת הדוח?",
@@ -276,7 +279,7 @@ const EN_MARKETING: SiteCheckMarketing = {
   includes: {
     title: "What does the business visibility check include?",
     intro:
-      "The free tool combines a first site scan with a visibility report — a sample at the time and location you choose, not a full SEO audit. You see what was actually checked and where to go next.",
+      "A free check that shows where customers might find you today — on Google, in AI Overviews, and in model answers — and where you have room to grow. It is a snapshot for the time and place you choose, not a guarantee of future results.",
     cards: [
       {
         icon: "google",
@@ -301,17 +304,17 @@ const EN_MARKETING: SiteCheckMarketing = {
       {
         icon: "authority",
         title: "Domain authority and inbound links",
-        text: "When provider data is available — summary metrics. When not, we state that clearly instead of showing fake zeros.",
+        text: "A summary of sites that link to you — when that information is available. If we cannot load it, we say so clearly instead of showing made-up numbers.",
       },
       {
         icon: "technical",
         title: "Site health and technical SEO",
-        text: "A sample of pages: titles, descriptions, H1, links, contact paths, and a secondary health score.",
+        text: "A sample of pages from your site: titles, descriptions, structure, links, and contact options — plus an overall site health score.",
       },
       {
         icon: "recommend",
         title: "Opportunities and recommendations",
-        text: "Up to three evidence-based suggestions — what we found and what to do next.",
+        text: "Up to three practical next steps — where to focus first so more customers can discover you in search.",
       },
     ],
   },
@@ -341,6 +344,8 @@ const EN_MARKETING: SiteCheckMarketing = {
     presenceLine: "Presence: Google Maps link from site; map placement was not measured.",
     healthLine: "Site health: titles and contact paths looked fine in the sample.",
     recLine: "Recommendation: improve visibility for an additional phrase missing from the sample.",
+    footerNote:
+      "Run the live checker above with your own site and phrases — this example only shows how the report is laid out.",
   },
   googleVsAi: {
     title: "Google visibility vs AI visibility",
@@ -366,14 +371,14 @@ const EN_MARKETING: SiteCheckMarketing = {
       {
         heading: "Why check both channels?",
         paragraphs: [
-          "You can rank on Google and still be absent from a specific AI answer, and the reverse is also common. Customers use classic search and conversational queries — measuring both helps you prioritize.",
+          "You can look strong on Google and weak in a given AI answer, or the opposite. When you plan budget and marketing, both views matter — where you already win customers and where you are missing demand.",
         ],
       },
     ],
   },
   audience: {
     title: "Who is this check for?",
-    intro: "Anyone who wants a first picture before investing in marketing:",
+    intro: "Built for business owners who want clarity before spending on SEO or ads:",
     items: [
       "Local businesses and service providers",
       "Companies, organizations, and brochure sites",
@@ -383,7 +388,7 @@ const EN_MARKETING: SiteCheckMarketing = {
   },
   improve: {
     title: "How to improve visibility online",
-    intro: "The report points to directions — it does not replace a full roadmap:",
+    intro: "Use the report to decide where effort and budget should go — it does not replace hands-on expert support:",
     tips: [
       {
         title: "Content that matches search intent",
@@ -439,7 +444,7 @@ const EN_MARKETING: SiteCheckMarketing = {
     },
     {
       q: "How do I check if my business appears in ChatGPT?",
-      a: "The report uses OpenAI API answers (not your personal ChatGPT chat). You see mentions, option lists, recommendations, and citations — one sample, not every possible question.",
+      a: "The report checks automated OpenAI answers (not your personal ChatGPT chat). You see mentions, option lists, recommendations, and citations — one snapshot, not every possible question.",
     },
     {
       q: "What are Google AI Overviews?",
@@ -455,7 +460,7 @@ const EN_MARKETING: SiteCheckMarketing = {
     },
     {
       q: "What is domain authority?",
-      a: "An estimated signal of trust and links from other sites. Shown only when provider data exists; we do not display a fake zero when nothing is returned.",
+      a: "An estimate of how trustworthy and well-linked your site appears. We only show it when we have reliable data; otherwise we do not display a misleading zero.",
     },
     {
       q: "What are inbound links?",
@@ -471,7 +476,7 @@ const EN_MARKETING: SiteCheckMarketing = {
     },
     {
       q: "Why do results change between runs?",
-      a: "Rankings and AI answers vary by location, device, language, time, and provider sample. We show when and where the check ran.",
+      a: "Rankings and AI answers vary by location, device, language, and time. Each report is one snapshot — track important phrases over time instead of relying on a single run.",
     },
     {
       q: "Do I need Google Search Console?",
