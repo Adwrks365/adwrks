@@ -15,12 +15,12 @@ const MAP = {
   22850: {
     mediaId: 22289,
     ogFile: "google-search-console-removebg.webp",
-    altHe: "בדיקת מיקום אתר בגוגל — Google Search Console",
+    clearAlt: true,
   },
   22851: {
     mediaId: 22415,
     ogFile: "Aeo-search-e1770634863897.webp",
-    altHe: "מחקר מילות מפתח ובחירת ביטויי חיפוש לקידום",
+    clearAlt: true,
   },
   22840: {
     mediaId: 22126,
@@ -32,6 +32,9 @@ const MAP = {
     altHe: "קידום אתרים ברוסית — SEO לקהל דובר רוסית בישראל",
   },
 };
+
+/** Shared HE+EN — leave alt empty so ArticleTemplate uses localized post title. */
+const CLEAR_ALT_MEDIA = new Set([22289, 22415]);
 
 function readJson(p) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
@@ -71,7 +74,10 @@ for (const [idStr, cfg] of Object.entries(MAP)) {
     if (enSeoRec) enSeoRec.ogImage = ogUrl;
   }
 
-  if (cfg.altHe) {
+  if (cfg.clearAlt || CLEAR_ALT_MEDIA.has(cfg.mediaId)) {
+    const rec = mediaById.get(cfg.mediaId);
+    if (rec) rec.altText = "";
+  } else if (cfg.altHe) {
     const rec = mediaById.get(cfg.mediaId);
     if (rec) rec.altText = cfg.altHe;
   }

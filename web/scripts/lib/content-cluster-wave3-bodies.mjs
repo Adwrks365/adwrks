@@ -8,7 +8,7 @@ const GSC_PERF = "https://support.google.com/webmasters/answer/7576553";
 const GSC_START = "https://support.google.com/webmasters/answer/9128669";
 
 export function buildArticleBodies(helpers) {
-  const { hero, h2, h3, prose } = helpers;
+  const { h2, h3, prose } = helpers;
 
   const rankFaqHe = [
     {
@@ -59,7 +59,6 @@ export function buildArticleBodies(helpers) {
   ];
 
   const rankHeBody = [
-    hero(HERO_RANK, "בדיקת מיקום בגוגל — Google Search Console ומדדי נראות"),
     prose(
       `<p>רוצים לדעת <strong>איפה האתר מופיע בגוגל</strong> בלי לנחש? במדריך מעשי זה נפריד בין דגימה חיצונית, בדיקה ידנית ונתונים ב-<a href="${GSC_ABOUT}" rel="noopener noreferrer" target="_blank">Google Search Console</a> — המקור הרשמי של גוגל לביצועי חיפוש. אין כאן הבטחת דירוג; המטרה היא תיעוד שקוף של נקודת ההתחלה.</p>`,
     ),
@@ -123,7 +122,6 @@ export function buildArticleBodies(helpers) {
   ].join("\n");
 
   const rankEnBody = [
-    hero(HERO_RANK, "Google ranking checks — Search Console and visibility samples"),
     prose(
       `<p>Need to see <strong>where your site ranks on Google</strong> without guesswork? This guide separates external snapshots, manual checks, and data in <a href="${GSC_ABOUT}" rel="noopener noreferrer" target="_blank">Google Search Console</a> — Google’s official search performance source. No ranking guarantees; the goal is a clear baseline.</p>`,
     ),
@@ -186,7 +184,6 @@ export function buildArticleBodies(helpers) {
   ].join("\n");
 
   const phraseHeBody = [
-    hero(HERO_PHRASE, "מחקר מילות מפתח ובחירת ביטויי חיפוש"),
     prose(
       `<p><strong>מחקר מילות מפתח</strong> ו<strong>בחירת ביטויי חיפוש</strong> הם הבסיס לקידום אורגני ולבדיקת נראות. במדריך זה נפריד בין מותג לגילוי, נגדיר כוונות חיפוש, ונראה איך להזין עד שלושה ביטויים ל<a href="/בדיקת-אתר/">כלי בדיקת הנראות</a> — בלי המצאת נפחי חיפוש ובלי הבטחת דירוג. להשלמה: <a href="/איך-לבדוק-מיקום-בגוגל-בחינם/">בדיקת מיקום בגוגל בחינם</a>.</p>`,
     ),
@@ -247,7 +244,6 @@ export function buildArticleBodies(helpers) {
   ].join("\n");
 
   const phraseEnBody = [
-    hero(HERO_PHRASE, "Keyword research and search phrase selection"),
     prose(
       `<p><strong>Keyword research</strong> and <strong>search phrase selection</strong> underpin organic SEO and visibility checks. This guide covers brand vs discovery, search intent, and entering up to three phrases in our <a href="/en/website-check/">visibility check</a> — no invented volumes, no ranking promises. Next: <a href="/en/how-to-check-google-rankings-free/">check Google rankings for free</a>.</p>`,
     ),
