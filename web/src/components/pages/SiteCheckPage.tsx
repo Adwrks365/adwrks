@@ -1,3 +1,4 @@
+import { SiteCheckMarketingSections } from "@/components/pages/SiteCheckMarketingSections";
 import { SiteCheckTool } from "@/components/tools/SiteCheckTool";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
@@ -27,6 +28,8 @@ export function SiteCheckPage({ view }: SiteCheckPageProps) {
           />
         </Container>
       </section>
+
+      <SiteCheckMarketingSections locale={locale} />
 
       <Section tone="white" title={copy.faqTitle} align="start" narrow className="site-check-faq-section">
         <ServiceFaq items={copy.faq} className="site-check-faq" />

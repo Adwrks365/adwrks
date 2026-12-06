@@ -1,5 +1,6 @@
 import type { SiteCheckAuditMetric } from "@/lib/site-check/types";
 import type { Locale } from "@/i18n/routing";
+import { getSiteCheckMarketing } from "./marketing-content";
 import { SITE_CHECK_EN_PATH, SITE_CHECK_HE_PATH } from "./paths";
 
 export type SiteCheckPillar = {
@@ -182,13 +183,13 @@ export type SiteCheckCopy = {
 
 const HE: SiteCheckCopy = {
   path: SITE_CHECK_HE_PATH,
-  seoTitle: "בדיקת נראות לעסק | Adwrks 365",
+  seoTitle: "בדיקת אתר בחינם – SEO, מיקומים בגוגל ונראות ב-AI | ADWRKS",
   seoDescription:
-    "בדיקה ראשונית לנראות העסק בחיפוש וב־AI: מי מוצא אתכם, איפה כדאי להשקיע, ומה מצב האתר הטכני — בלי להשאיר פרטים.",
-  badge: "כלי בדיקה · בלי התחייבות",
-  title: "בדיקת נראות לעסק",
-  seoFocusTitle: "בדיקת נראות בגוגל וב־AI",
-  lead: "הדביקו את כתובת האתר. נזהה מה העסק מציע ולמי הוא פונה, ונבדוק נראות בחיפוש ובתשובות AI — עם צעדים ברורים להמשך.",
+    "בדקו בחינם איך העסק שלכם מופיע בגוגל, בסקירות AI וב-ChatGPT. קבלו דוח מיקומים, תקינות האתר, קישורים והמלצות לשיפור. ללא התחייבות.",
+  badge: "בדיקת אתר בחינם · בלי התחייבות",
+  title: "בדיקת נראות העסק בגוגל וב-AI – בחינם",
+  seoFocusTitle: "בדיקת SEO ומיקום האתר בגוגל וב-AI",
+  lead: "הדביקו את כתובת האתר וקבלו דוח נראות: מיקומים אורגניים, סקירות AI, תשובות OpenAI, נוכחות ברשת ותקינות אתר — בדיקה ראשונית בחינם.",
   urlLabel: "כתובת האתר",
   urlPlaceholder: "example.co.il",
   submit: "בדקו את הנראות שלי",
@@ -247,7 +248,7 @@ const HE: SiteCheckCopy = {
     "בשיחה נעבור על מה שמצאנו ונציע צעד ראשון לפי השירות או המוצר שהכי חשוב לכם לקדם.",
   formBodyFindings: "בשיחה נסביר איך לטפל בממצאים שמופיעים בדוח ונעזור לבחור אילו עמודים כדאי לשפר לפי יעדי העסק.",
   formBodyClear:
-    "אין בבדיקה הזו דירוג או מיקום בגוגל. בשיחה נמליץ במה להתמקד לפי השירותים או המוצרים שחשובים לכם למכור — לפי ההזדמנויות שעלו מהסריקה.",
+    "נעבור על דוח הנראות והממצאים מהסריקה, ונעזור לתעדף צעדים לפי השירותים והביטויים שחשובים לכם.",
   pageTypeHeading: "סיכום לפי סוגי עמודים",
   businessInsightsHeading: "ממצאים נוספים",
   visibilityCardTitle: "שלב 2 — בדיקת נראות בגוגל וב־AI",
@@ -386,40 +387,19 @@ const HE: SiteCheckCopy = {
       text: "קישור חיוג, וואטסאפ, טופס וניווט ליצירת קשר — במיוחד במובייל.",
     },
   ],
-  faqTitle: "שאלות נפוצות על בדיקת האתר",
-  faq: [
-    {
-      q: "האם הבדיקה עולה כסף?",
-      a: "לא. התוצאה מוצגת מיד, בלי השארת פרטים ובלי התחייבות.",
-    },
-    {
-      q: "מה בדיוק נסרק?",
-      a: "הכלי פותח את דף הבית ועד שלושה עמודים פנימיים שהאתר מקשר אליהם — למשל שירות או יצירת קשר. נבדוק כותרות, תיאורי עמוד, כותרות בתוך העמוד ודרכים ליצור קשר (טלפון, טופס, ניווט). מוצגים עד שלושה ממצאים לפי סדר חשיבות.",
-    },
-    {
-      q: "מה הבדיקה לא כוללת?",
-      a: "אין דירוג או מיקום בגוגל, אין מחקר מילות מפתח, ניתוח מתחרים או תכנית עבודה מלאה. הסריקה קוראת את ה-HTML שהאתר מחזיר; אתר שנטען רק אחרי פעולה בדפדפן עלול להיראות חלקי.",
-    },
-    {
-      q: "האם אראה את כל הבעיות באתר?",
-      a: "לא. זו בדיקה ראשונית — עד שלושה ממצאים, לא דוח מלא.",
-    },
-    {
-      q: "מה נשלח אם משאירים שם וטלפון?",
-      a: "לצוות נשלחים השם, הטלפון, כתובת האתר, העמודים שנבדקו והממצאים מהמסך — כדי לחזור אליכם לשיחת ייעוץ.",
-    },
-  ],
+  faqTitle: "שאלות נפוצות על בדיקת נראות",
+  faq: [],
 };
 
 const EN: SiteCheckCopy = {
   path: SITE_CHECK_EN_PATH,
-  seoTitle: "Business visibility check | Adwrks 365",
+  seoTitle: "Free website check – SEO, Google rankings & AI visibility | ADWRKS",
   seoDescription:
-    "See whether customers find your business in search and AI, where to invest next, plus a technical site sample — before you leave your details.",
-  badge: "Visibility tool · no commitment",
-  title: "Business visibility check",
-  seoFocusTitle: "Visibility in Google and AI",
-  lead: "Paste your website. We infer what you offer and who you serve, then check visibility in search and AI answers — with clear next steps.",
+    "Check for free how your business appears on Google, in AI Overviews, and in OpenAI answers. Get rankings sample, site health, links, and improvement tips. No commitment.",
+  badge: "Free website check · no commitment",
+  title: "Free business visibility check on Google and AI",
+  seoFocusTitle: "Free SEO check — Google rankings and AI visibility",
+  lead: "Paste your URL for a visibility report: organic rankings, AI Overviews, OpenAI answers, online presence, and site health — a free first look.",
   urlLabel: "Website address",
   urlPlaceholder: "example.com",
   submit: "Check my visibility",
@@ -478,7 +458,7 @@ const EN: SiteCheckCopy = {
     "On a call we'll review what we found and suggest a first step for the service or product you care about most.",
   formBodyFindings: "On a call we can explain how to address the findings in this report and help prioritize pages based on your goals.",
   formBodyClear:
-    "This check does not include Google rankings or positions. On a call we'll suggest where to focus based on the products or services you want to sell — using the opportunities from this scan.",
+    "We'll walk through the visibility report and scan findings and help you prioritize next steps for the services and phrases that matter to you.",
   pageTypeHeading: "Summary by page types",
   businessInsightsHeading: "Additional findings",
   visibilityCardTitle: "Step 2 — visibility in Google and AI",
@@ -621,31 +601,12 @@ const EN: SiteCheckCopy = {
       text: "Call links, WhatsApp, forms, and contact navigation — especially on mobile.",
     },
   ],
-  faqTitle: "Website check questions",
-  faq: [
-    {
-      q: "Does the check cost money?",
-      a: "No. You see results right away, with no details required and no commitment.",
-    },
-    {
-      q: "What exactly is scanned?",
-      a: "The tool opens your homepage and up to three inner pages your site links to — for example a service or contact page. We look at titles, meta descriptions, headings, and ways to get in touch (phone, form, navigation). You get up to three priority findings.",
-    },
-    {
-      q: "What does the check leave out?",
-      a: "No Google rankings or positions, keyword research, competitor analysis, or a full work plan. The scan reads the HTML your site returns; client-rendered sites may look incomplete.",
-    },
-    {
-      q: "Will I see every issue on the site?",
-      a: "No. This is a first look — up to three findings, not a full audit.",
-    },
-    {
-      q: "What is sent if I leave my name and phone?",
-      a: "Our team gets your name, phone, the site address, the pages checked, and the findings on screen — so we can call you back for a consult.",
-    },
-  ],
+  faqTitle: "Visibility check — frequently asked questions",
+  faq: [],
 };
 
 export function getSiteCheckCopy(locale: Locale): SiteCheckCopy {
-  return locale === "en" ? EN : HE;
+  const base = locale === "en" ? EN : HE;
+  const marketing = getSiteCheckMarketing(locale);
+  return { ...base, faq: marketing.faq };
 }

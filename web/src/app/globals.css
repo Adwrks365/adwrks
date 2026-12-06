@@ -17497,3 +17497,229 @@ body.contextual-popup-open {
 .site-check-step2-icon--phrases {
   background: #ea580c;
 }
+
+.site-check-page .site-check-marketing-section {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.site-check-marketing-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .site-check-marketing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-check-marketing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.site-check-marketing-card {
+  height: 100%;
+  margin: 0;
+}
+
+.site-check-marketing-card-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.site-check-marketing-card-icon {
+  color: #0284c7;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.site-check-marketing-card-title {
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+.site-check-marketing-card-text {
+  margin: 0;
+}
+
+.site-check-marketing-steps {
+  display: grid;
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .site-check-marketing-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.site-check-marketing-step {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  display: flex;
+  gap: 0.85rem;
+  padding: 1.1rem 1rem;
+}
+
+.site-check-marketing-step-num {
+  align-items: center;
+  background: #0284c7;
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+.site-check-marketing-step-title {
+  font-size: 1.05rem;
+  margin: 0 0 0.35rem;
+}
+
+.site-check-marketing-step-text {
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.site-check-marketing-demo {
+  margin-top: 0.75rem;
+  max-width: 42rem;
+}
+
+.site-check-marketing-demo-lines {
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-check-marketing-demo-lines li {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.45rem 0;
+}
+
+.site-check-marketing-demo-lines li:last-child {
+  border-bottom: 0;
+}
+
+.site-check-marketing-demo-rec {
+  font-weight: 600;
+}
+
+.site-check-marketing-demo-note {
+  color: #64748b;
+  font-size: 0.88rem;
+  margin: 0.75rem 0 0;
+  max-width: 42rem;
+}
+
+.site-check-marketing-prose-block {
+  margin-bottom: 1.25rem;
+}
+
+.site-check-marketing-prose-block:last-child {
+  margin-bottom: 0;
+}
+
+.site-check-marketing-prose-block h3 {
+  font-size: 1.1rem;
+  margin: 0 0 0.4rem;
+}
+
+.site-check-marketing-prose-block p {
+  color: #334155;
+  line-height: 1.65;
+  margin: 0 0 0.5rem;
+}
+
+.site-check-marketing-audience {
+  color: #334155;
+  line-height: 1.65;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.site-check-marketing-tips {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .site-check-marketing-tips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.site-check-marketing-tip {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  padding: 1rem 1.05rem;
+}
+
+.site-check-marketing-tip-title {
+  font-size: 1rem;
+  margin: 0 0 0.35rem;
+}
+
+.site-check-marketing-tip-text {
+  color: #475569;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.site-check-marketing-cta .section-header {
+  display: none;
+}
+
+.site-check-marketing-cta-inner {
+  margin-inline: auto;
+  max-width: 40rem;
+  text-align: center;
+}
+
+.site-check-marketing-cta-title {
+  font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+}
+
+.site-check-marketing-cta-body {
+  color: #334155;
+  line-height: 1.65;
+  margin: 0 0 1.25rem;
+}
+
+.site-check-marketing-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
