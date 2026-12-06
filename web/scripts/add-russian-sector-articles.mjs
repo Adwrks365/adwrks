@@ -181,7 +181,8 @@ const ARTICLES = [
       "<p>מדריך מלא לבניית אתרים ברוסית לעסקים בישראל: דו-לשוניות, UX, SEO, AEO ו-GEO, וטיפים להמרת קהל דובר רוסית.</p>",
     categories: [226, 1],
     tags: [253, 410],
-    featuredMedia: 20668,
+    featuredMedia: 22126,
+    ogImage: "https://adwrks.co.il/wp-content/uploads/5-4.webp",
     metaTitle: "בניית אתרים ברוסית בישראל | מדריך מקיף 2026 ⋆ Adwrks 365",
     metaDescription:
       "מדריך לבניית אתרים ברוסית בישראל: אתר דו-לשוני, SEO, AEO ו-GEO, UX לקהל דובר רוסית וטיפים מעשיים מ-Adwrks 365 לעסקים שרוצים פניות.",
@@ -196,7 +197,8 @@ const ARTICLES = [
       "<p>איך לקדם אתר ברוסית בגוגל ובסקירות AI: מילות מפתח, תוכן, SEO טכני, מקומי ושילוב עם פרסום ממומן — מדריך מקצועי לעסקים בישראל.</p>",
     categories: [412, 1],
     tags: [253, 410, 378],
-    featuredMedia: 20668,
+    featuredMedia: 20373,
+    ogImage: "https://adwrks.co.il/wp-content/uploads/marketing-russian.webp",
     metaTitle: "קידום אתרים ברוסית | SEO, AEO ו-GEO ⋆ Adwrks 365",
     metaDescription:
       "קידום אתרים ברוסית בישראל: מחקר מילות מפתח, אופטימיזציה על הדף, SEO טכני, E-E-A-T ו-GEO לסקירות AI. מדריך מעשי מסוכנות Adwrks 365.",
@@ -264,7 +266,7 @@ for (const article of ARTICLES) {
     canonical: link,
     ogTitle: article.metaTitle,
     ogDescription: article.metaDescription,
-    ogImage: "https://adwrks.co.il/wp-content/uploads/digital-marketing-agency.webp",
+    ogImage: article.ogImage ?? "https://adwrks.co.il/wp-content/uploads/digital-marketing-agency.webp",
     jsonLd: [],
   };
   seo.push(seoRecord);
