@@ -1,68 +1,57 @@
-# PR #68 — Summary report (2026-12-07)
+# PR #68 — Summary report (2026-12-07, delivery)
 
-**Branch:** `feat/visibility-scrapingdog-evaluation` · **Draft PR #68**  
-**No merge, no production provider switch, no Ads/conversion changes.**
+**Branch:** `feat/visibility-scrapingdog-evaluation` · **PR:** https://github.com/Adwrks365/adwrks/pull/68  
+**Status:** Ready for review (not merged — awaiting owner approval).  
+**No production merge/deploy in this pass.** **No paid Scrapingdog/DataForSEO API calls.**
 
-## Fixes delivered (this continuation)
+## Sync with `main`
+
+- Repository is **not shallow** (`git rev-parse --is-shallow-repository` → `false`).
+- Merged `origin/main` into feature branch (includes PR #67 gtag squash `082a00a`).
+- After merge: `origin/main` is ancestor of `HEAD`.
+
+## Deliverables (free check)
 
 | Area | Change |
 |------|--------|
-| **Backlinks (free check)** | `BUSINESS_VISIBILITY_BACKLINKS` defaults **off**; suite skips paid API unless `=on`. UI removed; professional CTA + existing lead form. Recommendations no longer use referring-domain counts. |
-| **Disclaimer** | Hebrew/English automated-results disclaimer on step-1 results, phrase confirm, and full visibility report (info icon, mobile/RTL). |
-| **Business inference** | `brandHintFromOfferings` for names like «אקספרס הובלות» from live offerings. |
-| **Search phrases** | Local moving templates (3 diverse phrases); store/SaaS fallbacks; marketing noise filter (Insytix/store promos). |
-| **Campaign safety** | `notifyVisibilityAdmin` on preflight/API failures (log + optional `VISIBILITY_ALERT_WEBHOOK`); no misleading backlinks scores; `visibility_check_complete` still gated by `visibilityCheckSucceeded`. |
-| **Scrapingdog probes** | Fixed `advance_search` ≠ `mob_search`; credit caps; live Hebrew/IL matrix documented (no extra paid calls this pass). |
+| Backlinks | `BUSINESS_VISIBILITY_BACKLINKS` off by default; no API/UI in free check; pro CTA + lead path preserved for extended check. |
+| Disclaimer | HE/EN `SiteCheckAutomatedDisclaimer` on scan, step2, full report. |
+| Inference / phrases | Live HTTP audit + unit tests; express-hovalot → **אקספרס הובלות** (not null). |
+| Campaign safety | Preflight, quota (cookie + per-instance IP map), admin alert hook. |
+| QA automation | `web/scripts/qa-pr68-site-check-smoke.mjs`, `qa-pr68-site-check-ui-screenshots.mjs`. |
 
-## Tests run
+## Tests (this session)
 
 | Test | Result |
 |------|--------|
-| `infer-profile.test.ts` | pass |
-| `domain-authority-enable.test.ts` | pass (free check off by default) |
-| `provider-preflight.test.ts` | pass (existing) |
-| `visibility-check-outcome.test.ts` | pass (existing) |
-| `npm run typecheck` / `npm run build` | run before push |
+| Unit tests (visibility, inference, preflight, backlinks flag, phrases) | **pass** |
+| `npm run build` / `typecheck` | **pass** |
+| `npx tsx scripts/qa-google-tags-queue.mts` | **QUEUE_OK** |
+| `node scripts/qa-google-tags-e2e.mjs` @ `127.0.0.1:3459` (intercepted) | **E2E_OK** — `lead_submit`, `site_check_complete` unchanged |
+| `node scripts/qa-pr68-site-check-smoke.mjs` (mocked APIs) | **PR68_SMOKE_OK** |
+| `run-live-business-inference-audit.mts` | **live_http** — see `live-inference-audit-latest.json` |
+| UI screenshots (local prod build, mocked scan) | `migration-audit/site-check/screenshots-pr68-final/` |
 
-## API cost measured
+## QA not run on Vercel Preview
 
-| Provider | Session | Notes |
-|----------|---------|--------|
-| **Scrapingdog** | ~40–50 credits (est.) | 2 successful Hebrew IL matrix + diag; **no new calls** after cap fix without owner approval. Reserve ≥20 credits per policy. No official balance API in docs reviewed — use dashboard. |
-| **DataForSEO** | **$0** (HTTP **401** local creds) | **No retry** with stale credentials. Production secrets not pullable via Vercel CLI. Side-by-side organic rank **blocked** until local `.env.dataforseo` matches dashboard. |
+Preview URL is behind Vercel login for automation. UI QA was run on **local production build** (`next start` port 3459) with mocked `/api/site-check`.
 
-## Scrapingdog vs DataForSEO — evidence (existing responses only)
+## Conversion tracking (unchanged)
 
-| Topic | Finding (`live_provider_api` / diag) |
-|-------|--------------------------------------|
-| **google.com/goto** | Ranks 2–5 often redirect URLs; need `google_goto` resolve (like DFS `resolve_goto_urls`) before competitor domain match. |
-| **AI Overview** | Jerusalem query: `missing`; Ramat Gan: `async_link` — second endpoint costs extra credits; not fetched in cap run. |
-| **IL city** | `location=Jerusalem,Israel` / `Ramat Gan,Israel` + `google.co.il` + `iw` returned 200. |
-| **Mobile** | Cannot combine `mob_search` + `advance_search`; use `SCRAPINGDOG_SEARCH_MODE=mobile` OR `advance` (DFS uses mobile). |
-| **Depth ~20** | Advance response ~5–9 organic rows per call; pagination via `scrapingdog_pagination` — multiple credits for 20. |
-| **Public profiles** | Feasible via same SERP API; probe script ready, **not_run** (credit reserve). |
-| **Not found vs failure** | HTTP 400 + message = param error; HTTP 200 empty organic = possible true gap; `partialError` on rows = provider/timeout (existing product model). |
+- GA4 `G-T4TE22LLC1`, Ads `AW-11221673873`, `lead_submit`, `site_check_complete`, PR #67 `google-tag-queue`.
+- New funnel events validated in smoke (intercepted + `dataLayer`): `visibility_check_start`, `visibility_check_complete`, `visibility_check_failed` (no complete on 503/unusable).
 
-## DataForSEO replacement recommendation
+## Serverless quota caveat
 
-| Scope | Recommendation |
-|-------|------------------|
-| **Full replacement** | **Not ready** — no live DFS comparison; backlinks decoupled to pro tier; goto URL parsing; IL city codes; profile SERP parity; AI async handling. |
-| **Partial (candidate)** | Scrapingdog for **organic + AI SERP only** on Preview after owner approves budget and DFS matrix matches. |
-| **Keep on DFS** | Backlinks pro check (`BUSINESS_VISIBILITY_BACKLINKS=on`), public-profile search until Scrapingdog probe passes. |
+Daily visibility limit uses **signed cookie** plus **in-memory IP bucket per serverless instance** (`globalThis.__adwrksVisibilityIpQuota`). There is **no cross-instance shared cap** — a determined client could exceed the daily limit across many cold instances. Documented for campaign ops; not changed in this PR.
 
-## Live vs simulation
+## Scrapingdog / DataForSEO
 
-| Kind | Artifact |
-|------|----------|
-| `live_http` | `live-inference-audit-latest.json` (gitignored) |
-| `live_provider_api` | `scrapingdog-diag/comparison-latest.json` (gitignored) |
-| `fixture` | `visibility-regression-html.ts` + unit tests |
-| `not_run` | Public-profile probe; DFS organic; Scrapingdog balance API |
+- **No provider switch.** Comparison scripts/docs remain; **no new paid API** this session (dashboard balance last noted: **75 credits**).
+- DataForSEO side-by-side still blocked without valid local creds.
 
-## Remaining gaps
+## Remaining / blockers
 
-1. Valid **DataForSEO** credentials for side-by-side rank/AI.
-2. Implement **Scrapingdog `google_goto`** resolver in visibility parser.
-3. Owner sets `VISIBILITY_ALERT_WEBHOOK` for campaign monitoring (optional).
-4. Professional product flag to enable `BUSINESS_VISIBILITY_BACKLINKS=on` on internal runs only.
+1. Owner merge approval (explicit).
+2. Manual spot-check on Vercel Preview (mobile HE/EN) if desired.
+3. Post-merge production smoke (step after merge only).
