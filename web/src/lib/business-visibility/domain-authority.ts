@@ -50,12 +50,12 @@ function dataForSeoCredentialsConfigured(): boolean {
 
 /**
  * Backlinks **summary** endpoint only (rank 0–100, inbound links, referring domains).
- * Default: enabled when DataForSEO credentials are set. Set `BUSINESS_VISIBILITY_BACKLINKS=off` to disable.
+ * **Free check:** off unless `BUSINESS_VISIBILITY_BACKLINKS=on` (professional / internal runs only).
  * Full backlink lists require `BUSINESS_VISIBILITY_BACKLINKS_SAMPLES=true` (extra API; off by default).
  */
 export function backlinksSummaryEnabled(): boolean {
   const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
-  if (mode === "off" || mode === "false" || mode === "0") return false;
+  if (mode !== "on" && mode !== "true" && mode !== "1") return false;
   if (!dataForSeoCredentialsConfigured()) return false;
   return true;
 }

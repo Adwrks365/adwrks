@@ -101,6 +101,23 @@ const DOMAIN_SLUG_HE_ALIASES: Record<string, string> = {
   express: "אקספרס",
 };
 
+/** Pair Hebrew slug alias with service wording on the site (e.g. express + הובלות → אקספרס הובלות). */
+export function brandHintFromDomainAndOfferings(domain: string, offerings: readonly string[]): string | null {
+  const bare = domain.replace(/^www\./i, "").split(".")[0]?.toLowerCase() ?? "";
+  if (!bare) return null;
+  const serviceLine = offerings.some((o) => /הובלות|הובלה|moving|movers/i.test(o));
+  if (!serviceLine) return null;
+  for (const part of bare.split(/[-_]/)) {
+    const he = DOMAIN_SLUG_HE_ALIASES[part.toLowerCase()];
+    if (!he) continue;
+    if (/hovalot|moving/i.test(bare) || offerings.some((o) => /הובל/i.test(o))) {
+      return `${he} הובלות`.replace(/\s+/g, " ").trim();
+    }
+    return he;
+  }
+  return null;
+}
+
 export function domainTokensForDiscoveryFilter(domain: string, businessName: string | null): string[] {
   const bare = domain.replace(/^www\./i, "").split(".")[0]?.toLowerCase() ?? "";
   if (!bare) return [];

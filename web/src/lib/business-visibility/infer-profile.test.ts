@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parsePageHtml } from "@/lib/site-check/parse-page";
 import type { AnalyzablePage } from "@/lib/site-check/findings";
-import { inferBusinessNameFromSite } from "./business-name-inference";
+import { brandHintFromOfferings, inferBusinessNameFromSite } from "./business-name-inference";
 import { phrasesFromFixture, profileFromFixture } from "@/lib/site-check/fixtures/visibility-regression-pages";
 import { REGRESSION_SITE_FIXTURES } from "@/lib/site-check/fixtures/visibility-regression-html";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
@@ -117,5 +117,11 @@ describe("inferBusinessNameFromSite", () => {
     };
     const r = inferBusinessNameFromSite({ pages: [page], jsonLdName: null });
     assert.equal(r.name, null);
+  });
+});
+
+describe("brandHintFromOfferings", () => {
+  it("extracts moving brand from apartment service line", () => {
+    assert.equal(brandHintFromOfferings(["אקספרס הובלות לדירות", "הובלת דירה"]), "אקספרס הובלות");
   });
 });

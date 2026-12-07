@@ -25,17 +25,17 @@ describe("backlinksSummaryEnabled", () => {
     assert.equal(backlinksSummaryEnabled(), false);
   });
 
-  it("is on by default when DataForSEO credentials exist", () => {
+  it("stays off by default even when DataForSEO credentials exist (free check)", () => {
     env("DATAFORSEO_LOGIN", "user");
     env("DATAFORSEO_PASSWORD", "pass");
     env("BUSINESS_VISIBILITY_BACKLINKS", undefined);
-    assert.equal(backlinksSummaryEnabled(), true);
+    assert.equal(backlinksSummaryEnabled(), false);
   });
 
-  it("respects BUSINESS_VISIBILITY_BACKLINKS=off", () => {
+  it("enables only with BUSINESS_VISIBILITY_BACKLINKS=on", () => {
     env("DATAFORSEO_LOGIN", "user");
     env("DATAFORSEO_PASSWORD", "pass");
-    env("BUSINESS_VISIBILITY_BACKLINKS", "off");
-    assert.equal(backlinksSummaryEnabled(), false);
+    env("BUSINESS_VISIBILITY_BACKLINKS", "on");
+    assert.equal(backlinksSummaryEnabled(), true);
   });
 });

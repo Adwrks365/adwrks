@@ -1,4 +1,5 @@
 import { visibilityProviderMode } from "./provider-mode";
+import { notifyVisibilityAdmin } from "./visibility-admin-alert";
 
 export type ProviderPreflightResult =
   | { ok: true; provider: "dataforseo" | "scrapingdog" | "none" }
@@ -43,6 +44,7 @@ export async function preflightPaidSearchProvider(scope = "business-visibility")
       }),
     );
     if (typeof balance === "number" && balance <= 0) {
+      notifyVisibilityAdmin({ scope, reason: "provider_insufficient_balance", httpStatus: res.status });
       return {
         ok: false,
         reason: "provider_insufficient_balance",
@@ -52,6 +54,11 @@ export async function preflightPaidSearchProvider(scope = "business-visibility")
       };
     }
     if (json.status_code != null && json.status_code !== 20000) {
+      notifyVisibilityAdmin({
+        scope,
+        reason: "provider_auth_or_api_error",
+        httpStatus: res.status,
+      });
       return {
         ok: false,
         reason: "provider_auth_or_api_error",
@@ -62,6 +69,7 @@ export async function preflightPaidSearchProvider(scope = "business-visibility")
     return { ok: true, provider: "dataforseo" };
   } catch (error) {
     console.info(`[visibility-preflight:${scope}]`, JSON.stringify({ error: error instanceof Error ? error.message : "unknown" }));
+    notifyVisibilityAdmin({ scope, reason: "provider_unreachable" });
     return {
       ok: false,
       reason: "provider_unreachable",

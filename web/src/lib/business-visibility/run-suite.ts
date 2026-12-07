@@ -21,7 +21,7 @@ import { organicHeadline } from "./report-summary";
 import { cleanBusinessName } from "./clean-business-name";
 import { logAndStripProviderTraces } from "@/lib/search-visibility/provider-trace-log";
 import { buildOrganicSamplingNote, logSerpProviderDiagnostics } from "@/lib/search-visibility/serp-sampling-disclosure";
-import { domainAuthorityTransientFailure, fetchDomainAuthority } from "./domain-authority";
+import { backlinksSummaryEnabled, domainAuthorityTransientFailure, fetchDomainAuthority } from "./domain-authority";
 import { mockPublicProfileSearch } from "./mock-public-search";
 import {
   mergeProfileFindings,
@@ -203,7 +203,10 @@ export async function runBusinessVisibilitySuite(input: {
     }
   };
 
+  const includeBacklinks = backlinksSummaryEnabled();
+
   const runAuthority = async () => {
+    if (!includeBacklinks) return null;
     try {
       return await fetchDomainAuthority({
         domain: profile.domain,
@@ -263,29 +266,6 @@ export async function runBusinessVisibilitySuite(input: {
     scannedPages: input.pages,
   });
   if (
-    recommendations.length < 3 &&
-    domainAuthority?.available &&
-    domainAuthority.referringDomains != null &&
-    domainAuthority.referringDomains < 20
-  ) {
-    recommendations = [
-      ...recommendations,
-      {
-        title:
-          input.locale === "en" ? "Build referring-domain authority" : "לחזק סמכות דרך דומיינים מקשרים",
-        priority: "medium" as const,
-        saw:
-          input.locale === "en"
-            ? `This check found ${domainAuthority.referringDomains} referring domains linking to the site.`
-            : `בבדיקה נמצאו ${domainAuthority.referringDomains} דומיינים מקשרים לאתר.`,
-        action:
-          input.locale === "en"
-            ? "Plan ethical local and industry citations — directories, partners, and press — so trustworthy sites link back."
-            : "כדאי לתכנן אזכורים וקישורים אתיים — אינדקסים מקומיים, שותפים ותקשורת — ממקורות אמינים.",
-        where: "",
-      },
-    ];
-  } else if (
     recommendations.length < 3 &&
     shouldSuggestStrengthenPublicListings({ publicSearch, counts: profilePresenceCounts })
   ) {

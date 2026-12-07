@@ -1,7 +1,8 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import type { SiteKind } from "@/lib/site-check/site-kind";
 import type { SiteCheckLocale } from "@/lib/site-check/types";
-import { inferBusinessNameFromSite } from "./business-name-inference";
+import { brandHintFromDomainAndOfferings } from "./brand-identity";
+import { brandHintFromOfferings, inferBusinessNameFromSite } from "./business-name-inference";
 import { stripVisualMarks } from "./clean-business-name";
 import { isNavigationLabel } from "./service-candidates";
 import { looksLikeServiceFragment } from "./business-name-quality";
@@ -169,8 +170,19 @@ export function inferBusinessProfile(input: {
   if (cleanedName && (isNavigationLabel(cleanedName) || looksLikeServiceFragment(cleanedName))) {
     cleanedName = null;
   }
+  if (!cleanedName) {
+    const fromOfferings = brandHintFromOfferings(offeringsRaw);
+    if (fromOfferings) cleanedName = fromOfferings;
+  }
+  const domainBrandHint = !cleanedName
+    ? brandHintFromDomainAndOfferings(input.domain, offeringsRaw)
+    : null;
+  if (!cleanedName && domainBrandHint) cleanedName = domainBrandHint;
   const nameLooksLikeNav = cleanedName ? isNavigationLabel(cleanedName) : true;
-  const nameEvidenceStrong = Boolean(jsonLdName || (nameResult.certain && !nameLooksLikeNav));
+  const nameFromDomainHintOnly = Boolean(domainBrandHint && cleanedName === domainBrandHint);
+  const nameEvidenceStrong = Boolean(
+    jsonLdName || (nameResult.certain && !nameLooksLikeNav && !nameFromDomainHintOnly),
+  );
   let confidence: BusinessProfile["confidence"] = "medium";
   if (offerings.length > 0 && nameEvidenceStrong) confidence = "high";
   if (offerings.length === 0) confidence = "low";

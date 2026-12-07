@@ -10,6 +10,7 @@ import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mo
 import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
 import { preflightPaidSearchProvider } from "@/lib/search-visibility/provider-preflight";
+import { notifyVisibilityAdmin } from "@/lib/search-visibility/visibility-admin-alert";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
 /** DataForSEO with resolve_goto_urls can take up to ~260s per task; requests run in parallel. */
@@ -66,6 +67,7 @@ export async function POST(request: Request) {
   if (usesPaidProviders()) {
     const preflight = await preflightPaidSearchProvider();
     if (!preflight.ok) {
+      notifyVisibilityAdmin({ scope: "business-visibility-api", reason: preflight.reason });
       const locale = body.locale === "en" ? "en" : "he";
       return NextResponse.json(
         {

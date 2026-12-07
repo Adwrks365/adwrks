@@ -3,6 +3,7 @@
 import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { scrollToVisibilityConfirm } from "@/lib/site-check/visibility-scroll";
+import { SiteCheckAutomatedDisclaimer } from "@/components/tools/SiteCheckAutomatedDisclaimer";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessModel, BusinessProfile } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
@@ -525,6 +526,7 @@ export function VisibilityPhraseConfirm({
             </div>
           ) : null}
         </div>
+        <SiteCheckAutomatedDisclaimer text={copy.automatedResultsDisclaimer} />
       </form>
     </section>
   );

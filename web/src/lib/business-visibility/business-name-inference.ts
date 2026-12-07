@@ -162,3 +162,31 @@ export function inferBusinessNameFromSite(input: {
 
   return { name: best.name, certain };
 }
+
+/** Infer brand from service headlines on the homepage (e.g. «אקספרס הובלות לדירות» → «אקספרס הובלות»). */
+export function brandHintFromOfferings(offerings: readonly string[]): string | null {
+  for (const raw of offerings) {
+    const o = stripVisualMarks(raw.trim());
+    if (o.length < 6) continue;
+    const apt = o.match(/^(.{4,40}?)\s+לדירות$/u);
+    if (apt?.[1]) {
+      const candidate = cleanBusinessName(apt[1]);
+      if (
+        candidate &&
+        !looksLikeServiceFragment(candidate) &&
+        !isNavigationLabel(candidate) &&
+        !looksLikeServiceOrSeoHeadline(candidate)
+      ) {
+        return candidate;
+      }
+    }
+    const prefix = o.match(/^([\p{L}][\p{L}\s.'-]{2,28})\s+(?:הובלות|הובלה)\b/u);
+    if (prefix?.[1]) {
+      const candidate = cleanBusinessName(prefix[1]);
+      if (candidate && candidate.split(/\s+/).length >= 2 && !looksLikeServiceFragment(candidate)) {
+        return `${candidate} הובלות`.replace(/\s+/g, " ").trim();
+      }
+    }
+  }
+  return null;
+}

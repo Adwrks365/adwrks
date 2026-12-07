@@ -62,12 +62,84 @@ function sanitizeMarketingPhrase(text: string): string | null {
   return s.length >= 3 ? s : null;
 }
 
+const MARKETING_NAV_NOISE =
+  /^(?:featured\s+articles?|what\s+our\s+customers\s+say|חם\s+מבית\s+הדפוס|להתאהב\s+מהעמוד|התשיעייה\s+לחברי)/i;
+
 function isCustomerSearchPhrase(text: string): boolean {
   if (isGenericAgencyOffering(text)) return false;
+  if (MARKETING_NAV_NOISE.test(text.trim())) return false;
   if (!isServiceCandidate(text)) return false;
   if (/\bשלנו\b|\bour\b/i.test(text)) return false;
   if (/מומלצות?\s+ב/i.test(text) && /^חברות\s+/i.test(text)) return false;
   return true;
+}
+
+function movingLocalPhraseTemplates(area: string, locale: SiteCheckLocale): string[] {
+  if (locale === "en") {
+    return [`movers ${area}`, `apartment moving ${area}`, `office moving ${area}`];
+  }
+  return [`הובלות ב${area}`, `הובלת דירה ב${area}`, `הובלות משרדים ב${area}`];
+}
+
+function storePhraseTemplates(profile: BusinessProfile, locale: SiteCheckLocale): string[] {
+  const name = profile.businessName?.trim();
+  const hasBooks = profile.offerings.some((o) => /ספר|book/i.test(o));
+  if (locale === "he" && hasBooks) {
+    return ["חנות ספרים אונליין", "קניית ספרים באינטרנט", "ספרים לילדים אונליין"];
+  }
+  if (locale === "en" && name) {
+    return [`${name} online store`, `buy from ${name}`, `shop ${name}`];
+  }
+  return locale === "he"
+    ? ["חנות אונליין", "קנייה באינטרנט", "משלוח עד הבית"]
+    : ["online store", "shop online", "free shipping"];
+}
+
+function saasPhraseTemplates(profile: BusinessProfile, locale: SiteCheckLocale): string[] {
+  const niche = profile.offerings.find((o) => o.length >= 4 && o.length <= 48 && isServiceCandidate(o));
+  if (niche && locale === "he") {
+    return [niche, `${niche} לעסקים`, "תוכנת ניהול בענן"];
+  }
+  return locale === "he"
+    ? ["תוכנה לעסקים", "מערכת בענן", "פתרון SaaS לעסקים"]
+    : ["business software", "cloud platform", "SaaS solution"];
+}
+
+function queueLacksDiversity(queue: readonly string[]): boolean {
+  if (queue.length < 3) return true;
+  for (let i = 1; i < queue.length; i += 1) {
+    if (isSemanticallyRedundantPhrase(queue[i]!, queue.slice(0, i))) continue;
+    return false;
+  }
+  return queue.length >= 2 && isSemanticallyRedundantPhrase(queue[1]!, [queue[0]!]);
+}
+
+function applyBusinessKindPhraseTemplates(
+  queue: string[],
+  input: { siteKind: SiteKind; locale: SiteCheckLocale; profile: BusinessProfile },
+): string[] {
+  const area = areaForLocalQuery(input.profile);
+  const moving = input.profile.offerings.some((o) => /הובל|מעבר\s+דירה|moving|movers/i.test(o));
+  if (input.profile.businessModel === "local" && moving && area) {
+    const allMovingFamily =
+      queue.length === 0 || queue.every((q) => /הובל|מעבר\s+דירה|moving|movers|office\s+moving/i.test(q));
+    if (allMovingFamily || queueLacksDiversity(queue)) {
+      return movingLocalPhraseTemplates(area, input.locale);
+    }
+  }
+  if (input.siteKind === "store" && (queue.length < 3 || queueLacksDiversity(queue))) {
+    return storePhraseTemplates(input.profile, input.locale).filter(passesPhraseFilters);
+  }
+  if (
+    input.profile.businessModel === "services" &&
+    input.siteKind !== "store" &&
+    input.profile.siteLanguages?.includes("en") &&
+    !area &&
+    queue.length < 2
+  ) {
+    return saasPhraseTemplates(input.profile, input.locale).filter(passesPhraseFilters);
+  }
+  return queue;
 }
 
 function nonBrandOfferings(
@@ -211,6 +283,10 @@ export function buildVisibilityPhrases(input: {
     }
     pushUnique(phrase);
   }
+
+  const diversified = applyBusinessKindPhraseTemplates([...queue], input);
+  queue.length = 0;
+  for (const text of diversified) pushUnique(text);
 
   const used = new Set<string>();
   const take = (text: string, slot: PhraseSlot, source: string): VisibilityPhraseSuggestion | null => {

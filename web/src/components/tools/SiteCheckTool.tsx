@@ -15,6 +15,7 @@ import type { FetchFailureReason } from "@/lib/site-check/fetch-page";
 import { displayHostReadable } from "@/lib/site-check/display-url";
 import type { BusinessInsight, SiteCheckAuditMetric, SiteCheckReport } from "@/lib/site-check/types";
 import { BusinessVisibilityResults } from "@/components/tools/BusinessVisibilityResults";
+import { SiteCheckAutomatedDisclaimer } from "@/components/tools/SiteCheckAutomatedDisclaimer";
 import type { VisibilityRunInput } from "@/components/tools/VisibilityPhraseConfirm";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
 import { mergeStep2ProfilePatch } from "@/lib/site-check/visibility-step2-profile";
@@ -193,6 +194,26 @@ export function SiteCheckTool({
   function appendLeadNote(extra: string, opts?: { markVisibilityDone?: boolean }) {
     setLeadNote((prev) => (prev ? `${prev}\n${extra}` : extra));
     if (opts?.markVisibilityDone !== false) setVisibilityDone(true);
+  }
+
+  function requestProfessionalExtendedCheck() {
+    setLeadFormMode("manual_visibility");
+    const header =
+      locale === "en"
+        ? "Professional extended visibility review requested (inbound links)"
+        : "בקשה לבדיקה מקצועית מורחבת (כולל קישורים נכנסים)";
+    const pending = pendingVisibilityLead.current;
+    const lines = [
+      header,
+      report?.inputUrl ? `${locale === "en" ? "Site" : "אתר"}: ${report.inputUrl}` : null,
+      pending?.phrases?.length
+        ? `${locale === "en" ? "Phrases" : "ביטויים"}: ${pending.phrases.join(" | ")}`
+        : null,
+    ].filter(Boolean) as string[];
+    appendLeadNote(lines.join("\n"), { markVisibilityDone: false });
+    if (typeof document !== "undefined") {
+      document.getElementById("site-check-offer-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function requestManualVisibilityCheck() {
@@ -717,6 +738,7 @@ export function SiteCheckTool({
                         }
                   }
                   onRequestManualCheck={requestManualVisibilityCheck}
+                  onRequestProfessionalExtended={requestProfessionalExtendedCheck}
                   confirmDraft={visibilityConfirmDraft}
                   siteHealth={siteHealthBlock}
                 />
@@ -793,6 +815,9 @@ export function SiteCheckTool({
                   </ul>
                 </section>
               )}
+              {!visibilityReport ? (
+                <SiteCheckAutomatedDisclaimer text={copy.automatedResultsDisclaimer} />
+              ) : null}
               </>
               )}
 
