@@ -28,22 +28,33 @@ Artifacts (local, redacted):
 
 ## Live API comparison (`live_provider_api`)
 
+**Pull Vercel Development env (gitignored, no keys in repo):**
+
 ```bash
 cd web
-# DATAFORSEO: web/.env.dataforseo
-# SCRAPINGDOG_API_KEY in web/.env.local (never commit)
+npx vercel env pull .env.vercel.development --environment=development --yes
+# DATAFORSEO (side-by-side): web/.env.dataforseo with valid dashboard credentials
+# Credit saver — Hebrew IL only, max 2 Scrapingdog requests (~20 credits):
+set VISIBILITY_PROBE_CASE_IDS=he-local-jerusalem,he-organic-visibility
+set VISIBILITY_SCRAPINGDOG_MAX_REQUESTS=2
+set SCRAPINGDOG_SEARCH_MODE=advance
 npx tsx scripts/run-scrapingdog-dataforseo-comparison.mts
 ```
 
-**Latest run (2026-12-07):**
+**Important Scrapingdog quirk:** `advance_search` and `mob_search` **cannot be combined** (HTTP 400). Use `SCRAPINGDOG_SEARCH_MODE=advance` (default) or `mobile` — not both.
 
-| Case | DataForSEO | Scrapingdog |
-|------|------------|-------------|
-| `he-local-jerusalem` | HTTP **401** — `dataforseoSpendUsd: 0` | `not_run` — `missing_scrapingdog_api_key` |
-| `he-organic-visibility` | HTTP **401** | `not_run` |
-| `en-national` | HTTP **401** | `not_run` |
+**Latest run (2026-12-07, after Vercel Development pull):**
 
-**Action for owner:** Refresh `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` in `web/.env.dataforseo` (and Vercel) to match dashboard; add `SCRAPINGDOG_API_KEY` to `web/.env.local` and re-run both comparison and `run-scrapingdog-public-profile-probe.mts`.
+| Case | DataForSEO (local `.env.dataforseo`) | Scrapingdog (`advance_search`, IL/he/iw + city) |
+|------|--------------------------------------|-----------------------------------------------|
+| `he-local-jerusalem` — הובלות בירושלים | HTTP **401** (credentials not accepted locally); `$0` spend | HTTP **200** — #1 `midrag.co.il`; ranks 2–5 mostly `google.com/goto` (needs `google_goto` resolve like DFS poisoned URLs); **local pack:** yes; **AI:** `missing` |
+| `he-organic-visibility` — עיסוי ראש יפני רמת גן | HTTP **401** | HTTP **200** — top results `easy.co.il` lists + Google redirect URLs; **AI:** `async_link` (second credit if we fetch `/google/ai_overview` — skipped to save credits) |
+
+**Credits (estimate this session):** ~3 diag + 2 failed (invalid param combo) + 2 successful matrix ≈ **40–50 credits** — confirm in Scrapingdog dashboard (100 free tier).
+
+**DataForSEO blocker:** Vercel Production stores `DATAFORSEO_*` but CLI cannot pull secret values (`[SENSITIVE]` placeholders). Update local `web/.env.dataforseo` from dashboard, then re-run same command for a true side-by-side.
+
+**Action for owner:** Fix local DataForSEO login; optional one-case re-run only after creds work. Do **not** run public-profile probe until matrix parity is reviewed (4+ extra credits).
 
 ## Public profiles via Scrapingdog Google SERP (evaluation)
 
@@ -51,7 +62,7 @@ npx tsx scripts/run-scrapingdog-dataforseo-comparison.mts
 
 **Experiment:** `web/scripts/run-scrapingdog-public-profile-probe.mts` — same query shapes on Scrapingdog `advance_search`, score candidates by title/snippet/domain vs business name + site domain (Facebook, Instagram, LinkedIn, etc.).
 
-**Status:** `not_run` (no Scrapingdog key). Replacement is **feasible in principle** but needs live precision/recall on IL Hebrew brands and cost per check (2+ SERP calls) before switching.
+**Status:** Script fixed (`advance_search` only); **not run** in this session to preserve credits after matrix probe. Replacement is **feasible in principle** but needs live precision/recall on IL Hebrew brands and cost per check (2+ SERP calls) before switching.
 
 ## Backlinks — product impact
 

@@ -20,7 +20,7 @@ function loadEnvFile(path: string) {
   }
 }
 
-for (const name of [".env.dataforseo", ".env.local", ".env.vercel.prod"]) {
+for (const name of [".env.dataforseo", ".env.local", ".env.vercel.development", ".env.vercel.prod"]) {
   loadEnvFile(join(webRoot, name));
 }
 
@@ -30,6 +30,11 @@ const scrapingdogKey = process.env.SCRAPINGDOG_API_KEY?.trim();
 
 /** Approved probe budget — organic matrix only (no full visibility check). */
 const MAX_DATAFORSEO_USD = Number.parseFloat(process.env.VISIBILITY_PROBE_MAX_USD ?? "0.35");
+/** Scrapingdog advance_search+mob ≈10 credits/request — hard cap for free-tier runs. */
+const MAX_SCRAPINGDOG_REQUESTS = Number.parseInt(process.env.VISIBILITY_SCRAPINGDOG_MAX_REQUESTS ?? "2", 10);
+const CASE_FILTER = process.env.VISIBILITY_PROBE_CASE_IDS?.split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 const CASES = [
   {
@@ -96,23 +101,42 @@ async function scrapingdogSearch(
   query: string,
   opts: { country: string; domain: string; language: string; location: string },
 ) {
+  const mode = (process.env.SCRAPINGDOG_SEARCH_MODE ?? "advance").toLowerCase();
   const params = new URLSearchParams({
     api_key: scrapingdogKey!,
     query,
-    advance_search: "true",
-    mob_search: "true",
     country: opts.country,
     domain: opts.domain,
     language: opts.language,
     location: opts.location,
   });
+  if (mode === "mobile") {
+    params.set("mob_search", "true");
+  } else {
+    params.set("advance_search", "true");
+  }
   const t0 = Date.now();
   const res = await fetch(`https://api.scrapingdog.com/google/?${params}`, { signal: AbortSignal.timeout(120_000) });
-  const json = (await res.json()) as {
+  const raw = (await res.json()) as {
+    message?: string;
+    success?: boolean;
     organic_results?: { rank?: number; link?: string; displayed_link?: string }[];
     ai_overview?: { url?: string; scrapingdog_link?: string; text_blocks?: unknown[] } | string;
     local_results?: unknown[];
   };
+  if (!res.ok) {
+    return {
+      ms: Date.now() - t0,
+      http: res.status,
+      errorMessage: raw.message ?? `http_${res.status}`,
+      organicTop5: [],
+      aiMode: "missing" as const,
+      hasLocalPack: false,
+      searchMode: mode === "mobile" ? "mob_search" : "advance_search",
+      creditsNote: "request may still consume credits on error — see Scrapingdog dashboard",
+    };
+  }
+  const json = raw;
   const ai = json.ai_overview;
   let aiMode: "inline" | "async_link" | "missing" = "missing";
   if (ai && typeof ai === "object" && (ai.text_blocks?.length || ai.url)) {
@@ -121,13 +145,29 @@ async function scrapingdogSearch(
   return {
     ms: Date.now() - t0,
     http: res.status,
-    organicTop5: (json.organic_results ?? []).slice(0, 5).map((r) => ({
-      rank: r.rank,
-      link: r.link ?? r.displayed_link,
-    })),
+    organicTop5: (json.organic_results ?? []).slice(0, 5).map((r) => {
+      const link = r.link ?? r.displayed_link ?? "";
+      let domain: string | null = null;
+      try {
+        if (link && !/google\.com\/goto|google\.com\/url/i.test(link)) {
+          domain = new URL(link).hostname.replace(/^www\./i, "");
+        }
+      } catch {
+        domain = null;
+      }
+      return {
+        rank: r.rank,
+        domain,
+        linkPoisoned: /google\.com\/(goto|url)/i.test(link),
+      };
+    }),
     aiMode,
     hasLocalPack: Array.isArray(json.local_results) && json.local_results.length > 0,
-    creditsNote: "Scrapingdog: 10 credits per advance+mobile request (per docs)",
+    searchMode: mode === "mobile" ? "mob_search" : "advance_search",
+    creditsNote:
+      mode === "mobile"
+        ? "Scrapingdog: mob_search only (advance+mob together returns HTTP 400)"
+        : "Scrapingdog: advance_search only (pairs with DFS mobile as best-effort)",
   };
 }
 
@@ -135,11 +175,17 @@ async function main() {
   const missingDfs = !login || !password ? ["DATAFORSEO_LOGIN/PASSWORD (web/.env.dataforseo)"] : [];
   const missingDog = !scrapingdogKey ? ["SCRAPINGDOG_API_KEY (web/.env.local — not in git)"] : [];
 
+  const caseList = CASE_FILTER?.length
+    ? CASES.filter((c) => CASE_FILTER.includes(c.id))
+  : CASES;
+
   const results: Record<string, unknown> = {
     generatedAt: new Date().toISOString(),
     testKind: "live_provider_api" as const,
     missingCredentials: [...missingDfs, ...missingDog],
     budgetUsdCap: MAX_DATAFORSEO_USD,
+    scrapingdogRequestCap: MAX_SCRAPINGDOG_REQUESTS,
+    caseIds: caseList.map((c) => c.id),
     cases: [] as unknown[],
   };
 
@@ -151,7 +197,8 @@ async function main() {
   }
 
   let dfsSpend = 0;
-  for (const c of CASES) {
+  let scrapingdogRequests = 0;
+  for (const c of caseList) {
     if (dfsSpend >= MAX_DATAFORSEO_USD) break;
     const row: Record<string, unknown> = { id: c.id, query: c.query, testKind: "live_provider_api" };
     try {
@@ -161,18 +208,28 @@ async function main() {
     } catch (e) {
       row.dataforseo = { error: e instanceof Error ? e.message : "failed", testKind: "live_provider_api" };
     }
-    if (scrapingdogKey) {
+    if (scrapingdogKey && scrapingdogRequests < MAX_SCRAPINGDOG_REQUESTS) {
       try {
         row.scrapingdog = await scrapingdogSearch(c.query, c.scrapingdog);
+        scrapingdogRequests += 1;
       } catch (e) {
         row.scrapingdog = { error: e instanceof Error ? e.message : "failed" };
+        scrapingdogRequests += 1;
       }
-    } else {
+    } else if (!scrapingdogKey) {
       row.scrapingdog = { testKind: "not_run", reason: "missing_scrapingdog_api_key" };
+    } else {
+      row.scrapingdog = {
+        testKind: "not_run",
+        reason: "scrapingdog_request_cap",
+        cap: MAX_SCRAPINGDOG_REQUESTS,
+      };
     }
     (results.cases as unknown[]).push(row);
   }
   results.dataforseoSpendUsd = dfsSpend;
+  results.scrapingdogRequestsUsed = scrapingdogRequests;
+  results.scrapingdogCreditsEstimate = scrapingdogRequests * 10;
 
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(OUT, JSON.stringify(results, null, 2));

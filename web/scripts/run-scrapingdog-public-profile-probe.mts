@@ -19,6 +19,7 @@ function loadEnvFile(path: string) {
 }
 
 loadEnvFile(join(webRoot, ".env.local"));
+loadEnvFile(join(webRoot, ".env.vercel.development"));
 
 const apiKey = process.env.SCRAPINGDOG_API_KEY?.trim();
 const OUT = join(webRoot, "..", "migration-audit/site-check/scrapingdog-diag/public-profile-probe-latest.json");
@@ -52,7 +53,6 @@ async function search(query: string) {
     api_key: apiKey!,
     query,
     advance_search: "true",
-    mob_search: "true",
     country: "il",
     domain: "google.co.il",
     language: "iw",
