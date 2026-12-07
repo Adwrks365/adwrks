@@ -202,11 +202,7 @@ export function buildVisibilityPhrases(input: {
 }): VisibilityPhraseSuggestion[] {
   const businessName = cleanBusinessName(input.profile.businessName);
   const brandForLeak =
-    businessName &&
-    !looksLikeServiceFragment(businessName) &&
-    !input.profile.verifyBusinessName
-      ? businessName
-      : null;
+    businessName && !looksLikeServiceFragment(businessName) ? businessName : null;
   const areas = input.profile.serviceAreas;
   const services = cleanServicePhrases({
     offerings: input.profile.offerings,

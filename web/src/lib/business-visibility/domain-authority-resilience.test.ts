@@ -30,7 +30,20 @@ describe("fetchDomainAuthority resilience", () => {
     setEnv("BUSINESS_VISIBILITY_BACKLINKS", undefined);
   });
 
-  test("network failure returns unavailable without throwing", async () => {
+  test("free check does not call the backlinks API", async () => {
+    let called = false;
+    globalThis.fetch = async () => {
+      called = true;
+      throw new Error("network down");
+    };
+    const report = await fetchDomainAuthority({ domain: "example.co.il", locale: "he" });
+    assert.equal(called, false);
+    assert.equal(report.available, false);
+    assert.match(report.note, /אינם כלולים בבדיקה זו/);
+  });
+
+  test("network failure returns unavailable without throwing when backlinks are enabled", async () => {
+    setEnv("BUSINESS_VISIBILITY_BACKLINKS", "on");
     globalThis.fetch = async () => {
       throw new Error("network down");
     };
@@ -39,7 +52,8 @@ describe("fetchDomainAuthority resilience", () => {
     assert.match(report.note, /אינם זמינים כרגע/);
   });
 
-  test("HTTP error returns friendly unavailable note", async () => {
+  test("HTTP error returns friendly unavailable note when backlinks are enabled", async () => {
+    setEnv("BUSINESS_VISIBILITY_BACKLINKS", "on");
     globalThis.fetch = async () =>
       new Response("error", { status: 503, statusText: "Service Unavailable" });
     const report = await fetchDomainAuthority({ domain: "example.co.il", locale: "en" });
