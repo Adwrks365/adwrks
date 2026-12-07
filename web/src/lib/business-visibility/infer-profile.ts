@@ -2,6 +2,9 @@ import type { AnalyzablePage } from "@/lib/site-check/findings";
 import type { SiteKind } from "@/lib/site-check/site-kind";
 import type { SiteCheckLocale } from "@/lib/site-check/types";
 import { inferBusinessNameFromSite } from "./business-name-inference";
+import { stripVisualMarks } from "./clean-business-name";
+import { isNavigationLabel } from "./service-candidates";
+import { looksLikeServiceFragment } from "./business-name-quality";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { offeringsFromSite } from "./offerings-from-site";
@@ -162,18 +165,27 @@ export function inferBusinessProfile(input: {
         ? "באיזה אזור הלקוחות שלכם בדרך כלל מחפשים את השירות?"
         : null;
 
-  const nameEvidenceStrong = Boolean(jsonLdName || nameResult.certain);
+  let cleanedName = nameResult.name ? stripVisualMarks(nameResult.name) : null;
+  if (cleanedName && (isNavigationLabel(cleanedName) || looksLikeServiceFragment(cleanedName))) {
+    cleanedName = null;
+  }
+  const nameLooksLikeNav = cleanedName ? isNavigationLabel(cleanedName) : true;
+  const nameEvidenceStrong = Boolean(jsonLdName || (nameResult.certain && !nameLooksLikeNav));
   let confidence: BusinessProfile["confidence"] = "medium";
   if (offerings.length > 0 && nameEvidenceStrong) confidence = "high";
   if (offerings.length === 0) confidence = "low";
-  if (!nameResult.certain) confidence = confidence === "high" ? "medium" : "low";
-  if (!nameResult.name) confidence = "low";
+  if (!nameResult.certain || nameLooksLikeNav) confidence = confidence === "high" ? "medium" : "low";
+  if (!cleanedName) confidence = "low";
 
-  const verifyBusinessName = !nameResult.name || !nameResult.certain;
+  const verifyBusinessName =
+    !cleanedName ||
+    !nameResult.certain ||
+    nameLooksLikeNav ||
+    looksLikeServiceFragment(cleanedName);
   const verifyServiceAreas = scope.verifyServiceAreas;
 
   return {
-    businessName: nameResult.name,
+    businessName: cleanedName,
     verifyBusinessName,
     verifyServiceAreas,
     domain: input.domain,
@@ -181,7 +193,7 @@ export function inferBusinessProfile(input: {
     businessModel: scope.businessModel,
     offerings: cleanServicePhrases({
       offerings: services,
-      businessName: nameResult.name,
+      businessName: cleanedName,
       domain: input.domain,
       serviceAreas,
       locale: input.locale,

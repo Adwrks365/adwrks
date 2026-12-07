@@ -1,7 +1,7 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import { businessNameFromPageTitle, metaContentFromHtml } from "./business-name-from-title";
-import { cleanBusinessName } from "./clean-business-name";
-import { isGenericBusinessName } from "./business-name-quality";
+import { cleanBusinessName, stripVisualMarks } from "./clean-business-name";
+import { isGenericBusinessName, looksLikeServiceFragment } from "./business-name-quality";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import { looksLikeServiceOrSeoHeadline } from "./business-name-headline";
 import { isNavigationLabel } from "./service-candidates";
@@ -11,11 +11,12 @@ function pushCandidate(
   score: number,
   out: { name: string; score: number }[],
 ): void {
-  const cleaned = cleanBusinessName(raw);
+  const cleaned = cleanBusinessName(stripVisualMarks(raw ?? ""));
   if (!cleaned || cleaned.length < 2) return;
   if (looksLikeServiceOrSeoHeadline(cleaned)) return;
   if (isGenericBusinessName(cleaned, [])) return;
   if (isNavigationLabel(cleaned)) return;
+  if (looksLikeServiceFragment(cleaned)) return;
   const key = cleaned.toLowerCase();
   const existing = out.find((c) => c.name.toLowerCase() === key);
   if (existing) {
@@ -140,17 +141,24 @@ export function inferBusinessNameFromSite(input: {
   }
 
   candidates.sort((a, b) => b.score - a.score);
-  const best = candidates[0];
+  let best = candidates[0];
+  if (best && (isNavigationLabel(best.name) || looksLikeServiceFragment(best.name))) {
+    best = candidates.find((c) => !isNavigationLabel(c.name) && !looksLikeServiceFragment(c.name)) ?? best;
+  }
   if (!best) {
-    if (home?.parsed.title && !looksLikeServiceOrSeoHeadline(home.parsed.title)) {
-      return { name: home.parsed.title.trim(), certain: false };
+    if (home?.parsed.title) {
+      const fromTitle = businessNameFromPageTitle(home.parsed.title);
+      if (fromTitle?.name && !looksLikeServiceFragment(fromTitle.name)) {
+        return { name: fromTitle.name, certain: fromTitle.certain };
+      }
     }
     return { name: null, certain: false };
   }
 
   const certain =
-    best.score >= 85 ||
-    (best.score >= 78 && !looksLikeServiceOrSeoHeadline(best.name) && best.name !== homeH1);
+    !isNavigationLabel(best.name) &&
+    (best.score >= 85 ||
+      (best.score >= 78 && !looksLikeServiceOrSeoHeadline(best.name) && best.name !== homeH1));
 
   return { name: best.name, certain };
 }

@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "invalid_body" }, { status: 400 });
   }
 
-  let visibilityUsage = await readVisibilityUsage();
+  let visibilityUsage = await readVisibilityUsage(request);
   if (usesPaidProviders()) {
     const preflight = await preflightPaidSearchProvider();
     if (!preflight.ok) {
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
         { status: 429 },
       );
     }
-    const afterConsume = await consumeVisibilityReport();
+    const afterConsume = await consumeVisibilityReport(request);
     if (!afterConsume) {
       return NextResponse.json(
         { ok: false, message: "unavailable", reason: "quota_cookie_unavailable" },

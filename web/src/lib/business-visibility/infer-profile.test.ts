@@ -53,6 +53,24 @@ describe("inferBusinessProfile express-hovalot fixture", () => {
 });
 
 describe("inferBusinessNameFromSite", () => {
+  it("rejects emoji-prefixed About heading as brand", () => {
+    const homeHtml = `<html><head><title>הובלות בירושלים – אקספרס הובלות</title></head><body><h1>✅ אודות</h1></body></html>`;
+    const home: AnalyzablePage = {
+      url: "https://express-hovalot.co.il/",
+      label: "בית",
+      role: "home",
+      parsed: parsePageHtml(homeHtml, "https://express-hovalot.co.il/"),
+      headerRobots: "",
+      truncated: false,
+      readable: true,
+      isEntry: true,
+    };
+    const r = inferBusinessNameFromSite({ pages: [home], jsonLdName: null, homeHtml });
+    assert.notEqual(r.name, "אודות");
+    assert.notEqual(r.name, "✅ אודות");
+    if (r.name) assert.match(r.name, /אקספרס|הובלות/i);
+  });
+
   it("never treats About nav label as business name", () => {
     const page: AnalyzablePage = {
       url: "https://example.test/אודות/",

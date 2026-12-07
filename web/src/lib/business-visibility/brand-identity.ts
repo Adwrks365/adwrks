@@ -97,6 +97,10 @@ function nameContainsToken(nameComparable: string, token: string): boolean {
  * Domain slug tokens safe to use when checking if a *customer query* leaks the brand.
  * Weak tokens (e.g. spa from sov-spa.co.il) are omitted unless they appear in the business name.
  */
+const DOMAIN_SLUG_HE_ALIASES: Record<string, string> = {
+  express: "אקספרס",
+};
+
 export function domainTokensForDiscoveryFilter(domain: string, businessName: string | null): string[] {
   const bare = domain.replace(/^www\./i, "").split(".")[0]?.toLowerCase() ?? "";
   if (!bare) return [];
@@ -110,6 +114,8 @@ export function domainTokensForDiscoveryFilter(domain: string, businessName: str
     if (p.length < 3) continue;
     if (GENERIC_BRAND_TOKENS.has(p) && !nameContainsToken(nameCmp, p)) continue;
     if (p.length >= 4 || nameContainsToken(nameCmp, p)) out.add(p);
+    const heAlias = DOMAIN_SLUG_HE_ALIASES[p.toLowerCase()];
+    if (heAlias) out.add(heAlias);
   }
   return [...out];
 }

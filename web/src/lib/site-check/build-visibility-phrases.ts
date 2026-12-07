@@ -9,6 +9,7 @@ import {
   servicesForDisplay,
 } from "@/lib/business-visibility/service-phrases";
 import { isGenericAgencyOffering } from "@/lib/business-visibility/content-offerings";
+import { looksLikeServiceFragment } from "@/lib/business-visibility/business-name-quality";
 import {
   isSemanticallyRedundantPhrase,
   orderByCoreService,
@@ -38,6 +39,7 @@ function normalizeKey(text: string): string {
 function passesPhraseFilters(text: string): boolean {
   const t = text.trim();
   if (t.length < 3 || t.length > 72) return false;
+  if ((t.match(/,/g) ?? []).length >= 2) return false;
   if (YEAR_IN_PHRASE.test(t)) return false;
   if (SYNTHETIC_QUERY.test(t)) return false;
   if (ARTICLE_TITLE_HINT.test(t) && (t.split(/\s+/).length >= 9 || /מדריך|guide|איך ל|how to/i.test(t))) {
@@ -116,10 +118,16 @@ export function buildVisibilityPhrases(input: {
   profile: BusinessProfile;
 }): VisibilityPhraseSuggestion[] {
   const businessName = cleanBusinessName(input.profile.businessName);
+  const brandForLeak =
+    businessName &&
+    !looksLikeServiceFragment(businessName) &&
+    !input.profile.verifyBusinessName
+      ? businessName
+      : null;
   const areas = input.profile.serviceAreas;
   const services = cleanServicePhrases({
     offerings: input.profile.offerings,
-    businessName,
+    businessName: brandForLeak,
     domain: input.profile.domain,
     serviceAreas: areas,
     locale: input.locale,
@@ -137,7 +145,7 @@ export function buildVisibilityPhrases(input: {
     .filter(passesPhraseFilters)
     .filter(isCustomerSearchPhrase)
     .filter((p) => !isOutboundAreaPhrase(p, areas))
-    .filter((p) => !discoveryQueryIncludesBrand(p, businessName, input.profile.domain))
+    .filter((p) => !discoveryQueryIncludesBrand(p, brandForLeak, input.profile.domain))
     .filter((p) => isLocal || !COMMON_AREAS_HE.some((city) => p.includes(city)))
     .filter(
       (p) =>
@@ -148,10 +156,12 @@ export function buildVisibilityPhrases(input: {
     );
 
   const serviceBase = servicesForDisplay(
-    nonBrandOfferings(profile, businessName, input.profile.domain)
+    nonBrandOfferings(profile, brandForLeak, input.profile.domain)
       .map((o) => sanitizeMarketingPhrase(o))
       .filter((o): o is string => Boolean(o))
-      .filter(isCustomerSearchPhrase),
+      .filter(isCustomerSearchPhrase)
+      .filter((o) => !looksLikeServiceFragment(o))
+      .filter((o) => !discoveryQueryIncludesBrand(o, brandForLeak, input.profile.domain)),
   );
 
   const coreService = serviceBase[0] ?? "";

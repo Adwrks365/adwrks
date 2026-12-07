@@ -60,6 +60,7 @@ function cleanOne(raw: string, input: { aliases: string[]; areas: readonly strin
   const segments = raw
     .replace(/\s+/g, " ")
     .split(TITLE_SEP)
+    .flatMap((part) => part.split(/,(?=\s*[\p{L}])/u))
     .map((s) => s.trim())
     .filter(Boolean);
   const out: string[] = [];

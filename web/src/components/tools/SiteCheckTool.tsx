@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { PrivacyConsent } from "@/components/forms/PrivacyConsent";
 import { pushLeadSubmitEvent } from "@/components/GoogleTags";
 import { pushGa4Event } from "@/lib/google-tag-queue";
+import { visibilityCheckSucceeded } from "@/lib/business-visibility/visibility-check-outcome";
 import type { Locale } from "@/i18n/routing";
 import { measureOpenAiLeadCreated } from "@/lib/openai-pixel";
 import { submitContactForm } from "@/lib/forms/submit-contact-form";
@@ -182,6 +183,7 @@ export function SiteCheckTool({
   const [visibilityReport, setVisibilityReport] = useState<BusinessVisibilityReport | null>(null);
   const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "confirm" | "running" | "ready" | "error">("idle");
   const visibilityRunLock = useRef(false);
+  const visibilityGaCompletedCheckId = useRef<string | null>(null);
   const pendingVisibilityLead = useRef<{ url: string; phrases: string[] } | null>(null);
   const [visibilityConfirmDraft, setVisibilityConfirmDraft] = useState<VisibilityRunInput | null>(null);
   const [visibilityError, setVisibilityError] = useState("");
@@ -220,6 +222,7 @@ export function SiteCheckTool({
     visibilityRunLock.current = true;
     setVisibilityStatus("running");
     setVisibilityError("");
+    pushGa4Event("visibility_check_start", { page_locale: locale });
     if (opts?.googleQueries?.length) {
       pendingVisibilityLead.current = {
         url: siteReport.inputUrl,
@@ -256,6 +259,10 @@ export function SiteCheckTool({
         if ("message" in data && data.message === "invalid_queries") {
           setVisibilityError(data.detail ?? copy.visibilityPhraseBrandError);
           setVisibilityStatus("confirm");
+          pushGa4Event("visibility_check_failed", {
+            page_locale: locale,
+            failure_reason: "invalid_queries",
+          });
           return;
         }
         const msg =
@@ -266,6 +273,9 @@ export function SiteCheckTool({
               : copy.visibilityError;
         setVisibilityError(msg);
         setVisibilityStatus("error");
+        const failReason =
+          "message" in data && typeof data.message === "string" ? data.message : "http_error";
+        pushGa4Event("visibility_check_failed", { page_locale: locale, failure_reason: failReason });
         return;
       }
       setVisibilityReport(data);
@@ -274,9 +284,24 @@ export function SiteCheckTool({
       if (data.leadContextToken) setVisibilityLeadToken(data.leadContextToken);
       setLeadNote((prev) => `${prev}\n\n${data.leadAppendix}`.trim());
       setVisibilityDone(true);
+      if (visibilityCheckSucceeded(data)) {
+        if (visibilityGaCompletedCheckId.current !== data.checkId) {
+          visibilityGaCompletedCheckId.current = data.checkId;
+          pushGa4Event("visibility_check_complete", {
+            page_locale: locale,
+            partial: data.partial,
+          });
+        }
+      } else {
+        pushGa4Event("visibility_check_failed", {
+          page_locale: locale,
+          failure_reason: "no_usable_results",
+        });
+      }
     } catch {
       setVisibilityError(copy.errorGeneric);
       setVisibilityStatus("error");
+      pushGa4Event("visibility_check_failed", { page_locale: locale, failure_reason: "network_error" });
     } finally {
       visibilityRunLock.current = false;
     }

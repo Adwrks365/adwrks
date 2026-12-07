@@ -1,4 +1,5 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
+import { stripVisualMarks } from "./clean-business-name";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 
 const YEAR = /(?:^|\D)(?:19|20)\d{2}(?:\D|$)/;
@@ -30,6 +31,7 @@ export const NAV_LABEL_NOISE = new Set(
     "free trial", "start free trial", "download", "locations", "more",
     "יתרונות", "החוויה", "למה לבחור בנו", "למה אנחנו", "המלצות", "איך זה עובד",
     "advantages", "the experience", "why choose us", "why us", "how it works", "our story",
+    "what our customers say", "what customers say",
     "הרווחה וחוויית הפינוק", "חוויית הפינוק", "הרווחה", "wellness and relaxation",
   ].map((s) => s.toLowerCase()),
 );
@@ -40,7 +42,7 @@ function normalize(text: string): string {
 
 /** True when text is a generic nav/footer label — never a business name. */
 export function isNavigationLabel(text: string): boolean {
-  const t = normalize(text).toLowerCase().replace(/[.:]+$/, "");
+  const t = normalize(stripVisualMarks(text)).toLowerCase().replace(/[.:]+$/, "");
   if (!t) return true;
   if (NAV_LABEL_NOISE.has(t)) return true;
   if (/^(?:דף\s+)?(?:ה)?בית$/.test(t)) return true;

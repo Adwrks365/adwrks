@@ -1,19 +1,18 @@
-# PR: Visibility — Scrapingdog evaluation + business inference fixes
+# PR #68: Visibility — Scrapingdog evaluation + inference / funnel hardening
 
 ## Summary
 
-- Maps DataForSEO usage vs Scrapingdog docs; adds live comparison script (requires `SCRAPINGDOG_API_KEY` — not in repo).
-- Improves business name / activity area / discovery phrases (express-hovalot class of bugs) without site-specific hardcoding.
-- Adds DataForSEO balance preflight before paid visibility runs; clearer visitor message on provider outage.
-- **Does not** switch production SERP provider.
+- **Provider eval:** Side-by-side script (`run-scrapingdog-dataforseo-comparison.mts`) + public-profile SERP probe; live run blocked by missing `SCRAPINGDOG_API_KEY` and local DataForSEO **401** — see `SCRAPINGDOG_VS_DATAFORSEO_REPORT.md`.
+- **Business inference:** Live HTTP audit script; fixes for service-fragment false names, domain brand leak (e.g. אקספרס), phrase filters; express-hovalot live → confirm name + clean local phrases.
+- **Reliability:** DataForSEO balance preflight; server IP + cookie quota for visibility; preflight/outcome unit tests.
+- **GA4:** `visibility_check_start` / `complete` / `failed` (deduped complete); **`lead_submit` + `site_check_complete` unchanged**; no Ads conversion changes.
+- **No** production provider switch, **no** backlinks removal, **no** merge without owner approval.
 
 ## Test plan
 
-- [x] `npx tsx --test` infer-profile, build-visibility-phrases, format-service-areas-display
-- [x] `npm run build` in `web/`
-- [ ] Owner: set `SCRAPINGDOG_API_KEY` in `web/.env.local`, run `npx tsx scripts/run-scrapingdog-dataforseo-comparison.mts`
-- [ ] Manual: site check on express-hovalot.co.il — name, activity, 3 phrases, step 2 hints
-
-## Docs
-
-- `migration-audit/site-check/SCRAPINGDOG_VS_DATAFORSEO_REPORT.md`
+- [x] `npx tsx src/lib/business-visibility/*.test.ts` (infer-profile, business-name-quality, visibility-check-outcome)
+- [x] `npx tsx src/lib/search-visibility/provider-preflight.test.ts`
+- [x] `npx tsx scripts/run-live-business-inference-audit.mts` → `live-inference-audit-latest.json`
+- [ ] Owner: `SCRAPINGDOG_API_KEY` + valid DataForSEO creds → comparison + public-profile probe
+- [ ] `npm run build` in `web/`
+- [ ] Manual site check: express-hovalot confirm-name flow + step 2 phrases

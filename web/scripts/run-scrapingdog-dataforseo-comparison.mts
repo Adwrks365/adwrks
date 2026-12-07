@@ -28,6 +28,9 @@ const login = process.env.DATAFORSEO_LOGIN?.trim();
 const password = process.env.DATAFORSEO_PASSWORD?.trim();
 const scrapingdogKey = process.env.SCRAPINGDOG_API_KEY?.trim();
 
+/** Approved probe budget — organic matrix only (no full visibility check). */
+const MAX_DATAFORSEO_USD = Number.parseFloat(process.env.VISIBILITY_PROBE_MAX_USD ?? "0.35");
+
 const CASES = [
   {
     id: "he-local-jerusalem",
@@ -129,38 +132,47 @@ async function scrapingdogSearch(
 }
 
 async function main() {
-  const missing: string[] = [];
-  if (!login || !password) missing.push("DATAFORSEO_LOGIN/PASSWORD (web/.env.dataforseo)");
-  if (!scrapingdogKey) missing.push("SCRAPINGDOG_API_KEY (web/.env.local — not in git)");
+  const missingDfs = !login || !password ? ["DATAFORSEO_LOGIN/PASSWORD (web/.env.dataforseo)"] : [];
+  const missingDog = !scrapingdogKey ? ["SCRAPINGDOG_API_KEY (web/.env.local — not in git)"] : [];
 
   const results: Record<string, unknown> = {
     generatedAt: new Date().toISOString(),
-    missingCredentials: missing,
+    testKind: "live_provider_api" as const,
+    missingCredentials: [...missingDfs, ...missingDog],
+    budgetUsdCap: MAX_DATAFORSEO_USD,
     cases: [] as unknown[],
   };
 
-  if (missing.length > 0) {
+  if (missingDfs.length > 0) {
     mkdirSync(OUT_DIR, { recursive: true });
     writeFileSync(OUT, JSON.stringify(results, null, 2));
-    console.error("Missing API keys — wrote stub artifact:", OUT);
-    console.error(missing.join("\n"));
+    console.error("Missing DataForSEO credentials — wrote artifact:", OUT);
     process.exit(2);
   }
 
+  let dfsSpend = 0;
   for (const c of CASES) {
-    const row: Record<string, unknown> = { id: c.id, query: c.query };
+    if (dfsSpend >= MAX_DATAFORSEO_USD) break;
+    const row: Record<string, unknown> = { id: c.id, query: c.query, testKind: "live_provider_api" };
     try {
       row.dataforseo = await dataForSeoOrganic(c.query, c.locationCode, c.language);
+      const cost = (row.dataforseo as { costUsd?: number }).costUsd;
+      if (typeof cost === "number") dfsSpend += cost;
     } catch (e) {
-      row.dataforseo = { error: e instanceof Error ? e.message : "failed" };
+      row.dataforseo = { error: e instanceof Error ? e.message : "failed", testKind: "live_provider_api" };
     }
-    try {
-      row.scrapingdog = await scrapingdogSearch(c.query, c.scrapingdog);
-    } catch (e) {
-      row.scrapingdog = { error: e instanceof Error ? e.message : "failed" };
+    if (scrapingdogKey) {
+      try {
+        row.scrapingdog = await scrapingdogSearch(c.query, c.scrapingdog);
+      } catch (e) {
+        row.scrapingdog = { error: e instanceof Error ? e.message : "failed" };
+      }
+    } else {
+      row.scrapingdog = { testKind: "not_run", reason: "missing_scrapingdog_api_key" };
     }
     (results.cases as unknown[]).push(row);
   }
+  results.dataforseoSpendUsd = dfsSpend;
 
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(OUT, JSON.stringify(results, null, 2));
