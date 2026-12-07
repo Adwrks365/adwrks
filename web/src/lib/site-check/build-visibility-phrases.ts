@@ -6,9 +6,11 @@ import {
   cleanServicePhrases,
   COMMON_AREAS_HE,
   isOutboundAreaPhrase,
+  serviceKey,
   servicesForDisplay,
 } from "@/lib/business-visibility/service-phrases";
 import { isGenericAgencyOffering } from "@/lib/business-visibility/content-offerings";
+import { isMarketingClaim } from "@/lib/business-visibility/marketing-claims";
 import { looksLikeServiceFragment } from "@/lib/business-visibility/business-name-quality";
 import {
   isSemanticallyRedundantPhrase,
@@ -65,8 +67,21 @@ function sanitizeMarketingPhrase(text: string): string | null {
 const MARKETING_NAV_NOISE =
   /^(?:featured\s+articles?|what\s+our\s+customers\s+say|חם\s+מבית\s+הדפוס|להתאהב\s+מהעמוד|התשיעייה\s+לחברי)/i;
 
+function phraseWithoutLocality(text: string): string {
+  let core = text.trim();
+  const areas = [...COMMON_AREAS_HE, "מרכז"];
+  for (const area of [...areas].sort((a, b) => b.length - a.length)) {
+    const escaped = area.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    core = core.replace(new RegExp(`\\s+ב${escaped}$`, "u"), "");
+    core = core.replace(new RegExp(`\\s+${escaped}$`, "i"), "");
+  }
+  return core.replace(/\s+in\s+.+$/i, "").trim();
+}
+
 function isCustomerSearchPhrase(text: string): boolean {
-  if (isGenericAgencyOffering(text)) return false;
+  const core = phraseWithoutLocality(text);
+  if (isMarketingClaim(text) || isMarketingClaim(core)) return false;
+  if (isGenericAgencyOffering(text) || isGenericAgencyOffering(core)) return false;
   if (MARKETING_NAV_NOISE.test(text.trim())) return false;
   if (!isServiceCandidate(text)) return false;
   if (/\bשלנו\b|\bour\b/i.test(text)) return false;
@@ -120,12 +135,8 @@ function applyBusinessKindPhraseTemplates(
 ): string[] {
   const area = areaForLocalQuery(input.profile);
   const moving = input.profile.offerings.some((o) => /הובל|מעבר\s+דירה|moving|movers/i.test(o));
-  if (input.profile.businessModel === "local" && moving && area) {
-    const allMovingFamily =
-      queue.length === 0 || queue.every((q) => /הובל|מעבר\s+דירה|moving|movers|office\s+moving/i.test(q));
-    if (allMovingFamily || queueLacksDiversity(queue)) {
-      return movingLocalPhraseTemplates(area, input.locale);
-    }
+  if (input.profile.businessModel === "local" && moving && area && queue.length === 0) {
+    return movingLocalPhraseTemplates(area, input.locale);
   }
   if (input.siteKind === "store" && (queue.length < 3 || queueLacksDiversity(queue))) {
     return storePhraseTemplates(input.profile, input.locale).filter(passesPhraseFilters);
@@ -227,22 +238,29 @@ export function buildVisibilityPhrases(input: {
         !areaForLocalQuery(profile),
     );
 
-  const serviceBase = servicesForDisplay(
-    nonBrandOfferings(profile, brandForLeak, input.profile.domain)
-      .map((o) => sanitizeMarketingPhrase(o))
-      .filter((o): o is string => Boolean(o))
-      .filter(isCustomerSearchPhrase)
-      .filter((o) => !looksLikeServiceFragment(o))
-      .filter((o) => !discoveryQueryIncludesBrand(o, brandForLeak, input.profile.domain)),
-  );
+  const cleanedServices = nonBrandOfferings(profile, brandForLeak, input.profile.domain)
+    .map((o) => sanitizeMarketingPhrase(o))
+    .filter((o): o is string => Boolean(o))
+    .filter(isCustomerSearchPhrase)
+    .filter((o) => !looksLikeServiceFragment(o) || !/\s/.test(o))
+    .filter((o) => !discoveryQueryIncludesBrand(o, brandForLeak, input.profile.domain));
+  const serviceBase = servicesForDisplay(cleanedServices);
 
-  const coreService = serviceBase[0] ?? "";
-  const orderedServices = coreService ? orderByCoreService(serviceBase, coreService) : serviceBase;
+  const category = cleanedServices.find((service) => {
+    const key = serviceKey(service);
+    if (!key || key.includes(" ")) return false;
+    return serviceBase.some((other) => serviceKey(other).startsWith(`${key} `));
+  });
+  const coreService = serviceBase[0] ?? category ?? "";
+  const orderedServices = [
+    ...(category ? [category] : []),
+    ...(coreService ? orderByCoreService(serviceBase, serviceBase[0] || coreService) : serviceBase),
+  ];
 
   const queue: string[] = [];
   const pushUnique = (text: string) => {
     const key = normalizeKey(text);
-    if (!passesPhraseFilters(text) || queue.some((q) => normalizeKey(q) === key)) return;
+    if (!passesPhraseFilters(text) || !isCustomerSearchPhrase(text) || queue.some((q) => normalizeKey(q) === key)) return;
     if (isSemanticallyRedundantPhrase(text, queue)) return;
     queue.push(text.trim());
   };

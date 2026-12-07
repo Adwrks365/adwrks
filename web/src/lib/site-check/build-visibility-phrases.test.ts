@@ -197,4 +197,20 @@ describe("buildVisibilityPhrases local mover", () => {
     assert.ok(!phrases.some((p) => /מומלצות|חברות/i.test(p.text)));
     assert.ok(!phrases.some((p) => /\b20\d{2}\b/.test(p.text)));
   });
+
+  it("rejects slogan fragments even when a city is attached", () => {
+    const phrases = buildVisibilityPhrases({
+      pages: [minimalPage("הובלות בירושלים")],
+      siteKind: "service",
+      locale: "he",
+      profile: {
+        ...jerusalemMoverProfile(),
+        offerings: ["הובלות", "מעבר קל", "מהיר", "הובלת דירות", "הובלת משרדים"],
+      },
+    });
+    const texts = phrases.map((p) => p.text);
+    assert.ok(texts.some((t) => t === "הובלות בירושלים"), texts.join(" | "));
+    assert.ok(texts.some((t) => /הובלת דירות בירושלים/.test(t)), texts.join(" | "));
+    assert.ok(!texts.some((t) => /מהיר|מעבר קל/.test(t)), texts.join(" | "));
+  });
 });

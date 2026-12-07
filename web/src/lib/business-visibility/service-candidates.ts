@@ -1,6 +1,7 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import { stripVisualMarks } from "./clean-business-name";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
+import { isMarketingClaim } from "./marketing-claims";
 
 const YEAR = /(?:^|\D)(?:19|20)\d{2}(?:\D|$)/;
 const LISTICLE = /^\d+\s/;
@@ -32,6 +33,7 @@ export const NAV_LABEL_NOISE = new Set(
     "יתרונות", "החוויה", "למה לבחור בנו", "למה אנחנו", "המלצות", "איך זה עובד",
     "advantages", "the experience", "why choose us", "why us", "how it works", "our story",
     "what our customers say", "what customers say",
+    "פודקאסט", "podcast", "מומלצים", "recommended", "בחינם", "free", "חם מבית הדפוס",
     "הרווחה וחוויית הפינוק", "חוויית הפינוק", "הרווחה", "wellness and relaxation",
   ].map((s) => s.toLowerCase()),
 );
@@ -55,6 +57,9 @@ export function isServiceCandidate(text: string): boolean {
   const t = normalize(text);
   if (/\p{Extended_Pictographic}/u.test(t)) return false;
   if (t.length < 3 || t.length > 60) return false;
+  if (isMarketingClaim(t)) return false;
+  if (/^כל\s+(?:ה)?מוצר/i.test(t) || /^(?:all\s+products|shop\s+all)$/i.test(t)) return false;
+  if (/^(?:להתאהב\s+מהעמוד|התשיעייה\s+לחברי|חם\s+מבית\s+הדפוס)/i.test(t)) return false;
   if (t.split(" ").length > 7) return false;
   if (YEAR.test(t) || LISTICLE.test(t) || /[?!]/.test(t)) return false;
   if (ARTICLE_HINT.test(t)) return false;

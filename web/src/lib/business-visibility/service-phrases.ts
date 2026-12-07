@@ -1,8 +1,9 @@
+import { isMarketingClaim } from "./marketing-claims";
 import { businessMentionAliases } from "./mention-aliases";
 
-const TITLE_SEP = /\s+[-–|·:]\s+/;
+const TITLE_SEP = /\s*:\s+|\s+[-–|·]\s+/;
 
-const HE_LEADING_FILLER = /^(?:שירותי|שירות|חברת|חברות|הכי|מומלצ\S*|מקצועי\S*)\s+/;
+const HE_LEADING_FILLER = /^(?:חברת|חברות|הכי|מומלצ\S*|מקצועי\S*)\s+/;
 const EN_LEADING_FILLER = /^(?:best|top|professional|recommended|the)\s+/i;
 const HE_TRAILING_FILLER = /\s+(?:מקצועי\S*|מומלצ\S*|בזול|במחיר\s+\S+|24\/7)$/;
 
@@ -67,12 +68,14 @@ function cleanOne(raw: string, input: { aliases: string[]; areas: readonly strin
   for (const segment of segments) {
     const lower = segment.toLowerCase();
     if (input.aliases.some((a) => a.length >= 3 && lower.includes(a.toLowerCase()))) continue;
+    if (isMarketingClaim(segment)) continue;
     let s = stripAreas(segment, input.areas);
     for (let prev = ""; prev !== s; ) {
       prev = s;
       s = s.replace(HE_LEADING_FILLER, "").replace(EN_LEADING_FILLER, "").replace(HE_TRAILING_FILLER, "");
     }
     s = s.replace(/^[\s,.\-–|]+|[\s,.\-–|?!]+$/g, "").trim();
+    if (isMarketingClaim(s)) continue;
     if (s.length < 3 || s.length > 40) continue;
     if (s.split(/\s+/).length > 5) continue;
     out.push(s);
