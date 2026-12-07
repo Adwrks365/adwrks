@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { parsePageHtml } from "@/lib/site-check/parse-page";
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import { isServiceCandidate, navServiceCandidates, structuredServiceNames } from "./service-candidates";
+import { serviceClausesFromSummary } from "./offerings-from-site";
 import { cleanServicePhrases, servicesForDisplay } from "./service-phrases";
 
 function homeWithNav(homeUrl: string, links: [string, string][]): AnalyzablePage {
@@ -39,9 +40,30 @@ describe("isServiceCandidate", () => {
     ]) {
       assert.equal(isServiceCandidate(t), false, t);
     }
-    for (const t of ["הובלות משרדים", "נעלי ריצה", "Email marketing automation", "תיקון מזגנים"]) {
+    for (const t of ["הובלות משרדים", "נעלי ריצה", "Email marketing automation", "תיקון מזגנים", "מעבר דירה"]) {
       assert.equal(isServiceCandidate(t), true, t);
     }
+    for (const t of ["מעבר קל", "מהיר", "שירות מהיר", "איכות ללא פשרות", "בחינם", "מומלצים", "כל מוצרי הפנאי"]) {
+      assert.equal(isServiceCandidate(t), false, t);
+    }
+  });
+
+  it("does not turn a menu slogan into services", () => {
+    const out = cleanServicePhrases({
+      offerings: ["הובלות בירושלים: מעבר קל, שירות מהיר", "הובלת מוצרי חשמל"],
+      businessName: "אקספרס הובלות",
+      domain: "example.co.il",
+      serviceAreas: ["ירושלים"],
+      locale: "he",
+    });
+    assert.deepEqual(out, ["הובלות", "הובלת מוצרי חשמל"]);
+  });
+
+  it("reads core services from the site's own offer sentence", () => {
+    const clauses = serviceClausesFromSummary(
+      "מחפשים חברת הובלות בירושלים? העסק מציע הובלת דירות ומשרדים, שירותי אריזה ואחסון בירושלים והסביבה.",
+    );
+    assert.deepEqual(clauses, ["הובלת דירות", "הובלת משרדים", "שירותי אריזה", "שירותי אחסון"]);
   });
 });
 

@@ -97,6 +97,27 @@ function nameContainsToken(nameComparable: string, token: string): boolean {
  * Domain slug tokens safe to use when checking if a *customer query* leaks the brand.
  * Weak tokens (e.g. spa from sov-spa.co.il) are omitted unless they appear in the business name.
  */
+const DOMAIN_SLUG_HE_ALIASES: Record<string, string> = {
+  express: "אקספרס",
+};
+
+/** Pair Hebrew slug alias with service wording on the site (e.g. express + הובלות → אקספרס הובלות). */
+export function brandHintFromDomainAndOfferings(domain: string, offerings: readonly string[]): string | null {
+  const bare = domain.replace(/^www\./i, "").split(".")[0]?.toLowerCase() ?? "";
+  if (!bare) return null;
+  const serviceLine = offerings.some((o) => /הובלות|הובלה|moving|movers/i.test(o));
+  if (!serviceLine) return null;
+  for (const part of bare.split(/[-_]/)) {
+    const he = DOMAIN_SLUG_HE_ALIASES[part.toLowerCase()];
+    if (!he) continue;
+    if (/hovalot|moving/i.test(bare) || offerings.some((o) => /הובל/i.test(o))) {
+      return `${he} הובלות`.replace(/\s+/g, " ").trim();
+    }
+    return he;
+  }
+  return null;
+}
+
 export function domainTokensForDiscoveryFilter(domain: string, businessName: string | null): string[] {
   const bare = domain.replace(/^www\./i, "").split(".")[0]?.toLowerCase() ?? "";
   if (!bare) return [];
@@ -110,6 +131,8 @@ export function domainTokensForDiscoveryFilter(domain: string, businessName: str
     if (p.length < 3) continue;
     if (GENERIC_BRAND_TOKENS.has(p) && !nameContainsToken(nameCmp, p)) continue;
     if (p.length >= 4 || nameContainsToken(nameCmp, p)) out.add(p);
+    const heAlias = DOMAIN_SLUG_HE_ALIASES[p.toLowerCase()];
+    if (heAlias) out.add(heAlias);
   }
   return [...out];
 }

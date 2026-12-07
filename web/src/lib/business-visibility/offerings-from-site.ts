@@ -9,7 +9,72 @@ import {
 } from "./content-offerings";
 import { normalizeBrandComparable } from "./brand-identity";
 import { COMMON_AREAS_HE, stripAreas } from "./service-phrases";
+import { isMarketingClaim } from "./marketing-claims";
 import { isArticleUrl, isServiceCandidate, navServiceCandidates, structuredServiceNames } from "./service-candidates";
+
+const OFFER_CUE =
+  /(?:מציע(?:ה|ים)?|מתמחה|מתמחים|מספק(?:ים|ת)?|כולל(?:ים)?|עוסק(?:ים|ת)?|\boffers?\b|\bspecializ(?:e|es|ing)\b|\bprovides?\b)/i;
+
+const DISTRIBUTABLE_HEAD =
+  /^(?:הובלת|הובלות|שירותי|שירות|טיפולי|טיפול|ייעוץ|בניית|בנייה|תיקון|התקנת|עיסוי|ניהול|קידום|פרסום|אחסון|אריזת|השכרת|מכירת)$/;
+
+/** "הובלת דירות ומשרדים" → "הובלת דירות" + "הובלת משרדים" when the head is a service noun. */
+export function expandCoordinatedService(phrase: string): string[] {
+  const match = phrase.match(/^(.+?)\s+ו(?:ְ)?\s*(.+)$/u);
+  if (!match) return [phrase];
+  const left = match[1]!.trim();
+  const right = match[2]!.trim();
+  const rightWords = right.split(/\s+/);
+  if (rightWords.length === 1 && !isMarketingClaim(right)) {
+    const head = left.split(/\s+/)[0] ?? "";
+    if (DISTRIBUTABLE_HEAD.test(head) && left.split(/\s+/).length >= 2) {
+      const distributed = `${head} ${right}`;
+      if (
+        isServiceCandidate(left) &&
+        isServiceCandidate(distributed) &&
+        !isMarketingClaim(left) &&
+        !isMarketingClaim(distributed)
+      ) {
+        return [left, distributed];
+      }
+    }
+  }
+  if (
+    isServiceCandidate(left) &&
+    isServiceCandidate(right) &&
+    !isMarketingClaim(left) &&
+    !isMarketingClaim(right)
+  ) {
+    return [left, right];
+  }
+  return [phrase];
+}
+
+/**
+ * Services the site states in its own summary ("מציעה הובלת דירות ומשרדים, שירותי אריזה").
+ * Marketing adjectives are dropped. Returns [] when the page does not state an offer.
+ */
+export function serviceClausesFromSummary(text: string): string[] {
+  const out: string[] = [];
+  for (const sentence of text.split(/[.!?\n]+/)) {
+    const cue = OFFER_CUE.exec(sentence);
+    if (!cue || cue.index === undefined) continue;
+    const tail = sentence.slice(cue.index + cue[0].length);
+    for (const part of tail.split(/[,;]/)) {
+      let clause = stripAreas(part, COMMON_AREAS_HE)
+        .replace(/^(?:גם|של|את|עבור|לקוחות)\s+/u, "")
+        .replace(/(?:^|\s+)ו?ה?סביבה(?=\s|$)/gu, " ")
+        .replace(/[.:]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!clause || isPricingOrGenericHeading(clause)) continue;
+      for (const expanded of expandCoordinatedService(clause)) {
+        pushUnique(expanded, out);
+      }
+    }
+  }
+  return out;
+}
 
 function normalize(text: string): string {
   return text.replace(/\s+/g, " ").trim();
@@ -19,6 +84,7 @@ function pushUnique(text: string, out: string[]): void {
   const t = normalize(text);
   if (t.length < 3 || t.length > 80 || out.includes(t)) return;
   if (looksLikePersonName(t)) return;
+  if (isPricingOrGenericHeading(t)) return;
   if (!isServiceCandidate(t)) return;
   out.push(t);
 }
@@ -69,6 +135,15 @@ export function offeringsFromSite(input: {
 
   if (input.home) {
     const homeHtml = htmlForPage(input.home, htmlMap);
+    const stated = serviceClausesFromSummary(input.home.parsed.metaDescription ?? "");
+    if (stated.length >= 2) {
+      out.length = 0;
+      const titleService = homeTitleAsService(input.home.parsed.title);
+      if (titleService) pushHeadingAsOffering(titleService, out);
+      for (const clause of stated) pushUnique(clause, out);
+      for (const name of structuredServiceNames(homeHtml ? [homeHtml] : [], 6)) pushUnique(name, out);
+      return out.slice(0, 8);
+    }
     for (const snip of metaServiceSnippetsFromHtml(homeHtml ?? "")) {
       pushUnique(snip, out);
     }

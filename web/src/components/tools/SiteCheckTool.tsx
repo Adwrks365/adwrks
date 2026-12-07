@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { PrivacyConsent } from "@/components/forms/PrivacyConsent";
 import { pushLeadSubmitEvent } from "@/components/GoogleTags";
 import { pushGa4Event } from "@/lib/google-tag-queue";
+import { visibilityCheckSucceeded } from "@/lib/business-visibility/visibility-check-outcome";
 import type { Locale } from "@/i18n/routing";
 import { measureOpenAiLeadCreated } from "@/lib/openai-pixel";
 import { submitContactForm } from "@/lib/forms/submit-contact-form";
@@ -14,6 +15,7 @@ import type { FetchFailureReason } from "@/lib/site-check/fetch-page";
 import { displayHostReadable } from "@/lib/site-check/display-url";
 import type { BusinessInsight, SiteCheckAuditMetric, SiteCheckReport } from "@/lib/site-check/types";
 import { BusinessVisibilityResults } from "@/components/tools/BusinessVisibilityResults";
+import { SiteCheckAutomatedDisclaimer } from "@/components/tools/SiteCheckAutomatedDisclaimer";
 import type { VisibilityRunInput } from "@/components/tools/VisibilityPhraseConfirm";
 import type { BusinessProfile, BusinessVisibilityReport } from "@/lib/business-visibility/types";
 import { mergeStep2ProfilePatch } from "@/lib/site-check/visibility-step2-profile";
@@ -182,6 +184,7 @@ export function SiteCheckTool({
   const [visibilityReport, setVisibilityReport] = useState<BusinessVisibilityReport | null>(null);
   const [visibilityStatus, setVisibilityStatus] = useState<"idle" | "confirm" | "running" | "ready" | "error">("idle");
   const visibilityRunLock = useRef(false);
+  const visibilityGaCompletedCheckId = useRef<string | null>(null);
   const pendingVisibilityLead = useRef<{ url: string; phrases: string[] } | null>(null);
   const [visibilityConfirmDraft, setVisibilityConfirmDraft] = useState<VisibilityRunInput | null>(null);
   const [visibilityError, setVisibilityError] = useState("");
@@ -191,6 +194,26 @@ export function SiteCheckTool({
   function appendLeadNote(extra: string, opts?: { markVisibilityDone?: boolean }) {
     setLeadNote((prev) => (prev ? `${prev}\n${extra}` : extra));
     if (opts?.markVisibilityDone !== false) setVisibilityDone(true);
+  }
+
+  function requestProfessionalExtendedCheck() {
+    setLeadFormMode("manual_visibility");
+    const header =
+      locale === "en"
+        ? "Professional extended visibility review requested (inbound links)"
+        : "בקשה לבדיקה מקצועית מורחבת (כולל קישורים נכנסים)";
+    const pending = pendingVisibilityLead.current;
+    const lines = [
+      header,
+      report?.inputUrl ? `${locale === "en" ? "Site" : "אתר"}: ${report.inputUrl}` : null,
+      pending?.phrases?.length
+        ? `${locale === "en" ? "Phrases" : "ביטויים"}: ${pending.phrases.join(" | ")}`
+        : null,
+    ].filter(Boolean) as string[];
+    appendLeadNote(lines.join("\n"), { markVisibilityDone: false });
+    if (typeof document !== "undefined") {
+      document.getElementById("site-check-offer-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function requestManualVisibilityCheck() {
@@ -220,6 +243,7 @@ export function SiteCheckTool({
     visibilityRunLock.current = true;
     setVisibilityStatus("running");
     setVisibilityError("");
+    pushGa4Event("visibility_check_start", { page_locale: locale });
     if (opts?.googleQueries?.length) {
       pendingVisibilityLead.current = {
         url: siteReport.inputUrl,
@@ -256,11 +280,23 @@ export function SiteCheckTool({
         if ("message" in data && data.message === "invalid_queries") {
           setVisibilityError(data.detail ?? copy.visibilityPhraseBrandError);
           setVisibilityStatus("confirm");
+          pushGa4Event("visibility_check_failed", {
+            page_locale: locale,
+            failure_reason: "invalid_queries",
+          });
           return;
         }
-        const msg = "message" in data && data.message === "daily_limit" ? copy.visibilityLimit : copy.errorGeneric;
+        const msg =
+          "message" in data && data.message === "daily_limit"
+            ? copy.visibilityLimit
+            : "message" in data && data.message === "provider_unavailable" && "detail" in data && data.detail
+              ? String(data.detail)
+              : copy.visibilityError;
         setVisibilityError(msg);
         setVisibilityStatus("error");
+        const failReason =
+          "message" in data && typeof data.message === "string" ? data.message : "http_error";
+        pushGa4Event("visibility_check_failed", { page_locale: locale, failure_reason: failReason });
         return;
       }
       setVisibilityReport(data);
@@ -269,9 +305,24 @@ export function SiteCheckTool({
       if (data.leadContextToken) setVisibilityLeadToken(data.leadContextToken);
       setLeadNote((prev) => `${prev}\n\n${data.leadAppendix}`.trim());
       setVisibilityDone(true);
+      if (visibilityCheckSucceeded(data)) {
+        if (visibilityGaCompletedCheckId.current !== data.checkId) {
+          visibilityGaCompletedCheckId.current = data.checkId;
+          pushGa4Event("visibility_check_complete", {
+            page_locale: locale,
+            partial: data.partial,
+          });
+        }
+      } else {
+        pushGa4Event("visibility_check_failed", {
+          page_locale: locale,
+          failure_reason: "no_usable_results",
+        });
+      }
     } catch {
       setVisibilityError(copy.errorGeneric);
       setVisibilityStatus("error");
+      pushGa4Event("visibility_check_failed", { page_locale: locale, failure_reason: "network_error" });
     } finally {
       visibilityRunLock.current = false;
     }
@@ -687,6 +738,7 @@ export function SiteCheckTool({
                         }
                   }
                   onRequestManualCheck={requestManualVisibilityCheck}
+                  onRequestProfessionalExtended={requestProfessionalExtendedCheck}
                   confirmDraft={visibilityConfirmDraft}
                   siteHealth={siteHealthBlock}
                 />
@@ -763,6 +815,9 @@ export function SiteCheckTool({
                   </ul>
                 </section>
               )}
+              {!visibilityReport ? (
+                <SiteCheckAutomatedDisclaimer text={copy.automatedResultsDisclaimer} />
+              ) : null}
               </>
               )}
 

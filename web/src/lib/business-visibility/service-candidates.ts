@@ -1,5 +1,7 @@
 import type { AnalyzablePage } from "@/lib/site-check/findings";
+import { stripVisualMarks } from "./clean-business-name";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
+import { isMarketingClaim } from "./marketing-claims";
 
 const YEAR = /(?:^|\D)(?:19|20)\d{2}(?:\D|$)/;
 const LISTICLE = /^\d+\s/;
@@ -10,7 +12,7 @@ const ARTICLE_PATH =
   /\/(?:blog|news|articles?|posts?|magazine|tag|tags|author|press|stories|resources|insights|מאמרים|בלוג|חדשות|מגזין|כתבות)(?:\/|$)|\/(?:19|20)\d{2}\//i;
 
 /** Menu labels that name a page type, not something the business sells. */
-const NAV_NOISE = new Set(
+export const NAV_LABEL_NOISE = new Set(
   [
     "בית", "דף הבית", "ראשי", "אודות", "אודותינו", "עלינו", "מי אנחנו", "צור קשר", "צרו קשר", "יצירת קשר",
     "בלוג", "מאמרים", "חדשות", "כתבות", "מגזין", "המלצות", "לקוחות ממליצים", "לקוחות", "הלקוחות שלנו",
@@ -30,6 +32,8 @@ const NAV_NOISE = new Set(
     "free trial", "start free trial", "download", "locations", "more",
     "יתרונות", "החוויה", "למה לבחור בנו", "למה אנחנו", "המלצות", "איך זה עובד",
     "advantages", "the experience", "why choose us", "why us", "how it works", "our story",
+    "what our customers say", "what customers say",
+    "פודקאסט", "podcast", "מומלצים", "recommended", "בחינם", "free", "חם מבית הדפוס",
     "הרווחה וחוויית הפינוק", "חוויית הפינוק", "הרווחה", "wellness and relaxation",
   ].map((s) => s.toLowerCase()),
 );
@@ -38,15 +42,28 @@ function normalize(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
+/** True when text is a generic nav/footer label — never a business name. */
+export function isNavigationLabel(text: string): boolean {
+  const t = normalize(stripVisualMarks(text)).toLowerCase().replace(/[.:]+$/, "");
+  if (!t) return true;
+  if (NAV_LABEL_NOISE.has(t)) return true;
+  if (/^(?:דף\s+)?(?:ה)?בית$/.test(t)) return true;
+  if (/^home(page)?$/.test(t)) return true;
+  return false;
+}
+
 /** Rejects article titles, years, listicles, questions and generic menu labels. */
 export function isServiceCandidate(text: string): boolean {
   const t = normalize(text);
   if (/\p{Extended_Pictographic}/u.test(t)) return false;
   if (t.length < 3 || t.length > 60) return false;
+  if (isMarketingClaim(t)) return false;
+  if (/^כל\s+(?:ה)?מוצר/i.test(t) || /^(?:all\s+products|shop\s+all)$/i.test(t)) return false;
+  if (/^(?:להתאהב\s+מהעמוד|התשיעייה\s+לחברי|חם\s+מבית\s+הדפוס)/i.test(t)) return false;
   if (t.split(" ").length > 7) return false;
   if (YEAR.test(t) || LISTICLE.test(t) || /[?!]/.test(t)) return false;
   if (ARTICLE_HINT.test(t)) return false;
-  if (NAV_NOISE.has(t.toLowerCase().replace(/[.:]+$/, ""))) return false;
+  if (isNavigationLabel(t)) return false;
   if (/מחירון/.test(t)) return false;
   if (/^(?:ה)?(?:שירותים|טיפולים|מוצרים|הטיפולים|השירותים)\s+שלנו$/i.test(t)) return false;
   if (/\bשלנו\b/i.test(t) && t.split(/\s+/).length <= 5) return false;

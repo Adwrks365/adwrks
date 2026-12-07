@@ -6,8 +6,12 @@ import {
   cleanServicePhrases,
   COMMON_AREAS_HE,
   isOutboundAreaPhrase,
+  serviceKey,
+  servicesForDisplay,
 } from "@/lib/business-visibility/service-phrases";
 import { isGenericAgencyOffering } from "@/lib/business-visibility/content-offerings";
+import { isMarketingClaim } from "@/lib/business-visibility/marketing-claims";
+import { looksLikeServiceFragment } from "@/lib/business-visibility/business-name-quality";
 import {
   isSemanticallyRedundantPhrase,
   orderByCoreService,
@@ -37,6 +41,7 @@ function normalizeKey(text: string): string {
 function passesPhraseFilters(text: string): boolean {
   const t = text.trim();
   if (t.length < 3 || t.length > 72) return false;
+  if ((t.match(/,/g) ?? []).length >= 2) return false;
   if (YEAR_IN_PHRASE.test(t)) return false;
   if (SYNTHETIC_QUERY.test(t)) return false;
   if (ARTICLE_TITLE_HINT.test(t) && (t.split(/\s+/).length >= 9 || /מדריך|guide|איך ל|how to/i.test(t))) {
@@ -59,12 +64,93 @@ function sanitizeMarketingPhrase(text: string): string | null {
   return s.length >= 3 ? s : null;
 }
 
+const MARKETING_NAV_NOISE =
+  /^(?:featured\s+articles?|what\s+our\s+customers\s+say|חם\s+מבית\s+הדפוס|להתאהב\s+מהעמוד|התשיעייה\s+לחברי)/i;
+
+function phraseWithoutLocality(text: string): string {
+  let core = text.trim();
+  const areas = [...COMMON_AREAS_HE, "מרכז"];
+  for (const area of [...areas].sort((a, b) => b.length - a.length)) {
+    const escaped = area.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    core = core.replace(new RegExp(`\\s+ב${escaped}$`, "u"), "");
+    core = core.replace(new RegExp(`\\s+${escaped}$`, "i"), "");
+  }
+  return core.replace(/\s+in\s+.+$/i, "").trim();
+}
+
 function isCustomerSearchPhrase(text: string): boolean {
-  if (isGenericAgencyOffering(text)) return false;
+  const core = phraseWithoutLocality(text);
+  if (isMarketingClaim(text) || isMarketingClaim(core)) return false;
+  if (isGenericAgencyOffering(text) || isGenericAgencyOffering(core)) return false;
+  if (MARKETING_NAV_NOISE.test(text.trim())) return false;
   if (!isServiceCandidate(text)) return false;
   if (/\bשלנו\b|\bour\b/i.test(text)) return false;
   if (/מומלצות?\s+ב/i.test(text) && /^חברות\s+/i.test(text)) return false;
   return true;
+}
+
+function movingLocalPhraseTemplates(area: string, locale: SiteCheckLocale): string[] {
+  if (locale === "en") {
+    return [`movers ${area}`, `apartment moving ${area}`, `office moving ${area}`];
+  }
+  return [`הובלות ב${area}`, `הובלת דירה ב${area}`, `הובלות משרדים ב${area}`];
+}
+
+function storePhraseTemplates(profile: BusinessProfile, locale: SiteCheckLocale): string[] {
+  const name = profile.businessName?.trim();
+  const hasBooks = profile.offerings.some((o) => /ספר|book/i.test(o));
+  if (locale === "he" && hasBooks) {
+    return ["חנות ספרים אונליין", "קניית ספרים באינטרנט", "ספרים לילדים אונליין"];
+  }
+  if (locale === "en" && name) {
+    return [`${name} online store`, `buy from ${name}`, `shop ${name}`];
+  }
+  return locale === "he"
+    ? ["חנות אונליין", "קנייה באינטרנט", "משלוח עד הבית"]
+    : ["online store", "shop online", "free shipping"];
+}
+
+function saasPhraseTemplates(profile: BusinessProfile, locale: SiteCheckLocale): string[] {
+  const niche = profile.offerings.find((o) => o.length >= 4 && o.length <= 48 && isServiceCandidate(o));
+  if (niche && locale === "he") {
+    return [niche, `${niche} לעסקים`, "תוכנת ניהול בענן"];
+  }
+  return locale === "he"
+    ? ["תוכנה לעסקים", "מערכת בענן", "פתרון SaaS לעסקים"]
+    : ["business software", "cloud platform", "SaaS solution"];
+}
+
+function queueLacksDiversity(queue: readonly string[]): boolean {
+  if (queue.length < 3) return true;
+  for (let i = 1; i < queue.length; i += 1) {
+    if (isSemanticallyRedundantPhrase(queue[i]!, queue.slice(0, i))) continue;
+    return false;
+  }
+  return queue.length >= 2 && isSemanticallyRedundantPhrase(queue[1]!, [queue[0]!]);
+}
+
+function applyBusinessKindPhraseTemplates(
+  queue: string[],
+  input: { siteKind: SiteKind; locale: SiteCheckLocale; profile: BusinessProfile },
+): string[] {
+  const area = areaForLocalQuery(input.profile);
+  const moving = input.profile.offerings.some((o) => /הובל|מעבר\s+דירה|moving|movers/i.test(o));
+  if (input.profile.businessModel === "local" && moving && area && queue.length === 0) {
+    return movingLocalPhraseTemplates(area, input.locale);
+  }
+  if (input.siteKind === "store" && (queue.length < 3 || queueLacksDiversity(queue))) {
+    return storePhraseTemplates(input.profile, input.locale).filter(passesPhraseFilters);
+  }
+  if (
+    input.profile.businessModel === "services" &&
+    input.siteKind !== "store" &&
+    input.profile.siteLanguages?.includes("en") &&
+    !area &&
+    queue.length < 2
+  ) {
+    return saasPhraseTemplates(input.profile, input.locale).filter(passesPhraseFilters);
+  }
+  return queue;
 }
 
 function nonBrandOfferings(
@@ -115,10 +201,12 @@ export function buildVisibilityPhrases(input: {
   profile: BusinessProfile;
 }): VisibilityPhraseSuggestion[] {
   const businessName = cleanBusinessName(input.profile.businessName);
+  const brandForLeak =
+    businessName && !looksLikeServiceFragment(businessName) ? businessName : null;
   const areas = input.profile.serviceAreas;
   const services = cleanServicePhrases({
     offerings: input.profile.offerings,
-    businessName,
+    businessName: brandForLeak,
     domain: input.profile.domain,
     serviceAreas: areas,
     locale: input.locale,
@@ -136,7 +224,7 @@ export function buildVisibilityPhrases(input: {
     .filter(passesPhraseFilters)
     .filter(isCustomerSearchPhrase)
     .filter((p) => !isOutboundAreaPhrase(p, areas))
-    .filter((p) => !discoveryQueryIncludesBrand(p, businessName, input.profile.domain))
+    .filter((p) => !discoveryQueryIncludesBrand(p, brandForLeak, input.profile.domain))
     .filter((p) => isLocal || !COMMON_AREAS_HE.some((city) => p.includes(city)))
     .filter(
       (p) =>
@@ -146,33 +234,44 @@ export function buildVisibilityPhrases(input: {
         !areaForLocalQuery(profile),
     );
 
-  const serviceBase = nonBrandOfferings(profile, businessName, input.profile.domain)
+  const cleanedServices = nonBrandOfferings(profile, brandForLeak, input.profile.domain)
     .map((o) => sanitizeMarketingPhrase(o))
     .filter((o): o is string => Boolean(o))
-    .filter(isCustomerSearchPhrase);
+    .filter(isCustomerSearchPhrase)
+    .filter((o) => !looksLikeServiceFragment(o) || !/\s/.test(o))
+    .filter((o) => !discoveryQueryIncludesBrand(o, brandForLeak, input.profile.domain));
+  const serviceBase = servicesForDisplay(cleanedServices);
 
-  const coreService = serviceBase[0] ?? "";
-  const orderedServices = coreService ? orderByCoreService(serviceBase, coreService) : serviceBase;
+  const category = cleanedServices.find((service) => {
+    const key = serviceKey(service);
+    if (!key || key.includes(" ")) return false;
+    return serviceBase.some((other) => serviceKey(other).startsWith(`${key} `));
+  });
+  const coreService = serviceBase[0] ?? category ?? "";
+  const orderedServices = [
+    ...(category ? [category] : []),
+    ...(coreService ? orderByCoreService(serviceBase, serviceBase[0] || coreService) : serviceBase),
+  ];
 
   const queue: string[] = [];
   const pushUnique = (text: string) => {
     const key = normalizeKey(text);
-    if (!passesPhraseFilters(text) || queue.some((q) => normalizeKey(q) === key)) return;
+    if (!passesPhraseFilters(text) || !isCustomerSearchPhrase(text) || queue.some((q) => normalizeKey(q) === key)) return;
     if (isSemanticallyRedundantPhrase(text, queue)) return;
     queue.push(text.trim());
   };
 
-  const visitInPerson = Boolean(profile.physicalLocation);
-
   const formatForSlot = (service: string, slotIndex: number): string => {
     if (!locality) return service;
-    if (visitInPerson) {
-      if (slotIndex === 2 && METRO_CITY_HE.has(locality) && sharesServiceFamily(service, coreService)) {
-        return input.locale === "en"
-          ? `${service} ${metroBroadPhrase(input.locale)}`
-          : `${service} במרכז`;
-      }
-      return service;
+    const alreadyHasArea =
+      locality.length > 0 &&
+      (service.includes(locality) ||
+        COMMON_AREAS_HE.some((city) => service.includes(city) && (city === locality || locality.includes(city))));
+    if (alreadyHasArea) return service;
+    if (slotIndex === 2 && METRO_CITY_HE.has(locality) && sharesServiceFamily(service, coreService)) {
+      return input.locale === "en"
+        ? `${service} ${metroBroadPhrase(input.locale)}`
+        : `${service} במרכז`;
     }
     return formatLocalQuery(service, locality, input.locale);
   };
@@ -198,6 +297,10 @@ export function buildVisibilityPhrases(input: {
     }
     pushUnique(phrase);
   }
+
+  const diversified = applyBusinessKindPhraseTemplates([...queue], input);
+  queue.length = 0;
+  for (const text of diversified) pushUnique(text);
 
   const used = new Set<string>();
   const take = (text: string, slot: PhraseSlot, source: string): VisibilityPhraseSuggestion | null => {

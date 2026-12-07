@@ -3,10 +3,12 @@
 import { servicesForDisplay } from "@/lib/business-visibility/service-phrases";
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { scrollToVisibilityConfirm } from "@/lib/site-check/visibility-scroll";
+import { SiteCheckAutomatedDisclaimer } from "@/components/tools/SiteCheckAutomatedDisclaimer";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import type { BusinessModel, BusinessProfile } from "@/lib/business-visibility/types";
 import type { SiteCheckReport } from "@/lib/site-check/types";
 import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery-phrase-validation";
+import { formatServiceAreasForDisplay } from "@/lib/business-visibility/format-service-areas-display";
 import { isGenericBusinessName } from "@/lib/business-visibility/business-name-quality";
 import {
   defaultPickerValue,
@@ -91,7 +93,9 @@ export function VisibilityPhraseConfirm({
   const [businessName, setBusinessName] = useState(profile.businessName ?? "");
   const [businessModel, setBusinessModel] = useState<BusinessModel>(profile.businessModel);
   const [offeringLine, setOfferingLine] = useState(servicesForDisplay(profile.offerings).join(", "));
-  const [areaLine, setAreaLine] = useState(profile.serviceAreas.join(", "));
+  const [areaLine, setAreaLine] = useState(
+    formatServiceAreasForDisplay(profile.serviceAreas, profile.audienceRegions),
+  );
   const [physicalLine, setPhysicalLine] = useState(profile.physicalLocation ?? "");
   const [marketLabel, setMarketLabel] = useState(profile.targetMarket.label);
   const [marketCode, setMarketCode] = useState(profile.targetMarket.countryCode);
@@ -154,11 +158,7 @@ export function VisibilityPhraseConfirm({
     setBusinessName(profile.businessName ?? "");
     setBusinessModel(profile.businessModel);
     setOfferingLine(servicesForDisplay(profile.offerings).join(", "));
-    const areaDisplay = [...profile.serviceAreas];
-    for (const r of profile.audienceRegions ?? []) {
-      if (!areaDisplay.includes(r)) areaDisplay.push(r);
-    }
-    setAreaLine(areaDisplay.join(", "));
+    setAreaLine(formatServiceAreasForDisplay(profile.serviceAreas, profile.audienceRegions));
     setPhysicalLine(profile.physicalLocation ?? "");
     setMarketLabel(profile.targetMarket.label);
     setMarketCode(profile.targetMarket.countryCode);
@@ -331,6 +331,8 @@ export function VisibilityPhraseConfirm({
                 <span className="site-check-field-hint site-check-field-hint--warn">
                   {copy.visibilityFieldNeedsConfirmation}
                 </span>
+              ) : profile.confidence === "high" && profile.businessName ? (
+                <span className="site-check-field-hint site-check-field-hint--ok">{copy.visibilityFieldVerified}</span>
               ) : null}
             </label>
             <label>
@@ -524,6 +526,7 @@ export function VisibilityPhraseConfirm({
             </div>
           ) : null}
         </div>
+        <SiteCheckAutomatedDisclaimer text={copy.automatedResultsDisclaimer} />
       </form>
     </section>
   );

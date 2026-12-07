@@ -29,7 +29,7 @@ import {
 } from "@/lib/business-visibility/presence-display";
 import { formatMentionEvidenceForDisplay } from "@/lib/business-visibility/format-ai-evidence";
 import { businessMentionAliases } from "@/lib/business-visibility/mention-aliases";
-import { domainAuthorityExtendedMetricsEnabled } from "@/lib/business-visibility/domain-authority-labels";
+import { SiteCheckAutomatedDisclaimer } from "@/components/tools/SiteCheckAutomatedDisclaimer";
 import { recommendationPriorityLabel } from "@/lib/business-visibility/report-summary";
 import {
   aiOverviewTone,
@@ -47,11 +47,6 @@ import {
   segmentBusinessNames,
 } from "@/lib/display/highlight-business-names";
 import { scrollToVisibilityReport, scrollToVisibilityRunning } from "@/lib/site-check/visibility-scroll";
-import {
-  backlinkSampleRowLabel,
-  backlinkSamplesHeading,
-  referringDomainsNofollowLabel,
-} from "@/lib/business-visibility/domain-authority-labels";
 
 type Props = {
   locale: "he" | "en";
@@ -64,6 +59,7 @@ type Props = {
   onRunVisibility: (input: VisibilityRunInput) => void;
   onRetry?: () => void;
   onRequestManualCheck?: () => void;
+  onRequestProfessionalExtended?: () => void;
   confirmDraft?: VisibilityRunInput | null;
   /** Site-health details rendered as section 6 of the report. */
   siteHealth?: ReactNode;
@@ -274,6 +270,7 @@ export function BusinessVisibilityResults({
   onRunVisibility,
   onRetry,
   onRequestManualCheck,
+  onRequestProfessionalExtended,
   confirmDraft,
   siteHealth,
 }: Props) {
@@ -894,100 +891,16 @@ export function BusinessVisibilityResults({
           </details>
         ) : null}
         <p className="site-check-profiles-note">{visibility.profilesCoverageNote}</p>
-        {visibility.domainAuthority ? (
-          <div className="site-check-domain-authority">
-            <p className="site-check-profiles-note" dir="auto">
-              {visibility.domainAuthority.note}
-            </p>
-            {visibility.domainAuthority.available ? (
-              <div className="site-check-visibility-score-cards site-check-domain-metric-cards">
-                {visibility.domainAuthority.rank != null ? (
-                  <div className="site-check-score-card site-check-score-card--neutral">
-                    <span className="site-check-score-card-title">{en ? "Domain rank" : "סמכות האתר"}</span>
-                    <span className="site-check-score-card-value" dir="ltr">
-                      {visibility.domainAuthority.rank}
-                      <span className="site-check-score-card-sub">/ 100</span>
-                    </span>
-                  </div>
-                ) : null}
-                {visibility.domainAuthority.backlinks != null ? (
-                  <div className="site-check-score-card site-check-score-card--neutral">
-                    <span className="site-check-score-card-title">{en ? "Inbound links" : "קישורים נכנסים"}</span>
-                    <span className="site-check-score-card-value" dir="ltr">
-                      {visibility.domainAuthority.backlinks}
-                    </span>
-                  </div>
-                ) : null}
-                {visibility.domainAuthority.referringDomains != null ? (
-                  <div className="site-check-score-card site-check-score-card--neutral">
-                    <span className="site-check-score-card-title">{en ? "Referring domains" : "דומיינים מקשרים"}</span>
-                    <span className="site-check-score-card-value" dir="ltr">
-                      {visibility.domainAuthority.referringDomains}
-                    </span>
-                  </div>
-                ) : null}
-                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.dofollow != null ? (
-                  <div className="site-check-score-card site-check-score-card--neutral">
-                    <span className="site-check-score-card-title">{en ? "Dofollow backlinks" : "קישורי dofollow"}</span>
-                    <span className="site-check-score-card-value" dir="ltr">
-                      {visibility.domainAuthority.dofollow}
-                    </span>
-                  </div>
-                ) : null}
-                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.nofollow != null ? (
-                  <div className="site-check-score-card site-check-score-card--neutral">
-                    <span className="site-check-score-card-title">{en ? "Nofollow backlinks" : "קישורי nofollow"}</span>
-                    <span className="site-check-score-card-value" dir="ltr">
-                      {visibility.domainAuthority.nofollow}
-                    </span>
-                  </div>
-                ) : null}
-                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.referringDomainsNofollow != null ? (
-                  <div className="site-check-score-card site-check-score-card--neutral">
-                    <span className="site-check-score-card-title">{referringDomainsNofollowLabel(locale)}</span>
-                    <span className="site-check-score-card-value" dir="ltr">
-                      {visibility.domainAuthority.referringDomainsNofollow}
-                    </span>
-                  </div>
-                ) : null}
-                {domainAuthorityExtendedMetricsEnabled() && visibility.domainAuthority.spamScore != null ? (
-                  <div className="site-check-score-card site-check-score-card--neutral">
-                    <span className="site-check-score-card-title">{en ? "Spam score" : "ציון ספאם"}</span>
-                    <span className="site-check-score-card-value" dir="ltr">
-                      {visibility.domainAuthority.spamScore}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-            {domainAuthorityExtendedMetricsEnabled() &&
-            visibility.domainAuthority.available &&
-            (visibility.domainAuthority.sampleLinks?.length ?? 0) > 0 ? (
-              <>
-                <p className="site-check-profiles-note">{backlinkSamplesHeading(locale, visibility.domainAuthority.provider)}</p>
-                <ul className="site-check-finding-rows">
-                  {(visibility.domainAuthority.sampleLinks ?? []).map((link, i) => (
-                    <li key={`${link.source}-${i}`} className="site-check-finding-row">
-                      <p className="site-check-finding-row-query" dir="ltr">
-                        {link.source}
-                      </p>
-                      <p className="site-check-finding-row-status">
-                        <span dir="ltr">→ {link.target}</span>
-                        <span>
-                          {backlinkSampleRowLabel(
-                            locale,
-                            link.dofollow,
-                            visibility.isDemoData ? "mock" : visibility.domainAuthority?.provider,
-                          )}
-                        </span>
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="site-check-professional-cta">
+          <p className="site-check-professional-cta-text" dir="auto">
+            {copy.professionalExtendedCta}
+          </p>
+          {onRequestProfessionalExtended ? (
+            <button type="button" className="btn btn-secondary site-check-professional-cta-btn" onClick={onRequestProfessionalExtended}>
+              {copy.professionalExtendedCtaButton}
+            </button>
+          ) : null}
+        </div>
       </ReportSection>
 
       {siteHealth ? (
@@ -1037,6 +950,7 @@ export function BusinessVisibilityResults({
           </ol>
         </ReportSection>
       ) : null}
+      <SiteCheckAutomatedDisclaimer text={copy.automatedResultsDisclaimer} />
       <div ref={reportEndRef} className="site-check-report-end" aria-hidden="true" />
     </div>
   );

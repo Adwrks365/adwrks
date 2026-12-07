@@ -14,10 +14,11 @@ export const SOV_SPA_FACE_HTML = `<!DOCTYPE html><html lang="he"><head><title>ט
 
 export const EXPRESS_HOME_HTML = `<!DOCTYPE html><html lang="he"><head>
 <title>הובלות בירושלים – אקספרס הובלות לדירות</title>
-<meta property="og:site_name" content="אקספרס הובלות לדירות" />
-</head><body><h1>הובלות בירושלים מקצועיות</h1><p>הובלות דירה והובלות קטנות בירושלים</p></body></html>`;
+<meta property="og:site_name" content="אקספרס הובלות" />
+<script type="application/ld+json">{"@type":"MovingCompany","name":"אקספרס הובלות","address":{"addressLocality":"ירושלים","addressCountry":"IL"},"areaServed":"ירושלים והסביבה","makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"הובלת דירה"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"הובלות משרדים"}}]}</script>
+</head><body><h1>הובלות בירושלים מקצועיות</h1><p>הובלות דירה והובלות קטנות בירושלים</p><nav><a href="/אודות/">אודות</a><a href="/הובלת-דירה/">הובלת דירות</a></nav></body></html>`;
 
-export const EXPRESS_SMALL_HTML = `<!DOCTYPE html><html lang="he"><head><title>הובלות קטנות בירושלים | אקספרס</title></head><body><h1>הובלות קטנות בירושלים</h1></body></html>`;
+export const EXPRESS_SMALL_HTML = `<!DOCTYPE html><html lang="he"><head><title>הובלות קטנות בירושלים | אקספרס הובלות</title></head><body><h1>הובלות קטנות בירושלים</h1></body></html>`;
 
 export const ADWRKS_HOME_HTML = `<!DOCTYPE html><html lang="he"><head>
 <title>סוכנות שיווק דיגיטלי | Adwrks 365</title>

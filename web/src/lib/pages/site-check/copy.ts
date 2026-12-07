@@ -107,6 +107,7 @@ export type SiteCheckCopy = {
   visibilitySearchCountryWide: string;
   visibilityUnsupportedSettlement: string;
   visibilityFieldNeedsConfirmation: string;
+  visibilityFieldVerified: string;
   visibilitySettlementCustomPlaceholder: string;
   visibilitySourceLinkLabel: string;
   visibilitySearchLocationLabel: string;
@@ -141,6 +142,9 @@ export type SiteCheckCopy = {
   visibilityColAi: string;
   visibilityConsultBridge: string;
   visibilityProviderCost: string;
+  automatedResultsDisclaimer: string;
+  professionalExtendedCta: string;
+  professionalExtendedCtaButton: string;
   formTitleAfterVisibility: string;
   /** Consult form after a report (not the manual-check or scan-failure variants). */
   formTitleConsult: string;
@@ -298,6 +302,7 @@ const HE: SiteCheckCopy = {
   visibilityUnsupportedSettlement:
     "היישוב שהוזן אינו נתמך אצל ספק החיפוש. בחרו עיר מהרשימה או «כל הארץ».",
   visibilityFieldNeedsConfirmation: "לא זוהה בוודאות — נא לאשר",
+  visibilityFieldVerified: "זוהה מהאתר — נא לוודא לפני הבדיקה",
   visibilitySettlementCustomPlaceholder: "יישוב אחר (בדיקת התאמה…)",
   visibilitySourceLinkLabel: "למקור",
   visibilitySearchLocationLabel: "מיקום החיפוש שנבדק",
@@ -333,6 +338,11 @@ const HE: SiteCheckCopy = {
   visibilityColOrganic: "מיקום אורגני",
   visibilityColAi: "סקירת AI",
   visibilityConsultBridge: "רוצים לדעת מה כדאי לקדם קודם?",
+  automatedResultsDisclaimer:
+    "תוצאות הבדיקה מבוססות על ניתוח אוטומטי באמצעות בינה מלאכותית (AI) ומקורות מידע חיצוניים. ייתכנו אי־דיוקים, ולכן התוצאות משמשות להערכה ראשונית ואינן תחליף לבדיקה מקצועית מקיפה.",
+  professionalExtendedCta:
+    "רוצים לדעת איך האתר שלכם מתמודד מול המתחרים? קבלו בדיקה מקצועית מורחבת הכוללת ניתוח קישורים נכנסים והמלצות אישיות לשיפור הנראות בגוגל וב-AI.",
+  professionalExtendedCtaButton: "השאירו פרטים לבדיקה מקצועית",
   visibilityProviderCost: "עלות API בפועל לדוח:",
   formTitleAfterVisibility: "רוצים לדעת איזה עמוד כדאי לקדם כדי לקבל יותר פניות?",
   formTitleConsult: "רוצים שיותר לקוחות ימצאו את העסק שלכם בגוגל וב־AI?",
@@ -508,6 +518,7 @@ const EN: SiteCheckCopy = {
   visibilityUnsupportedSettlement:
     "This settlement is not supported by our search provider. Pick a listed city or countrywide.",
   visibilityFieldNeedsConfirmation: "Not identified with certainty — please confirm",
+  visibilityFieldVerified: "Identified from your site — please confirm before running",
   visibilitySettlementCustomPlaceholder: "Other settlement (we will verify…)",
   visibilitySourceLinkLabel: "Source",
   visibilitySearchLocationLabel: "Search location checked",
@@ -546,6 +557,11 @@ const EN: SiteCheckCopy = {
   visibilityColAi: "AI overview",
   visibilityConsultBridge:
     "Want to know which page to strengthen first and which searches to focus on?",
+  automatedResultsDisclaimer:
+    "The results are based on automated AI analysis and external data sources. Inaccuracies may occur. These results provide an initial assessment and are not a substitute for a comprehensive professional review.",
+  professionalExtendedCta:
+    "Want to see how your site compares to competitors? Request an extended professional review with inbound-link analysis and personalized recommendations for visibility on Google and in AI.",
+  professionalExtendedCtaButton: "Leave details for a professional review",
   visibilityProviderCost: "Actual API cost for this report:",
   formTitleAfterVisibility: "Want to know which page to promote for more leads?",
   formTitleConsult: "Want more customers to find your business on Google and AI?",
