@@ -76,7 +76,13 @@ export function inferBusinessProfile(input: {
     }
   }
 
-  const nameResult = inferBusinessNameFromSite({ pages: input.pages, jsonLdName, homeHtml });
+  const supplementalHtml = [...input.pageHtml.values()].filter((h) => h && h !== homeHtml);
+  const nameResult = inferBusinessNameFromSite({
+    pages: input.pages,
+    jsonLdName,
+    homeHtml,
+    supplementalHtml,
+  });
 
   const offeringsRaw = offeringsFromSite({
     pages: input.pages,
@@ -156,10 +162,12 @@ export function inferBusinessProfile(input: {
         ? "באיזה אזור הלקוחות שלכם בדרך כלל מחפשים את השירות?"
         : null;
 
+  const nameEvidenceStrong = Boolean(jsonLdName || nameResult.certain);
   let confidence: BusinessProfile["confidence"] = "medium";
-  if (offerings.length > 0 && (jsonLdName || home?.parsed.h1[0])) confidence = "high";
+  if (offerings.length > 0 && nameEvidenceStrong) confidence = "high";
   if (offerings.length === 0) confidence = "low";
   if (!nameResult.certain) confidence = confidence === "high" ? "medium" : "low";
+  if (!nameResult.name) confidence = "low";
 
   const verifyBusinessName = !nameResult.name || !nameResult.certain;
   const verifyServiceAreas = scope.verifyServiceAreas;

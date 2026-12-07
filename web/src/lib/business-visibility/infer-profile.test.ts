@@ -7,6 +7,7 @@ import { phrasesFromFixture, profileFromFixture } from "@/lib/site-check/fixture
 import { REGRESSION_SITE_FIXTURES } from "@/lib/site-check/fixtures/visibility-regression-html";
 import { discoveryQueryIncludesBrand } from "./mention-aliases";
 import { defaultPickerValue } from "@/lib/search-visibility/israel-search-locations";
+import { formatServiceAreasForDisplay } from "./format-service-areas-display";
 import { normalizeBrandComparable } from "./brand-identity";
 
 const sovFixture = REGRESSION_SITE_FIXTURES.find((f) => f.id === "sov-spa")!;
@@ -33,7 +34,55 @@ describe("inferBusinessProfile SOV SPA (production-shaped HTML)", () => {
   });
 });
 
+describe("inferBusinessProfile express-hovalot fixture", () => {
+  it("brand, activity area, and local phrases", () => {
+    const fixture = REGRESSION_SITE_FIXTURES.find((f) => f.id === "express-hovalot")!;
+    const profile = profileFromFixture(fixture);
+    assert.match(profile.businessName ?? "", /אקספרס הובלות/);
+    assert.equal(profile.verifyBusinessName, false);
+    assert.equal(formatServiceAreasForDisplay(profile.serviceAreas, profile.audienceRegions), "ירושלים והסביבה");
+
+    const phrases = phrasesFromFixture(fixture);
+    assert.equal(phrases.length, 3);
+    for (const p of phrases) {
+      assert.ok(!discoveryQueryIncludesBrand(p.text, profile.businessName, profile.domain), p.text);
+      assert.match(p.text, /ירושלים/);
+      assert.match(p.text, /הובל/);
+    }
+  });
+});
+
 describe("inferBusinessNameFromSite", () => {
+  it("never treats About nav label as business name", () => {
+    const page: AnalyzablePage = {
+      url: "https://example.test/אודות/",
+      label: "אודות",
+      role: "inner",
+      parsed: parsePageHtml(`<html><head><title>אודות</title></head><body><h1>אודות</h1></body></html>`, "https://example.test/אודות/"),
+      headerRobots: "",
+      truncated: false,
+      readable: true,
+      isEntry: false,
+    };
+    const home: AnalyzablePage = {
+      url: "https://example.test/",
+      label: "בית",
+      role: "home",
+      parsed: parsePageHtml(
+        `<html><head><title>שירותים בירושלים – אקספרס הובלות</title><meta property="og:site_name" content="אקספרס הובלות" /></head><body></body></html>`,
+        "https://example.test/",
+      ),
+      headerRobots: "",
+      truncated: false,
+      readable: true,
+      isEntry: true,
+    };
+    const homeHtml = `<html><head><title>שירותים בירושלים – אקספרס הובלות</title><meta property="og:site_name" content="אקספרס הובלות" /></head><body></body></html>`;
+    const r = inferBusinessNameFromSite({ pages: [home, page], jsonLdName: null, homeHtml });
+    assert.match(r.name ?? "", /אקספרס/);
+    assert.notEqual(r.name, "אודות");
+  });
+
   it("ignores single-segment SEO title", () => {
     const page: AnalyzablePage = {
       url: "https://example.test/",

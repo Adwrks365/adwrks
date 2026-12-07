@@ -189,8 +189,10 @@ describe("buildVisibilityPhrases local mover", () => {
     });
     assert.ok(phrases.length >= 2 && phrases.length <= 3);
     assert.match(phrases[0]!.text, /הובלות/);
-    for (const p of phrases.slice(1)) {
-      assert.match(p.text, /הובלות|ירושלים/);
+    assert.match(phrases[0]!.text, /ירושלים/);
+    for (const p of phrases) {
+      assert.match(p.text, /הובלות/);
+      assert.match(p.text, /ירושלים/);
     }
     assert.ok(!phrases.some((p) => /מומלצות|חברות/i.test(p.text)));
     assert.ok(!phrases.some((p) => /\b20\d{2}\b/.test(p.text)));

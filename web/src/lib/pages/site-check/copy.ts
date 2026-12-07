@@ -107,6 +107,7 @@ export type SiteCheckCopy = {
   visibilitySearchCountryWide: string;
   visibilityUnsupportedSettlement: string;
   visibilityFieldNeedsConfirmation: string;
+  visibilityFieldVerified: string;
   visibilitySettlementCustomPlaceholder: string;
   visibilitySourceLinkLabel: string;
   visibilitySearchLocationLabel: string;
@@ -298,6 +299,7 @@ const HE: SiteCheckCopy = {
   visibilityUnsupportedSettlement:
     "היישוב שהוזן אינו נתמך אצל ספק החיפוש. בחרו עיר מהרשימה או «כל הארץ».",
   visibilityFieldNeedsConfirmation: "לא זוהה בוודאות — נא לאשר",
+  visibilityFieldVerified: "זוהה מהאתר — נא לוודא לפני הבדיקה",
   visibilitySettlementCustomPlaceholder: "יישוב אחר (בדיקת התאמה…)",
   visibilitySourceLinkLabel: "למקור",
   visibilitySearchLocationLabel: "מיקום החיפוש שנבדק",
@@ -508,6 +510,7 @@ const EN: SiteCheckCopy = {
   visibilityUnsupportedSettlement:
     "This settlement is not supported by our search provider. Pick a listed city or countrywide.",
   visibilityFieldNeedsConfirmation: "Not identified with certainty — please confirm",
+  visibilityFieldVerified: "Identified from your site — please confirm before running",
   visibilitySettlementCustomPlaceholder: "Other settlement (we will verify…)",
   visibilitySourceLinkLabel: "Source",
   visibilitySearchLocationLabel: "Search location checked",

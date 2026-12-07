@@ -15389,6 +15389,11 @@ body.contextual-popup-open {
   color: #64748b;
 }
 
+.site-check-field-hint--ok {
+  color: #047857;
+  font-weight: 500;
+}
+
 .site-check-field-hint--warn {
   color: #b45309;
 }

@@ -6,6 +6,7 @@ import {
   cleanServicePhrases,
   COMMON_AREAS_HE,
   isOutboundAreaPhrase,
+  servicesForDisplay,
 } from "@/lib/business-visibility/service-phrases";
 import { isGenericAgencyOffering } from "@/lib/business-visibility/content-offerings";
 import {
@@ -146,10 +147,12 @@ export function buildVisibilityPhrases(input: {
         !areaForLocalQuery(profile),
     );
 
-  const serviceBase = nonBrandOfferings(profile, businessName, input.profile.domain)
-    .map((o) => sanitizeMarketingPhrase(o))
-    .filter((o): o is string => Boolean(o))
-    .filter(isCustomerSearchPhrase);
+  const serviceBase = servicesForDisplay(
+    nonBrandOfferings(profile, businessName, input.profile.domain)
+      .map((o) => sanitizeMarketingPhrase(o))
+      .filter((o): o is string => Boolean(o))
+      .filter(isCustomerSearchPhrase),
+  );
 
   const coreService = serviceBase[0] ?? "";
   const orderedServices = coreService ? orderByCoreService(serviceBase, coreService) : serviceBase;
@@ -162,17 +165,17 @@ export function buildVisibilityPhrases(input: {
     queue.push(text.trim());
   };
 
-  const visitInPerson = Boolean(profile.physicalLocation);
-
   const formatForSlot = (service: string, slotIndex: number): string => {
     if (!locality) return service;
-    if (visitInPerson) {
-      if (slotIndex === 2 && METRO_CITY_HE.has(locality) && sharesServiceFamily(service, coreService)) {
-        return input.locale === "en"
-          ? `${service} ${metroBroadPhrase(input.locale)}`
-          : `${service} במרכז`;
-      }
-      return service;
+    const alreadyHasArea =
+      locality.length > 0 &&
+      (service.includes(locality) ||
+        COMMON_AREAS_HE.some((city) => service.includes(city) && (city === locality || locality.includes(city))));
+    if (alreadyHasArea) return service;
+    if (slotIndex === 2 && METRO_CITY_HE.has(locality) && sharesServiceFamily(service, coreService)) {
+      return input.locale === "en"
+        ? `${service} ${metroBroadPhrase(input.locale)}`
+        : `${service} במרכז`;
     }
     return formatLocalQuery(service, locality, input.locale);
   };

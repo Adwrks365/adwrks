@@ -10,7 +10,7 @@ const ARTICLE_PATH =
   /\/(?:blog|news|articles?|posts?|magazine|tag|tags|author|press|stories|resources|insights|מאמרים|בלוג|חדשות|מגזין|כתבות)(?:\/|$)|\/(?:19|20)\d{2}\//i;
 
 /** Menu labels that name a page type, not something the business sells. */
-const NAV_NOISE = new Set(
+export const NAV_LABEL_NOISE = new Set(
   [
     "בית", "דף הבית", "ראשי", "אודות", "אודותינו", "עלינו", "מי אנחנו", "צור קשר", "צרו קשר", "יצירת קשר",
     "בלוג", "מאמרים", "חדשות", "כתבות", "מגזין", "המלצות", "לקוחות ממליצים", "לקוחות", "הלקוחות שלנו",
@@ -38,6 +38,16 @@ function normalize(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
+/** True when text is a generic nav/footer label — never a business name. */
+export function isNavigationLabel(text: string): boolean {
+  const t = normalize(text).toLowerCase().replace(/[.:]+$/, "");
+  if (!t) return true;
+  if (NAV_LABEL_NOISE.has(t)) return true;
+  if (/^(?:דף\s+)?(?:ה)?בית$/.test(t)) return true;
+  if (/^home(page)?$/.test(t)) return true;
+  return false;
+}
+
 /** Rejects article titles, years, listicles, questions and generic menu labels. */
 export function isServiceCandidate(text: string): boolean {
   const t = normalize(text);
@@ -46,7 +56,7 @@ export function isServiceCandidate(text: string): boolean {
   if (t.split(" ").length > 7) return false;
   if (YEAR.test(t) || LISTICLE.test(t) || /[?!]/.test(t)) return false;
   if (ARTICLE_HINT.test(t)) return false;
-  if (NAV_NOISE.has(t.toLowerCase().replace(/[.:]+$/, ""))) return false;
+  if (isNavigationLabel(t)) return false;
   if (/מחירון/.test(t)) return false;
   if (/^(?:ה)?(?:שירותים|טיפולים|מוצרים|הטיפולים|השירותים)\s+שלנו$/i.test(t)) return false;
   if (/\bשלנו\b/i.test(t) && t.split(/\s+/).length <= 5) return false;

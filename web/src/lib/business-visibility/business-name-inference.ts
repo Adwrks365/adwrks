@@ -4,6 +4,7 @@ import { cleanBusinessName } from "./clean-business-name";
 import { isGenericBusinessName } from "./business-name-quality";
 import { extractJsonLdObjects, nodeTypes } from "./json-ld";
 import { looksLikeServiceOrSeoHeadline } from "./business-name-headline";
+import { isNavigationLabel } from "./service-candidates";
 
 function pushCandidate(
   raw: string | null | undefined,
@@ -14,6 +15,7 @@ function pushCandidate(
   if (!cleaned || cleaned.length < 2) return;
   if (looksLikeServiceOrSeoHeadline(cleaned)) return;
   if (isGenericBusinessName(cleaned, [])) return;
+  if (isNavigationLabel(cleaned)) return;
   const key = cleaned.toLowerCase();
   const existing = out.find((c) => c.name.toLowerCase() === key);
   if (existing) {
@@ -47,17 +49,28 @@ function copyrightNameFromHtml(html: string): string | null {
   return m?.[1]?.replace(/\s+/g, " ").trim() ?? null;
 }
 
-function nameFromJsonLdNodes(html: string | undefined): string | null {
-  if (!html) return null;
+function nameFromJsonLdNodes(html: string | undefined): { org: string | null; website: string | null } {
+  let org: string | null = null;
+  let website: string | null = null;
+  if (!html) return { org, website };
   for (const node of extractJsonLdObjects(html)) {
     const types = nodeTypes(node);
-    if (!types.some((t) => /Organization|LocalBusiness|Store|ProfessionalService|HealthAndBeautyBusiness|BeautySalon|DaySpa/i.test(t))) {
-      continue;
+    if (types.some((t) => /WebSite/i.test(t))) {
+      const name = node["name"];
+      if (typeof name === "string" && name.trim() && !website) website = name.trim();
     }
-    const name = node["name"];
-    if (typeof name === "string" && name.trim()) return name.trim();
+    if (
+      types.some((t) =>
+        /Organization|LocalBusiness|Store|ProfessionalService|HealthAndBeautyBusiness|BeautySalon|DaySpa|MovingCompany/i.test(
+          t,
+        ),
+      )
+    ) {
+      const name = node["name"];
+      if (typeof name === "string" && name.trim() && !org) org = name.trim();
+    }
   }
-  return null;
+  return { org, website };
 }
 
 function aboutPage(pages: readonly AnalyzablePage[]): AnalyzablePage | undefined {
@@ -75,24 +88,36 @@ export function inferBusinessNameFromSite(input: {
   pages: readonly AnalyzablePage[];
   jsonLdName: string | null;
   homeHtml?: string;
+  /** Extra HTML (inner pages) for structured-data cross-check. */
+  supplementalHtml?: Iterable<string>;
 }): { name: string | null; certain: boolean } {
   const candidates: { name: string; score: number }[] = [];
   const home = input.pages.find((p) => p.role === "home");
   const homeH1 = home?.parsed.h1[0]?.trim() ?? "";
 
   pushCandidate(input.jsonLdName, 100, candidates);
-  pushCandidate(nameFromJsonLdNodes(input.homeHtml), 98, candidates);
+  const homeLd = nameFromJsonLdNodes(input.homeHtml);
+  pushCandidate(homeLd.org, 98, candidates);
+  pushCandidate(cleanBusinessName(homeLd.website), 94, candidates);
+  for (const html of input.supplementalHtml ?? []) {
+    const extra = nameFromJsonLdNodes(html);
+    pushCandidate(extra.org, 88, candidates);
+    pushCandidate(cleanBusinessName(extra.website), 86, candidates);
+  }
   if (input.homeHtml) {
-    pushCandidate(metaContentFromHtml(input.homeHtml, "og:site_name"), 92, candidates);
+    const ogSite = cleanBusinessName(metaContentFromHtml(input.homeHtml, "og:site_name"));
+    pushCandidate(ogSite, 92, candidates);
     pushCandidate(metaContentFromHtml(input.homeHtml, "application-name"), 88, candidates);
     pushCandidate(logoAltFromHtml(input.homeHtml), 75, candidates);
     pushCandidate(copyrightNameFromHtml(input.homeHtml), 60, candidates);
   }
 
   const about = aboutPage(input.pages);
-  if (about?.parsed.title) {
+  if (about?.parsed.title && !isNavigationLabel(about.parsed.title) && !isNavigationLabel(about.label)) {
     const fromAbout = businessNameFromPageTitle(about.parsed.title);
-    if (fromAbout?.name) pushCandidate(fromAbout.name, fromAbout.certain ? 85 : 70, candidates);
+    if (fromAbout?.name && !isNavigationLabel(fromAbout.name)) {
+      pushCandidate(fromAbout.name, fromAbout.certain ? 85 : 70, candidates);
+    }
   }
 
   const contact = input.pages.find(

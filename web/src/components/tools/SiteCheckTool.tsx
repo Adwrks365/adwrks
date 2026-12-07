@@ -258,7 +258,12 @@ export function SiteCheckTool({
           setVisibilityStatus("confirm");
           return;
         }
-        const msg = "message" in data && data.message === "daily_limit" ? copy.visibilityLimit : copy.errorGeneric;
+        const msg =
+          "message" in data && data.message === "daily_limit"
+            ? copy.visibilityLimit
+            : "message" in data && data.message === "provider_unavailable" && "detail" in data && data.detail
+              ? String(data.detail)
+              : copy.visibilityError;
         setVisibilityError(msg);
         setVisibilityStatus("error");
         return;

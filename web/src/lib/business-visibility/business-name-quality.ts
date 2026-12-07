@@ -1,9 +1,12 @@
+import { isNavigationLabel } from "./service-candidates";
+
 /** True when extracted “name” looks like a search phrase, not a business label. */
 export function isGenericBusinessName(
   name: string | null | undefined,
   phrases: readonly string[],
 ): boolean {
   const n = name?.trim() ?? "";
+  if (isNavigationLabel(n)) return true;
   if (n.length < 4) return true;
   const lower = n.toLowerCase();
   if (phrases.some((p) => p.trim().toLowerCase() === lower)) return true;
