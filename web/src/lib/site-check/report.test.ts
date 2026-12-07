@@ -44,6 +44,7 @@ test("phone text without a tel link becomes one finding", () => {
       url: "https://example.co.il/lift/",
       label: "מנוף",
       role: "inner",
+      intent: { contact: false, service: true, pricing: false },
       parsed: {
         title: "מנוף",
         metaDescription: "תיאור",
@@ -112,7 +113,7 @@ test("at most three findings, highest priority first", () => {
   assert.equal(issues.length, 3);
   assert.deepEqual(
     issues.map((issue) => issue.type),
-    ["noindex", "missing-title", "missing-h1"],
+    ["noindex-service", "missing-title", "missing-h1"],
   );
 });
 
@@ -198,14 +199,15 @@ test("inner page selection prefers contact and service links", () => {
     null,
     3,
   );
-  assert.equal(picked[0], "https://example.co.il/contact/");
-  assert.ok(picked.includes("https://example.co.il/crane-service/"));
+  assert.equal(picked[0], "https://example.co.il/contact");
+  assert.ok(picked.includes("https://example.co.il/crane-service"));
   assert.equal(picked.some((url) => url.includes("other.test")), false);
 });
 
 test("israeli phone parser ignores short numbers", () => {
   assert.deepEqual(phonesInText("שנת 2024 ומחיר 1500"), []);
-  assert.deepEqual(phonesInText("התקשרו 03-1234567"), ["031234567"]);
+  assert.deepEqual(phonesInText("התקשרו 03-1234567"), []);
+  assert.deepEqual(phonesInText("התקשרו 03-6728194"), ["036728194"]);
 });
 
 test("contact phones need contact context", () => {
