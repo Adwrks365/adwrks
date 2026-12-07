@@ -17,6 +17,7 @@ afterEach(() => {
 beforeEach(() => {
   process.env.DATAFORSEO_LOGIN = "probe-login";
   process.env.DATAFORSEO_PASSWORD = "probe-pass";
+  delete process.env.SEARCH_VISIBILITY_PROVIDER;
 });
 
 const profile = {

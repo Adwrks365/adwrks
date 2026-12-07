@@ -33,6 +33,25 @@ describe("preflightPaidSearchProvider", () => {
     if (!r.ok) assert.equal(r.reason, "provider_insufficient_balance");
   });
 
+  it("scrapingdog preflight never calls DataForSEO", async () => {
+    process.env.SEARCH_VISIBILITY_PROVIDER = "scrapingdog";
+    process.env.SCRAPINGDOG_API_KEY = "dog-key";
+    process.env.VISIBILITY_BUDGET_STORE = "memory";
+    process.env.DATAFORSEO_LOGIN = "user";
+    process.env.DATAFORSEO_PASSWORD = "pass";
+    const hosts: string[] = [];
+    mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
+      const url = input instanceof Request ? input.url : String(input);
+      hosts.push(new URL(url).host);
+      return new Response(JSON.stringify({ requestLimit: 100, requestUsed: 25 }), { status: 200 });
+    });
+    const r = await preflightPaidSearchProvider();
+    assert.equal(r.ok, true);
+    if (r.ok) assert.equal(r.provider, "scrapingdog");
+    assert.equal(hosts.some((host) => host.includes("dataforseo")), false);
+    assert.ok(hosts.some((host) => host.includes("scrapingdog")));
+  });
+
   it("fails on timeout", async () => {
     process.env.SEARCH_VISIBILITY_PROVIDER = "live";
     process.env.DATAFORSEO_LOGIN = "user";

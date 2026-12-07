@@ -1,5 +1,7 @@
-import { visibilityProviderMode } from "./provider-mode";
+import { paidSearchProvider, visibilityProviderMode } from "./provider-mode";
+import { readScrapingdogCredits, scrapingdogCreditsCoverReserve } from "./scrapingdog-provider";
 import { notifyVisibilityAdmin } from "./visibility-admin-alert";
+import { visibilityBudgetStore, visibilityCreditReserve } from "./visibility-budget";
 
 export type ProviderPreflightResult =
   | { ok: true; provider: "dataforseo" | "scrapingdog" | "none" }
@@ -11,9 +13,56 @@ type DataForSeoUserData = {
 };
 
 /** Live balance check before consuming visitor quota (DataForSEO appendix/user_data). */
+const unavailable = {
+  ok: false as const,
+  userMessageHe: "בדיקת הנראות לא זמינה כרגע. אפשר לבקש בדיקה מקצועית חלופית.",
+  userMessageEn: "The visibility check is unavailable right now. You can request a manual review instead.",
+};
+
+async function preflightScrapingdog(scope: string): Promise<ProviderPreflightResult> {
+  if (visibilityBudgetStore() === "off") {
+    return { ...unavailable, reason: "shared_quota_not_configured" };
+  }
+  const apiKey = process.env.SCRAPINGDOG_API_KEY?.trim();
+  if (!apiKey) return { ...unavailable, reason: "missing_scrapingdog_api_key" };
+  try {
+    const credits = await readScrapingdogCredits(apiKey);
+    console.info(
+      `[visibility-preflight:${scope}]`,
+      JSON.stringify({ provider: "scrapingdog", credits, reserve: visibilityCreditReserve() }),
+    );
+    if (!scrapingdogCreditsCoverReserve(credits)) {
+      notifyVisibilityAdmin({ scope, reason: "provider_insufficient_balance" });
+      return {
+        ok: false,
+        reason: "provider_insufficient_balance",
+        userMessageHe: "לא ניתן להשלים את הבדיקה כרגע — יתרת הספק אזלה. נסו שוב מאוחר יותר או השאירו פרטים לבדיקה ידנית.",
+        userMessageEn:
+          "We could not complete the check — the search provider balance is empty. Try again later or leave your details for a manual review.",
+      };
+    }
+    if (typeof credits === "number" && credits <= visibilityCreditReserve() + 15) {
+      notifyVisibilityAdmin({ scope, reason: "provider_low_balance" });
+    }
+    return { ok: true, provider: "scrapingdog" };
+  } catch (error) {
+    console.info(`[visibility-preflight:${scope}]`, JSON.stringify({ error: error instanceof Error ? error.message : "unknown" }));
+    notifyVisibilityAdmin({ scope, reason: "provider_unreachable" });
+    return {
+      ...unavailable,
+      reason: "provider_unreachable",
+      userMessageHe: "לא הצלחנו לוודא זמינות ספק החיפוש. נסו שוב בעוד כמה דקות.",
+      userMessageEn: "We could not verify the search provider. Please try again in a few minutes.",
+    };
+  }
+}
+
 export async function preflightPaidSearchProvider(scope = "business-visibility"): Promise<ProviderPreflightResult> {
   const mode = visibilityProviderMode();
   if (mode !== "live") return { ok: true, provider: "none" };
+  const provider = paidSearchProvider();
+  if (provider === "scrapingdog") return preflightScrapingdog(scope);
+  if (provider !== "dataforseo") return { ...unavailable, reason: "provider_off" };
 
   const login = process.env.DATAFORSEO_LOGIN?.trim();
   const password = process.env.DATAFORSEO_PASSWORD?.trim();

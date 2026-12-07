@@ -1,10 +1,11 @@
 import type { SiteKind } from "../site-check/site-kind";
 import { fetchDataForSeoVisibility } from "./dataforseo-provider";
+import { paidSearchProvider, visibilityProviderMode } from "./provider-mode";
 import { resolveProviderSearchLocation, type SearchLocationSelection } from "./provider-search-location";
+import { fetchScrapingdogVisibility } from "./scrapingdog-provider";
 import { searchLanguageLabel } from "./search-language-label";
 import { buildVisibilityInsight, formatLeadAppendix } from "./visibility-insight";
 import { mockScenario } from "./mock-provider";
-import { visibilityProviderMode } from "./provider-mode";
 import { visibilityDemoAllowed } from "../business-visibility/visibility-demo-env";
 import type { SearchVisibilityLocale, SearchVisibilityReport } from "./types";
 
@@ -37,26 +38,43 @@ export async function runVisibilityCheck(input: {
   });
   const languageLabel = searchLanguageLabel(input.language, input.locale);
 
-  let provider: "mock" | "dataforseo";
+  let provider: SearchVisibilityReport["provider"];
   let isDemoData: boolean;
   let rows: SearchVisibilityReport["rows"];
   let partial: boolean;
+  let providerCostUsd: number | null = null;
 
   if (mode === "live") {
-    provider = "dataforseo";
+    const paid = paidSearchProvider();
+    provider = paid === "scrapingdog" ? "scrapingdog" : "dataforseo";
     isDemoData = false;
-    const live = await fetchDataForSeoVisibility({
-      queries,
-      locationCode: providerLocation.locationCode,
-      language: input.language,
-      device: input.device,
-      domain: input.domain,
-      homeUrl: input.homeUrl,
-      serviceUrl: input.serviceUrl,
-    });
+    const live =
+      paid === "scrapingdog"
+        ? await fetchScrapingdogVisibility({
+            queries,
+            locationCode: providerLocation.locationCode,
+            language: input.language,
+            device: input.device,
+            countryCode: input.country,
+            domain: input.domain,
+            homeUrl: input.homeUrl,
+            serviceUrl: input.serviceUrl,
+          })
+        : await fetchDataForSeoVisibility({
+            queries,
+            locationCode: providerLocation.locationCode,
+            language: input.language,
+            device: input.device,
+            domain: input.domain,
+            homeUrl: input.homeUrl,
+            serviceUrl: input.serviceUrl,
+          });
     if (!live) return null;
     rows = live.rows;
     partial = live.partial;
+    if (paid !== "scrapingdog") {
+      providerCostUsd = (live as { providerCostUsd?: number | null }).providerCostUsd ?? null;
+    }
     const report: SearchVisibilityReport = {
       ok: true,
       partial,
@@ -79,7 +97,7 @@ export async function runVisibilityCheck(input: {
         partialScan: input.partialScan || partial,
       }),
       leadAppendix: "",
-      providerCostUsd: live.providerCostUsd,
+      providerCostUsd,
     };
     report.leadAppendix = formatLeadAppendix({ locale: input.locale, report });
     return report;
