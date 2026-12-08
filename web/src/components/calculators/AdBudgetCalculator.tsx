@@ -9,13 +9,23 @@ import {
 } from "@/lib/calculators/ad-metrics";
 import { getAdBudgetCalculatorLabels } from "@/lib/calculators/ad-metrics-labels";
 import { formatCalculatorMoney, parseCalculatorNumber } from "@/lib/calculators/calculator-format";
+import { ProCalculatorShell } from "@/components/calculators/pro/ProCalculatorShell";
+import {
+  ProField,
+  ProKpiGrid,
+  ProKpiHero,
+  ProModeToggle,
+  ProNote,
+  ProNumberInput,
+  ProResultsEmpty,
+  ProResultsHeading,
+} from "@/components/calculators/pro/ProCalculatorUi";
 
-type Props = { locale?: Locale; embedded?: boolean };
+type Props = { locale?: Locale };
 
-export function AdBudgetCalculator({ locale = "he", embedded = false }: Props) {
+export function AdBudgetCalculator({ locale = "he" }: Props) {
   const labels = getAdBudgetCalculatorLabels(locale);
   const numberLocale = locale === "en" ? "en-US" : "he-IL";
-  const dir = locale === "en" ? "ltr" : "rtl";
 
   const [mode, setMode] = useState<"leads" | "customers">("leads");
   const [targetLeads, setTargetLeads] = useState("40");
@@ -62,159 +72,87 @@ export function AdBudgetCalculator({ locale = "he", embedded = false }: Props) {
     return labels.base;
   };
 
-  return (
-    <div className={`adcalc-root${embedded ? " adcalc-root--embedded" : ""}`} dir={dir}>
-      <div className="adcalc-split">
-        <div className="adcalc-form">
-          <div className="rcalc-segmented adcalc-mode" role="group" aria-label={labels.modeLeads}>
-            <button
-              type="button"
-              className={`rcalc-segment${mode === "leads" ? " is-active" : ""}`}
-              aria-pressed={mode === "leads"}
-              onClick={() => setMode("leads")}
-            >
-              {labels.modeLeads}
-            </button>
-            <button
-              type="button"
-              className={`rcalc-segment${mode === "customers" ? " is-active" : ""}`}
-              aria-pressed={mode === "customers"}
-              onClick={() => setMode("customers")}
-            >
-              {labels.modeCustomers}
-            </button>
-          </div>
+  const form = (
+    <>
+      <ProModeToggle
+        ariaLabel={labels.modeLeads}
+        value={mode}
+        onChange={(id) => setMode(id as "leads" | "customers")}
+        options={[
+          { id: "leads", label: labels.modeLeads },
+          { id: "customers", label: labels.modeCustomers },
+        ]}
+      />
+      {mode === "leads" ? (
+        <ProField label={labels.targetLeads}>
+          <ProNumberInput value={targetLeads} onChange={setTargetLeads} min={0} />
+        </ProField>
+      ) : (
+        <>
+          <ProField label={labels.targetCustomers}>
+            <ProNumberInput value={targetCustomers} onChange={setTargetCustomers} min={0} />
+          </ProField>
+          <ProField label={labels.closeRate}>
+            <ProNumberInput value={closeRate} onChange={setCloseRate} min={0} max={100} />
+          </ProField>
+        </>
+      )}
+      <ProField label={labels.cplBase}>
+        <ProNumberInput value={cplBase} onChange={setCplBase} min={0} />
+      </ProField>
+      {mode === "leads" ? (
+        <>
+          <ProField label={labels.closeRate}>
+            <ProNumberInput value={closeRate} onChange={setCloseRate} min={0} max={100} />
+          </ProField>
+          <p className="pro-calc-scope-title">{labels.scenariosTitle}</p>
+          <ProField label={labels.cplConservative}>
+            <ProNumberInput value={cplConservative} onChange={setCplConservative} min={0} />
+          </ProField>
+          <ProField label={labels.cplOptimistic}>
+            <ProNumberInput value={cplOptimistic} onChange={setCplOptimistic} min={0} />
+          </ProField>
+        </>
+      ) : null}
+    </>
+  );
 
-          {mode === "leads" ? (
-            <label className="rcalc-field">
-              <span className="rcalc-label">{labels.targetLeads}</span>
-              <input
-                className="rcalc-input"
-                type="number"
-                min={0}
-                value={targetLeads}
-                onChange={(e) => setTargetLeads(e.target.value)}
-              />
-            </label>
-          ) : (
-            <>
-              <label className="rcalc-field">
-                <span className="rcalc-label">{labels.targetCustomers}</span>
-                <input
-                  className="rcalc-input"
-                  type="number"
-                  min={0}
-                  value={targetCustomers}
-                  onChange={(e) => setTargetCustomers(e.target.value)}
-                />
-              </label>
-              <label className="rcalc-field">
-                <span className="rcalc-label">{labels.closeRate}</span>
-                <input
-                  className="rcalc-input"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={closeRate}
-                  onChange={(e) => setCloseRate(e.target.value)}
-                />
-              </label>
-            </>
-          )}
-
-          <label className="rcalc-field">
-            <span className="rcalc-label">{labels.cplBase}</span>
-            <input
-              className="rcalc-input"
-              type="number"
-              min={0}
-              value={cplBase}
-              onChange={(e) => setCplBase(e.target.value)}
-            />
-          </label>
-
-          {mode === "leads" ? (
-            <>
-              <label className="rcalc-field">
-                <span className="rcalc-label">{labels.closeRate}</span>
-                <input
-                  className="rcalc-input"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={closeRate}
-                  onChange={(e) => setCloseRate(e.target.value)}
-                />
-              </label>
-              <p className="adcalc-section-label">{labels.scenariosTitle}</p>
-              <label className="rcalc-field">
-                <span className="rcalc-label">{labels.cplConservative}</span>
-                <input
-                  className="rcalc-input"
-                  type="number"
-                  min={0}
-                  value={cplConservative}
-                  onChange={(e) => setCplConservative(e.target.value)}
-                />
-              </label>
-              <label className="rcalc-field">
-                <span className="rcalc-label">{labels.cplOptimistic}</span>
-                <input
-                  className="rcalc-input"
-                  type="number"
-                  min={0}
-                  value={cplOptimistic}
-                  onChange={(e) => setCplOptimistic(e.target.value)}
-                />
-              </label>
-            </>
+  const results = (
+    <>
+      <ProResultsHeading title={labels.assumptionsTitle} subtitle={labels.mediaOnlyNote} />
+      {result ? (
+        <>
+          <ProKpiHero label={labels.monthly} value={formatCalculatorMoney(result.monthlyBudget, numberLocale)} />
+          <ProKpiGrid
+            items={[
+              { label: labels.daily, value: formatCalculatorMoney(result.dailyBudget, numberLocale) },
+              { label: labels.leadsRequired, value: String(Math.ceil(result.leadsRequired)) },
+              ...(result.customersEstimated != null
+                ? [{ label: labels.customersEst, value: result.customersEstimated.toFixed(1) }]
+                : []),
+            ]}
+          />
+          {scenarios && scenarios.length > 0 ? (
+            <div className="pro-calc-scenario-grid">
+              {scenarios.map((row) => (
+                <div key={row.labelKey} className="pro-calc-scenario-card">
+                  <span className="pro-calc-scenario-card-name">{scenarioLabel(row.labelKey)}</span>
+                  <span className="pro-calc-scenario-card-value">
+                    {formatCalculatorMoney(row.monthlyBudget, numberLocale)}
+                  </span>
+                </div>
+              ))}
+            </div>
           ) : null}
-        </div>
+          <ProNote>{labels.disclaimer}</ProNote>
+        </>
+      ) : (
+        <ProResultsEmpty message={labels.empty} />
+      )}
+    </>
+  );
 
-        <section className="adcalc-results" aria-live="polite">
-          <h4 className="rcalc-results-title">{labels.assumptionsTitle}</h4>
-          {result ? (
-            <>
-              <dl className="rcalc-metrics adcalc-metrics--stack">
-                <div className="rcalc-metric rcalc-metric--highlight">
-                  <dt>{labels.monthly}</dt>
-                  <dd>{formatCalculatorMoney(result.monthlyBudget, numberLocale)}</dd>
-                </div>
-                <div className="rcalc-metric">
-                  <dt>{labels.daily}</dt>
-                  <dd>{formatCalculatorMoney(result.dailyBudget, numberLocale)}</dd>
-                </div>
-                <div className="rcalc-metric">
-                  <dt>{labels.leadsRequired}</dt>
-                  <dd>{Math.ceil(result.leadsRequired)}</dd>
-                </div>
-                {result.customersEstimated != null ? (
-                  <div className="rcalc-metric">
-                    <dt>{labels.customersEst}</dt>
-                    <dd>{result.customersEstimated.toFixed(1)}</dd>
-                  </div>
-                ) : null}
-              </dl>
-              {scenarios && scenarios.length > 0 ? (
-                <ul className="adcalc-scenario-list">
-                  {scenarios.map((row) => (
-                    <li key={row.labelKey} className="adcalc-scenario-item">
-                      <span className="adcalc-scenario-name">{scenarioLabel(row.labelKey)}</span>
-                      <span className="adcalc-scenario-budget">
-                        {formatCalculatorMoney(row.monthlyBudget, numberLocale)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <p className="adcalc-media-note">{labels.mediaOnlyNote}</p>
-            </>
-          ) : (
-            <p className="rcalc-results-empty">{labels.empty}</p>
-          )}
-        </section>
-      </div>
-      <p className="rcalc-disclaimer">{labels.disclaimer}</p>
-    </div>
+  return (
+    <ProCalculatorShell locale={locale} form={form} results={results} />
   );
 }

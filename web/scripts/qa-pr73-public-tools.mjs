@@ -81,10 +81,10 @@ async function checkPage(spec) {
   if (spec.name === "roi-he" || spec.name === "roi-en") {
     if (!html.includes("roi-calculator-root")) failures.push("roi component missing");
   }
-  if (spec.name.includes("roas") && !html.includes("adcalc-root")) failures.push("roas calc missing");
-  if (spec.name.includes("cpl") && !html.includes("adcalc-root")) failures.push("cpl calc missing");
-  if (spec.name.includes("budget") && !html.includes("adcalc-root")) failures.push("budget calc missing");
-  if (spec.name.includes("website-cost") && !html.includes("pricing-calculator-root")) {
+  if (spec.name.includes("roas") && !html.includes("pro-calc")) failures.push("roas calc missing");
+  if (spec.name.includes("cpl") && !html.includes("pro-calc")) failures.push("cpl calc missing");
+  if (spec.name.includes("budget") && !html.includes("pro-calc")) failures.push("budget calc missing");
+  if (spec.name.includes("website-cost") && !html.includes("pro-calc-site-types")) {
     failures.push("website cost calc missing");
   }
   if (spec.name.includes("speed") && !html.includes("pagespeed-insights-root")) failures.push("pagespeed component missing");

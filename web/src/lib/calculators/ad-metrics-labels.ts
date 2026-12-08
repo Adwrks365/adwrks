@@ -117,7 +117,7 @@ const CPL_HE: CplCalculatorLabels = {
   termsBody:
     "ליד = פנייה או פרטי קשר. לקוח משלם = מי שסגר עסקה. CPL = עלות פרסום חלקי לידים. עלות רכישת לקוח = תקציב פרסום חלקי לקוחות שנסגרו.",
   disclaimer: "התוצאות הן אומדן לפי הנתונים שהזנתם — לא תחזית מובטחת.",
-  empty: "הזינו תקציב פרסום ומספר לידים חיוביים.",
+  empty: "הזינו תקציב פרסום ומספר לידים כדי לראות עלות לליד ונתונים נלווים.",
 };
 
 const CPL_EN: CplCalculatorLabels = {
@@ -136,7 +136,7 @@ const CPL_EN: CplCalculatorLabels = {
   termsBody:
     "Lead = inquiry or contact details. Paying customer = closed deal. CPL = ad spend ÷ leads. CAC = ad spend ÷ closed customers.",
   disclaimer: "Outputs are estimates from your inputs — not guaranteed forecasts.",
-  empty: "Enter positive ad budget and lead count.",
+  empty: "Enter ad budget and lead count to see cost per lead and related metrics.",
 };
 
 const BUDGET_HE: AdBudgetCalculatorLabels = {

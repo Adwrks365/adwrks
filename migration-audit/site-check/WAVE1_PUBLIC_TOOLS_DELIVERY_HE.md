@@ -57,4 +57,20 @@ QA_BASE_URL=http://127.0.0.1:3000 node scripts/qa-pr73-public-tools.mjs
 
 ## PR / Preview
 
-(להשלים אחרי `git push` — מספר PR, SHA, קישור Preview בהערת PR.)
+- **PR:** [#76](https://github.com/Adwrks365/adwrks/pull/76)
+- **Commit SHA:** `cc069835a4ec1a325a09990cf8631f44f879edc5` (+ follow-up footer sync)
+- **Preview:** https://adwrks-git-feat-public-tools-wave1-calculators-adwrks.vercel.app
+
+### QA מקומי (build מ-PR)
+
+| בדיקה | תוצאה |
+|--------|--------|
+| Unit (ad-metrics, roi, catalog) | 12/12 pass |
+| typecheck | pass |
+| production build | pass |
+| qa-pr73-public-tools (16 URLs) | PR73_TOOLS_SEO_OK |
+
+### צילומים
+
+- מרכז כלים: `wave1-hub-desktop.png` (מקומי) — תג «7 כלים פעילים»; גריד עם 7 כרטיסים בגלילה.
+- מחשבון ROAS: דו-עמודתי בדסקטופ (1000/4000 → 4× / 400%).

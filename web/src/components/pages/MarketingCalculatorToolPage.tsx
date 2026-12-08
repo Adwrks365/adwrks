@@ -1,10 +1,11 @@
+import "@/styles/pro-calculator.css";
 import Link from "next/link";
 import { ToolBreadcrumbs } from "@/components/pages/ToolBreadcrumbs";
+import { Wave1ToolClosingCta } from "@/components/pages/Wave1ToolClosingCta";
 import {
   ToolAudienceSection,
   ToolCalloutSection,
   ToolHowItWorksSection,
-  ToolPageCtaBand,
   toolContactHref,
 } from "@/components/pages/ToolMarketingSections";
 import { Container } from "@/components/ui/Container";
@@ -25,8 +26,17 @@ type Props = {
 export function MarketingCalculatorToolPage({ path, locale, copy, pageClassName, calculator }: Props) {
   const dir = locale === "en" ? "ltr" : "rtl";
 
+  const closingEyebrow = locale === "en" ? "Next step" : "השלב הבא";
+  const closingMicro =
+    locale === "en"
+      ? "Short call · No obligation · ADWRKS digital marketing since 2018"
+      : "שיחה קצרה ללא התחייבות · בעברית · סוכנות שיווק דיגיטלי מאז 2018";
+
   return (
-    <article className={`sp-page structured-page site-check-page tool-page ${pageClassName}`} dir={dir}>
+    <article
+      className={`sp-page structured-page site-check-page tool-page tool-page--pro-calculator ${pageClassName}`}
+      dir={dir}
+    >
       <section className="site-check-hero-band tool-page-hero" aria-label={copy.title}>
         <div className="site-check-hero-bg" aria-hidden="true" />
         <Container className="site-check-container">
@@ -36,7 +46,9 @@ export function MarketingCalculatorToolPage({ path, locale, copy, pageClassName,
               <h1 className="site-check-title">{copy.title}</h1>
               <p className="site-check-lead">{copy.intro}</p>
             </div>
-            <div className="site-check-panel tools-tool-panel tools-tool-panel--calc">{calculator}</div>
+            <div className="site-check-panel site-check-panel--pro tools-tool-panel tools-tool-panel--calc">
+              {calculator}
+            </div>
           </div>
         </Container>
       </section>
@@ -74,13 +86,15 @@ export function MarketingCalculatorToolPage({ path, locale, copy, pageClassName,
           />
         </Section>
 
-        <ToolPageCtaBand
+        <Wave1ToolClosingCta
+          eyebrow={closingEyebrow}
           title={copy.ctaTitle}
           body={copy.ctaBody}
           primaryLabel={copy.ctaButton}
           primaryHref={copy.ctaHref}
           secondaryLabel={locale === "en" ? "Contact ADWRKS" : "ייעוץ עם ADWRKS"}
           secondaryHref={toolContactHref(locale)}
+          micro={closingMicro}
         />
       </div>
     </article>

@@ -52,8 +52,8 @@ const TOOL_CARDS: Record<string, Record<Locale, ToolHubCardCopy>> = {
   },
   website_cost_calculator: {
     he: {
-      description: "אומדן עלות לדף נחיתה, אתר תדמית או אתר בעמוד אחד לפי מחירון ADWRKS — לפני מע״מ.",
-      bullets: ["מחירי התחלה מאושרים", "היקף מורכב בהצעה", "ללא API בתשלום"],
+      description: "הערכת מחיר ראשונית לדף נחיתה, אתר תדמית או אתר בעמוד אחד — לפי המחירון, לפני מע״מ.",
+      bullets: ["בחירת סוג אתר", "דרישות מיוחדות בהצעה", "ללא API בתשלום"],
       cta: "למחשבון עלות",
     },
     en: {

@@ -43,7 +43,7 @@ import { ToolsHubPage } from "@/components/pages/ToolsHubPage";
 import { PageSpeedToolPage } from "@/components/pages/PageSpeedToolPage";
 import { RoiCalculatorToolPage } from "@/components/pages/RoiCalculatorToolPage";
 import { MarketingCalculatorToolPage } from "@/components/pages/MarketingCalculatorToolPage";
-import { PricingCalculator } from "@/components/calculators/PricingCalculator";
+import { WebsiteCostProCalculator } from "@/components/calculators/pro/WebsiteCostProCalculator";
 import { RoasCalculator } from "@/components/calculators/RoasCalculator";
 import { CplCalculator } from "@/components/calculators/CplCalculator";
 import { AdBudgetCalculator } from "@/components/calculators/AdBudgetCalculator";
@@ -275,13 +275,13 @@ export default async function CatchAllPage({ params }: PageProps) {
     };
     const wave1Calculator =
       toolPage.kind === "website_cost" ? (
-        <PricingCalculator locale={validLocale} websiteOnly embedded splitLayout />
+        <WebsiteCostProCalculator locale={validLocale} />
       ) : toolPage.kind === "roas" ? (
-        <RoasCalculator locale={validLocale} embedded />
+        <RoasCalculator locale={validLocale} />
       ) : toolPage.kind === "cpl" ? (
-        <CplCalculator locale={validLocale} embedded />
+        <CplCalculator locale={validLocale} />
       ) : (
-        <AdBudgetCalculator locale={validLocale} embedded />
+        <AdBudgetCalculator locale={validLocale} />
       );
     return (
       <>

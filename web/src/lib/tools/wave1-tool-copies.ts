@@ -27,7 +27,7 @@ const WEBSITE_COST_HE: MarketingToolCopy = {
   seoDescription:
     "אומדן עלות לדף נחיתה, אתר תדמית ואתר בעמוד אחד לפי מחירון ADWRKS — מחירי התחלה לפני מע״מ, לא הצעה מחייבת.",
   intro:
-    "בחרו סוג אתר לפי מחירי ההתחלה המאושרים שלנו וקבלו טווח מחיר ראשוני. פריטים כמו חנות, שפות נוספות או אינטגרציות מסומנים להצעת מחיר מותאמת — בלי להמציא מחירים.",
+    "מתכננים להקים אתר חדש לעסק? בחרו את סוג האתר ואת הדרישות שלכם וקבלו הערכת מחיר ראשונית לבניית אתר מקצועי המותאם לצורכי העסק.",
   audienceTitle: "למי מתאים?",
   audienceItems: [
     "יזמים שמתכננים דף נחיתה או אתר תדמית",
@@ -36,9 +36,9 @@ const WEBSITE_COST_HE: MarketingToolCopy = {
   ],
   howTitle: "איך משתמשים?",
   howStepCards: [
-    { title: "סוג אתר", text: "בוחרים חבילה אחת ממחירון בניית האתרים — מחירי התחלה מאושרים." },
-    { title: "היקף נוסף", text: "מסמנים צרכים שדורשים הצעה (חנות, שפות, אינטגרציות) — ללא שינוי בסכום." },
-    { title: "אומדן ו-CTA", text: "רואים סכום התחלתי לפני מע״מ ופונים להצעת מחיר מותאמת." },
+    { title: "בוחרים סוג אתר", text: "דף נחיתה, אתר בעמוד אחד או אתר תדמית — לפי המחירון בעמוד השירות." },
+    { title: "מוסיפים דרישות", text: "חנות, שפות או אינטגרציות מסומנות להצעה נפרדת ולא נכללות באומדן." },
+    { title: "מקבלים אומדן", text: "רואים מחיר התחלה לפני מע״מ ויכולים לפנות להצעה מותאמת." },
   ],
   limitsTitle: "מגבלות",
   limits: [
@@ -46,9 +46,9 @@ const WEBSITE_COST_HE: MarketingToolCopy = {
     "המחירים לפני מע״מ, כפי שמופיע במחירון השירותים.",
     "חנות אונליין והיקפים מורכבים דורשים הצעה אישית.",
   ],
-  formulaTitle: "מקור המחירים",
+  formulaTitle: "איך מחושב האומדן?",
   formulaBody:
-    "הסכום הוא סכום מחירי ההתחלה של השירותים שבחרתם ממחירון ADWRKS (דף נחיתה, אתר בעמוד אחד, אתר תדמית עד 5 עמודים). אין תוספת מחיר לפריטים שלא מופיעים במחירון.",
+    "הסכום מבוסס על מחיר ההתחלה של סוג האתר שבחרתם מהמחירון (דף נחיתה, אתר בעמוד אחד, אתר תדמית עד חמישה עמודים). דרישות שלא מופיעות במחירון מוצגות בהערה ולא מתווספות לסכום.",
   exampleTitle: "דוגמה",
   exampleBody:
     "בחירה באתר תדמית (החל מ־3,000 ₪ לפני מע״מ) מציגה אומדן של 3,000 ₪. סימון «חנות אונליין» מוסיף הערה שהמחיר ייקבע בהצעה — לא מוסיף סכום למחשבון.",
@@ -82,7 +82,7 @@ const WEBSITE_COST_EN: MarketingToolCopy = {
   seoDescription:
     "Estimate landing page, one-page, and corporate site starting prices from the ADWRKS list — before VAT, non-binding.",
   intro:
-    "Pick a site type from our approved starting prices for a first estimate. Store, languages, or integrations are flagged for a tailored quote — no invented prices.",
+    "Planning a new business website? Choose the site type and requirements to get an initial estimate for a professional build tailored to your needs.",
   audienceTitle: "Who is it for?",
   audienceItems: [
     "Founders planning a landing page or brochure site",
