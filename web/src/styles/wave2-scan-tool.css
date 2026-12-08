@@ -1,0 +1,133 @@
+.wave2-scan-tool-page .wave2-scan-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.wave2-scan-label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: #0f2744;
+}
+
+.wave2-scan-input {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  width: 100%;
+}
+
+.wave2-scan-input:focus {
+  border-color: #0f2744;
+  box-shadow: 0 0 0 3px rgb(15 39 68 / 0.15);
+  outline: none;
+}
+
+.wave2-scan-quota {
+  color: #475569;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.wave2-scan-error {
+  color: #b91c1c;
+  font-weight: 600;
+  margin: 0;
+}
+
+.wave2-scan-results {
+  margin-top: 1.5rem;
+}
+
+.wave2-scan-summary {
+  color: #0f2744;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.wave2-scan-cards {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.wave2-scan-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  padding: 1rem 1.05rem;
+}
+
+.wave2-scan-card--detected {
+  border-color: #86efac;
+}
+
+.wave2-scan-card--partial {
+  border-color: #fde68a;
+}
+
+.wave2-scan-card-title {
+  color: #0f2744;
+  font-size: 1.05rem;
+  margin: 0 0 0.35rem;
+  text-transform: capitalize;
+}
+
+.wave2-scan-card-status {
+  color: #334155;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.wave2-scan-card-meaning,
+.wave2-scan-card-tip,
+.wave2-scan-card-evidence,
+.wave2-scan-card-id {
+  color: #475569;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0.35rem 0 0;
+}
+
+.wave2-scan-limits-list {
+  color: #64748b;
+  font-size: 0.88rem;
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.wave2-scan-score {
+  color: #0f2744;
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+
+.wave2-scan-formula {
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0 0 1rem;
+}
+
+.wave2-scan-findings {
+  margin-bottom: 1rem;
+}
+
+.wave2-scan-findings-title {
+  color: #0f2744;
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.wave2-scan-findings ul {
+  color: #334155;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}

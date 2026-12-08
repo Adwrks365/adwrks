@@ -49,6 +49,20 @@ const TOOL_PAGES = [
     pair: "/en/tools/advertising-budget-calculator/",
   },
   { name: "budget-en", path: "/en/tools/advertising-budget-calculator/", lang: "en", pair: null },
+  {
+    name: "tags-he",
+    path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%AA%D7%92%D7%99-%D7%9E%D7%93%D7%99%D7%93%D7%94/",
+    lang: "he",
+    pair: "/en/tools/tracking-tag-checker/",
+  },
+  { name: "tags-en", path: "/en/tools/tracking-tag-checker/", lang: "en", pair: null },
+  {
+    name: "leads-he",
+    path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%9E%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%9C%D7%A7%D7%91%D7%9C%D7%AA-%D7%A4%D7%A0%D7%99%D7%95%D7%AA/",
+    lang: "he",
+    pair: "/en/tools/lead-readiness-checker/",
+  },
+  { name: "leads-en", path: "/en/tools/lead-readiness-checker/", lang: "en", pair: null },
 ];
 
 const SITE_CHECK = ["/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/", "/en/website-check/"];
@@ -88,6 +102,9 @@ async function checkPage(spec) {
     failures.push("website cost calc missing");
   }
   if (spec.name.includes("speed") && !html.includes("pagespeed-insights-root")) failures.push("pagespeed component missing");
+  if ((spec.name.includes("tags") || spec.name.includes("leads")) && !html.includes("wave2-scan-tool")) {
+    failures.push("wave2 scan tool missing");
+  }
   if (
     spec.name.includes("hub") &&
     !html.includes("tools-hub-catalog-grid") &&
@@ -97,7 +114,7 @@ async function checkPage(spec) {
   }
   if (spec.name.includes("hub")) {
     const productCards = (html.match(/tools-hub-product-card/g) || []).length;
-    if (productCards < 7) failures.push(`hub product cards ${productCards}`);
+    if (productCards < 9) failures.push(`hub product cards ${productCards}`);
   }
   return { name: spec.name, ok: failures.length === 0, failures, url };
 }

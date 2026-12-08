@@ -155,6 +155,10 @@ for (const p of locationPaths.he) hePaths.add(p);
     "TOOL_CPL_EN_PATH",
     "TOOL_AD_BUDGET_HE_PATH",
     "TOOL_AD_BUDGET_EN_PATH",
+    "TOOL_TRACKING_TAGS_HE_PATH",
+    "TOOL_TRACKING_TAGS_EN_PATH",
+    "TOOL_LEAD_READINESS_HE_PATH",
+    "TOOL_LEAD_READINESS_EN_PATH",
   ]) {
     const p = readPathConstant(toolsSrc, name);
     if (!p) continue;

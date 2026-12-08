@@ -19,6 +19,12 @@ export const TOOL_CPL_EN_PATH = "/en/tools/cpl-calculator/" as const;
 export const TOOL_AD_BUDGET_HE_PATH = "/כלי-בדיקה/מחשבון-תקציב-פרסום/" as const;
 export const TOOL_AD_BUDGET_EN_PATH = "/en/tools/advertising-budget-calculator/" as const;
 
+export const TOOL_TRACKING_TAGS_HE_PATH = "/כלי-בדיקה/בדיקת-תגי-מדידה/" as const;
+export const TOOL_TRACKING_TAGS_EN_PATH = "/en/tools/tracking-tag-checker/" as const;
+
+export const TOOL_LEAD_READINESS_HE_PATH = "/כלי-בדיקה/בדיקת-מוכנות-לקבלת-פניות/" as const;
+export const TOOL_LEAD_READINESS_EN_PATH = "/en/tools/lead-readiness-checker/" as const;
+
 const TOOL_ALTERNATES: { he: string; en: string }[] = [
   { he: TOOLS_HUB_HE_PATH, en: TOOLS_HUB_EN_PATH },
   { he: TOOL_PAGESPEED_HE_PATH, en: TOOL_PAGESPEED_EN_PATH },
@@ -27,6 +33,8 @@ const TOOL_ALTERNATES: { he: string; en: string }[] = [
   { he: TOOL_ROAS_HE_PATH, en: TOOL_ROAS_EN_PATH },
   { he: TOOL_CPL_HE_PATH, en: TOOL_CPL_EN_PATH },
   { he: TOOL_AD_BUDGET_HE_PATH, en: TOOL_AD_BUDGET_EN_PATH },
+  { he: TOOL_TRACKING_TAGS_HE_PATH, en: TOOL_TRACKING_TAGS_EN_PATH },
+  { he: TOOL_LEAD_READINESS_HE_PATH, en: TOOL_LEAD_READINESS_EN_PATH },
 ];
 
 const ROUTABLE = new Set<string>(

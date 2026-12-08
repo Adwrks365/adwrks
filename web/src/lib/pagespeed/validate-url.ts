@@ -29,7 +29,7 @@ export function isLocalSiteCheckFixtureUrl(parsed: URL): boolean {
   if (!path.startsWith(LOCAL_FIXTURE_PATH)) return false;
   const host = parsed.hostname.toLowerCase();
   const port = parsed.port || (parsed.protocol === "https:" ? "443" : "80");
-  if ((host === "localhost" || host === "127.0.0.1") && port === "3000") return true;
+  if (host === "localhost" || host === "127.0.0.1") return true;
   if (host.endsWith(".vercel.app") && (port === "443" || port === "")) return true;
   if (host === "adwrks.co.il" || host === "www.adwrks.co.il") return true;
   return false;

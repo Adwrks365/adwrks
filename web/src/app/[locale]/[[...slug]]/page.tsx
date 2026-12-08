@@ -47,12 +47,14 @@ import { WebsiteCostProCalculator } from "@/components/calculators/pro/WebsiteCo
 import { RoasCalculator } from "@/components/calculators/RoasCalculator";
 import { CplCalculator } from "@/components/calculators/CplCalculator";
 import { AdBudgetCalculator } from "@/components/calculators/AdBudgetCalculator";
-import { getToolPageView, toolsStaticParams } from "@/lib/tools/registry";
+import { Wave2ScanToolPage } from "@/components/pages/Wave2ScanToolPage";
+import { getToolPageView, toolsStaticParams, type Wave1CalculatorToolView } from "@/lib/tools/registry";
 import {
   buildMarketingCalculatorToolJsonLd,
   buildPageSpeedToolJsonLd,
   buildRoiToolJsonLd,
   buildToolsHubJsonLd,
+  buildWave2ScanToolJsonLd,
 } from "@/lib/tools/schema";
 
 type PageProps = {
@@ -267,30 +269,39 @@ export default async function CatchAllPage({ params }: PageProps) {
         </>
       );
     }
-    const wave1PageClass: Record<typeof toolPage.kind, string> = {
+    if (toolPage.kind === "tracking_tags" || toolPage.kind === "lead_readiness") {
+      return (
+        <>
+          <JsonLd data={buildWave2ScanToolJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+          <Wave2ScanToolPage view={toolPage} />
+        </>
+      );
+    }
+    const wave1 = toolPage as Wave1CalculatorToolView;
+    const wave1PageClass: Record<Wave1CalculatorToolView["kind"], string> = {
       website_cost: "tool-page--website-cost",
       roas: "tool-page--roas",
       cpl: "tool-page--cpl",
       ad_budget: "tool-page--ad-budget",
     };
     const wave1Calculator =
-      toolPage.kind === "website_cost" ? (
+      wave1.kind === "website_cost" ? (
         <WebsiteCostProCalculator locale={validLocale} />
-      ) : toolPage.kind === "roas" ? (
+      ) : wave1.kind === "roas" ? (
         <RoasCalculator locale={validLocale} />
-      ) : toolPage.kind === "cpl" ? (
+      ) : wave1.kind === "cpl" ? (
         <CplCalculator locale={validLocale} />
       ) : (
         <AdBudgetCalculator locale={validLocale} />
       );
     return (
       <>
-        <JsonLd data={buildMarketingCalculatorToolJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+        <JsonLd data={buildMarketingCalculatorToolJsonLd(wave1.path, validLocale, wave1.copy)} />
         <MarketingCalculatorToolPage
-          path={toolPage.path}
+          path={wave1.path}
           locale={validLocale}
-          copy={toolPage.copy}
-          pageClassName={wave1PageClass[toolPage.kind]}
+          copy={wave1.copy}
+          pageClassName={wave1PageClass[wave1.kind]}
           calculator={wave1Calculator}
         />
       </>
