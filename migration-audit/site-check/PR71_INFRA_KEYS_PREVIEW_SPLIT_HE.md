@@ -96,8 +96,22 @@
 
 ---
 
+## אימות לאחר הרחבת Supabase ל-Preview (08/12/2026)
+
+| בדיקה | תוצאה |
+|---|---|
+| `vercel env ls` | `SUPABASE_URL` + `SUPABASE_SECRET_KEY` — **Production + Preview**; כל `VISIBILITY_*` — Preview בלבד |
+| פרודקשן `adwrks.co.il` | HTTP **200** (דף בית, יצירת קשר) — גרסת Production נפרדת מ-PR #71 |
+| Preview alias PR #71 | HTTP **200** |
+| `npm run verify:supabase-rpc-cli` | **SUPABASE_RPC_QA_OK** — lane `qa`, anon חסום, reserve/settle, OpenAI reserve/settle |
+| POST ל-`/api/business-visibility` ב-Preview | **401** — כנראה Deployment Protection ב-Vercel (לא בדיקת תשלום) |
+
+**Production:** אין משתני `VISIBILITY_BUDGET_ENFORCE` / `VISIBILITY_BUDGET_STORE` ב-Production — אכיפת תקציב בלייב לא הופעלה.
+
+---
+
 ## מה לא בוצע
 
-- Merge / Production deploy / `VISIBILITY_BUDGET_ENFORCE` ב-Production
+- Merge / `VISIBILITY_BUDGET_ENFORCE` ב-Production
 - קריאות API בתשלום
 - סיבוב מפתחות או פרויקט חדש

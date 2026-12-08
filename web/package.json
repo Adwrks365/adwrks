@@ -23,6 +23,7 @@
     "audit:supabase-visibility-preapply": "node scripts/audit-supabase-visibility-preapply.mjs",
     "apply:visibility-sql": "node scripts/apply-visibility-budget-sql.mjs",
     "verify:visibility-supabase": "node scripts/verify-visibility-supabase-postapply.mjs",
+    "verify:supabase-rpc-cli": "node scripts/verify-supabase-rpc-via-cli.mjs",
     "qa:preview-visibility-budget": "node scripts/preview-visibility-budget-qa.mjs"
   },
   "dependencies": {
