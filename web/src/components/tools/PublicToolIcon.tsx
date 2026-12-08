@@ -24,7 +24,12 @@ export function PublicToolIcon({
     case "gauge":
       return <SiteCheckIconGauge className={className} />;
     case "roi":
+    case "roas":
+    case "cpl":
+    case "budget":
       return <SiteCheckIconChart className={className} />;
+    case "website":
+      return <SiteCheckIconLayout className={className} />;
     case "seo":
     case "rank":
       return <SiteCheckIconTarget className={className} />;

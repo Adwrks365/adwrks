@@ -50,6 +50,54 @@ const TOOL_CARDS: Record<string, Record<Locale, ToolHubCardCopy>> = {
       cta: "ROI calculator",
     },
   },
+  website_cost_calculator: {
+    he: {
+      description: "אומדן עלות לדף נחיתה, אתר תדמית או אתר בעמוד אחד לפי מחירון ADWRKS — לפני מע״מ.",
+      bullets: ["מחירי התחלה מאושרים", "היקף מורכב בהצעה", "ללא API בתשלום"],
+      cta: "למחשבון עלות",
+    },
+    en: {
+      description: "Starting estimate for landing, one-page, or corporate sites from the ADWRKS list — before VAT.",
+      bullets: ["Approved list prices", "Complex scope quoted", "No paid APIs"],
+      cta: "Website cost tool",
+    },
+  },
+  roas_calculator: {
+    he: {
+      description: "חשבו יחס הכנסה להוצאה בפרסום — מכפיל, אחוזים ויעד ROAS.",
+      bullets: ["ROAS מיידי", "הכנסה ליעד", "הסבר מקצועי"],
+      cta: "למחשבון ROAS",
+    },
+    en: {
+      description: "Revenue vs ad spend — multiplier, percent, and target ROAS.",
+      bullets: ["Instant ROAS", "Revenue to target", "Clear guidance"],
+      cta: "ROAS calculator",
+    },
+  },
+  cpl_calculator: {
+    he: {
+      description: "עלות לליד, לקוחות משוערים ועלות רכישה מתקציב ומספר לידים.",
+      bullets: ["CPL", "עלות רכישה", "הכנסות משוערות"],
+      cta: "למחשבון CPL",
+    },
+    en: {
+      description: "Cost per lead, estimated customers, and CAC from budget and leads.",
+      bullets: ["CPL", "CAC", "Revenue estimate"],
+      cta: "CPL calculator",
+    },
+  },
+  ad_budget_calculator: {
+    he: {
+      description: "תכננו תקציב מדיה חודשי לפי יעד לידים או לקוחות ו-CPL משוער.",
+      bullets: ["יעד לידים", "יעד לקוחות", "תרחישי CPL"],
+      cta: "למחשבון תקציב",
+    },
+    en: {
+      description: "Plan monthly media budget from lead or customer targets and estimated CPL.",
+      bullets: ["Lead targets", "Customer targets", "CPL scenarios"],
+      cta: "Budget calculator",
+    },
+  },
 };
 
 export type WhyUseCard = { title: string; text: string };

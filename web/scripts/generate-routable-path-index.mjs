@@ -147,6 +147,14 @@ for (const p of locationPaths.he) hePaths.add(p);
     "TOOL_PAGESPEED_EN_PATH",
     "TOOL_ROI_HE_PATH",
     "TOOL_ROI_EN_PATH",
+    "TOOL_WEBSITE_COST_HE_PATH",
+    "TOOL_WEBSITE_COST_EN_PATH",
+    "TOOL_ROAS_HE_PATH",
+    "TOOL_ROAS_EN_PATH",
+    "TOOL_CPL_HE_PATH",
+    "TOOL_CPL_EN_PATH",
+    "TOOL_AD_BUDGET_HE_PATH",
+    "TOOL_AD_BUDGET_EN_PATH",
   ]) {
     const p = readPathConstant(toolsSrc, name);
     if (!p) continue;

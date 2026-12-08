@@ -5,6 +5,7 @@ import { toolsHubPath } from "./catalog";
 import type { ToolsHubCopy } from "./hub-copy";
 import type { PageSpeedToolCopy } from "./pagespeed-tool-copy";
 import type { RoiToolCopy } from "./roi-tool-copy";
+import type { MarketingToolCopy } from "./marketing-tool-copy";
 
 function webPage(path: string, name: string, description: string, locale: Locale) {
   return {
@@ -49,6 +50,14 @@ export function buildPageSpeedToolJsonLd(path: string, locale: Locale, copy: Pag
 }
 
 export function buildRoiToolJsonLd(path: string, locale: Locale, copy: RoiToolCopy) {
+  return buildMarketingCalculatorToolJsonLd(path, locale, copy);
+}
+
+export function buildMarketingCalculatorToolJsonLd(
+  path: string,
+  locale: Locale,
+  copy: MarketingToolCopy | RoiToolCopy,
+) {
   return {
     "@context": "https://schema.org",
     "@graph": [

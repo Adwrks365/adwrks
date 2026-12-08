@@ -1,10 +1,18 @@
 import type { Locale } from "@/i18n/routing";
 import { SITE_CHECK_EN_PATH, SITE_CHECK_HE_PATH } from "@/lib/pages/site-check/paths";
 import {
+  TOOL_AD_BUDGET_EN_PATH,
+  TOOL_AD_BUDGET_HE_PATH,
+  TOOL_CPL_EN_PATH,
+  TOOL_CPL_HE_PATH,
   TOOL_PAGESPEED_EN_PATH,
   TOOL_PAGESPEED_HE_PATH,
+  TOOL_ROAS_EN_PATH,
+  TOOL_ROAS_HE_PATH,
   TOOL_ROI_EN_PATH,
   TOOL_ROI_HE_PATH,
+  TOOL_WEBSITE_COST_EN_PATH,
+  TOOL_WEBSITE_COST_HE_PATH,
   TOOLS_HUB_EN_PATH,
   TOOLS_HUB_HE_PATH,
 } from "./paths";
@@ -19,7 +27,7 @@ export type PublicToolDefinition = {
   status: PublicToolStatus;
   href: (locale: Locale) => string;
   labels: Record<Locale, { title: string; short: string }>;
-  icon: "visibility" | "gauge" | "roi" | "seo" | "rank" | "ai" | "maps" | "competitors" | "tags" | "leads" | "schema" | "ssl" | "links" | "roas" | "cpl" | "budget";
+  icon: "visibility" | "gauge" | "roi" | "seo" | "rank" | "ai" | "maps" | "competitors" | "tags" | "leads" | "schema" | "ssl" | "links" | "roas" | "cpl" | "budget" | "website";
   paidApi: boolean;
 };
 
@@ -61,6 +69,54 @@ export const PUBLIC_TOOLS: PublicToolDefinition[] = [
     icon: "roi",
     paidApi: false,
   },
+  {
+    id: "website_cost_calculator",
+    category: "calculators",
+    status: "live",
+    href: (l) => (l === "en" ? TOOL_WEBSITE_COST_EN_PATH : TOOL_WEBSITE_COST_HE_PATH),
+    labels: {
+      he: { title: "מחשבון עלות בניית אתר", short: "אומדן מחיר לפי מחירון — לפני מע״מ, לא הצעה מחייבת." },
+      en: { title: "Website build cost calculator", short: "List-based estimate — before VAT, non-binding." },
+    },
+    icon: "website",
+    paidApi: false,
+  },
+  {
+    id: "roas_calculator",
+    category: "calculators",
+    status: "live",
+    href: (l) => (l === "en" ? TOOL_ROAS_EN_PATH : TOOL_ROAS_HE_PATH),
+    labels: {
+      he: { title: "מחשבון ROAS", short: "יחס הכנסה להוצאה בפרסום — מכפיל ואחוזים." },
+      en: { title: "ROAS calculator", short: "Revenue vs ad spend — multiplier and percent." },
+    },
+    icon: "roas",
+    paidApi: false,
+  },
+  {
+    id: "cpl_calculator",
+    category: "calculators",
+    status: "live",
+    href: (l) => (l === "en" ? TOOL_CPL_EN_PATH : TOOL_CPL_HE_PATH),
+    labels: {
+      he: { title: "מחשבון עלות ליד", short: "CPL, לקוחות משוערים ועלות רכישה." },
+      en: { title: "Cost per lead calculator", short: "CPL, estimated customers, and CAC." },
+    },
+    icon: "cpl",
+    paidApi: false,
+  },
+  {
+    id: "ad_budget_calculator",
+    category: "calculators",
+    status: "live",
+    href: (l) => (l === "en" ? TOOL_AD_BUDGET_EN_PATH : TOOL_AD_BUDGET_HE_PATH),
+    labels: {
+      he: { title: "מחשבון תקציב פרסום", short: "תכנון תקציב מדיה לפי יעד לידים או לקוחות." },
+      en: { title: "Ad budget calculator", short: "Media budget from lead or customer targets." },
+    },
+    icon: "budget",
+    paidApi: false,
+  },
 ];
 
 export const PLANNED_TOOLS_PREVIEW: { category: ToolCategoryId; labels: Record<Locale, string> }[] = [
@@ -74,9 +130,6 @@ export const PLANNED_TOOLS_PREVIEW: { category: ToolCategoryId; labels: Record<L
   { category: "website", labels: { he: "נתונים מובנים Schema", en: "Structured data check" } },
   { category: "website", labels: { he: "SSL ואבטחת אתר", en: "SSL & security headers" } },
   { category: "website", labels: { he: "קישורים חשודים (אבטחה)", en: "Suspicious links (security)" } },
-  { category: "calculators", labels: { he: "מחשבון ROAS", en: "ROAS calculator" } },
-  { category: "calculators", labels: { he: "מחשבון עלות ליד", en: "Cost per lead" } },
-  { category: "calculators", labels: { he: "מחשבון תקציב פרסום", en: "Ad budget planner" } },
 ];
 
 export type ToolNavGroup = {

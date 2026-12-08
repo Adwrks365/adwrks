@@ -21,6 +21,34 @@ const TOOL_PAGES = [
     pair: "/en/tools/roi-calculator/",
   },
   { name: "roi-en", path: "/en/tools/roi-calculator/", lang: "en", pair: null },
+  {
+    name: "website-cost-he",
+    path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%A2%D7%9C%D7%95%D7%AA-%D7%91%D7%A0%D7%99%D7%99%D7%AA-%D7%90%D7%AA%D7%A8/",
+    lang: "he",
+    pair: "/en/tools/website-cost-calculator/",
+  },
+  { name: "website-cost-en", path: "/en/tools/website-cost-calculator/", lang: "en", pair: null },
+  {
+    name: "roas-he",
+    path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-roas/",
+    lang: "he",
+    pair: "/en/tools/roas-calculator/",
+  },
+  { name: "roas-en", path: "/en/tools/roas-calculator/", lang: "en", pair: null },
+  {
+    name: "cpl-he",
+    path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%A2%D7%9C%D7%95%D7%AA-%D7%9C%D7%99%D7%93/",
+    lang: "he",
+    pair: "/en/tools/cpl-calculator/",
+  },
+  { name: "cpl-en", path: "/en/tools/cpl-calculator/", lang: "en", pair: null },
+  {
+    name: "budget-he",
+    path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%AA%D7%A7%D7%A6%D7%99%D7%91-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D/",
+    lang: "he",
+    pair: "/en/tools/advertising-budget-calculator/",
+  },
+  { name: "budget-en", path: "/en/tools/advertising-budget-calculator/", lang: "en", pair: null },
 ];
 
 const SITE_CHECK = ["/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/", "/en/website-check/"];
@@ -50,7 +78,15 @@ async function checkPage(spec) {
   if (!hreflangHe || !hreflangEn) failures.push("missing hreflang he/en");
   if (spec.lang === "he" && !/dir=["']rtl["']/i.test(html)) failures.push("expected rtl");
   if (spec.lang === "en" && !/dir=["']ltr["']/i.test(html)) failures.push("expected ltr");
-  if (spec.name.includes("roi") && !html.includes("roi-calculator-root")) failures.push("roi component missing");
+  if (spec.name === "roi-he" || spec.name === "roi-en") {
+    if (!html.includes("roi-calculator-root")) failures.push("roi component missing");
+  }
+  if (spec.name.includes("roas") && !html.includes("adcalc-root")) failures.push("roas calc missing");
+  if (spec.name.includes("cpl") && !html.includes("adcalc-root")) failures.push("cpl calc missing");
+  if (spec.name.includes("budget") && !html.includes("adcalc-root")) failures.push("budget calc missing");
+  if (spec.name.includes("website-cost") && !html.includes("pricing-calculator-root")) {
+    failures.push("website cost calc missing");
+  }
   if (spec.name.includes("speed") && !html.includes("pagespeed-insights-root")) failures.push("pagespeed component missing");
   if (
     spec.name.includes("hub") &&
@@ -61,7 +97,7 @@ async function checkPage(spec) {
   }
   if (spec.name.includes("hub")) {
     const productCards = (html.match(/tools-hub-product-card/g) || []).length;
-    if (productCards < 3) failures.push(`hub product cards ${productCards}`);
+    if (productCards < 7) failures.push(`hub product cards ${productCards}`);
   }
   return { name: spec.name, ok: failures.length === 0, failures, url };
 }
