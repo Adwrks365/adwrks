@@ -6,6 +6,8 @@ import {
 } from "@/lib/email/send-contact-form-email";
 import { isAllowedPopupContext } from "@/lib/popups/context-labels";
 import { verifyVisibilityLeadContext } from "@/lib/business-visibility/lead-context-token";
+import { agencyLeadFromContactForm } from "@/lib/admin/lead-from-contact";
+import { persistAgencyLeadIfEnabled } from "@/lib/admin/leads-server";
 
 const FIELD_LIMITS = {
   name: 200,
@@ -134,6 +136,18 @@ export async function POST(request: Request) {
         { status: 502 },
       );
     }
+
+    void persistAgencyLeadIfEnabled(
+      agencyLeadFromContactForm({
+        formId,
+        name,
+        phone,
+        email: email || undefined,
+        message: message || undefined,
+        pagePath: clamp(body.pagePath, FIELD_LIMITS.pagePath) || undefined,
+        pageUrl: clamp(body.pageUrl, FIELD_LIMITS.pageUrl) || undefined,
+      }),
+    );
 
     return NextResponse.json({
       ok: true,

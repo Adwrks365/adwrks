@@ -2,6 +2,9 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0 <26"
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/generate-routable-path-index.mjs && node scripts/audit-en-multilingual-seo.mjs",
@@ -20,6 +23,7 @@
     "sync-en-seo": "node scripts/sync-en-seo-metadata.mjs",
     "test:visibility-pg": "node scripts/visibility-budget-pg.integration.mjs",
     "audit:visibility-sql": "node scripts/audit-visibility-budget-sql.mjs",
+    "audit:agency-admin-sql": "node scripts/audit-agency-admin-sql.mjs",
     "audit:supabase-visibility-preapply": "node scripts/audit-supabase-visibility-preapply.mjs",
     "apply:visibility-sql": "node scripts/apply-visibility-budget-sql.mjs",
     "verify:visibility-supabase": "node scripts/verify-visibility-supabase-postapply.mjs",
@@ -27,6 +31,8 @@
     "qa:preview-visibility-budget": "node scripts/preview-visibility-budget-qa.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.3.7",
     "next-intl": "^4.14.9",
     "react": "19.2.8",

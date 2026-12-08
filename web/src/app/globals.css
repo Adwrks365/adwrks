@@ -18217,3 +18217,64 @@ body.contextual-popup-open {
   line-height: 1.65;
   padding: 0 1.1rem 1rem;
 }
+
+/* Admin console (Phase B1) */
+.admin-root {
+  background: #f1f5f9;
+  color: #0f172a;
+  min-height: 100vh;
+}
+
+.admin-shell {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 1rem 1rem 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .admin-shell {
+    grid-template-columns: 15rem 1fr;
+    padding: 1.5rem;
+  }
+}
+
+.admin-sidebar {
+  background: #0f172a;
+  border-radius: 1rem;
+  color: #e2e8f0;
+  padding: 1rem;
+}
+
+.admin-nav-link {
+  border-radius: 0.5rem;
+  color: #cbd5e1;
+  display: block;
+  font-size: 0.92rem;
+  padding: 0.55rem 0.65rem;
+  text-decoration: none;
+}
+
+.admin-nav-link.is-active,
+.admin-nav-link:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.admin-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+.admin-badge-soon {
+  background: #fef3c7;
+  border-radius: 999px;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+}

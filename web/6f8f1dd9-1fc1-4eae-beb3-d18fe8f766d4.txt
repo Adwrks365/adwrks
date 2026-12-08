@@ -1,0 +1,799 @@
+Use code WELCOME2027 to get 10% off any Scrapingdog planfor 10% off any plan
+
+# Google SERP API: Get Structured Search Results in Seconds
+
+Extract Google search results in real time with our Google SERP API. Get organic results, ads, snippets, and more without managing proxies, browsers, or blocks.
+
+Try Scrapingdog for Free Sign Up With Google
+
+Organic ResultsAdsLocal ResultsAI OverviewQuestions
+
+GET GET / search.json 200 OK Copy
+
+```
+"organic_results": [
+    {
+        "title": "Scrapingdog: Best Web Scraping API",
+        "link": "https://www.scrapingdog.com/",
+        "displayed_link": "https://www.scrapingdog.com",
+        "favicon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAA...",
+        "source": "Scrapingdog",
+        "snippet": "Scrapingdog is your all-in-one Web Scraping API, effortlessly managing proxies and headless browsers, allowing you to extract the data you need with ease.",
+        "highlighted_keywords": [
+            "Scrapingdog"
+        ],
+        "extended_sitelinks": [
+            {
+                "title": "LinkedIn Profile Scraper API",
+                "link": "https://www.scrapingdog.com/linkedin-scraper-api/",
+                "snippet": "Real-time data for name, location, followers, company size ..."
+            },
+            {
+                "title": "Google SERP API",
+                "link": "https://www.scrapingdog.com/google-search-api/",
+                "snippet": "Our Google Scraping API is designed to be easy to use and ..."
+            },
+            {
+                "title": "Blog",
+                "link": "https://www.scrapingdog.com/blog/",
+                "snippet": "Scrapingdog Blog. Designed with you in mind, our web scraping ..."
+            },
+            {
+                "title": "Documentation",
+                "link": "https://docs.scrapingdog.com/",
+                "snippet": "Documentation. You can start scraping any website in literally ..."
+            },
+            {
+                "title": "About",
+                "link": "https://www.scrapingdog.com/about/",
+                "snippet": "Inspired by this success, I came up with the idea for Scrapingdog ..."
+            }
+        ],
+        "rank": 1
+    }
+]
+
+```
+
+```
+"ads": [
+    {
+        "position": 1,
+        "block_position": "top",
+        "title": "Hotels In Barcelona, Spain",
+        "snippet": "Best Price Guarantee, Book your Hotel in Barcelona, Spain. Quick, Easy Booking. No Reservation Costs. Choose from a wide range of properties which Booking.com offers. Search now! No Booking Fees.",
+        "displayed_link": "http://www.booking.com",
+        "link": "https://www.booking.com/city/es/barcelona.html",
+        "tracking_link": "https://www.google.com/aclk?sa=L&ai=DChsSEwj2y-L9iuWPAxWeR0cBHYRFDHIYACICCAEQABoCcXU&co=1&ase=2&gclid=EAIaIQobChMI9svi...&adurl",
+        "sitelinks": [
+            {
+                "title": "Best Hotels In Barcelona",
+                "link": "/aclk?sa=L&ai=DChsSEwj2y-L9...&q="
+            },
+            {
+                "title": "Book Near City Centre",
+                "link": "/aclk?sa=L&ai=DChsSEwj2y-L9...&q="
+            },
+            {
+                "title": "Top Reviewed Hotels",
+                "link": "https://www.booking.com/go.html?slc=r1;aid=336408;label="
+            },
+            {
+                "title": "Book for Tonight",
+                "link": "https://www.booking.com/go.html?slc=b1;aid=336408;label="
+            }
+        ]
+    }
+]
+
+```
+
+```
+"local_results": [
+    {
+        "position": 1,
+        "title": "Caffe AND",
+        "place_id": "16258732668445657352",
+        "rating": "4.8",
+        "reviews": "269",
+        "address": "4.8(269) · $1–10 · Cafe",
+        "hours": "Fort Lee, NJ",
+        "links": {}
+    }
+]
+
+```
+
+```
+"ai_overview": {
+    "text_blocks": [
+        {
+            "type": "paragraph",
+            "snippet": "Scrapingdog is a web scraping API and data extraction tool designed to collect structured data from websites using headless Chrome, proxy rotation, and CAPTCHA solving. It converts HTML from complex, JavaScript-heavy sites into usable JSON, allowing users to scrape Amazon, LinkedIn, and Google SERPs without getting blocked.",
+            "snippet_highlighted_words": [
+                "a web scraping API and data extraction tool designed to collect structured data from websites using headless Chrome, proxy rotation, and CAPTCHA solving"
+            ]
+        },
+        {
+            "type": "paragraph",
+            "snippet": "Key Features and Capabilities:",
+            "snippet_highlighted_words": [
+                "Key Features and Capabilities:"
+            ]
+        },
+        {
+            "type": "list",
+            "list": [
+                {
+                    "snippet": "Headless Browser Rendering: Renders JavaScript-heavy pages to scrape dynamic content, similar to a real user."
+                }
+            ]
+        },
+        {
+            "type": "video",
+            "video_links": [
+                {
+                    "link": "https://www.youtube.com/watch?v=vFoXkC8lFUg",
+                    "channel": "Scrapingdog",
+                    "source": "YouTube",
+                    "date": "Mar 24, 2025"
+                }
+            ]
+        }
+    ],
+    "references": [
+        {
+            "title": "Scrapingdog: Scalable Web Scraping API for Data Extraction.",
+            "link": "https://www.scrapingdog.com/",
+            "snippet": "Real Browser Rendering. We use headless Chrome, so every JavaScript-heavy or lazy-loaded page opens just like it does in a real br...",
+            "source": "Scrapingdog",
+            "index": 0
+        },
+        {
+            "title": "What is Scrapingdog | Introduction Video | How To Use Scrapingdog API.",
+            "link": "https://www.youtube.com/watch?v=GOxYIfnvB-w&t=10",
+            "snippet": "so scraping dog has two kinds of scrapers. like first one is a general scraper through which you can scrape any website and in ret...",
+            "source": "YouTube",
+            "index": 1
+        }
+    ]
+}
+
+```
+
+```
+"peopleAlsoAskedFor": [
+    {
+        "question": "What do you mean by scraping?",
+        "rank": 1,
+        "title": "AI Overview",
+        "text_blocks": [
+            {
+                "type": "paragraph",
+                "snippet": "\"Scraping\" can refer to physically rubbing a surface to clean, remove something, or produce a harsh sound. It can also refer to the automated process of extracting data from websites to save it into files or spreadsheets."
+            },
+            {
+                "type": "paragraph",
+                "snippet": "Here's a breakdown of the different meanings:"
+            },
+            {
+                "type": "paragraph",
+                "snippet": "Producing a Sound: The act of rubbing against something to make a harsh, grating noise. Example: The sound of chairs scraping on a floor."
+            },
+            {
+                "type": "paragraph",
+                "snippet": "Data Scraping: The automated process of extracting data from websites to save it into files or spreadsheets."
+            }
+        ],
+        "references": [
+            {
+                "title": "SCRAPE Definition & Meaning - Merriam-Webster",
+                "link": "https://www.merriam-webster.com/dictionary/scrape",
+                "snippet": "fingernails scraping against a blackboard the sound of chairs scraping on the floor as people stood to leave The boat sc...",
+                "source": "Merriam-Webster"
+            },
+            {
+                "title": "What Is Data Scraping? Definition & Usage - Okta",
+                "link": "https://www.okta.com/identity-101/data-scraping/",
+                "snippet": "Data Scraper opens in a new tab: This Chrome extension pulls data from any page you're visiting into the form you choose...",
+                "source": "Okta"
+            }
+        ]
+    }
+]
+
+```
+
+## How It Works Behind the API
+
+</> GET Python
+
+```
+import requests
+
+api_key = "APIKEY"
+url = "https://api.scrapingdog.com/google/"
+
+params = {
+    "api_key": api_key,
+    "query": "football",
+    "results": "10",
+    "country": "us",
+    "page": "0"
+}
+
+response = requests.get(url, params=params)
+
+if response.status_code == 200:
+    data = response.json()
+    print(data)
+else:
+    print(f"Request failed with status code: {response.status_code}")
+
+```
+
+live api response
+
+```
+{
+  "organic_results": [
+    {
+      "title": "…",
+      "link": "…",
+      "displayed_link": "…"
+    }, …
+  ]
+}
+
+```
+
+## Google SERP API Response (Structured JSON Data)
+
+Try Scrapingdog for Free
+
+### Organic Results
+
+`title` `description` `position` `displayed_url` `sitelinks` `rich_snippets` `date`
+
+### SERP Feature
+
+`featured_snippet` `answer_box` `top_stories` `thumbnail` `related_search` `published_date`
+
+### Ads Data
+
+`title` `description` `position` `displayed_url` `sitelinks` `rich_snippets` `date`
+
+### Local Maps
+
+`local_results` `source` `map_results` `ratings` `published_date` `phone` `hours`
+
+### News & Images
+
+`news_results` `image_results` `source` `thumbnail` `published_date`
+
+### Meta & Pagination
+
+`total_results` `search_time` `next_page_token` `language` `location` `device`
+
+## Scrapingdog vs Manual Google SERP Scraping
+
+### Without a Google SERP API
+
+Without Scrapingdog, you need to manage proxies, handle CAPTCHA, parse raw HTML, and deal with frequent blocks.
+
+- Handling Google Blocks & CAPTCHAs Requires proxy setup, CAPTCHA handling, and complex parsing, making scraping slow and unreliable.
+- Parsing Raw HTML from SERPs Managing proxies, blocks, and raw data manually makes the workflow difficult to maintain.
+- Managing Proxies at Scale Manual scraping needs constant fixes, monitoring, and infrastructure to keep running.
+- Frequent Google SERP Changes Frequent blocks and unstructured data make manual scraping unreliable.
+
+### With Scrapingdog Google SERP API
+
+With Scrapingdog, one API call handles proxies, CAPTCHA, parsing, and scaling, so you focus on your data.
+
+- Real-Time SERP Data in JSON Get real-time SERP data in JSON instantly without managing proxies, blocks, or parsing.
+- One API Call, Structured JSON Output Use one API to get structured results with high speed and reliability.
+- Built for Scale Handle millions of requests with stable performance and no maintenance.
+- Easy & Reliable Built-in proxies, automatic CAPTCHA handling, and structured data make scraping fast, stable, and easy to scale.
+
+## Google SERP API Features That Make Scraping Easy
+
+### Rotating Proxy Network
+
+Our API includes a built-in rotating proxy system that automatically changes IP addresses for every request.
+
+### Automatic CAPTCHA
+
+Scrapingdog automatically bypasses CAPTCHA and anti-bot protection used by search engines.
+
+### Structured JSON Responses
+
+All important fields like organic results, ads, and metadata are ready to use without complex parsing.
+
+### Real-Time SERP Data
+
+Our API ensures you always receive the latest rankings, ads, and SERP features instantly.
+
+### High Success Rate API
+
+Our powerful infrastructure is designed to deliver reliable results every time.
+
+### Fast Response Time
+
+Receive search results in just a few seconds with our high-performance Google scraping API.
+
+## What you can build with a Google Search Scraper API
+
+### Competitive Landscape Mapping
+
+Map the competitive landscape by scraping Google search results to see how competitors rank.
+
+### Content Gap Analysis
+
+Identify gaps in your content strategy by analyzing frequently searched queries your site does not address.
+
+### Ad Performance Tracking
+
+Monitor the performance and visibility of ad campaigns by scraping the position of ads in search results.
+
+### Trend Detection
+
+Detect emerging trends and popular topics by analyzing frequently searched terms and search result content.
+
+### Rank Tracking
+
+Create a rank tracker to monitor and report on keyword rankings across different search engines.
+
+### Academic Resource Compilation
+
+Gather resources for academic or industry-specific research by collecting search results for specific queries.
+
+## Built for teams of every size and background
+
+SEO AgenciesData ScientistsBackend DevelopersGrowth MarketersProduct ManagersSaaS BuildersMarket ResearchersAcademic ResearchersJournalistsAffiliate MarketersStartup FoundersEnterprise Teams
+
+## Get Started with Our Google Search Scraper API in Minutes
+
+1. 1 Create free account Sign up and get free credits to start testing the SERP API.
+2. 2 Get Your API Key Access your unique API key from the dashboard and use it to scrape the data.
+3. 3 Send Your First Request Make an API call with your query and location to fetch search results.
+4. 4 Receive Structured Data Get clean JSON with organic results, ads, maps, and SERP features.
+
+## Transparent & Simple Pricing
+
+Start your web scraping journey with 100 free credits. Test our service and upgrade to one of the plans below. Cancel anytime.
+
+Monthly Billing Annual Billing (2 months extra)
+
+2 months Extra
+
+### FREE
+
+$0forever
+
+- 100 Requests Credits
+- 1 Concurrency
+- Access To All APIs
+- No Credit Card Required
+- Community Support
+- Team Support
+
+Start for Free
+
+### LITE
+
+$40/month
+
+- 200,000 Requests Credits
+- 5 Concurrency
+- Access To All APIs
+- Geotargeting
+- Email Support
+- No Team Support
+
+Start Trial
+
+### STANDARD
+
+$90/month
+
+- 1,000,000 Requests Credits
+- 50 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- No Team Support
+
+Start Trial
+
+Popular
+
+### PRO
+
+$200/month
+
+- 3,000,000 Requests Credits
+- 100 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### PREMIUM
+
+$350/month
+
+- 6,000,000 Requests Credits
+- 150 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### BUSINESS
+
+$500/month
+
+- 9,000,000 Requests Credits
+- 200 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### BUSINESS PLUS
+
+$1,000/month
+
+- 19,000,000 Requests Credits
+- 250 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### BUSINESS PRO
+
+$1,500/month
+
+- 29,000,000 Requests Credits
+- 300 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### CORPORATE
+
+$2,000/month
+
+- 42,000,000 Requests Credits
+- 350 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### CORPORATE PLUS
+
+$2,500/month
+
+- 55,000,000 Requests Credits
+- 400 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### CORPORATE PRO
+
+$3,000/month
+
+- 65,000,000 Requests Credits
+- 450 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### ENTERPRISE STARTER
+
+$4,000/month
+
+- 90,000,000 Requests Credits
+- 500 Concurrency
+- Access To All APIs
+- Geotargeting
+- Priority Email Support
+- Team Support
+
+Start Trial
+
+### ENTERPRISE PLUS
+
+$5,000/month
+
+- 120,000,000 Requests Credits
+- 600 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Support
+- Team Support
+
+Start Trial
+
+### ENTERPRISE PRO
+
+$6,000/month
+
+- 150,000,000 Requests Credits
+- 650 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Support
+- Team Support
+
+Start Trial
+
+### GLOBAL STARTER
+
+$7,000/month
+
+- 185,000,000 Requests Credits
+- 700 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Support
+- Team Support
+
+Start Trial
+
+### GLOBAL PLUS
+
+$8,000/month
+
+- 220,000,000 Requests Credits
+- 800 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Support
+- Team Support
+
+Start Trial
+
+### GLOBAL PRO
+
+$9,000/month
+
+- 255,000,000 Requests Credits
+- 850 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Support
+- Team Support
+
+Start Trial
+
+### GLOBAL ELITE
+
+$10,000/month
+
+- 295,000,000 Requests Credits
+- 900 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Support
+- Team Support
+
+Start Trial
+
+### ULTRA STARTER
+
+$12,000/month
+
+- 360,000,000 Requests Credits
+- 1,000 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### ULTRA PLUS
+
+$14,000/month
+
+- 430,000,000 Requests Credits
+- 1,200 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### ULTRA PRO
+
+$16,000/month
+
+- 500,000,000 Requests Credits
+- 1,300 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### TITAN STARTER
+
+$18,000/month
+
+- 580,000,000 Requests Credits
+- 1,400 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### TITAN PLUS
+
+$20,000/month
+
+- 660,000,000 Requests Credits
+- 1,500 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### TITAN PRO
+
+$22,000/month
+
+- 740,000,000 Requests Credits
+- 1,700 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### TITAN ELITE
+
+$24,000/month
+
+- 830,000,000 Requests Credits
+- 1,800 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### NOVA STARTER
+
+$26,000/month
+
+- 920,000,000 Requests Credits
+- 1,900 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### NOVA PLUS
+
+$28,000/month
+
+- 1,010,000,000 Requests Credits
+- 2,000 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+### NOVA PRO
+
+$30,000/month
+
+- 1,100,000,000 Requests Credits
+- 2,200 Concurrency
+- Access To All APIs
+- Geotargeting
+- Dedicated Account Manager
+- Team Support
+
+Start Trial
+
+$0
+
+$30,000
+
+Compare all 27 plans
+
+## Trusted by Developers worldwide
+
+4.8 TrustScore
+
+> I’ve been using Scrapingdog for a few days and I’ve found it very user-friendly. Setting up my first data extraction was simple, and the interface makes it easy to understand each step.
+
+Liliane Pereira United States
+
+> Their API success rate is 100% on the tests that I have done. The service seems very reliable.
+
+Jomer Avengoza New York, USA
+
+> Reliable, and simple to use! It’s also inexpensive and has packaged solutions for every need (Google, LinkedIn). Highly recommend.
+
+John Tyler France
+
+> Amazing service. I am using it for Google Maps reviews and it works perfectly. I have also used Live chat and they were very fast and punctual on responses. 100% recommended.
+
+Pippo Italy
+
+## Frequently Asked Questions
+
+What is a Google SERP API?
+
+A Google SERP API allows you to extract search engine results like organic listings, ads, and featured snippets in structured JSON format without handling scraping complexity.
+
+How can I extract data from all search engines?
+
+You can use our Universal Search API to extract data from multiple search engines like Google, Bing, Baidu & Yahoo with a single API call. The output data you get is filtered and structured.
+
+Does Scrapingdog offer other types of data from Google?
+
+Yes, other than the data from search results, we have dedicated APIs for Google Scholar, Google Images, Google Lens, and more.
+
+How can I scrape Google search results using an API?
+
+You can scrape Google search results by sending a query to a SERP API with parameters like keyword and location. The API returns structured data without requiring manual parsing or dealing with blocks.
+
+Why should I use a SERP API instead of building my own scraper?
+
+Building your own scraper requires handling proxies, CAPTCHAs, JavaScript rendering, and frequent layout changes. A SERP API simplifies this by providing reliable, structured data with minimal setup.
+
+Does Google offer an official SERP API?
+
+Google does offer an API to extract search results, but it comes with restrictions such as a daily request limit. It is also very expensive.
+
+## Try Scrapingdog for Free!
+
+Get 100 free credits to spin the API. No credit card required!
+
+Start Your Free Trial Read Documentation
+
+```json
+{"@context":"https://schema.org","@type":"Organization","name":"Scrapingdog","url":"https://www.scrapingdog.com/","logo":"https://www.scrapingdog.com/android/launchericon-512x512.png","sameAs":["https://x.com/scrapingdog","https://www.linkedin.com/company/scrapingdog/","https://www.youtube.com/@scrapingdog9955"]}
+{"@context":"https://schema.org","@type":"WebSite","name":"Scrapingdog","url":"https://www.scrapingdog.com/"}
+{"@context":"https://schema.org","@type":"WebPage","url":"https://www.scrapingdog.com/google-serp-api/","@id":"https://www.scrapingdog.com/google-serp-api/#webpage","name":"Google SERP API – Scrape Google Search Results for Free","description":"Extract Google search results in real time with our Google SERP API. Get organic results, ads, snippets, and more without managing proxies, browsers, or blocks.","inLanguage":"en-US","mainEntity":{"@type":"WebApplication","name":"Google SERP API","url":"https://api.scrapingdog.com/","@id":"https://www.scrapingdog.com/google-serp-api/#webapplication","applicationCategory":"BusinessApplication","applicationSubCategory":"Google SERP API","aggregateRating":{"@type":"AggregateRating","ratingValue":"4.8","bestRating":"5","worstRating":"1","ratingCount":"58"},"review":[{"@type":"Review","reviewBody":"I’ve been using Scrapingdog for a few days and I’ve found it very user-friendly. Setting up my first data extraction was simple, and the interface makes it easy to understand each step.","author":{"@type":"Person","name":"Liliane Pereira"},"datePublished":"2024-01-04","reviewRating":{"@type":"Rating","ratingValue":"5"},"publisher":{"@type":"Organization","name":"Trustpilot"}},{"@type":"Review","reviewBody":"Their API success rate is 100% on the tests that I have done. The service seems very reliable.","author":{"@type":"Person","name":"Jomer Avengoza"},"datePublished":"2023-12-20","reviewRating":{"@type":"Rating","ratingValue":"5"},"publisher":{"@type":"Organization","name":"Trustpilot"}},{"@type":"Review","reviewBody":"Reliable, and simple to use! It’s also inexpensive and has packaged solution for every need (Google, LinkedIn). Highly recommend.","author":{"@type":"Person","name":"John Tyler"},"datePublished":"2024-11-08","reviewRating":{"@type":"Rating","ratingValue":"5"},"publisher":{"@type":"Organization","name":"Trustpilot"}}],"offers":[{"@type":"Offer","name":"Lite Monthly","price":"40","priceCurrency":"USD","description":"This plan provides $1/1k Google Requests per month"},{"@type":"Offer","name":"Lite Annual","price":"33.33","priceCurrency":"USD","description":"This plan provides $0.825/1k Google Requests per month"},{"@type":"Offer","name":"Standard Monthly","price":"90","priceCurrency":"USD","description":"This plan provides $0.45/1k Google Requests per month"},{"@type":"Offer","name":"Standard Annual","price":"75","priceCurrency":"USD","description":"This plan provides $0.375/1k Google Requests per month"},{"@type":"Offer","name":"Pro Monthly","price":"200","priceCurrency":"USD","description":"This plan provides $0.33/1k Google Requests per month"},{"@type":"Offer","name":"Pro Annual","price":"166.66","priceCurrency":"USD","description":"This plan provides $0.27/1k Google Requests per month"},{"@type":"Offer","name":"Premium Monthly","price":"350","priceCurrency":"USD","description":"This plan provides $0.29/1k Google Requests per month"},{"@type":"Offer","name":"Premium Annual","price":"291.66","priceCurrency":"USD","description":"This plan provides $0.24/1k Google Requests per month"}],"provider":{"@type":"Organization","name":"Scrapingdog","sameAs":"https://www.scrapingdog.com/"}}}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a Google SERP API?","acceptedAnswer":{"@type":"Answer","text":"A Google SERP API allows you to extract search engine results like organic listings, ads, and featured snippets in structured JSON format without handling scraping complexity."}},{"@type":"Question","name":"How can I extract data from all search engines?","acceptedAnswer":{"@type":"Answer","text":"You can use our Universal Search API to extract data from multiple search engines like Google, Bing, Baidu & Yahoo with a single API call. The output data you get is filtered and structured."}},{"@type":"Question","name":"Does Scrapingdog offer other types of data from Google?","acceptedAnswer":{"@type":"Answer","text":"Yes, other than the data from search results, we have dedicated APIs for Google Scholar, Google Images, Google Lens, and more."}},{"@type":"Question","name":"How can I scrape Google search results using an API?","acceptedAnswer":{"@type":"Answer","text":"You can scrape Google search results by sending a query to a SERP API with parameters like keyword and location. The API returns structured data without requiring manual parsing or dealing with blocks."}},{"@type":"Question","name":"Why should I use a SERP API instead of building my own scraper?","acceptedAnswer":{"@type":"Answer","text":"Building your own scraper requires handling proxies, CAPTCHAs, JavaScript rendering, and frequent layout changes. A SERP API simplifies this by providing reliable, structured data with minimal setup."}},{"@type":"Question","name":"Does Google offer an official SERP API?","acceptedAnswer":{"@type":"Answer","text":"Google does offer an API to extract search results, but it comes with restrictions such as a daily request limit. It is also very expensive."}}]}
+
+```
