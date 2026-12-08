@@ -41,6 +41,13 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+
   if (
     pathname === "/visibility-mock-report" ||
     pathname.startsWith("/visibility-mock-report/") ||

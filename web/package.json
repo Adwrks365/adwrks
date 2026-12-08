@@ -27,6 +27,8 @@
     "qa:preview-visibility-budget": "node scripts/preview-visibility-budget-qa.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.3.7",
     "next-intl": "^4.14.9",
     "react": "19.2.8",

@@ -3,6 +3,23 @@
 **Primary user path:** `/בדיקת-אתר/`, `/en/website-check/` → `POST /api/site-check/` then `POST /api/business-visibility/`.  
 **Planning refs:** `PROFESSIONAL_AUDIT_PLAN.md`, `FREE_BUSINESS_TOOLS_ROADMAP.md`.
 
+## Public & embedded tools (Phase B1 inventory)
+
+| Tool | HE URL | EN URL | Component(s) | API / data | Cost / quota | Reuse standalone? | Gaps |
+|---|---|---|---|---|---|---|---|
+| **Website & visibility check** | `/בדיקת-אתר/` (no URL change) | `/en/website-check/` | `SiteCheckTool`, `SiteCheckPage` | `POST /api/site-check/`, `POST /api/business-visibility/` | DataForSEO + OpenAI; visibility budget PR #71 | Already standalone | Paid components gated; no public SERP/AI expansion in B1 |
+| **PageSpeed** | Article: `/בדיקת-מהירות-אתר/`; tool: `/כלי-בדיקה/בדיקת-מהירות-אתר/` | Article: `/en/website-speed-test/`; tool: `/en/tools/website-speed-test/` | `PageSpeedInsightsTool` | `GET/POST /api/pagespeed/` | Google PSI; ~3 runs/day key | **B1:** shared embed + standalone | No change to article embed pipeline |
+| **ROI calculator** | Article: `/מחשבון-roi-מעודכן-2026/`; tool: `/כלי-בדיקה/מחשבון-roi/` | Article: `/en/roi-calculator-2026/`; tool: `/en/tools/roi-calculator/` | `RoiCalculator`, slot `data-adwrks-roi-calculator` | None | Free | **B1:** shared embed + standalone | ROAS/CPL/budget = extend `calculateRoi` / labels, not duplicate engine |
+| **Pricing / website cost** | `/כמה-עולה-לבנות-אתר-מחירון-מחשבון/`, pricing page | EN equivalents | `PricingCalculator` | None | Free | Future hub tool (not B1) | Different IA from ROI |
+| **Check-fit landing** | `/check-fit/` | `/en/check-fit/` | Marketing landing | — | Free | Not a scan tool | Lead funnel, not tools hub |
+| **Contact / lead forms** | Site-wide | Site-wide | `POST /api/contact/` | Resend email | Free | N/A | **B1:** optional `agency_leads` via `AGENCY_LEADS_STORE=supabase` (fail-open) |
+
+**Tools hub (B1):** `/כלי-בדיקה/`, `/en/tools/` — cards + nav only for `live` tools (`catalog.ts`). Planned menu labels exist without routes until built.
+
+**ROI → ROAS / CPL / ad budget:** `calculateRoi()` in `get-roi-calculator-data.ts` already outputs **ROI %** and **ROAS %** from ad spend, CPL, conversion %, order value; future calculators should vary copy, defaults, and primary KPI—not fork math.
+
+**Security vs SEO links:** Suspicious/malicious link checks (future) are **security** heuristics; **toxic backlinks** remain SEO/pro domain-authority (`domain-authority.ts`), pro-only and not public in B1.
+
 | Capability | Exists | Production | Shown to user | Tests | Data source | Cost | Key code |
 |---|---|---|---|---|---|---|---|
 | Technical SEO (title, meta, H1, noindex, dup titles) | Yes | Yes | Yes (≤3 findings + audit metrics) | `report.test.ts` | Fetched HTML | Free | `parse-page.ts`, `findings.ts`, `audit-score.ts` |
