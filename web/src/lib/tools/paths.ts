@@ -7,10 +7,26 @@ export const TOOL_PAGESPEED_EN_PATH = "/en/tools/website-speed-test/" as const;
 export const TOOL_ROI_HE_PATH = "/כלי-בדיקה/מחשבון-roi/" as const;
 export const TOOL_ROI_EN_PATH = "/en/tools/roi-calculator/" as const;
 
+export const TOOL_WEBSITE_COST_HE_PATH = "/כלי-בדיקה/מחשבון-עלות-בניית-אתר/" as const;
+export const TOOL_WEBSITE_COST_EN_PATH = "/en/tools/website-cost-calculator/" as const;
+
+export const TOOL_ROAS_HE_PATH = "/כלי-בדיקה/מחשבון-roas/" as const;
+export const TOOL_ROAS_EN_PATH = "/en/tools/roas-calculator/" as const;
+
+export const TOOL_CPL_HE_PATH = "/כלי-בדיקה/מחשבון-עלות-ליד/" as const;
+export const TOOL_CPL_EN_PATH = "/en/tools/cpl-calculator/" as const;
+
+export const TOOL_AD_BUDGET_HE_PATH = "/כלי-בדיקה/מחשבון-תקציב-פרסום/" as const;
+export const TOOL_AD_BUDGET_EN_PATH = "/en/tools/advertising-budget-calculator/" as const;
+
 const TOOL_ALTERNATES: { he: string; en: string }[] = [
   { he: TOOLS_HUB_HE_PATH, en: TOOLS_HUB_EN_PATH },
   { he: TOOL_PAGESPEED_HE_PATH, en: TOOL_PAGESPEED_EN_PATH },
   { he: TOOL_ROI_HE_PATH, en: TOOL_ROI_EN_PATH },
+  { he: TOOL_WEBSITE_COST_HE_PATH, en: TOOL_WEBSITE_COST_EN_PATH },
+  { he: TOOL_ROAS_HE_PATH, en: TOOL_ROAS_EN_PATH },
+  { he: TOOL_CPL_HE_PATH, en: TOOL_CPL_EN_PATH },
+  { he: TOOL_AD_BUDGET_HE_PATH, en: TOOL_AD_BUDGET_EN_PATH },
 ];
 
 const ROUTABLE = new Set<string>(

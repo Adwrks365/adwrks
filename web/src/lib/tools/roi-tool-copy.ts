@@ -61,7 +61,7 @@ const HE: RoiToolCopy = {
     "ROI מודד רווח נטו ביחס להשקעה (אחרי עלות המכירה). ROAS מודד הכנסה גולמית לעומת הוצאה לפרסום. לקמפיינים ממומנים נהוג לעקוב גם אחרי ROAS וגם אחרי CPL.",
   articleLinkLabel: "מאמר מקור: מחשבון ROI מעודכן 2026",
   articleHref: "/מחשבון-roi-מעודכן-2026/",
-  roasNote: "מחשבוני ROAS, עלות ליד ותקציב פרסום יתווספו בשלבים — על בסיס אותה לוגיקת חישוב.",
+  roasNote: "למדידת הכנסה גולמית בלבד — נסו גם את מחשבון ROAS, עלות ליד ותקציב פרסום במרכז הכלים.",
   faqTitle: "שאלות נפוצות",
   faq: [
     {
@@ -114,7 +114,7 @@ const EN: RoiToolCopy = {
     "ROI is net profit vs spend (after sale costs). ROAS is gross revenue vs ad spend. Paid teams usually track both ROAS and CPL.",
   articleLinkLabel: "Source article: ROI calculator 2026",
   articleHref: "/en/roi-calculator-2026/",
-  roasNote: "Dedicated ROAS, CPL, and budget calculators will reuse this math in later waves.",
+  roasNote: "For gross revenue vs spend, see the ROAS, CPL, and ad budget calculators in the tools hub.",
   faqTitle: "FAQ",
   faq: [
     {
