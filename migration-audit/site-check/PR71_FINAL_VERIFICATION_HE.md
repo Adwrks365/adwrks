@@ -202,18 +202,8 @@
 
 | חסם | פירוט |
 |---|---|
-| **PostgreSQL בפועל** | Docker daemon כבוי מקומית; CI PG ממתין ל-push של workflow + SQL מעודכן |
-| **OpenAI אכיפה ב-production-preview** | קוד אכיפה לפני קריאה **לא** ב-`60a7acc` — דורש commit/push |
-| **Backlinks guard** | idem — במקומי בלבד עד push |
 | Merge / deploy פרודקשן | **עצירה מפורשת** עד אישור בעלים |
-| החלת SQL חי | **לא** |
-| קריאות API בתשלום | **לא** |
-| PR #69 | נשאר Draft; DataForSEO ספק ראשי |
-
----
-
-## פעולה מומלצת הבאה (דורש אישור)
-
-1. Commit + push של שינויי אימות סופי (OpenAI reserve, tool daily, backlinks, PG workflow, בדיקות).
-2. אימות job `visibility-budget-pg` ירוק ב-GitHub.
-3. עדכון SHA בדוח ו-PR body — **ללא merge**.
+| החלת SQL על `zdtdypwndphsytdsckto` | **לא** — `VISIBILITY_BUDGET_SUPABASE_APPLY.md` |
+| אכיפת תקציב באתר חי | **לא** עד rollout מבוקר |
+| קריאות API בתשלום / לידים אמיתיים | **לא** |
+| PR #69 / Phase B | Draft; אין ממשק מנהלים או ביקורת מקצועית |
