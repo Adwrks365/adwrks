@@ -1,7 +1,10 @@
 # Phase B1 — PR כלים ציבוריים (מסירה)
 
+**PR:** https://github.com/Adwrks365/adwrks/pull/73  
 **ענף:** `feat/phase-b1-public-tools-hub`  
+**Commit:** `a871647`  
 **Baseline:** `ca857fb` (main / PR #71)  
+**Preview:** https://adwrks-git-feat-phase-b1-public-tools-hub-adwrks.vercel.app/ _(Vercel — Deployment Protection פעיל)_  
 **מקור:** פיצול מ-PR #72 (`feat/phase-b1-tools-admin-hub` @ `44deb6a`) — ללא admin / Supabase / contact.
 
 ## שינויים
@@ -23,12 +26,14 @@
 |--------|------|
 | `npm run typecheck` | להריץ עם `NODE_ENV` לא מוגדר כ-development |
 | `npm run build` | עבר מקומית לאחר הסרת `NODE_ENV=development` |
+| Vercel | SUCCESS (PR #73) |
+| `npm run audit:visibility-sql` | ok |
 | Unit (`node --test` *.test.ts) | דורש TS loader כמו ב-CI |
 | Visibility Budget / Tags / PR68 | על Preview Vercel |
 
-## Preview
+## Build — שורש הכשל המקורי
 
-_(URL יתווסף לאחר push ו-deploy)_
+`/_global-error` + `useContext` null נגרם כמעט תמיד מ-**`NODE_ENV=development`** בזמן `next build` (לא משינוי B1). Next בונה production עם `NODE_ENV=production` — אין להגדיר development ב-shell/CI לפני build.
 
 ## צילומי מסך
 
