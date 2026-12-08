@@ -14,6 +14,11 @@ function isProductionDeploy(): boolean {
   return process.env.VERCEL_ENV === "production";
 }
 
+/** Cookie-only limits are bypassable; enforce IP bucket on Vercel deploys. */
+function enforceIpQuota(): boolean {
+  return process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview";
+}
+
 function getSecret(): string | null {
   const candidates = [
     process.env.SITE_CHECK_USAGE_SECRET,
@@ -121,8 +126,8 @@ export function createDailyQuota(config: DailyQuotaConfig) {
     const usage = raw ? decodeUsage(raw, secret) : null;
     const cookieUsed =
       usage && usage.date === today ? Math.min(usage.count, config.limit) : 0;
-    const ipUsed = isProductionDeploy() ? readIpUsed(clientIpKey(request, secret), today) : 0;
-    const used = isProductionDeploy()
+    const ipUsed = enforceIpQuota() ? readIpUsed(clientIpKey(request, secret), today) : 0;
+    const used = enforceIpQuota()
       ? Math.min(Math.max(cookieUsed, ipUsed), config.limit)
       : Math.min(cookieUsed, config.limit);
     return { limit: config.limit, remaining: Math.max(0, config.limit - used), used };
@@ -136,9 +141,9 @@ export function createDailyQuota(config: DailyQuotaConfig) {
 
     const today = utcDateKey();
     const nextCount = current.used + 1;
-    const production = isProductionDeploy();
+    const ipEnforced = enforceIpQuota();
     const ipKey = clientIpKey(request, secret);
-    if (production) writeIpUsed(ipKey, today, nextCount);
+    if (ipEnforced) writeIpUsed(ipKey, today, nextCount);
 
     try {
       (await cookies()).set(
@@ -153,7 +158,7 @@ export function createDailyQuota(config: DailyQuotaConfig) {
         },
       );
     } catch {
-      if (production && !ipKey) return null;
+      if (ipEnforced && !ipKey) return null;
     }
 
     return {

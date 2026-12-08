@@ -1,5 +1,5 @@
 import { lookup } from "node:dns/promises";
-import { isLocalSiteCheckFixtureUrl, normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
+import { normalizePageSpeedTargetUrl, shouldSkipPublicDnsPinning } from "@/lib/pagespeed/validate-url";
 
 const MAX_BYTES = 800_000;
 const MAX_REDIRECTS = 3;
@@ -107,7 +107,7 @@ async function fetchPublicHtmlOnce(rawUrl: string, timeoutMs: number): Promise<F
     } catch {
       return { ok: false, url: current, reason: "blocked" };
     }
-    if (!isLocalSiteCheckFixtureUrl(parsed)) {
+    if (!shouldSkipPublicDnsPinning(parsed)) {
       const hostCheck = await isPublicHostname(parsed.hostname);
       if (hostCheck !== true) {
         return { ok: false, url: current, reason: hostCheck };

@@ -11,4 +11,6 @@ export const WAVE2_SCAN_LIMITS = {
   trackingTagsDailyLimit: 10,
   leadReadinessDailyLimit: 10,
   visitorCookieMaxAgeSec: 60 * 60 * 48,
+  /** Per Vercel instance / Node process — not a cluster-wide global budget. */
+  globalDailyPerInstance: 240,
 } as const;
