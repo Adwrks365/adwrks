@@ -2,7 +2,8 @@
 
 **Branch:** `feat/visibility-shared-budget-dataforseo`  
 **PR:** https://github.com/Adwrks365/adwrks/pull/71  
-**Commit:** `fdfc626`
+**Commit:** `60a7acc` (Phase A code: `fdfc626`)  
+**אימות סופי:** `PR71_FINAL_VERIFICATION_HE.md` (דוח מלא; שינויי אכיפה OpenAI/Backlinks/PG CI בעץ מקומי עד push)
 
 ## סיכום מנהלים
 
@@ -49,7 +50,7 @@
 
 | בדיקה | תוצאה |
 |---|---|
-| Unit (`src/lib/**/*.test.ts`) | **246 pass** (נקה `VERCEL_ENV` לפני mock) |
+| Unit (`src/lib/**/*.test.ts`) | **248 pass** מקומי (נקה `VERCEL_ENV` לפני mock) |
 | Typecheck | Pass |
 | Production build | Pass |
 | PR68 smoke | `PR68_SMOKE_OK` |

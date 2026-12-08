@@ -1,6 +1,18 @@
 import { usdToMicros } from "./money-micros";
-import { visibilityOpenAiDailyBudgetMicros } from "./visibility-budget-config";
-import { visibilityBudgetStore } from "./visibility-budget-store";
+import {
+  visibilityBudgetEnforced,
+  visibilityOpenAiDailyBudgetMicros,
+  visibilityOpenAiMaxEstimatedInputTokens,
+  visibilityOpenAiMaxQueriesPerCheck,
+} from "./visibility-budget-config";
+import {
+  markVisibilityChargeUncertain,
+  reserveVisibilityProviderMicros,
+  settleVisibilityProviderMicros,
+  visibilityBudgetStore,
+} from "./visibility-budget";
+
+const OPENAI_PROVIDER = "openai";
 
 /** Conservative per Responses call (gpt-4.1-mini + optional web_search_preview). */
 export function estimateOpenAiVisibilityQueryMicros(input: { withWebSearch: boolean }): number {
@@ -8,45 +20,10 @@ export function estimateOpenAiVisibilityQueryMicros(input: { withWebSearch: bool
   return usdToMicros(baseUsd);
 }
 
-async function recordProviderMicrosSupabase(micros: number): Promise<boolean> {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = (process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY)?.trim();
-  if (!url || !key) return false;
-  const day = new Date().toISOString().slice(0, 10);
-  const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/rpc/visibility_record_provider_micros`, {
-    method: "POST",
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      p_day: day,
-      p_provider: "openai",
-      p_micros: micros,
-      p_cap: visibilityOpenAiDailyBudgetMicros(),
-    }),
-    signal: AbortSignal.timeout(8_000),
-  });
-  if (!res.ok) return false;
-  const json = (await res.json()) as { ok?: boolean };
-  return Boolean(json.ok);
-}
-
-export async function recordOpenAiVisibilitySpend(input: {
-  micros: number;
-  withWebSearch: boolean;
-  model: string;
-}): Promise<void> {
-  if (input.micros <= 0) return;
-  const store = visibilityBudgetStore();
-  if (store === "memory") {
-    console.info("[visibility-openai]", { micros: input.micros, model: input.model, web: input.withWebSearch });
-    return;
-  }
-  if (store !== "supabase") return;
-  const ok = await recordProviderMicrosSupabase(input.micros);
-  if (!ok) console.warn("[visibility-openai] provider cap rejected spend");
+export function estimateOpenAiFullCheckMicros(queryCount: number): number {
+  const n = Math.min(visibilityOpenAiMaxQueriesPerCheck(), Math.max(0, queryCount));
+  if (n <= 0) return 0;
+  return n * estimateOpenAiVisibilityQueryMicros({ withWebSearch: true });
 }
 
 export function openAiUsageMicrosFromResponse(data: {
@@ -55,7 +32,96 @@ export function openAiUsageMicrosFromResponse(data: {
   const inTok = data.usage?.input_tokens;
   const outTok = data.usage?.output_tokens;
   if (typeof inTok !== "number" || typeof outTok !== "number") return null;
+  if (inTok > visibilityOpenAiMaxEstimatedInputTokens()) return null;
   const inputUsd = (inTok / 1_000_000) * 0.4;
   const outputUsd = (outTok / 1_000_000) * 1.6;
   return usdToMicros(Number((inputUsd + outputUsd).toFixed(6)));
+}
+
+export type OpenAiBudgetGate =
+  | { ok: true }
+  | { ok: false; reason: "provider_budget_cap" | "budget_not_configured" | "invalid_budget" };
+
+export async function reserveOpenAiVisibilityCall(input: {
+  estimatedMicros: number;
+  cacheKey: string;
+}): Promise<OpenAiBudgetGate> {
+  if (input.estimatedMicros <= 0) return { ok: false, reason: "invalid_budget" };
+  const store = visibilityBudgetStore();
+  if (store === "off") {
+    if (visibilityBudgetEnforced()) return { ok: false, reason: "budget_not_configured" };
+    return { ok: true };
+  }
+  const cap = visibilityOpenAiDailyBudgetMicros();
+  const res = await reserveVisibilityProviderMicros({
+    provider: OPENAI_PROVIDER,
+    micros: input.estimatedMicros,
+    capMicros: cap,
+  });
+  if (!res.ok) return { ok: false, reason: "provider_budget_cap" };
+  return { ok: true };
+}
+
+export async function settleOpenAiVisibilityCall(input: {
+  reservedMicros: number;
+  actualMicros: number;
+  uncertain: boolean;
+  cacheKey: string;
+}): Promise<void> {
+  const store = visibilityBudgetStore();
+  if (store === "off") return;
+  if (input.uncertain) {
+    await markVisibilityChargeUncertain({
+      micros: input.reservedMicros,
+      cacheKey: input.cacheKey,
+      note: "openai_call_uncertain",
+    });
+    return;
+  }
+  await settleVisibilityProviderMicros({
+    provider: OPENAI_PROVIDER,
+    reservedMicros: input.reservedMicros,
+    actualMicros: input.actualMicros,
+    capMicros: visibilityOpenAiDailyBudgetMicros(),
+  });
+}
+
+export async function withOpenAiVisibilityBudget<T>(input: {
+  cacheKey: string;
+  withWebSearch: boolean;
+  run: () => Promise<{
+    value: T;
+    usageMicros: number | null;
+    uncertain?: boolean;
+  }>;
+}): Promise<
+  | { ok: true; value: T }
+  | { ok: false; reason: "provider_budget_cap" | "budget_not_configured" | "invalid_budget" }
+> {
+  const estimatedMicros = estimateOpenAiVisibilityQueryMicros({ withWebSearch: input.withWebSearch });
+  const reserved = await reserveOpenAiVisibilityCall({ estimatedMicros, cacheKey: input.cacheKey });
+  if (!reserved.ok) return { ok: false, reason: reserved.reason };
+
+  try {
+    const result = await input.run();
+    const actualMicros = result.usageMicros ?? estimatedMicros;
+    await settleOpenAiVisibilityCall({
+      reservedMicros: estimatedMicros,
+      actualMicros: result.uncertain ? 0 : actualMicros,
+      uncertain: Boolean(result.uncertain),
+      cacheKey: input.cacheKey,
+    });
+    return { ok: true, value: result.value };
+  } catch (error) {
+    const uncertain = error instanceof Error && error.name === "TimeoutError";
+    if (uncertain) {
+      await settleOpenAiVisibilityCall({
+        reservedMicros: estimatedMicros,
+        actualMicros: 0,
+        uncertain: true,
+        cacheKey: input.cacheKey,
+      });
+    }
+    throw error;
+  }
 }

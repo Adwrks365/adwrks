@@ -8,6 +8,8 @@ import {
   visibilityProviderBalanceReserveMicros,
   visibilityProviderLowBalanceAlertMicros,
   visibilitySharedProviderPendingCapMicros,
+  visibilityToolDailyBudgetMicros,
+  visibilityToolId,
   visibilityUsageLane,
   type VisibilityUsageLane,
 } from "./visibility-budget-config";
@@ -68,7 +70,7 @@ export type ApiCallSlot =
   | { ok: true; cached: unknown | null; fromCache: boolean }
   | { ok: false; reason: "budget_cap" | "in_flight" | "shared_quota_unavailable" | "invalid_budget" | "full_check_not_reserved" };
 
-type LaneLedger = { microsUsed: number; fullChecks: number; providerPendingMicros: number };
+type LaneLedger = { microsUsed: number; fullChecks: number; providerPendingMicros: number; toolMicrosUsed: number };
 type MemoryCache = { at: number; payload: unknown };
 type SettledRun = { settled: boolean; reservedMicros: number };
 
@@ -81,6 +83,7 @@ function memoryState(): {
   inflight: Map<string, number>;
   fullCheckRuns: Map<string, SettledRun>;
   apiCharges: Set<string>;
+  providerDaily: Map<string, number>;
   chain: Promise<void>;
 } {
   const g = globalThis as typeof globalThis & {
@@ -90,12 +93,13 @@ function memoryState(): {
     g.__adwrksVisibilityBudget = {
       day: "",
       lane: "prod",
-      ledger: { microsUsed: 0, fullChecks: 0, providerPendingMicros: 0 },
+      ledger: { microsUsed: 0, fullChecks: 0, providerPendingMicros: 0, toolMicrosUsed: 0 },
       userChecks: new Map(),
       cache: new Map(),
       inflight: new Map(),
       fullCheckRuns: new Map(),
       apiCharges: new Set(),
+      providerDaily: new Map(),
       chain: Promise.resolve(),
     };
   }
@@ -108,11 +112,12 @@ function syncMemoryDay(lane: VisibilityUsageLane): void {
   if (state.day !== today || state.lane !== lane) {
     state.day = today;
     state.lane = lane;
-    state.ledger = { microsUsed: 0, fullChecks: 0, providerPendingMicros: 0 };
+    state.ledger = { microsUsed: 0, fullChecks: 0, providerPendingMicros: 0, toolMicrosUsed: 0 };
     state.userChecks = new Map();
     state.inflight = new Map();
     state.fullCheckRuns = new Map();
     state.apiCharges = new Set();
+    state.providerDaily = new Map();
   }
 }
 
@@ -199,7 +204,11 @@ async function reserveFullCheckMemory(runId: string, reserveMicros: number, lane
       return { ok: true, microsUsed: state.ledger.microsUsed, cap: laneCapMicros(lane) };
     }
     const cap = laneCapMicros(lane);
+    const toolCap = visibilityToolDailyBudgetMicros(lane);
     const pendingCap = visibilitySharedProviderPendingCapMicros();
+    if (state.ledger.toolMicrosUsed + reserveMicros > toolCap) {
+      return { ok: false, reason: "budget_cap", microsUsed: state.ledger.microsUsed, cap };
+    }
     if (state.ledger.microsUsed + reserveMicros > cap) {
       return { ok: false, reason: "budget_cap", microsUsed: state.ledger.microsUsed, cap };
     }
@@ -207,6 +216,7 @@ async function reserveFullCheckMemory(runId: string, reserveMicros: number, lane
       return { ok: false, reason: "budget_cap", microsUsed: state.ledger.microsUsed, cap };
     }
     state.ledger.microsUsed += reserveMicros;
+    state.ledger.toolMicrosUsed += reserveMicros;
     state.ledger.providerPendingMicros += reserveMicros;
     state.fullCheckRuns.set(runId, { settled: false, reservedMicros: reserveMicros });
     return { ok: true, microsUsed: state.ledger.microsUsed, cap };
@@ -266,6 +276,7 @@ async function settleFullCheckMemory(runId: string, actualMicros: number): Promi
     const delta = run.reservedMicros - actualMicros;
     if (delta > 0 && mayReleaseVisibilitySpend("settlement_surplus")) {
       state.ledger.microsUsed = Math.max(0, state.ledger.microsUsed - delta);
+      state.ledger.toolMicrosUsed = Math.max(0, state.ledger.toolMicrosUsed - delta);
     } else if (actualMicros > run.reservedMicros) {
       const extra = actualMicros - run.reservedMicros;
       const cap = laneCapMicros(lane);
@@ -403,13 +414,16 @@ async function reserveFullCheckSupabase(runId: string, reserveMicros: number): P
       p_prod_cap: visibilityDailyBudgetMicros("prod"),
       p_qa_cap: visibilityDailyBudgetMicros("qa"),
       p_pending_cap: visibilitySharedProviderPendingCapMicros(),
+      p_tool_id: visibilityToolId(),
+      p_tool_cap: visibilityToolDailyBudgetMicros(lane),
     });
     if (!res.ok) return { ok: false, reason: "shared_quota_unavailable" };
     const json = (await res.json()) as { ok?: boolean; reason?: string; micros_used?: number; cap?: number };
     if (!json.ok) {
       return {
         ok: false,
-        reason: json.reason === "budget_cap" ? "budget_cap" : "invalid_budget",
+        reason:
+          json.reason === "budget_cap" || json.reason === "tool_budget_cap" ? "budget_cap" : "invalid_budget",
         microsUsed: json.micros_used,
         cap: json.cap,
       };
@@ -654,6 +668,74 @@ export async function storeVisibilityCache(cacheKey: string, payload: unknown): 
     await supabaseRpc("visibility_store_cache", { p_cache_key: cacheKey, p_payload: payload });
   } catch {
     /* cache write must not hide a finished check */
+  }
+}
+
+export async function reserveVisibilityProviderMicros(input: {
+  provider: string;
+  micros: number;
+  capMicros: number;
+}): Promise<{ ok: true; microsUsed: number } | { ok: false; reason: "provider_budget_cap" | "shared_quota_unavailable" }> {
+  if (input.micros <= 0 || input.capMicros <= 0) return { ok: false, reason: "provider_budget_cap" };
+  const store = visibilityBudgetStore();
+  if (store === "memory") {
+    return withMemoryLock(() => {
+      syncMemoryDay(visibilityUsageLane());
+      const used = memoryState().providerDaily.get(input.provider) ?? 0;
+      if (used + input.micros > input.capMicros) return { ok: false, reason: "provider_budget_cap" };
+      memoryState().providerDaily.set(input.provider, used + input.micros);
+      return { ok: true, microsUsed: used + input.micros };
+    });
+  }
+  if (store !== "supabase") return { ok: false, reason: "shared_quota_unavailable" };
+  try {
+    const res = await supabaseRpc("visibility_reserve_provider_micros", {
+      p_day: dayKey(),
+      p_provider: input.provider,
+      p_micros: input.micros,
+      p_cap: input.capMicros,
+    });
+    if (!res.ok) return { ok: false, reason: "shared_quota_unavailable" };
+    const json = (await res.json()) as { ok?: boolean; reason?: string; micros_used?: number };
+    if (!json.ok) return { ok: false, reason: "provider_budget_cap" };
+    return { ok: true, microsUsed: json.micros_used ?? 0 };
+  } catch {
+    return { ok: false, reason: "shared_quota_unavailable" };
+  }
+}
+
+export async function settleVisibilityProviderMicros(input: {
+  provider: string;
+  reservedMicros: number;
+  actualMicros: number;
+  capMicros: number;
+}): Promise<void> {
+  const store = visibilityBudgetStore();
+  if (store === "memory") {
+    await withMemoryLock(() => {
+      syncMemoryDay(visibilityUsageLane());
+      const used = memoryState().providerDaily.get(input.provider) ?? 0;
+      if (input.actualMicros < input.reservedMicros) {
+        const release = input.reservedMicros - input.actualMicros;
+        memoryState().providerDaily.set(input.provider, Math.max(0, used - release));
+      } else if (input.actualMicros > input.reservedMicros) {
+        const extra = input.actualMicros - input.reservedMicros;
+        if (used + extra <= input.capMicros) memoryState().providerDaily.set(input.provider, used + extra);
+      }
+    });
+    return;
+  }
+  if (store !== "supabase") return;
+  try {
+    await supabaseRpc("visibility_settle_provider_micros", {
+      p_day: dayKey(),
+      p_provider: input.provider,
+      p_reserved_micros: input.reservedMicros,
+      p_actual_micros: input.actualMicros,
+      p_cap: input.capMicros,
+    });
+  } catch {
+    /* non-fatal */
   }
 }
 

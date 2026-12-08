@@ -12,6 +12,7 @@ import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
 import { preflightPaidSearchProvider } from "@/lib/search-visibility/provider-preflight";
 import { runWithVisibilityFullCheckBudget } from "@/lib/search-visibility/visibility-full-check";
+import { visibilityOpenAiMaxQueriesPerCheck } from "@/lib/search-visibility/visibility-budget-config";
 import { notifyVisibilityAdmin } from "@/lib/search-visibility/visibility-admin-alert";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
@@ -147,9 +148,10 @@ export async function POST(request: Request) {
   try {
     if (usesPaidProviders()) {
       const budgetRunId = randomUUID();
+      const aiQueryCount = businessAiProviderMode() === "live" ? visibilityOpenAiMaxQueriesPerCheck() : 0;
       const wrapped = await runWithVisibilityFullCheckBudget(
         budgetRunId,
-        { googlePhraseCount: googleQueries.length || 3 },
+        { googlePhraseCount: googleQueries.length || 3, aiQueryCount },
         () => runBusinessVisibilitySuite({ ...suiteInput, checkId: budgetRunId }),
       );
       if (!wrapped.ok) {

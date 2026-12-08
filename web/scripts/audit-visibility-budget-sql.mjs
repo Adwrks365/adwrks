@@ -16,6 +16,9 @@ const required = [
   "visibility_uncertain_charges",
   "release_not_allowed",
   "visibility_inflight_requests",
+  "visibility_tool_daily",
+  "visibility_reserve_provider_micros",
+  "visibility_settle_provider_micros",
 ];
 
 const missing = required.filter((needle) => !sql.includes(needle));

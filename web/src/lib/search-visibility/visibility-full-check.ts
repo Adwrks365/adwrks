@@ -1,4 +1,5 @@
 import { estimateDataForSeoFreeVisibilityCheckMicros } from "./dataforseo-pricing";
+import { estimateOpenAiFullCheckMicros } from "./visibility-openai-spend";
 import { fullCheckBudgetContext } from "./visibility-check-context";
 import {
   assertFullCheckAffordable,
@@ -17,11 +18,14 @@ export type FullCheckBudgetFailureReason = "budget_cap" | "shared_quota_unavaila
 export function estimateFreeVisibilityCheckReserveMicros(input?: {
   googlePhraseCount?: number;
   includePublicProfiles?: boolean;
+  aiQueryCount?: number;
 }): number {
-  return estimateDataForSeoFreeVisibilityCheckMicros({
+  const dataForSeo = estimateDataForSeoFreeVisibilityCheckMicros({
     googlePhraseCount: input?.googlePhraseCount ?? 3,
     includePublicProfiles: input?.includePublicProfiles ?? true,
   });
+  const openAi = estimateOpenAiFullCheckMicros(input?.aiQueryCount ?? 0);
+  return dataForSeo + openAi;
 }
 
 export async function assertFreeVisibilityCheckAffordable(googlePhraseCount = 3): Promise<FullCheckBudgetGate> {
@@ -38,12 +42,15 @@ export async function assertFreeVisibilityCheckAffordable(googlePhraseCount = 3)
 
 export async function runWithVisibilityFullCheckBudget<T>(
   runId: string,
-  input: { reserveMicros?: number; googlePhraseCount?: number },
+  input: { reserveMicros?: number; googlePhraseCount?: number; aiQueryCount?: number },
   fn: () => Promise<T>,
 ): Promise<{ ok: true; value: T } | { ok: false; reason: FullCheckBudgetFailureReason }> {
   const reserveMicros =
     input.reserveMicros ??
-    estimateFreeVisibilityCheckReserveMicros({ googlePhraseCount: input.googlePhraseCount ?? 3 });
+    estimateFreeVisibilityCheckReserveMicros({
+      googlePhraseCount: input.googlePhraseCount ?? 3,
+      aiQueryCount: input.aiQueryCount ?? 0,
+    });
   if (visibilityBudgetStore() === "off" && !visibilityBudgetRequired()) {
     const value = await fn();
     return { ok: true, value };

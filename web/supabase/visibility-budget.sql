@@ -18,6 +18,14 @@ create table if not exists public.visibility_provider_daily (
   primary key (day, provider)
 );
 
+create table if not exists public.visibility_tool_daily (
+  day date not null,
+  lane text not null check (lane in ('prod', 'qa', 'professional')),
+  tool_id text not null check (length(tool_id) >= 2),
+  micros_used bigint not null default 0 check (micros_used >= 0),
+  primary key (day, lane, tool_id)
+);
+
 create table if not exists public.visibility_user_daily (
   day date not null,
   user_key text not null check (length(user_key) >= 8),
@@ -45,6 +53,7 @@ create table if not exists public.visibility_full_check_runs (
   run_id uuid primary key,
   day date not null,
   lane text not null check (lane in ('prod', 'qa', 'professional')),
+  tool_id text not null,
   reserved_micros bigint not null check (reserved_micros > 0),
   settled_at timestamptz,
   settled_micros bigint,
@@ -76,6 +85,7 @@ create table if not exists public.visibility_inflight_requests (
 
 alter table public.visibility_daily_ledger enable row level security;
 alter table public.visibility_provider_daily enable row level security;
+alter table public.visibility_tool_daily enable row level security;
 alter table public.visibility_user_daily enable row level security;
 alter table public.visibility_result_cache enable row level security;
 alter table public.visibility_uncertain_charges enable row level security;
@@ -108,6 +118,7 @@ immutable
 as $$
   select case
     when p_lane = 'qa' then p_qa_cap
+    when p_lane = 'professional' then p_prod_cap
     when p_lane = 'prod' then p_prod_cap
   else p_prod_cap end;
 $$;
@@ -235,7 +246,9 @@ create or replace function public.visibility_reserve_full_check(
   p_lane text,
   p_prod_cap bigint,
   p_qa_cap bigint,
-  p_pending_cap bigint
+  p_pending_cap bigint,
+  p_tool_id text,
+  p_tool_cap bigint
 ) returns jsonb
 language plpgsql
 security definer
@@ -245,8 +258,12 @@ declare
   cap bigint;
   used bigint;
   pending_all bigint;
+  tool_used bigint;
 begin
-  if p_reserve_micros <= 0 or p_run_id is null then
+  if p_reserve_micros <= 0 or p_run_id is null or p_tool_id is null or length(p_tool_id) < 2 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_budget');
+  end if;
+  if p_tool_cap <= 0 then
     return jsonb_build_object('ok', false, 'reason', 'invalid_budget');
   end if;
   cap := public.visibility_lane_cap(p_lane, p_prod_cap, p_qa_cap);
@@ -264,7 +281,23 @@ begin
   values (p_day, p_lane)
   on conflict (day, lane) do nothing;
 
+  insert into public.visibility_tool_daily (day, lane, tool_id, micros_used)
+  values (p_day, p_lane, p_tool_id, 0)
+  on conflict (day, lane, tool_id) do nothing;
+
   select coalesce(sum(provider_pending_micros), 0) into pending_all from public.visibility_daily_ledger where day = p_day;
+
+  update public.visibility_tool_daily
+  set micros_used = micros_used + p_reserve_micros
+  where day = p_day
+    and lane = p_lane
+    and tool_id = p_tool_id
+    and micros_used + p_reserve_micros <= p_tool_cap
+  returning micros_used into tool_used;
+
+  if tool_used is null then
+    return jsonb_build_object('ok', false, 'reason', 'tool_budget_cap');
+  end if;
 
   update public.visibility_daily_ledger
   set micros_used = micros_used + p_reserve_micros,
@@ -275,6 +308,9 @@ begin
   returning micros_used into used;
 
   if used is null then
+    update public.visibility_tool_daily
+    set micros_used = greatest(0, micros_used - p_reserve_micros)
+    where day = p_day and lane = p_lane and tool_id = p_tool_id;
     return jsonb_build_object('ok', false, 'reason', 'budget_cap');
   end if;
   if pending_all + p_reserve_micros > p_pending_cap then
@@ -282,11 +318,14 @@ begin
     set micros_used = greatest(0, micros_used - p_reserve_micros),
         provider_pending_micros = greatest(0, provider_pending_micros - p_reserve_micros)
     where day = p_day and lane = p_lane;
+    update public.visibility_tool_daily
+    set micros_used = greatest(0, micros_used - p_reserve_micros)
+    where day = p_day and lane = p_lane and tool_id = p_tool_id;
     return jsonb_build_object('ok', false, 'reason', 'budget_cap');
   end if;
 
-  insert into public.visibility_full_check_runs (run_id, day, lane, reserved_micros)
-  values (p_run_id, p_day, p_lane, p_reserve_micros);
+  insert into public.visibility_full_check_runs (run_id, day, lane, tool_id, reserved_micros)
+  values (p_run_id, p_day, p_lane, p_tool_id, p_reserve_micros);
 
   return jsonb_build_object('ok', true, 'micros_used', used, 'cap', cap);
 end;
@@ -453,12 +492,13 @@ declare
   reserved bigint;
   delta bigint;
   settled_before timestamptz;
+  v_tool_id text;
 begin
   perform pg_advisory_xact_lock(hashtext('visibility_full_check:' || p_run_id::text));
   perform public.visibility_day_lane_lock(p_day, p_lane);
   perform public.visibility_provider_pool_lock();
 
-  select reserved_micros, settled_at into reserved, settled_before
+  select reserved_micros, settled_at, tool_id into reserved, settled_before, v_tool_id
   from public.visibility_full_check_runs
   where run_id = p_run_id and day = p_day and lane = p_lane
   for update;
@@ -483,10 +523,16 @@ begin
     update public.visibility_daily_ledger
     set micros_used = greatest(0, micros_used - delta)
     where day = p_day and lane = p_lane;
+    update public.visibility_tool_daily
+    set micros_used = greatest(0, micros_used - delta)
+    where day = p_day and lane = p_lane and tool_id = v_tool_id;
   elsif p_actual_micros > reserved then
     update public.visibility_daily_ledger
     set micros_used = micros_used + (p_actual_micros - reserved)
     where day = p_day and lane = p_lane;
+    update public.visibility_tool_daily
+    set micros_used = micros_used + (p_actual_micros - reserved)
+    where day = p_day and lane = p_lane and tool_id = v_tool_id;
   end if;
 
   return jsonb_build_object('status', 'settled');
@@ -559,6 +605,88 @@ begin
 end;
 $$;
 
+create or replace function public.visibility_settle_provider_micros(
+  p_day date,
+  p_provider text,
+  p_reserved_micros bigint,
+  p_actual_micros bigint,
+  p_cap bigint
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  used bigint;
+  release_micros bigint;
+  extra_micros bigint;
+begin
+  if p_provider is null or length(p_provider) < 2 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_budget');
+  end if;
+  if p_reserved_micros < 0 or p_actual_micros < 0 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_budget');
+  end if;
+  insert into public.visibility_provider_daily (day, provider, micros_used)
+  values (p_day, p_provider, 0)
+  on conflict (day, provider) do nothing;
+
+  if p_actual_micros < p_reserved_micros then
+    release_micros := p_reserved_micros - p_actual_micros;
+    update public.visibility_provider_daily
+    set micros_used = greatest(0, micros_used - release_micros)
+    where day = p_day and provider = p_provider;
+    return jsonb_build_object('ok', true, 'status', 'released_surplus', 'micros_released', release_micros);
+  end if;
+
+  if p_actual_micros > p_reserved_micros then
+    extra_micros := p_actual_micros - p_reserved_micros;
+    update public.visibility_provider_daily
+    set micros_used = micros_used + extra_micros
+    where day = p_day and provider = p_provider and micros_used + extra_micros <= p_cap
+    returning micros_used into used;
+    if used is null then
+      return jsonb_build_object('ok', false, 'reason', 'provider_budget_cap');
+    end if;
+  end if;
+
+  return jsonb_build_object('ok', true, 'status', 'settled');
+end;
+$$;
+
+create or replace function public.visibility_reserve_provider_micros(
+  p_day date,
+  p_provider text,
+  p_micros bigint,
+  p_cap bigint
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  used bigint;
+begin
+  if p_micros <= 0 or p_cap <= 0 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_budget');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('visibility_provider:' || p_day::text || ':' || p_provider));
+  insert into public.visibility_provider_daily (day, provider, micros_used)
+  values (p_day, p_provider, 0)
+  on conflict (day, provider) do nothing;
+
+  update public.visibility_provider_daily
+  set micros_used = micros_used + p_micros
+  where day = p_day and provider = p_provider and micros_used + p_micros <= p_cap
+  returning micros_used into used;
+
+  if used is null then
+    return jsonb_build_object('ok', false, 'reason', 'provider_budget_cap');
+  end if;
+  return jsonb_build_object('ok', true, 'micros_used', used);
+end;
+$$;
+
 create or replace function public.visibility_record_provider_micros(
   p_day date,
   p_provider text,
@@ -593,6 +721,7 @@ $$;
 
 revoke all on table public.visibility_daily_ledger from public, anon, authenticated;
 revoke all on table public.visibility_provider_daily from public, anon, authenticated;
+revoke all on table public.visibility_tool_daily from public, anon, authenticated;
 revoke all on table public.visibility_user_daily from public, anon, authenticated;
 revoke all on table public.visibility_result_cache from public, anon, authenticated;
 revoke all on table public.visibility_uncertain_charges from public, anon, authenticated;
@@ -604,7 +733,9 @@ revoke all on function public.visibility_day_lane_lock(date, text) from public, 
 revoke all on function public.visibility_provider_pool_lock() from public, anon, authenticated;
 revoke all on function public.visibility_consume_visitor_check(date, text, integer, integer, text) from public, anon, authenticated;
 revoke all on function public.visibility_assert_full_check_affordable(date, bigint, text, bigint, bigint, bigint) from public, anon, authenticated;
-revoke all on function public.visibility_reserve_full_check(date, uuid, bigint, text, bigint, bigint, bigint) from public, anon, authenticated;
+revoke all on function public.visibility_reserve_full_check(date, uuid, bigint, text, bigint, bigint, bigint, text, bigint) from public, anon, authenticated;
+revoke all on function public.visibility_reserve_provider_micros(date, text, bigint, bigint) from public, anon, authenticated;
+revoke all on function public.visibility_settle_provider_micros(date, text, bigint, bigint, bigint) from public, anon, authenticated;
 revoke all on function public.visibility_reserve_micros(date, bigint, text, text, bigint, bigint) from public, anon, authenticated;
 revoke all on function public.visibility_acquire_api_slot(text, uuid, integer, integer) from public, anon, authenticated;
 revoke all on function public.visibility_release_inflight(text) from public, anon, authenticated;
@@ -617,7 +748,9 @@ revoke all on function public.visibility_record_provider_micros(date, text, bigi
 
 grant execute on function public.visibility_consume_visitor_check(date, text, integer, integer, text) to service_role;
 grant execute on function public.visibility_assert_full_check_affordable(date, bigint, text, bigint, bigint, bigint) to service_role;
-grant execute on function public.visibility_reserve_full_check(date, uuid, bigint, text, bigint, bigint, bigint) to service_role;
+grant execute on function public.visibility_reserve_full_check(date, uuid, bigint, text, bigint, bigint, bigint, text, bigint) to service_role;
+grant execute on function public.visibility_reserve_provider_micros(date, text, bigint, bigint) to service_role;
+grant execute on function public.visibility_settle_provider_micros(date, text, bigint, bigint, bigint) to service_role;
 grant execute on function public.visibility_reserve_micros(date, bigint, text, text, bigint, bigint) to service_role;
 grant execute on function public.visibility_acquire_api_slot(text, uuid, integer, integer) to service_role;
 grant execute on function public.visibility_release_inflight(text) to service_role;

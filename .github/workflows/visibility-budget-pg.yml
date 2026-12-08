@@ -1,0 +1,49 @@
+name: visibility-budget-pg
+
+on:
+  pull_request:
+    paths:
+      - "web/supabase/visibility-budget.sql"
+      - "web/scripts/visibility-budget-pg.integration.mjs"
+      - "web/scripts/write-visibility-budget-sql.mjs"
+      - "web/scripts/audit-visibility-budget-sql.mjs"
+      - ".github/workflows/visibility-budget-pg.yml"
+  push:
+    branches:
+      - feat/visibility-shared-budget-dataforseo
+
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: adwrks_visibility_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d adwrks_visibility_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: SQL audit
+        working-directory: web
+        run: npm run audit:visibility-sql
+      - name: PostgreSQL integration tests
+        working-directory: web
+        env:
+          VISIBILITY_PG_TEST_URL: postgresql://postgres:postgres@localhost:5432/adwrks_visibility_test
+        run: npm run test:visibility-pg

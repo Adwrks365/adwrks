@@ -1,11 +1,5 @@
 /**
- * PostgreSQL integration tests for visibility-budget.sql (local / isolated only).
- *
- * Usage:
- *   set VISIBILITY_PG_TEST_URL=postgresql://postgres:postgres@127.0.0.1:5434/adwrks_visibility_test
- *   node scripts/visibility-budget-pg.integration.mjs
- *
- * Optional: set VISIBILITY_PG_AUTO_DOCKER=1 to start postgres:17 on port 5434 (requires Docker).
+ * PostgreSQL integration tests for visibility-budget.sql (isolated DB only).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -18,7 +12,7 @@ async function loadPg() {
   try {
     return await import("pg");
   } catch {
-    console.error("PG_INTEGRATION_SKIP: install devDependency `pg` and set VISIBILITY_PG_TEST_URL");
+    console.error("PG_INTEGRATION_SKIP: install devDependency `pg`");
     process.exit(2);
   }
 }
@@ -45,9 +39,10 @@ function maybeStartDocker() {
     { encoding: "utf8" },
   );
   if (run.status !== 0) {
-    console.error("PG_INTEGRATION_SKIP: docker unavailable", run.stderr);
+    console.error("PG_INTEGRATION_SKIP: docker unavailable", run.stderr?.trim());
     process.exit(2);
   }
+  spawnSync("powershell", ["-Command", "Start-Sleep -Seconds 8"], { stdio: "ignore" });
   return "postgresql://postgres:postgres@127.0.0.1:5434/adwrks_visibility_test";
 }
 
@@ -63,6 +58,15 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+async function freshDb(Client, url) {
+  const admin = new Client({ connectionString: url });
+  await admin.connect();
+  await admin.query("drop schema if exists public cascade");
+  await admin.query("create schema public");
+  await admin.query(readFileSync(sqlPath, "utf8"));
+  await admin.end();
+}
+
 async function main() {
   const url = process.env.VISIBILITY_PG_TEST_URL?.trim() || maybeStartDocker();
   if (!url) {
@@ -70,126 +74,139 @@ async function main() {
     process.exit(2);
   }
 
-  const { Client } = await loadPg();
+  const { Client, Pool } = await loadPg();
+  await freshDb(Client, url);
+
   const client = new Client({ connectionString: url });
   await client.connect();
-  const sql = readFileSync(sqlPath, "utf8");
-  await client.query(sql);
 
   const day = "2026-01-01";
+  const day2 = "2026-01-02";
   const prodCap = 1_000_000;
-  const qaCap = 1_000_000;
+  const qaCap = 500_000;
+  const toolCap = 1_000_000;
   const pendingCap = 2_000_000;
   const runA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const runB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const runQa = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const runPro = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 
-  const visitor = await rpc(client, "visibility_consume_visitor_check", {
-    p_day: day,
-    p_user_key: "visitor_key_integration_1",
-    p_user_limit: 2,
-    p_full_limit: 20,
-    p_lane: "prod",
+  assert((await rpc(client, "visibility_consume_visitor_check", {
+    p_day: day, p_user_key: "visitor_key_integration_1", p_user_limit: 2, p_full_limit: 20, p_lane: "prod",
+  })).ok === true, "visitor consume");
+
+  assert((await rpc(client, "visibility_reserve_full_check", {
+    p_day: day, p_run_id: runA, p_reserve_micros: 21000, p_lane: "prod",
+    p_prod_cap: prodCap, p_qa_cap: qaCap, p_pending_cap: pendingCap, p_tool_id: "visibility_free", p_tool_cap: toolCap,
+  })).ok === true, "reserve full check prod");
+
+  assert((await rpc(client, "visibility_reserve_full_check", {
+    p_day: day, p_run_id: runA, p_reserve_micros: 21000, p_lane: "prod",
+    p_prod_cap: prodCap, p_qa_cap: qaCap, p_pending_cap: pendingCap, p_tool_id: "visibility_free", p_tool_cap: toolCap,
+  })).ok === true, "idempotent reserve same run");
+
+  const toolBlock = await rpc(client, "visibility_reserve_full_check", {
+    p_day: day, p_run_id: runB, p_reserve_micros: toolCap + 1, p_lane: "prod",
+    p_prod_cap: prodCap, p_qa_cap: qaCap, p_pending_cap: pendingCap, p_tool_id: "visibility_free", p_tool_cap: toolCap,
   });
-  assert(visitor.ok === true, "visitor consume");
+  assert(toolBlock.ok === false, "tool cap blocks oversized reserve");
 
-  const parallel = await Promise.all([
-    client.query("begin"),
-    client.query("begin"),
-  ]);
-  void parallel;
-
-  const reserve1 = await rpc(client, "visibility_reserve_full_check", {
-    p_day: day,
-    p_run_id: runA,
-    p_reserve_micros: 21000,
-    p_lane: "prod",
-    p_prod_cap: prodCap,
-    p_qa_cap: qaCap,
-    p_pending_cap: pendingCap,
+  const qaReserve = await rpc(client, "visibility_reserve_full_check", {
+    p_day: day, p_run_id: runQa, p_reserve_micros: 10000, p_lane: "qa",
+    p_prod_cap: prodCap, p_qa_cap: qaCap, p_pending_cap: pendingCap, p_tool_id: "visibility_free", p_tool_cap: toolCap,
   });
-  assert(reserve1.ok === true, "reserve full check A");
+  assert(qaReserve.ok === true, "qa lane separate budget");
 
-  const reserveDup = await rpc(client, "visibility_reserve_full_check", {
-    p_day: day,
-    p_run_id: runA,
-    p_reserve_micros: 21000,
-    p_lane: "prod",
-    p_prod_cap: prodCap,
-    p_qa_cap: qaCap,
-    p_pending_cap: pendingCap,
+  const proReserve = await rpc(client, "visibility_reserve_full_check", {
+    p_day: day, p_run_id: runPro, p_reserve_micros: 10000, p_lane: "professional",
+    p_prod_cap: prodCap, p_qa_cap: qaCap, p_pending_cap: pendingCap, p_tool_id: "visibility_pro", p_tool_cap: toolCap,
   });
-  assert(reserveDup.ok === true, "idempotent reserve same run");
-
-  const capBlock = await rpc(client, "visibility_reserve_full_check", {
-    p_day: day,
-    p_run_id: runB,
-    p_reserve_micros: prodCap,
-    p_lane: "prod",
-    p_prod_cap: prodCap,
-    p_qa_cap: qaCap,
-    p_pending_cap: pendingCap,
-  });
-  assert(capBlock.ok === false && capBlock.reason === "budget_cap", "budget cap blocks oversized reserve");
+  assert(proReserve.ok === true, "professional lane");
 
   const slot = await rpc(client, "visibility_acquire_api_slot", {
-    p_cache_key: "cache_key_integration_abcdef01",
-    p_run_id: runA,
-    p_ttl_seconds: 120,
-    p_cache_ttl_hours: 6,
+    p_cache_key: "cache_key_integration_abcdef01", p_run_id: runA, p_ttl_seconds: 120, p_cache_ttl_hours: 6,
   });
-  assert(slot.ok === true, "api slot acquired");
+  assert(slot.ok === true && slot.from_cache === false, "api slot acquired");
 
   const inflight = await rpc(client, "visibility_acquire_api_slot", {
-    p_cache_key: "cache_key_integration_abcdef01",
-    p_run_id: runA,
-    p_ttl_seconds: 120,
-    p_cache_ttl_hours: 6,
+    p_cache_key: "cache_key_integration_abcdef01", p_run_id: runA, p_ttl_seconds: 120, p_cache_ttl_hours: 6,
   });
   assert(inflight.ok === false && inflight.reason === "in_flight", "inflight dedupe");
 
   await rpc(client, "visibility_release_inflight", { p_cache_key: "cache_key_integration_abcdef01" });
 
-  await rpc(client, "visibility_record_api_charge", {
-    p_day: day,
-    p_lane: "prod",
-    p_run_id: runA,
-    p_task_id: "dfs-task-id-001",
-    p_provider: "dataforseo",
-    p_micros: 7000,
-    p_cache_key: "cache_key_integration_abcdef01",
-    p_uncertain: false,
+  await rpc(client, "visibility_store_cache", { p_cache_key: "cache_key_integration_cached", p_payload: { ok: true } });
+  const cachedReserve = await rpc(client, "visibility_reserve_micros", {
+    p_day: day, p_micros: 5000, p_cache_key: "cache_key_integration_cached", p_lane: "prod", p_prod_cap: prodCap, p_qa_cap: qaCap,
   });
+  assert(cachedReserve.ok === true && cachedReserve.charged === false, "cache hit skips charge");
+
   const dupCharge = await rpc(client, "visibility_record_api_charge", {
-    p_day: day,
-    p_lane: "prod",
-    p_run_id: runA,
-    p_task_id: "dfs-task-id-001",
-    p_provider: "dataforseo",
-    p_micros: 7000,
-    p_cache_key: "cache_key_integration_abcdef01",
-    p_uncertain: false,
+    p_day: day, p_lane: "prod", p_run_id: runA, p_task_id: "dfs-task-id-001", p_provider: "dataforseo",
+    p_micros: 7000, p_cache_key: "cache_key_integration_abcdef01", p_uncertain: false,
   });
-  assert(dupCharge.status === "duplicate", "task id dedupe");
+  assert(dupCharge.status === "recorded", "charge recorded");
+  assert((await rpc(client, "visibility_record_api_charge", {
+    p_day: day, p_lane: "prod", p_run_id: runA, p_task_id: "dfs-task-id-001", p_provider: "dataforseo",
+    p_micros: 7000, p_cache_key: "cache_key_integration_abcdef01", p_uncertain: false,
+  })).status === "duplicate", "task id dedupe");
 
-  const settled = await rpc(client, "visibility_settle_full_check", {
-    p_day: day,
-    p_run_id: runA,
-    p_actual_micros: 7000,
-    p_lane: "prod",
+  await rpc(client, "visibility_mark_uncertain_charge", {
+    p_day: day, p_lane: "prod", p_micros: 3000, p_cache_key: "uncertain_key_01", p_note: "integration_timeout_test",
   });
-  assert(settled.status === "settled", "settle full check");
-  const settledAgain = await rpc(client, "visibility_settle_full_check", {
-    p_day: day,
-    p_run_id: runA,
-    p_actual_micros: 7000,
-    p_lane: "prod",
-  });
-  assert(settledAgain.status === "duplicate", "no double settlement");
 
-  const anon = await client.query("select has_function_privilege('anon', 'public.visibility_reserve_micros(date,bigint,text,text,bigint,bigint)', 'execute') as allowed");
+  assert((await rpc(client, "visibility_settle_full_check", {
+    p_day: day, p_run_id: runA, p_actual_micros: 7000, p_lane: "prod",
+  })).status === "settled", "settle full check");
+  assert((await rpc(client, "visibility_settle_full_check", {
+    p_day: day, p_run_id: runA, p_actual_micros: 7000, p_lane: "prod",
+  })).status === "duplicate", "no double settlement");
+
+  const openAiCap = 50_000;
+  assert((await rpc(client, "visibility_reserve_provider_micros", {
+    p_day: day, p_provider: "openai", p_micros: 6000, p_cap: openAiCap,
+  })).ok === true, "openai reserve before call");
+  assert((await rpc(client, "visibility_settle_provider_micros", {
+    p_day: day, p_provider: "openai", p_reserved_micros: 6000, p_actual_micros: 4000, p_cap: openAiCap,
+  })).ok === true, "openai settle surplus");
+
+  assert((await rpc(client, "visibility_reserve_provider_micros", {
+    p_day: day2, p_provider: "dataforseo", p_micros: 8000, p_cap: 15000,
+  })).ok === true, "provider sequential reserve 1");
+  assert((await rpc(client, "visibility_reserve_provider_micros", {
+    p_day: day2, p_provider: "dataforseo", p_micros: 8000, p_cap: 15000,
+  })).ok === true, "provider sequential reserve 2");
+  assert((await rpc(client, "visibility_reserve_provider_micros", {
+    p_day: day2, p_provider: "dataforseo", p_micros: 8000, p_cap: 15000,
+  })).ok === false, "provider cap blocks third reserve");
+
+  const pool = new Pool({ connectionString: url, max: 2 });
+  const parallelIdentical = await Promise.all(
+    Array.from({ length: 2 }, async () => {
+      const c = await pool.connect();
+      try {
+        return await rpc(c, "visibility_consume_visitor_check", {
+          p_day: day2,
+          p_user_key: "visitor_parallel_same_key_12",
+          p_user_limit: 1,
+          p_full_limit: 50,
+          p_lane: "prod",
+        });
+      } finally {
+        c.release();
+      }
+    }),
+  );
+  const visitorWins = parallelIdentical.filter((r) => r.ok).length;
+  assert(visitorWins === 1, `parallel visitor cap allows one winner (got ${visitorWins})`);
+
+  const anon = await client.query(
+    "select has_function_privilege('anon', 'public.visibility_reserve_micros(date,bigint,text,text,bigint,bigint)', 'execute') as allowed",
+  );
   assert(anon.rows[0]?.allowed === false, "anon cannot execute reserve_micros");
 
   await client.end();
+  await pool.end();
   console.log("VISIBILITY_PG_INTEGRATION_OK");
 }
 

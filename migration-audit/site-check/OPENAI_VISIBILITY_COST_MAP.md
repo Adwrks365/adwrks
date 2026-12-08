@@ -34,9 +34,28 @@ Per query in `runModelAnswers`:
 | Official usage | If response includes `usage.input_tokens` / `usage.output_tokens`, `openAiUsageMicrosFromResponse` converts using **gpt-4.1-mini list pricing** embedded in code (input $0.40 / 1M, output $1.60 / 1M). |
 | Fallback estimate | If no usage block: **$0.006** with web search, **$0.0015** without (`visibility-openai-spend.ts`). |
 
-Recording: `recordOpenAiVisibilitySpend` → Supabase RPC `visibility_record_provider_micros` when `VISIBILITY_BUDGET_STORE=supabase`, separate daily cap `VISIBILITY_OPENAI_DAILY_BUDGET_USD` (default **$1**).
+## Budget enforcement (not post-hoc logging)
 
-OpenAI spend is **not** included in the DataForSEO full-check reserve (`estimateDataForSeoFreeVisibilityCheckMicros`).
+| Layer | Mechanism |
+|---|---|
+| Full check start | `estimateOpenAiFullCheckMicros` included in `runWithVisibilityFullCheckBudget` reserve (DFS + OpenAI worst-case) |
+| Per OpenAI call | `withOpenAiVisibilityBudget` → **`visibility_reserve_provider_micros` before HTTP**; settle on usage or uncertain timeout |
+| Tool total cap | `visibility_tool_daily` updated in `visibility_reserve_full_check` |
+| Provider cap | `VISIBILITY_OPENAI_DAILY_BUDGET_USD` (default **$1**/day, separate from DFS lane ledger) |
+| Enforce off | No reserve when `VISIBILITY_BUDGET_STORE=off` and `VISIBILITY_BUDGET_ENFORCE` off (dev/preview) |
+| Enforce on, no store | Calls blocked (`budget_not_configured`) |
+
+### What $1/day means (defaults)
+
+| Env | Scope |
+|---|---|
+| `VISIBILITY_DAILY_BUDGET_USD` | DataForSEO lane ledger (prod/qa) for full-check reservation |
+| `VISIBILITY_OPENAI_DAILY_BUDGET_USD` | OpenAI provider only |
+| `VISIBILITY_TOOL_DAILY_BUDGET_USD` | **All** paid API micros for the tool (DFS + OpenAI + future providers) |
+
+Recommendation: keep **tool total = $1** on public free check; tune per-provider sub-caps as needed.
+
+Limits: `VISIBILITY_OPENAI_MAX_QUERIES_PER_CHECK` (default 4), `VISIBILITY_OPENAI_MAX_INPUT_TOKENS` (default 8000) — validation only; model unchanged.
 
 ## Cache / dedupe
 

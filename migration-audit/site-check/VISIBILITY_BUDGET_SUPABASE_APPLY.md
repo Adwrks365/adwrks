@@ -1,40 +1,111 @@
-# Visibility budget — Supabase apply / rollback (adwrks.co.il)
+# Visibility budget — Supabase apply / rollback (adwrks.co.il only)
 
-**Target project ref:** `zdtdypwndphsytdsckto` (name: adwrks.co.il)
+**Target (exclusive):**
 
-Before any apply:
+| Field | Value |
+|---|---|
+| Name | adwrks.co.il |
+| Ref | `zdtdypwndphsytdsckto` |
 
-1. Run `node scripts/verify-supabase-visibility-target.mjs` with production/preview `SUPABASE_URL` loaded — host must be `zdtdypwndphsytdsckto.supabase.co`.
-2. Confirm this is the same project as article ratings (`article_rating_*` tables). **Do not** run against Insytix (`wogiywmqsluwqpacmeca`) or other org projects.
-3. Dashboard backup: Project → Database → Backups (note latest restore point).
+**Verify before any apply:**
 
-## Apply (only after explicit owner approval)
-
-1. Open SQL editor on project `zdtdypwndphsytdsckto`.
-2. Paste and run `web/supabase/visibility-budget.sql` in one transaction if your workflow supports it.
-3. Verify grants (service_role only):
-
-```sql
-select routine_name, grantee
-from information_schema.routine_privileges
-where routine_schema = 'public'
-  and routine_name like 'visibility_%';
+```bash
+cd web && node scripts/verify-supabase-visibility-target.mjs
 ```
 
-4. Smoke RPC (service role key in a local script, not in git):
+Host must be `zdtdypwndphsytdsckto.supabase.co`. **Do not** run on Insytix or other projects.
 
-- `visibility_peek_visitor_usage` with dummy user key
-- `visibility_assert_full_check_affordable` with small estimate
+## Objects (from `web/supabase/visibility-budget.sql`)
+
+### Tables
+
+| Table | Purpose |
+|---|---|
+| `visibility_daily_ledger` | Lane (`prod` / `qa` / `professional`) daily USD micros + pending pool |
+| `visibility_tool_daily` | Per tool_id total API spend (all providers) |
+| `visibility_provider_daily` | Per-provider daily cap (e.g. `openai`, `dataforseo` audit) |
+| `visibility_user_daily` | Visitor check counts (not cookie-only) |
+| `visibility_full_check_runs` | Full-check reservation + settlement idempotency |
+| `visibility_result_cache` | 6h SERP/API cache payloads |
+| `visibility_inflight_requests` | In-flight dedupe per cache key |
+| `visibility_api_charges` | Task-id dedupe + audit |
+| `visibility_uncertain_charges` | Timeout / ambiguous provider debits |
+
+### RPC (`service_role` only)
+
+- `visibility_consume_visitor_check`
+- `visibility_assert_full_check_affordable`
+- `visibility_reserve_full_check` (lane + tool + shared pending caps)
+- `visibility_settle_full_check`
+- `visibility_reserve_micros` / per-call (tests)
+- `visibility_acquire_api_slot` / `visibility_release_inflight`
+- `visibility_record_api_charge`
+- `visibility_reserve_provider_micros` / `visibility_settle_provider_micros` (OpenAI enforcement)
+- `visibility_store_cache`
+- `visibility_release_micros`
+- `visibility_mark_uncertain_charge`
+
+**No changes** to `article_rating_*`.
+
+## Pre-apply backup
+
+1. Supabase Dashboard → Database → Backups — note latest restore point + time (UTC).
+2. Optional: `pg_dump` schema-only of `public` for diff (not required for new tables only).
+
+## Compatibility
+
+- **Additive only:** new tables/functions; does not alter existing rating/article tables.
+- Safe to apply while site runs **if** `VISIBILITY_BUDGET_STORE` remains `off` until env is ready.
+
+## Apply order (gradual — prevents disabling current tool)
+
+| Step | Vercel / app | Supabase |
+|---|---|---|
+| 1 | No change | Apply SQL once (owner approval) |
+| 2 | `SUPABASE_URL` + `SUPABASE_SECRET_KEY` set; **`VISIBILITY_BUDGET_STORE` unset or `off`** | — |
+| 3 | Preview: `VISIBILITY_BUDGET_STORE=memory` or `supabase` + **`VISIBILITY_BUDGET_ENFORCE` off** | Monitor RPC |
+| 4 | Production: `VISIBILITY_BUDGET_STORE=supabase`, `VISIBILITY_BUDGET_ENFORCE=on` (approval) | — |
+| 5 | Tune caps via env (below) | — |
 
 ## Rollback (non-destructive)
 
-1. Vercel: `VISIBILITY_KILL_SWITCH=on` or unset `SEARCH_VISIBILITY_PROVIDER=scrapingdog`.
-2. Optional: `REVOKE EXECUTE` on visibility RPCs from `service_role` to stop spending while keeping ledger/history.
-3. **Do not** `DROP TABLE` / `TRUNCATE` unless explicitly approved — preserves audit and uncertain-charge rows.
+1. **Immediate:** `VISIBILITY_KILL_SWITCH=on` — stops paid visibility/AI paths (existing messaging).
+2. **Stop ledger writes:** `VISIBILITY_BUDGET_STORE=off` + `VISIBILITY_BUDGET_ENFORCE=off`.
+3. **RPC off:** `REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public ...` for `visibility_%` from `service_role` (keeps tables/history).
+4. **Do not** `DROP`/`TRUNCATE` without explicit approval.
 
-## Objects created
+## Env — Preview (suggested)
 
-- Tables: `visibility_daily_ledger`, `visibility_user_daily`, `visibility_result_cache`, `visibility_uncertain_charges`
-- RPC: `visibility_consume_visitor_check`, `visibility_peek_visitor_usage`, `visibility_assert_full_check_affordable`, `visibility_reserve_credits`, `visibility_store_cache`, `visibility_release_credits`, `visibility_mark_uncertain_charge`
+```env
+VISIBILITY_USAGE_LANE=qa
+VISIBILITY_TOOL_ID=qa
+VISIBILITY_BUDGET_STORE=supabase
+VISIBILITY_BUDGET_ENFORCE=off
+VISIBILITY_DAILY_BUDGET_USD=1
+VISIBILITY_QA_DAILY_BUDGET_USD=1
+VISIBILITY_TOOL_DAILY_BUDGET_USD=1
+VISIBILITY_OPENAI_DAILY_BUDGET_USD=1
+VISIBILITY_SHARED_PENDING_CAP_USD=2
+SEARCH_VISIBILITY_DAILY_LIMIT=2
+VISIBILITY_MAX_FULL_CHECKS_PER_DAY=20
+BUSINESS_VISIBILITY_BACKLINKS=off
+```
 
-No changes to `article_rating_*`.
+## Env — Production (suggested, after approval)
+
+```env
+VISIBILITY_USAGE_LANE=prod
+VISIBILITY_TOOL_ID=visibility_free
+VISIBILITY_BUDGET_STORE=supabase
+VISIBILITY_BUDGET_ENFORCE=on
+VISIBILITY_DAILY_BUDGET_USD=1
+VISIBILITY_TOOL_DAILY_BUDGET_USD=1
+VISIBILITY_OPENAI_DAILY_BUDGET_USD=1
+VISIBILITY_PROVIDER_BALANCE_RESERVE_USD=1
+VISIBILITY_PROVIDER_LOW_BALANCE_ALERT_USD=5
+VISIBILITY_SHARED_PENDING_CAP_USD=2
+VISIBILITY_KILL_SWITCH=off
+BUSINESS_VISIBILITY_BACKLINKS=off
+```
+
+Professional runs (future): `VISIBILITY_TOOL_ID=visibility_pro`, `VISIBILITY_USAGE_LANE=professional`.

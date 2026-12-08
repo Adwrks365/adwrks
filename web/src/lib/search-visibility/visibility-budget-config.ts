@@ -54,6 +54,28 @@ export function visibilityOpenAiDailyBudgetMicros(): number {
   );
 }
 
+/** Total paid API spend cap for the public visibility tool (all providers), per lane/day. */
+export function visibilityToolDailyBudgetMicros(lane: VisibilityUsageLane = visibilityUsageLane()): number {
+  const laneUsd =
+    lane === "qa"
+      ? process.env.VISIBILITY_QA_TOOL_DAILY_BUDGET_USD ?? process.env.VISIBILITY_TOOL_DAILY_BUDGET_USD
+      : process.env.VISIBILITY_TOOL_DAILY_BUDGET_USD;
+  return parseUsdMicrosEnv(
+    process.env.VISIBILITY_TOOL_DAILY_BUDGET_MICROS ?? laneUsd,
+    usdToMicros(1),
+  );
+}
+
+export function visibilityOpenAiMaxQueriesPerCheck(): number {
+  const parsed = Number.parseInt(process.env.VISIBILITY_OPENAI_MAX_QUERIES_PER_CHECK ?? "4", 10);
+  return Number.isFinite(parsed) ? Math.max(1, Math.min(8, parsed)) : 4;
+}
+
+export function visibilityOpenAiMaxEstimatedInputTokens(): number {
+  const parsed = Number.parseInt(process.env.VISIBILITY_OPENAI_MAX_INPUT_TOKENS ?? "8000", 10);
+  return Number.isFinite(parsed) ? Math.max(500, parsed) : 8000;
+}
+
 export function visibilitySharedProviderPendingCapMicros(): number {
   return parseUsdMicrosEnv(
     process.env.VISIBILITY_SHARED_PENDING_CAP_MICROS ?? process.env.VISIBILITY_SHARED_PENDING_CAP_USD,
