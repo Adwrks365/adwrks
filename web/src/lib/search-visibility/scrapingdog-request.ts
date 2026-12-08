@@ -40,6 +40,7 @@ export function scrapingdogSearchParams(input: {
   query: string;
   apiKey: string;
   target: ScrapingdogSearchTarget;
+  page?: number;
 }): URLSearchParams {
   const params = new URLSearchParams({
     api_key: input.apiKey,
@@ -48,6 +49,7 @@ export function scrapingdogSearchParams(input: {
     domain: input.target.domain,
     language: input.target.language,
     location: input.target.location,
+    page: String(input.page ?? 0),
   });
   if (input.target.searchMode === "mobile") params.set("mob_search", "true");
   else params.set("advance_search", "true");

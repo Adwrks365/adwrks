@@ -57,3 +57,9 @@ Balance after the four searches: 25. Spent: 40. Reserve kept: 20. No credits wer
 4. Switch production only with an explicit approval.
 
 Rollback is an env change: `SEARCH_VISIBILITY_PROVIDER=dataforseo` or `live`, or `VISIBILITY_KILL_SWITCH=on`. No campaign change is required.
+
+## Follow-up without new paid calls
+
+Scrapingdog documents 10 organic results per page. `page=0` and `page=1` are now requested only when the first page includes a next link and returned fewer than 20 organic rows. Each advance or mobile request is 10 credits, so depth 20 is 20 credits per phrase before an async AI follow-up. A failed request releases the reserved credits in the ledger. `google_goto` is not called, because each follow-up is another paid request; opaque redirects use `displayed_link` when it contains a real URL. A partial page does not say the site is absent from Google.
+
+No further Scrapingdog calls were made. Last measured balance remains 25. A minimal live proof needs 40 credits and still leave 20, so the account needs at least 60 before that run. The current shortfall is 35 credits. SQL was not applied. `SUPABASE_URL` on the Adwrks production project is a hidden secret, so the project ref could not be read from the CLI. It is not present on Preview.

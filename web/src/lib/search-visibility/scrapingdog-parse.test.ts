@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { visibilityRowFromScrapingdog, type ScrapingdogGoogleJson } from "./scrapingdog-parse";
+import { mergeScrapingdogPages, visibilityRowFromScrapingdog, type ScrapingdogGoogleJson } from "./scrapingdog-parse";
 
 const base = {
   domain: "express-hovalot.co.il",
@@ -72,6 +72,53 @@ test("short result list is partial depth, not a firm miss", () => {
   });
   assert.equal(row.partialError, "partial_depth");
   assert.equal(row.organicPosition, null);
+});
+
+test("page two keeps the original page rank plus ten and ignores local pack rows", () => {
+  const merged = mergeScrapingdogPages([
+    {
+      organic_results: [{ rank: 1, link: "https://midrag.co.il/" }],
+      local_results: [{ title: "local" }],
+      pagination: { next: "https://www.google.com/search?start=10" },
+    },
+    { organic_results: [{ rank: 3, link: "https://express-hovalot.co.il/office" }] },
+  ]);
+  const row = visibilityRowFromScrapingdog({ ...base, query: "הובלות בירושלים", json: merged });
+  assert.equal(row.organicPosition, 13);
+  assert.equal(row.organicUrl, "https://express-hovalot.co.il/office");
+  assert.equal(row.localPackCount, 1);
+  assert.equal(row.providerTrace?.topOrganic.some((item) => item.domain === "midrag.co.il"), true);
+});
+
+test("a displayed https link is kept when the google url token is opaque", () => {
+  const row = visibilityRowFromScrapingdog({
+    ...base,
+    query: "הובלות בירושלים",
+    json: {
+      organic_results: [
+        {
+          rank: 4,
+          link: "https://www.google.com/url?url=CAESnot-http",
+          displayed_link: "https://express-hovalot.co.il/guide › movers",
+        },
+      ],
+    },
+  });
+  assert.equal(row.organicPosition, 4);
+  assert.equal(row.organicUrl, "https://express-hovalot.co.il/guide");
+});
+
+test("AI overview references count as citations", () => {
+  const row = visibilityRowFromScrapingdog({
+    ...base,
+    query: "הובלות בירושלים",
+    json: {
+      organic_results: [{ rank: 1, link: "https://midrag.co.il/" }],
+      ai_overview: { references: [{ link: "https://express-hovalot.co.il/ai" }] },
+    },
+  });
+  assert.equal(row.aiStatus, "shown_site_cited");
+  assert.equal(row.aiCitationUrl, "https://express-hovalot.co.il/ai");
 });
 
 test("inline AI citation is kept and an async link stays unverified", () => {

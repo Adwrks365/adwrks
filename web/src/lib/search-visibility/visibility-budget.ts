@@ -130,6 +130,28 @@ export async function reserveVisibilitySpend(input: {
   return { ok: false, reason: "shared_quota_not_configured" };
 }
 
+export async function releaseVisibilitySpend(credits: number): Promise<void> {
+  if (credits <= 0) return;
+  const store = visibilityBudgetStore();
+  if (store === "memory") {
+    await withMemoryLock(() => {
+      const state = memoryState();
+      if (state.ledger.day !== dayKey()) return;
+      state.ledger.creditsUsed = Math.max(0, state.ledger.creditsUsed - credits);
+    });
+    return;
+  }
+  if (store !== "supabase") return;
+  try {
+    const res = await supabaseRpc("visibility_release_credits", { p_day: dayKey(), p_credits: credits });
+    if (!res.ok) {
+      console.warn("[visibility-budget] release failed", res.status);
+    }
+  } catch {
+    console.warn("[visibility-budget] release failed");
+  }
+}
+
 export async function storeVisibilityCache(cacheKey: string, payload: unknown): Promise<void> {
   const store = visibilityBudgetStore();
   if (store === "memory") {

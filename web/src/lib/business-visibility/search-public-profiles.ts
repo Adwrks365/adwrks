@@ -169,6 +169,7 @@ export async function searchPublicProfiles(input: {
         locationCode: location,
         language,
         device: "desktop",
+        maxPages: 1,
       });
       if (result.row.organicDepthChecked === 0 && result.row.partialError) continue;
       answered += 1;

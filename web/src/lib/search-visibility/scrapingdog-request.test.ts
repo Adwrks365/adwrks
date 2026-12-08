@@ -17,6 +17,7 @@ test("desktop and mobile each send one search flag", () => {
     target: desktop,
   });
   assert.equal(desktopParams.get("advance_search"), "true");
+  assert.equal(desktopParams.get("page"), "0");
   assert.equal(desktopParams.has("mob_search"), false);
 
   const mobile = scrapingdogSearchTarget({

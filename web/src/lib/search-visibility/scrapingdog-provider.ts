@@ -1,13 +1,16 @@
 import { notifyVisibilityAdmin } from "./visibility-admin-alert";
 import {
+  releaseVisibilitySpend,
   reserveVisibilitySpend,
   storeVisibilityCache,
   visibilityCacheKey,
   visibilityCreditReserve,
 } from "./visibility-budget";
 import {
+  mergeScrapingdogPages,
   scrapingdogAsyncAiLink,
   scrapingdogDestinations,
+  scrapingdogHasNextPage,
   visibilityRowFromScrapingdog,
   type ScrapingdogAiOverview,
   type ScrapingdogGoogleJson,
@@ -99,7 +102,10 @@ export async function fetchScrapingdogQuery(input: {
   locationCode: number;
   language: string;
   device: "mobile" | "desktop";
+  maxPages?: 1 | 2;
 }): Promise<ScrapingdogQueryResult> {
+  const pageCost = Number.isFinite(SCRAPINGDOG_CREDITS_PER_QUERY) ? Math.max(1, SCRAPINGDOG_CREDITS_PER_QUERY) : 10;
+  const maxPages = input.maxPages ?? 2;
   const cacheKey = visibilityCacheKey({
     provider: "scrapingdog",
     query: input.query,
@@ -108,11 +114,9 @@ export async function fetchScrapingdogQuery(input: {
     language: input.target.language,
     mode: input.target.searchMode,
     domain: input.domain,
+    pages: String(maxPages),
   });
-  const gate = await reserveVisibilitySpend({
-    credits: Number.isFinite(SCRAPINGDOG_CREDITS_PER_QUERY) ? Math.max(1, SCRAPINGDOG_CREDITS_PER_QUERY) : 10,
-    cacheKey,
-  });
+  const gate = await reserveVisibilitySpend({ credits: pageCost, cacheKey });
   if (!gate.ok) {
     if (gate.reason === "credit_cap") {
       notifyVisibilityAdmin({ scope: "scrapingdog", reason: "credit_cap" });
@@ -126,9 +130,21 @@ export async function fetchScrapingdogQuery(input: {
     return { httpStatus: 200, row: gate.cached as VisibilityRow };
   }
 
-  const params = scrapingdogSearchParams({ query: input.query, apiKey: input.apiKey, target: input.target });
-  const first = await fetchGoogle(params);
+  let first: { httpStatus: number; json: ScrapingdogGoogleJson };
+  try {
+    first = await fetchGoogle(
+      scrapingdogSearchParams({ query: input.query, apiKey: input.apiKey, target: input.target, page: 0 }),
+    );
+  } catch {
+    await releaseVisibilitySpend(pageCost);
+    notifyVisibilityAdmin({ scope: "scrapingdog", reason: "provider_timeout" });
+    return {
+      httpStatus: 0,
+      row: failureRow(input.query, "provider_error", input.locationCode, input.language, input.device),
+    };
+  }
   if (first.httpStatus === 402 || /credit|balance/i.test(first.json.message ?? "")) {
+    await releaseVisibilitySpend(pageCost);
     notifyVisibilityAdmin({ scope: "scrapingdog", reason: "provider_insufficient_balance", httpStatus: first.httpStatus });
     return {
       httpStatus: first.httpStatus,
@@ -136,6 +152,7 @@ export async function fetchScrapingdogQuery(input: {
     };
   }
   if (first.httpStatus !== 200) {
+    await releaseVisibilitySpend(pageCost);
     notifyVisibilityAdmin({ scope: "scrapingdog", reason: "provider_error", httpStatus: first.httpStatus });
     return {
       httpStatus: first.httpStatus,
@@ -149,19 +166,50 @@ export async function fetchScrapingdogQuery(input: {
     };
   }
 
-  let json = first.json;
-  const asyncLink = scrapingdogAsyncAiLink(json);
-  if (asyncLink && !asyncLink.includes(input.apiKey)) {
-    try {
-      const follow = await fetch(asyncLink, { signal: AbortSignal.timeout(SCRAPINGDOG_TIMEOUT_MS), cache: "no-store" });
-      if (follow.ok) {
-        const followed = (await follow.json()) as ScrapingdogGoogleJson & ScrapingdogAiOverview;
-        const overview: ScrapingdogGoogleJson["ai_overview"] =
-          followed.ai_overview ?? (followed.text_blocks ? followed : json.ai_overview);
-        json = { ...json, ai_overview: overview };
+  const pages = [first.json];
+  const needSecond =
+    maxPages > 1 && (first.json.organic_results?.length ?? 0) < 20 && scrapingdogHasNextPage(first.json);
+  if (needSecond) {
+    const secondGate = await reserveVisibilitySpend({
+      credits: pageCost,
+      cacheKey: visibilityCacheKey({ parent: cacheKey, page: "1" }),
+    });
+    if (!secondGate.ok) {
+      notifyVisibilityAdmin({ scope: "scrapingdog", reason: "credit_cap_partial_depth" });
+    } else if (!secondGate.cached) {
+      try {
+        const second = await fetchGoogle(
+          scrapingdogSearchParams({ query: input.query, apiKey: input.apiKey, target: input.target, page: 1 }),
+        );
+        if (second.httpStatus === 200) pages.push(second.json);
+        else await releaseVisibilitySpend(pageCost);
+      } catch {
+        await releaseVisibilitySpend(pageCost);
       }
-    } catch {
-      /* keep the async marker from the first payload */
+    }
+  }
+
+  let json = mergeScrapingdogPages(pages);
+  const asyncLink = scrapingdogAsyncAiLink(json);
+  if (asyncLink) {
+    const followGate = await reserveVisibilitySpend({
+      credits: pageCost,
+      cacheKey: visibilityCacheKey({ parent: cacheKey, ai: "1" }),
+    });
+    if (followGate.ok && !followGate.cached) {
+      try {
+        const follow = await fetch(asyncLink, { signal: AbortSignal.timeout(SCRAPINGDOG_TIMEOUT_MS), cache: "no-store" });
+        if (!follow.ok) {
+          await releaseVisibilitySpend(pageCost);
+        } else {
+          const followed = (await follow.json()) as ScrapingdogGoogleJson & ScrapingdogAiOverview;
+          const overview: ScrapingdogGoogleJson["ai_overview"] =
+            followed.ai_overview ?? (followed.text_blocks || followed.references ? followed : json.ai_overview);
+          json = { ...json, ai_overview: overview };
+        }
+      } catch {
+        await releaseVisibilitySpend(pageCost);
+      }
     }
   }
 

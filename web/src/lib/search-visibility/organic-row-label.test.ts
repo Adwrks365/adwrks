@@ -55,6 +55,25 @@ describe("formatOrganicRowDisplay", () => {
     assert.equal(d.unusable, true);
   });
 
+  it("partial depth does not say the site is absent", () => {
+    const d = formatOrganicRowDisplay(
+      {
+        query: "q",
+        organicPosition: null,
+        organicUrl: null,
+        organicPageLabel: null,
+        organicPageNumber: null,
+        aiStatus: "not_shown",
+        organicDepthChecked: 9,
+        partialError: "partial_depth",
+      },
+      "he",
+    );
+    assert.match(d.text, /אי אפשר לקבוע/);
+    assert.equal(d.unusable, true);
+    assert.doesNotMatch(d.text, /לא נמצא/);
+  });
+
   it("per-phrase depth when not found", () => {
     const shallow = formatOrganicRowDisplay(
       {

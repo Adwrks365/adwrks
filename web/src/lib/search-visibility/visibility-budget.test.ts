@@ -29,6 +29,17 @@ test("parallel reservations cannot pass the daily credit cap", async () => {
   assert.ok(rejected.every((row) => !row.ok && row.reason === "credit_cap"));
 });
 
+test("released credits can be reserved again under the same cap", async () => {
+  process.env.VISIBILITY_BUDGET_STORE = "memory";
+  process.env.VISIBILITY_DAILY_CREDIT_CAP = "10";
+  const { releaseVisibilitySpend } = await import("./visibility-budget");
+  const first = await reserveVisibilitySpend({ credits: 10, cacheKey: visibilityCacheKey({ n: "release" }) });
+  assert.equal(first.ok, true);
+  await releaseVisibilitySpend(10);
+  const second = await reserveVisibilitySpend({ credits: 10, cacheKey: visibilityCacheKey({ n: "after-release" }) });
+  assert.equal(second.ok, true);
+});
+
 test("a repeated search is served from cache and does not spend again", async () => {
   process.env.VISIBILITY_BUDGET_STORE = "memory";
   process.env.VISIBILITY_DAILY_CREDIT_CAP = "10";

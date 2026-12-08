@@ -16,6 +16,7 @@ export type ScrapingdogAiOverview = {
     snippet?: string;
     links?: Array<{ link?: string; title?: string }>;
   }>;
+  references?: Array<{ link?: string; url?: string; title?: string }>;
 };
 
 export type ScrapingdogGoogleJson = {
@@ -23,11 +24,14 @@ export type ScrapingdogGoogleJson = {
   organic_results?: ScrapingdogOrganicResult[];
   ai_overview?: ScrapingdogAiOverview | string | null;
   local_results?: unknown[];
+  pagination?: { next?: string };
+  scrapingdog_pagination?: { next?: string };
 };
 
 export function scrapingdogAsyncAiLink(json: ScrapingdogGoogleJson): string | null {
   const ai = json.ai_overview;
   if (!ai || typeof ai !== "object") return null;
+  if ((ai.references?.length ?? 0) > 0) return null;
   if (ai.text_blocks?.some((block) => (block.links?.length ?? 0) > 0 || block.snippet)) return null;
   const link = ai.scrapingdog_link?.trim();
   return link || null;
@@ -40,6 +44,22 @@ function hostFromDisplayedLink(value: string | undefined): string | null {
   return first.replace(/^www\./i, "");
 }
 
+function urlFromDisplayedLink(value: string | undefined): string | null {
+  if (!value) return null;
+  const first = value.split(/\s*(?:›|>)\s*/)[0]?.trim() ?? "";
+  if (/^https?:\/\//i.test(first)) {
+    try {
+      const host = new URL(first).hostname;
+      if (/(^|\.)google\./i.test(host)) return null;
+      return first;
+    } catch {
+      return null;
+    }
+  }
+  const host = hostFromDisplayedLink(value);
+  return host ? `https://${host}/` : null;
+}
+
 function destinationUrl(row: ScrapingdogOrganicResult): string | null {
   const link = row.link?.trim();
   if (link) {
@@ -49,14 +69,39 @@ function destinationUrl(row: ScrapingdogOrganicResult): string | null {
         const host = new URL(resolved.url).hostname;
         if (!/(^|\.)google\.[a-z.]+$/i.test(host)) return resolved.url;
       } catch {
-        /* use the display host below */
+        /* use the displayed link below */
       }
     }
   }
-  const host = hostFromDisplayedLink(row.displayed_link);
-  if (host) return `https://${host}/`;
+  const displayed = urlFromDisplayedLink(row.displayed_link);
+  if (displayed) return displayed;
   if (link && isGoogleRedirectUrl(link)) return link;
   return null;
+}
+
+/** Google returns about 10 organic rows per page. Later pages restart rank at 1. */
+export function mergeScrapingdogPages(pages: ScrapingdogGoogleJson[]): ScrapingdogGoogleJson {
+  const organic: ScrapingdogOrganicResult[] = [];
+  pages.forEach((page, pageIndex) => {
+    for (const row of page.organic_results ?? []) {
+      const raw = typeof row.rank === "number" && row.rank > 0 ? row.rank : organic.length + 1;
+      const rank = pageIndex > 0 && raw <= 10 ? raw + pageIndex * 10 : raw;
+      organic.push({ ...row, rank });
+    }
+  });
+  const first = pages[0] ?? {};
+  const withOverview = pages.find((page) => page.ai_overview);
+  const withLocal = pages.find((page) => (page.local_results?.length ?? 0) > 0);
+  return {
+    ...first,
+    organic_results: organic.slice(0, ORGANIC_DEPTH),
+    ai_overview: withOverview?.ai_overview ?? first.ai_overview,
+    local_results: withLocal?.local_results ?? first.local_results,
+  };
+}
+
+export function scrapingdogHasNextPage(json: ScrapingdogGoogleJson): boolean {
+  return Boolean(json.scrapingdog_pagination?.next || json.pagination?.next);
 }
 
 function organicItems(results: ScrapingdogOrganicResult[]): SerpItem[] {
@@ -74,6 +119,10 @@ function aiItem(json: ScrapingdogGoogleJson): SerpItem | null {
   const references = (ai.text_blocks ?? []).flatMap((block) =>
     (block.links ?? []).flatMap((link) => (link.link?.trim() ? [{ url: link.link.trim(), title: link.title }] : [])),
   );
+  for (const reference of ai.references ?? []) {
+    const url = reference.link?.trim() || reference.url?.trim();
+    if (url) references.push({ url, title: reference.title });
+  }
   if (ai.url?.trim()) references.push({ url: ai.url.trim(), title: undefined });
   if (references.length === 0) return null;
   return { type: "ai_overview", references };

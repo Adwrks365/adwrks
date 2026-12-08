@@ -41,6 +41,21 @@ export function formatOrganicRowDisplay(
       unusable: true,
     };
   }
+  if (row.partialError === "partial_depth" || row.partialError === "unresolved_url" || row.partialError === "ai_overview_async") {
+    const text =
+      row.partialError === "unresolved_url"
+        ? locale === "en"
+          ? "Some results had no identifiable address, so we can't tell whether the site appears on Google."
+          : "חלק מתוצאות החיפוש הגיעו בלי כתובת שניתן לזהות, ולכן אי אפשר לקבוע אם האתר מופיע בגוגל."
+        : row.partialError === "ai_overview_async"
+          ? locale === "en"
+            ? "The AI overview was still loading, so this phrase is not a complete result."
+            : "סקירת ה-AI עדיין נטענה, ולכן זו אינה תוצאה מלאה לביטוי הזה."
+          : locale === "en"
+            ? "Only part of the search results were checked, so we can't tell whether the site appears on Google."
+            : "הבדיקה כיסתה רק חלק מתוצאות החיפוש, ולכן אי אפשר לקבוע אם האתר מופיע בגוגל.";
+    return { text, url: null, unusable: true };
+  }
   if (organicRowState(row) === "missing") {
     return {
       text: row.partialError
