@@ -32,7 +32,7 @@ export function estimateDataForSeoLiveOrganicTaskMicros(input: Parameters<typeof
   return usdToMicros(estimateDataForSeoLiveOrganicTaskUsd(input));
 }
 
-/** Worst-case free visibility check (3 organic phrases + 2 public-profile queries). */
+/** Typical free visibility check (async AI on organic; poisoned only if env enables it). */
 export function estimateDataForSeoFreeVisibilityCheckMicros(input?: {
   googlePhraseCount?: number;
   organicDepth?: number;
@@ -49,6 +49,33 @@ export function estimateDataForSeoFreeVisibilityCheckMicros(input?: {
   const profilePerQuery = estimateDataForSeoLiveOrganicTaskMicros({
     depth: profileDepth,
     loadAsyncAiOverview: false,
+  });
+  const profiles = input?.includePublicProfiles === false ? 0 : 2;
+  return phrases * googlePerQuery + profiles * profilePerQuery;
+}
+
+/**
+ * Conservative max for full-check reservation: depth caps, async AI, poisoned correction on every Live task.
+ * Aligns with DATAFORSEO_COST_MAP.md (~$0.031 DFS).
+ */
+export function estimateDataForSeoFreeVisibilityCheckMaxMicros(input?: {
+  googlePhraseCount?: number;
+  organicDepth?: number;
+  profileDepth?: number;
+  includePublicProfiles?: boolean;
+}): number {
+  const phrases = Math.min(3, Math.max(1, input?.googlePhraseCount ?? 3));
+  const organicDepth = input?.organicDepth ?? 20;
+  const profileDepth = input?.profileDepth ?? 10;
+  const googlePerQuery = estimateDataForSeoLiveOrganicTaskMicros({
+    depth: organicDepth,
+    loadAsyncAiOverview: true,
+    resolvePoisonedResults: true,
+  });
+  const profilePerQuery = estimateDataForSeoLiveOrganicTaskMicros({
+    depth: profileDepth,
+    loadAsyncAiOverview: false,
+    resolvePoisonedResults: true,
   });
   const profiles = input?.includePublicProfiles === false ? 0 : 2;
   return phrases * googlePerQuery + profiles * profilePerQuery;

@@ -1,5 +1,10 @@
-import { estimateDataForSeoFreeVisibilityCheckMicros } from "./dataforseo-pricing";
+import {
+  estimateDataForSeoFreeVisibilityCheckMaxMicros,
+  estimateDataForSeoFreeVisibilityCheckMicros,
+} from "./dataforseo-pricing";
 import { estimateOpenAiFullCheckMicros } from "./visibility-openai-spend";
+import { usdToMicros } from "./money-micros";
+import { visibilityOpenAiMaxQueriesPerCheck } from "./visibility-budget-config";
 import { fullCheckBudgetContext } from "./visibility-check-context";
 import {
   assertFullCheckAffordable,
@@ -20,12 +25,31 @@ export function estimateFreeVisibilityCheckReserveMicros(input?: {
   includePublicProfiles?: boolean;
   aiQueryCount?: number;
 }): number {
-  const dataForSeo = estimateDataForSeoFreeVisibilityCheckMicros({
+  const dataForSeo = estimateDataForSeoFreeVisibilityCheckMaxMicros({
     googlePhraseCount: input?.googlePhraseCount ?? 3,
     includePublicProfiles: input?.includePublicProfiles ?? true,
   });
   const openAi = estimateOpenAiFullCheckMicros(input?.aiQueryCount ?? 0);
   return dataForSeo + openAi;
+}
+
+/** Typical (non-reserve) cost for docs and admin estimates. */
+export function estimateFreeVisibilityCheckTypicalMicros(input?: {
+  googlePhraseCount?: number;
+  includePublicProfiles?: boolean;
+  aiQueryCount?: number;
+}): number {
+  const dataForSeo = estimateDataForSeoFreeVisibilityCheckMicros({
+    googlePhraseCount: input?.googlePhraseCount ?? 3,
+    includePublicProfiles: input?.includePublicProfiles ?? true,
+  });
+  const n = input?.aiQueryCount ?? 0;
+  const openAiTypical =
+    n > 0
+      ? Math.min(visibilityOpenAiMaxQueriesPerCheck(), n) *
+        usdToMicros(0.006) /* typical web-search query */
+      : 0;
+  return dataForSeo + openAiTypical;
 }
 
 export async function assertFreeVisibilityCheckAffordable(googlePhraseCount = 3): Promise<FullCheckBudgetGate> {

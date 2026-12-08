@@ -3,6 +3,7 @@ import {
   visibilityBudgetEnforced,
   visibilityOpenAiDailyBudgetMicros,
   visibilityOpenAiMaxEstimatedInputTokens,
+  visibilityOpenAiMaxEstimatedOutputTokens,
   visibilityOpenAiMaxQueriesPerCheck,
 } from "./visibility-budget-config";
 import {
@@ -20,10 +21,19 @@ export function estimateOpenAiVisibilityQueryMicros(input: { withWebSearch: bool
   return usdToMicros(baseUsd);
 }
 
+/** List-price token ceiling + web_search tool buffer (gpt-4.1-mini). */
+export function estimateOpenAiVisibilityQueryMaxMicros(input: { withWebSearch: boolean }): number {
+  const inTok = visibilityOpenAiMaxEstimatedInputTokens();
+  const outTok = visibilityOpenAiMaxEstimatedOutputTokens();
+  const tokenUsd = (inTok / 1_000_000) * 0.4 + (outTok / 1_000_000) * 1.6;
+  const webUsd = input.withWebSearch ? 0.002 : 0;
+  return usdToMicros(Number((tokenUsd + webUsd).toFixed(6)));
+}
+
 export function estimateOpenAiFullCheckMicros(queryCount: number): number {
   const n = Math.min(visibilityOpenAiMaxQueriesPerCheck(), Math.max(0, queryCount));
   if (n <= 0) return 0;
-  return n * estimateOpenAiVisibilityQueryMicros({ withWebSearch: true });
+  return n * estimateOpenAiVisibilityQueryMaxMicros({ withWebSearch: true });
 }
 
 export function openAiUsageMicrosFromResponse(data: {
@@ -98,7 +108,7 @@ export async function withOpenAiVisibilityBudget<T>(input: {
   | { ok: true; value: T }
   | { ok: false; reason: "provider_budget_cap" | "budget_not_configured" | "invalid_budget" }
 > {
-  const estimatedMicros = estimateOpenAiVisibilityQueryMicros({ withWebSearch: input.withWebSearch });
+  const estimatedMicros = estimateOpenAiVisibilityQueryMaxMicros({ withWebSearch: input.withWebSearch });
   const reserved = await reserveOpenAiVisibilityCall({ estimatedMicros, cacheKey: input.cacheKey });
   if (!reserved.ok) return { ok: false, reason: reserved.reason };
 

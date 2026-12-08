@@ -76,6 +76,19 @@ No cross-visitor OpenAI cache in Phase A. Repeated identical prompts in the same
 - **Brand recognition** requires web search to complete before a positive verdict (`webSearchCompleted`).
 - **Google AI Overview** status comes from **DataForSEO SERP** (`aiStatus` on organic rows), not from OpenAI.
 
+## Reserve vs typical (full check start)
+
+| | USD | Notes |
+|---|---|---|
+| DFS typical | ~0.0205 | async on; poisoned per env |
+| DFS **max reserve** | ~**0.0305** | poisoned on all Live tasks |
+| OpenAI typical (4× web) | ~0.024 | $0.006/query estimate |
+| OpenAI **max reserve** | ~**0.047** | max input/output tokens + web buffer |
+| **Total max reserve** | ~**0.078** | `estimateFreeVisibilityCheckReserveMicros` |
+| Total typical (docs) | ~**0.045** | `estimateFreeVisibilityCheckTypicalMicros` |
+
+Surplus returned on settlement; per-call DFS/OpenAI blocked when over reserve headroom.
+
 ## Typical total check cost (estimates, no live calls)
 
 | Component | Typical | Max (env toggles) |

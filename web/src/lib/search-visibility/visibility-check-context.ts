@@ -30,3 +30,12 @@ export function fullCheckSpendTotals(): { reservedMicros: number; confirmedMicro
     uncertainMicros: ctx.uncertainMicros,
   };
 }
+
+/** Remaining headroom within the upfront full-check reservation (blocks extra paid calls). */
+export function fullCheckCanAffordAdditionalMicros(additionalMicros: number): boolean {
+  if (additionalMicros <= 0) return true;
+  const ctx = fullCheckBudgetContext.getStore();
+  if (!ctx) return true;
+  const spent = ctx.confirmedMicros + ctx.uncertainMicros;
+  return spent + additionalMicros <= ctx.reservedMicros;
+}

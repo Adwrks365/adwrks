@@ -76,6 +76,12 @@ export function visibilityOpenAiMaxEstimatedInputTokens(): number {
   return Number.isFinite(parsed) ? Math.max(500, parsed) : 8000;
 }
 
+/** Upper bound for reservation when usage block is missing (web-search answers). */
+export function visibilityOpenAiMaxEstimatedOutputTokens(): number {
+  const parsed = Number.parseInt(process.env.VISIBILITY_OPENAI_MAX_OUTPUT_TOKENS ?? "4096", 10);
+  return Number.isFinite(parsed) ? Math.max(256, parsed) : 4096;
+}
+
 export function visibilitySharedProviderPendingCapMicros(): number {
   return parseUsdMicrosEnv(
     process.env.VISIBILITY_SHARED_PENDING_CAP_MICROS ?? process.env.VISIBILITY_SHARED_PENDING_CAP_USD,

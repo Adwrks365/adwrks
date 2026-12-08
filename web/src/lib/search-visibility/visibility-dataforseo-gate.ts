@@ -2,7 +2,7 @@ import {
   dataForSeoCostMicrosFromApi,
   estimateDataForSeoLiveOrganicTaskMicros,
 } from "./dataforseo-pricing";
-import { fullCheckBudgetContext } from "./visibility-check-context";
+import { fullCheckBudgetContext, fullCheckCanAffordAdditionalMicros } from "./visibility-check-context";
 import {
   acquireVisibilityApiCallSlot,
   markVisibilityChargeUncertain,
@@ -67,6 +67,11 @@ export async function withDataForSeoPaidApiCall<T>(input: {
     loadAsyncAiOverview: input.loadAsyncAiOverview,
     resolvePoisonedResults: input.resolvePoisonedResults,
   });
+
+  if (!fullCheckCanAffordAdditionalMicros(estimateMicros)) {
+    await releaseVisibilityInflight(cacheKey);
+    return { ok: false, reason: "budget_blocked" };
+  }
 
   try {
     const result = await input.execute();
