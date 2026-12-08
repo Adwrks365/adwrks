@@ -58,8 +58,25 @@ QA_BASE_URL=http://127.0.0.1:3000 node scripts/qa-pr73-public-tools.mjs
 ## PR / Preview
 
 - **PR:** [#76](https://github.com/Adwrks365/adwrks/pull/76)
-- **Commit SHA:** `cc069835a4ec1a325a09990cf8631f44f879edc5` (+ follow-up footer sync)
+- **Commit SHA (redesign):** `a390bec` — [PR #76](https://github.com/Adwrks365/adwrks/pull/76)
 - **Preview:** https://adwrks-git-feat-public-tools-wave1-calculators-adwrks.vercel.app
+
+## Redesign מקצועי (PR feedback)
+
+- מעטפת **`pro-calc`** מבודדת תחת `.tool-page--pro-calculator` בלבד — **לא** נוגעת ב-`PricingCalculator` / `RoiCalculator` במאמרים.
+- `WebsiteCostProCalculator` — כרטיסי סוג אתר ברוחב מלא (3 בשורה בדסקטופ), פאנל תוצאות כהה, KPI ₪3,000.
+- ROAS / CPL / תקציב — טופס בהיר, תוצאות כחול-כהה, KPI מרכזי, כרטיסי משנה, מצב ריק ברור.
+- עברית: טופס מימין, תוצאות משמאל (LTR הפוך באנגלית).
+- CTA סגירה בסגנון PR #75 + `tools-wave1-before-footer`.
+- תיקון ניגודיות: טקסט `#0f172a` על לבן, תוצאות `#fff` על `#0f2744`, קלטים עם מסגרת `#cbd5e1`.
+
+### לפני / אחרי (שורש הבעיה)
+
+| לפני | אחרי |
+|------|------|
+| שימוש חוזר ב-`pcalc-*` / `rcalc-*` (עיצוב לרקע כהה) בתוך פאנל לבן | רכיבי `pro-calc-*` ייעודיים לעמודי כלים |
+| כרטיסי אתר צרים בחצי פאנל | שורת כרטיסים מלאה + סיכום נפרד |
+| טקסט בהיר/לבן על רקע לבן | WCAG AA על כל שכבות הממשק |
 
 ### QA מקומי (build מ-PR)
 
