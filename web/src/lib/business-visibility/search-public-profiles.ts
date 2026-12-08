@@ -11,6 +11,9 @@ import { presenceEvidenceText } from "./presence-display";
 import type { BusinessProfile, PublicProfileFinding } from "./types";
 import type { BusinessVisibilityLocale } from "./types";
 import { resolveSerpUrl } from "@/lib/search-visibility/goto-url";
+import { paidSearchProvider } from "@/lib/search-visibility/provider-mode";
+import { fetchScrapingdogQuery } from "@/lib/search-visibility/scrapingdog-provider";
+import { scrapingdogSearchTarget } from "@/lib/search-visibility/scrapingdog-request";
 import {
   DATAFORSEO_REQUEST_TIMEOUT_MS,
   dataforSeoOrganicTaskBase,
@@ -136,6 +139,102 @@ export async function searchPublicProfiles(input: {
     possibleMatches: [],
     externalWebMentions: [],
   };
+
+  if (paidSearchProvider() === "scrapingdog") {
+    const apiKey = process.env.SCRAPINGDOG_API_KEY?.trim();
+    if (!apiKey) {
+      logPublicSearch(input.checkId, "skipped missing_scrapingdog_api_key");
+      return empty;
+    }
+    const location = input.locationCode ?? LOCATION_CODES[input.profile.targetMarket.countryCode] ?? LOCATION_CODES.IL!;
+    const language = input.profile.targetMarket.searchLanguage === "en" ? "en" : "he";
+    const target = scrapingdogSearchTarget({
+      countryCode: input.profile.targetMarket.countryCode,
+      locationCode: location,
+      language,
+      device: "desktop",
+    });
+    const verified: PublicProfileFinding[] = [];
+    const possible: PublicProfileFinding[] = [];
+    const webMentions: PublicProfileFinding[] = [];
+    const seenUrls = new Set<string>();
+    let answered = 0;
+    for (const query of queries) {
+      const result = await fetchScrapingdogQuery({
+        query,
+        apiKey,
+        target,
+        domain: input.profile.domain,
+        homeUrl: `https://${input.profile.domain}/`,
+        locationCode: location,
+        language,
+        device: "desktop",
+        maxPages: 1,
+      });
+      if (result.row.organicDepthChecked === 0 && result.row.partialError) continue;
+      answered += 1;
+      for (const row of result.row.providerTrace?.topOrganic ?? []) {
+        if (row.unresolved || !row.url) continue;
+        const normalized = row.url.split("#")[0]!.toLowerCase();
+        if (seenUrls.has(normalized) || urlOnBusinessDomain(row.url, input.profile.domain)) continue;
+        seenUrls.add(normalized);
+        const platform = classifyUrl(row.url);
+        if (!platform) continue;
+        const match = evaluatePublicPresenceMatch({
+          url: row.url,
+          title: row.domain,
+          profile: input.profile,
+          siteLinkedProfileUrls: input.siteLinkedProfileUrls,
+        });
+        const webPlatform = input.locale === "en" ? "Web mention" : "אזכור ברשת";
+        const platformLabel = platform === "Web" ? webPlatform : platform;
+        const finding: PublicProfileFinding = {
+          platform: platformLabel,
+          url: row.url,
+          status: match.verified ? "verified" : "needs_verification",
+          presenceKind: match.verified ? "mention" : "unverified_match",
+          sourceType: platform,
+          resultTitle: row.domain || null,
+          verifiedInPublicSearch: match.verified,
+          linkedFromSite: false,
+          evidence: presenceEvidenceText(
+            {
+              platform: platformLabel,
+              url: row.url,
+              status: match.verified ? "verified" : "needs_verification",
+              presenceKind: match.verified ? "mention" : "unverified_match",
+              evidence: row.domain,
+            },
+            input.locale,
+          ),
+        };
+        if (platform === "Web") {
+          if (match.verified) webMentions.push(finding);
+          else possible.push(finding);
+        } else if (match.verified) verified.push(finding);
+        else possible.push(finding);
+      }
+    }
+    if (answered === 0) {
+      logPublicSearch(input.checkId, "scrapingdog profile search unavailable");
+      return { ...empty, enabled: true };
+    }
+    return {
+      enabled: true,
+      searchRan: true,
+      partial: answered < queries.length,
+      queriesSucceeded: answered,
+      queriesTotal: queries.length,
+      failedQueries: [],
+      note:
+        input.locale === "en"
+          ? "Public profiles were looked up in the checked Google results."
+          : "פרופילים ציבוריים חולצו מתוצאות גוגל שנבדקו.",
+      findings: mergePresenceFindings(verified),
+      possibleMatches: mergePresenceFindings(possible).slice(0, 6),
+      externalWebMentions: mergePresenceFindings(webMentions).slice(0, 4),
+    };
+  }
 
   if (!login || !password) {
     logPublicSearch(input.checkId, "skipped missing_dataforseo_credentials");

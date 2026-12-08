@@ -7,9 +7,11 @@ import type { BusinessProfile } from "@/lib/business-visibility/types";
 import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery-phrase-validation";
 import { runBusinessVisibilitySuite } from "@/lib/business-visibility/run-suite";
 import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mode";
-import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
+import { visibilityProviderMode, paidSearchProvider } from "@/lib/search-visibility/provider-mode";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
 import { preflightPaidSearchProvider } from "@/lib/search-visibility/provider-preflight";
+import { assertFullCheckAffordable } from "@/lib/search-visibility/visibility-budget";
+import { estimateScrapingdogFullCheckCredits } from "@/lib/search-visibility/visibility-full-check-estimate";
 import { notifyVisibilityAdmin } from "@/lib/search-visibility/visibility-admin-alert";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
@@ -89,6 +91,30 @@ export async function POST(request: Request) {
         },
         { status: 429 },
       );
+    }
+    if (paidSearchProvider() === "scrapingdog") {
+      const phraseCount = (body.googleQueries ?? []).filter(Boolean).length || 3;
+      const estimate = estimateScrapingdogFullCheckCredits({
+        googlePhraseCount: phraseCount,
+        includePublicProfiles: true,
+      });
+      const afford = await assertFullCheckAffordable(estimate);
+      if (!afford.ok) {
+        notifyVisibilityAdmin({ scope: "business-visibility-api", reason: afford.reason });
+        const localeEarly = body.locale === "en" ? "en" : "he";
+        const detail =
+          afford.reason === "credit_cap"
+            ? localeEarly === "en"
+              ? "Today's shared search budget cannot cover a full visibility check right now."
+              : "תקציב החיפוש המשותף להיום לא מאפשר להשלים בדיקת נראות מלאה כרגע."
+            : localeEarly === "en"
+              ? "The visibility check is unavailable right now."
+              : "בדיקת הנראות לא זמינה כרגע.";
+        return NextResponse.json(
+          { ok: false, message: "provider_unavailable", reason: afford.reason, detail },
+          { status: 503 },
+        );
+      }
     }
     const afterConsume = await consumeVisibilityReport(request);
     if (!afterConsume) {

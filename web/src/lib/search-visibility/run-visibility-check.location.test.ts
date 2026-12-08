@@ -6,6 +6,7 @@ const baseEnv = { ...process.env };
 
 describe("runVisibilityCheck search location (mock)", () => {
   before(() => {
+    delete process.env.VERCEL_ENV;
     process.env.SEARCH_VISIBILITY_PROVIDER = "mock";
     process.env.BUSINESS_VISIBILITY_DEMO_SCENARIO = "express_clarity";
   });

@@ -22,6 +22,8 @@ export type VisibilityRow = {
    */
   organicUnverified?: boolean;
   unresolvedOrganic?: number;
+  /** Google local-pack size when the provider returned one. Not a rank. */
+  localPackCount?: number;
   providerTrace?: ProviderTrace;
 };
 
@@ -52,7 +54,7 @@ export type VisibilityInsight = {
 export type SearchVisibilityReport = {
   ok: true;
   partial: boolean;
-  provider: "mock" | "dataforseo";
+  provider: "mock" | "dataforseo" | "scrapingdog";
   isDemoData: boolean;
   checkedAt: string;
   country: string;
