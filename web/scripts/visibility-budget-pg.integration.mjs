@@ -182,14 +182,16 @@ async function main() {
     p_day: day, p_provider: "openai", p_reserved_micros: 6000, p_actual_micros: 4000, p_cap: openAiCap,
   })).ok === true, "openai settle surplus");
 
+  const providerChunk = 7000;
+  const providerDayCap = 15000;
   assert((await rpc(client, "visibility_reserve_provider_micros", {
-    p_day: day2, p_provider: "dataforseo", p_micros: 8000, p_cap: 15000,
+    p_day: day2, p_provider: "dataforseo", p_micros: providerChunk, p_cap: providerDayCap,
   })).ok === true, "provider sequential reserve 1");
   assert((await rpc(client, "visibility_reserve_provider_micros", {
-    p_day: day2, p_provider: "dataforseo", p_micros: 8000, p_cap: 15000,
+    p_day: day2, p_provider: "dataforseo", p_micros: providerChunk, p_cap: providerDayCap,
   })).ok === true, "provider sequential reserve 2");
   assert((await rpc(client, "visibility_reserve_provider_micros", {
-    p_day: day2, p_provider: "dataforseo", p_micros: 8000, p_cap: 15000,
+    p_day: day2, p_provider: "dataforseo", p_micros: providerChunk, p_cap: providerDayCap,
   })).ok === false, "provider cap blocks third reserve");
 
   const pool = new Pool({ connectionString: url, max: 2 });
