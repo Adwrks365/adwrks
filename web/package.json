@@ -2,6 +2,9 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0 <26"
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/generate-routable-path-index.mjs && node scripts/audit-en-multilingual-seo.mjs",

@@ -163,6 +163,78 @@ function DesktopAreasDropdown({
   );
 }
 
+function DesktopToolsMegaDropdown({
+  item,
+  open,
+  onToggle,
+  onClose,
+  pathname,
+  closeAll,
+  hubLabel,
+}: {
+  item: NavItem;
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  pathname: string;
+  closeAll: () => void;
+  hubLabel: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const active =
+    isActive(pathname, item.href) ||
+    item.toolGroups?.some((g) => g.items.some((link) => isActive(pathname, link.href)));
+
+  return (
+    <div ref={ref} className="site-nav-group relative">
+      <button
+        type="button"
+        className={`site-nav-link site-nav-link-dropdown ${active ? "is-active" : ""}`}
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        {item.label}
+        <NavChevron open={open} />
+      </button>
+      <div
+        className={`site-nav-dropdown site-nav-dropdown--tools-mega ${open ? "is-open" : ""}`}
+        role="menu"
+      >
+        <NavLink
+          href={item.href}
+          className="site-nav-dropdown-parent site-nav-dropdown-parent--hub"
+          role="menuitem"
+          onClick={closeAll}
+        >
+          {hubLabel}
+        </NavLink>
+        <div className="site-nav-tools-columns">
+          {item.toolGroups?.map((group) => (
+            <div key={group.id} className="site-nav-tools-col">
+              <p className="site-nav-tools-col-title">{group.label}</p>
+              <ul>
+                {group.items.map((link) => (
+                  <li key={link.href}>
+                    <NavLink
+                      href={link.href}
+                      className={`site-nav-dropdown-item ${isActive(pathname, link.href) ? "is-active" : ""}`}
+                      role="menuitem"
+                      onClick={closeAll}
+                    >
+                      {link.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DesktopToggleDropdown({
   item,
   open,
@@ -310,9 +382,8 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
   const blogPath = locale === "en" ? "/en/blog/" : "/blog/";
   const allArticlesLabel = locale === "en" ? "All articles" : "כל המאמרים";
   const allAreasLabel = locale === "en" ? "All service areas" : "לכל אזורי השירות";
-  const freeToolsPath = "#free-tools-menu";
-  const allFreeToolsLabel =
-    locale === "en" ? "All free tools (overview)" : "כלים חינמיים — סקירה";
+  const allToolsHubLabel =
+    locale === "en" ? "All tools & calculators" : "לכל כלי הבדיקה והמחשבונים";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [mobileAreaRegion, setMobileAreaRegion] = useState<string | null>(null);
@@ -367,6 +438,19 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                 closeAll={closeAll}
                 allAreasLabel={allAreasLabel}
               />
+            ) : item.toolGroups ? (
+              <DesktopToolsMegaDropdown
+                key={item.href}
+                item={item}
+                open={openDropdown === item.href}
+                onToggle={() =>
+                  setOpenDropdown((current) => (current === item.href ? null : item.href))
+                }
+                onClose={() => setOpenDropdown(null)}
+                pathname={pathname}
+                closeAll={closeAll}
+                hubLabel={allToolsHubLabel}
+              />
             ) : item.parentMenuToggleOnly && item.children ? (
               <DesktopToggleDropdown
                 key={item.href}
@@ -390,8 +474,8 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                 closeAll={closeAll}
                 blogPath={blogPath}
                 allArticlesLabel={allArticlesLabel}
-                freeToolsPath={freeToolsPath}
-                allFreeToolsLabel={allFreeToolsLabel}
+                freeToolsPath=""
+                allFreeToolsLabel={allToolsHubLabel}
               />
             ) : (
               <NavLink
@@ -443,7 +527,7 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
             </li>
             {nav.map((item) => (
               <li key={item.href}>
-                {item.areaGroups || item.children ? (
+                {item.areaGroups || item.children || item.toolGroups ? (
                   <>
                     <button
                       type="button"
@@ -514,6 +598,37 @@ function SiteHeaderNav({ pathname, locale }: { pathname: string; locale: Locale 
                                 ))}
                               </ul>
                             )}
+                          </li>
+                        ))}
+                        {item.parentMenuToggleOnly && item.toolGroups ? (
+                          <li>
+                            <NavLink
+                              href={item.href}
+                              className="block rounded-lg px-3 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50"
+                              onClick={closeAll}
+                            >
+                              {allToolsHubLabel}
+                            </NavLink>
+                          </li>
+                        ) : null}
+                        {item.toolGroups?.map((group) => (
+                          <li key={group.id} className="pt-1">
+                            <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              {group.label}
+                            </p>
+                            <ul className="space-y-0.5">
+                              {group.items.map((link) => (
+                                <li key={link.href}>
+                                  <NavLink
+                                    href={link.href}
+                                    className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-sky-50"
+                                    onClick={closeAll}
+                                  >
+                                    {link.label}
+                                  </NavLink>
+                                </li>
+                              ))}
+                            </ul>
                           </li>
                         ))}
                         {item.children?.map((child) => (
