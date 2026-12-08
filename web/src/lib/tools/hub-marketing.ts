@@ -16,36 +16,36 @@ const CATEGORY_LABELS: Record<ToolCategoryId, Record<Locale, string>> = {
 const TOOL_CARDS: Record<string, Record<Locale, ToolHubCardCopy>> = {
   visibility_check: {
     he: {
-      description: "סריקה מקיפה של האתר, נראות אורגנית וסיגנלים במנועי חיפוש ו-AI — עם המלצות להמשך.",
+      description: "גלו איך האתר, גוגל ומנועי AI רואים את העסק — דוח אוטומטי עם כיווני שיפור ברורים.",
       bullets: ["בדיקת SEO", "נראות בגוגל", "נראות במנועי AI"],
       cta: "בדקו את האתר",
     },
     en: {
-      description: "Broad scan of your site, organic visibility, and signals in search and AI — with next steps.",
+      description: "See how your site, Google, and AI engines perceive your business — automated output with clear next steps.",
       bullets: ["SEO check", "Google visibility", "AI engine visibility"],
       cta: "Check your site",
     },
   },
   pagespeed: {
     he: {
-      description: "מדידת מהירות טעינה לדף שתבחרו לפי PageSpeed Insights של Google.",
+      description: "בדקו מהירות טעינה לדף חשוב — ציון ביצועים ומדדים כשהממשק מחזיר אותם.",
       bullets: ["ציון ביצועים", "Core Web Vitals, כאשר נתונים זמינים", "המלצות לשיפור"],
       cta: "בדקו מהירות",
     },
     en: {
-      description: "Measure load speed for your chosen URL via Google PageSpeed Insights.",
+      description: "Test load speed on a key URL — performance score and metrics when the API returns them.",
       bullets: ["Performance score", "Core Web Vitals when data is available", "Improvement guidance"],
       cta: "Test speed",
     },
   },
   roi_calculator: {
     he: {
-      description: "תכנון החזר על השקעה ותקציב פרסום לפי הנתונים שלכם ו-benchmark מהמדריך.",
+      description: "תכננו תקציב פרסום והחזר השקעה לפי הנתונים שלכם — לפני הפעלת קמפיין.",
       bullets: ["החזר השקעה", "חישוב ROAS", "תכנון תקציב"],
       cta: "למחשבון ROI",
     },
     en: {
-      description: "Plan return on spend and ad budgets from your inputs and guide benchmarks.",
+      description: "Plan ad budget and return on spend from your inputs — before you launch campaigns.",
       bullets: ["Return on investment", "ROAS estimate", "Budget planning"],
       cta: "ROI calculator",
     },

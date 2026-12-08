@@ -25,13 +25,19 @@ type ToolsHubCatalogProps = {
   locale: Locale;
   tools: ToolsHubCatalogItem[];
   filters: HubFilterOption[];
+  catalogTitle: string;
+  catalogIntro: string;
 };
 
-export function ToolsHubCatalog({ locale, tools, filters }: ToolsHubCatalogProps) {
+export function ToolsHubCatalog({ locale, tools, filters, catalogTitle, catalogIntro }: ToolsHubCatalogProps) {
   const [active, setActive] = useState<"all" | ToolCategoryId>("all");
 
   return (
     <div className="tools-hub-catalog">
+      <header className="tools-hub-catalog-header text-center">
+        <h2 className="section-title tools-hub-catalog-title">{catalogTitle}</h2>
+        <p className="section-subtitle tools-hub-catalog-intro">{catalogIntro}</p>
+      </header>
       <div className="tools-hub-filters" role="tablist" aria-label={locale === "en" ? "Filter tools" : "סינון כלים"}>
         {filters.map((filter) => {
           const selected = active === filter.id;

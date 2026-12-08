@@ -19,7 +19,7 @@ const HE: ToolsHubCopy = {
   seoDescription:
     "מרכז כלי הבדיקה של Adwrks 365: נראות בגוגל וב-AI, מהירות אתר, מחשבון ROI ועוד — בחינם, בעברית, ללא התחייבות.",
   intro:
-    "בדקו את ביצועי האתר, גלו הזדמנויות שיווקיות ותכננו את תקציב הפרסום שלכם באמצעות כלים מקצועיים וחינמיים.",
+    "מגוון כלים מקצועיים וחינמיים לבדיקת האתר, שיפור הנראות בגוגל ובמנועי AI, ניתוח ביצועים ותכנון תקציבי פרסום. קבלו תובנות שיעזרו לכם להבין מה עובד בעסק ומה אפשר לשפר.",
   categoriesTitle: "קטגוריות",
   ctaTitle: "רוצים ליווי מקצועי?",
   ctaBody: "הצוות שלנו מלווה עסקים ב-SEO, Google Ads, סושיאל ובניית אתרים — עם דוחות מדידים ושקיפות.",
@@ -34,7 +34,7 @@ const EN: ToolsHubCopy = {
   seoDescription:
     "ADWRKS 365 tool hub: visibility on Google and AI, site speed, ROI calculator, and more — free, in English, no commitment.",
   intro:
-    "Check site performance, uncover marketing opportunities, and plan ad budgets with professional free tools.",
+    "Professional free tools to check your site, improve visibility on Google and AI engines, analyze performance, and plan ad budgets — with insights on what works and what to improve.",
   categoriesTitle: "Categories",
   ctaTitle: "Want expert support?",
   ctaBody: "Our team delivers SEO, Google Ads, social, and websites with measurable reporting and clear guidance.",
