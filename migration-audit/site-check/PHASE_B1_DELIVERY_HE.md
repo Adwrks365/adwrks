@@ -2,7 +2,8 @@
 
 **Baseline פרודקשן (PR #71):** `ca857fb26b9f57f70c1c37504f9d159b5275e550`  
 **ענף:** `feat/phase-b1-tools-admin-hub`  
-**Commit:** `a1e7618` (ענף `feat/phase-b1-tools-admin-hub`)  
+**PR:** https://github.com/Adwrks365/adwrks/pull/72  
+**Commit:** `8145ce7` (ענף `feat/phase-b1-tools-admin-hub`)  
 **פרודקשן:** לא מוזג · לא נפרס · SQL לא הוחל
 
 ---
