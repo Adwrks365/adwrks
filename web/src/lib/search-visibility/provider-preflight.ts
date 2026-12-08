@@ -1,5 +1,6 @@
 import { visibilityProviderMode } from "./provider-mode";
 import { notifyVisibilityAdmin } from "./visibility-admin-alert";
+import { providerBalancePassesFloor } from "./visibility-budget";
 
 export type ProviderPreflightResult =
   | { ok: true; provider: "dataforseo" | "scrapingdog" | "none" }
@@ -43,7 +44,7 @@ export async function preflightPaidSearchProvider(scope = "business-visibility")
         balanceUsd: typeof balance === "number" ? balance : null,
       }),
     );
-    if (typeof balance === "number" && balance <= 0) {
+    if (typeof balance === "number" && !providerBalancePassesFloor(balance)) {
       notifyVisibilityAdmin({ scope, reason: "provider_insufficient_balance", httpStatus: res.status });
       return {
         ok: false,

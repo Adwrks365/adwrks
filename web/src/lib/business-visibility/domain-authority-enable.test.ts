@@ -32,10 +32,19 @@ describe("backlinksSummaryEnabled", () => {
     assert.equal(backlinksSummaryEnabled(), false);
   });
 
-  it("enables only with BUSINESS_VISIBILITY_BACKLINKS=on", () => {
+  it("stays off on public free tool even when BUSINESS_VISIBILITY_BACKLINKS=on", () => {
     env("DATAFORSEO_LOGIN", "user");
     env("DATAFORSEO_PASSWORD", "pass");
     env("BUSINESS_VISIBILITY_BACKLINKS", "on");
+    env("VISIBILITY_TOOL_ID", undefined);
+    assert.equal(backlinksSummaryEnabled(), false);
+  });
+
+  it("enables only for visibility_pro with BUSINESS_VISIBILITY_BACKLINKS=on", () => {
+    env("DATAFORSEO_LOGIN", "user");
+    env("DATAFORSEO_PASSWORD", "pass");
+    env("BUSINESS_VISIBILITY_BACKLINKS", "on");
+    env("VISIBILITY_TOOL_ID", "visibility_pro");
     assert.equal(backlinksSummaryEnabled(), true);
   });
 });

@@ -43,6 +43,7 @@ describe("fetchDomainAuthority resilience", () => {
   });
 
   test("network failure returns unavailable without throwing when backlinks are enabled", async () => {
+    setEnv("VISIBILITY_TOOL_ID", "visibility_pro");
     setEnv("BUSINESS_VISIBILITY_BACKLINKS", "on");
     globalThis.fetch = async () => {
       throw new Error("network down");
@@ -53,6 +54,7 @@ describe("fetchDomainAuthority resilience", () => {
   });
 
   test("HTTP error returns friendly unavailable note when backlinks are enabled", async () => {
+    setEnv("VISIBILITY_TOOL_ID", "visibility_pro");
     setEnv("BUSINESS_VISIBILITY_BACKLINKS", "on");
     globalThis.fetch = async () =>
       new Response("error", { status: 503, statusText: "Service Unavailable" });

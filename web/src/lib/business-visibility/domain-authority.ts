@@ -14,6 +14,7 @@ import { fetchLiveBacklinksSample } from "./domain-authority-backlinks-sample";
 import { domainAuthorityNoDataForDomainNote } from "./domain-authority-labels";
 import { readDataForSeoTaskMeta, type RawDataForSeoJson } from "@/lib/search-visibility/dataforseo-response";
 import { logDataForSeoServerEvent } from "@/lib/search-visibility/dataforseo-server-log";
+import { visibilityToolId } from "@/lib/search-visibility/visibility-budget-config";
 
 const BACKLINKS_SUMMARY_URL = "https://api.dataforseo.com/v3/backlinks/summary/live";
 const BACKLINKS_SUMMARY_ENDPOINT = "backlinks/summary/live";
@@ -56,8 +57,10 @@ function dataForSeoCredentialsConfigured(): boolean {
 export function backlinksSummaryEnabled(): boolean {
   const mode = (process.env.BUSINESS_VISIBILITY_BACKLINKS ?? "").trim().toLowerCase();
   if (mode !== "on" && mode !== "true" && mode !== "1") return false;
+  if (visibilityToolId() === "visibility_free") return false;
+  if (visibilityToolId() === "qa") return false;
   if (!dataForSeoCredentialsConfigured()) return false;
-  return true;
+  return visibilityToolId() === "visibility_pro";
 }
 
 /** Mock / offline summary — no paid API. */

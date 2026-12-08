@@ -8,6 +8,11 @@ import type { PlannedAiQuery } from "./build-ai-queries";
 import { webSearchUserLocation } from "./build-ai-queries";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 import type { AiCitation, AiQueryResult, BusinessProfile } from "./types";
+import { visibilityCacheKey } from "@/lib/search-visibility/visibility-budget";
+import {
+  openAiUsageMicrosFromResponse,
+  withOpenAiVisibilityBudget,
+} from "@/lib/search-visibility/visibility-openai-spend";
 
 function brandRecognitionMention(
   text: string,
@@ -137,68 +142,130 @@ async function askOpenAi(input: {
     ];
   }
 
-  const res = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60_000),
+  const cacheKey = visibilityCacheKey({
+    provider: "openai",
+    kind: "responses",
+    q: input.query,
+    web: input.withWebSearch ? "1" : "0",
   });
 
-  if (!res.ok) {
-    return { text: null, citations: [], error: `http_${res.status}`, webSearchUsed: false, webSearchCompleted: false };
-  }
+  const gated = await withOpenAiVisibilityBudget({
+    cacheKey,
+    withWebSearch: input.withWebSearch,
+    run: async () => {
+      const res = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(60_000),
+      });
 
-  const data = (await res.json()) as {
-    output_text?: string;
-    output?: Array<{
-      type?: string;
-      content?: Array<{
-        type?: string;
-        text?: string;
-        annotations?: Array<{ type?: string; url?: string; title?: string }>;
-      }>;
-    }>;
-  };
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        console.info(
+          "[openai-visibility]",
+          JSON.stringify({
+            stage: "http",
+            status: res.status,
+            bodyHead: errBody.slice(0, 120),
+            web: input.withWebSearch,
+          }),
+        );
+        return {
+          value: {
+            text: null as string | null,
+            citations: [] as AiCitation[],
+            error: `http_${res.status}`,
+            webSearchUsed: false,
+            webSearchCompleted: false,
+          },
+          usageMicros: 0,
+        };
+      }
 
-  const search = responseWebSearchState(data);
-  const webSearchUsed = input.withWebSearch && search.used;
-  const webSearchCompleted = input.withWebSearch && search.used && search.completed;
+      const data = (await res.json()) as {
+        output_text?: string;
+        usage?: { input_tokens?: number; output_tokens?: number };
+        output?: Array<{
+          type?: string;
+          content?: Array<{
+            type?: string;
+            text?: string;
+            annotations?: Array<{ type?: string; url?: string; title?: string }>;
+          }>;
+        }>;
+      };
+      const usageMicros = openAiUsageMicrosFromResponse(data);
+      const search = responseWebSearchState(data);
+      const webSearchUsed = input.withWebSearch && search.used;
+      const webSearchCompleted = input.withWebSearch && search.used && search.completed;
 
-  const citations: AiCitation[] = [];
-  const seen = new Set<string>();
-  for (const item of data.output ?? []) {
-    for (const part of item.content ?? []) {
-      for (const ann of part.annotations ?? []) {
-        if (ann.type !== "url_citation" || !ann.url) continue;
-        if (seen.has(ann.url)) continue;
-        seen.add(ann.url);
-        let title = ann.title?.trim() || "";
-        if (!title) {
-          try {
-            title = new URL(ann.url).hostname.replace(/^www\./, "");
-          } catch {
-            title = ann.url;
+      const citations: AiCitation[] = [];
+      const seen = new Set<string>();
+      for (const item of data.output ?? []) {
+        for (const part of item.content ?? []) {
+          for (const ann of part.annotations ?? []) {
+            if (ann.type !== "url_citation" || !ann.url) continue;
+            if (seen.has(ann.url)) continue;
+            seen.add(ann.url);
+            let title = ann.title?.trim() || "";
+            if (!title) {
+              try {
+                title = new URL(ann.url).hostname.replace(/^www\./, "");
+              } catch {
+                title = ann.url;
+              }
+            }
+            citations.push({ title, url: ann.url });
           }
         }
-        citations.push({ title, url: ann.url });
       }
-    }
+
+      let text: string | null = null;
+      if (data.output_text?.trim()) text = data.output_text.trim();
+      else {
+        for (const item of data.output ?? []) {
+          for (const part of item.content ?? []) {
+            if (part.type === "output_text" && part.text?.trim()) {
+              text = part.text.trim();
+              break;
+            }
+          }
+          if (text) break;
+        }
+      }
+
+      return {
+        value: {
+          text,
+          citations,
+          error: text ? undefined : "empty_response",
+          webSearchUsed,
+          webSearchCompleted,
+        },
+        usageMicros,
+      };
+    },
+  });
+
+  if (!gated.ok) {
+    console.info(
+      "[openai-visibility]",
+      JSON.stringify({ stage: "budget_gate", reason: gated.reason, web: input.withWebSearch }),
+    );
+    return {
+      text: null,
+      citations: [],
+      error: gated.reason,
+      webSearchUsed: false,
+      webSearchCompleted: false,
+    };
   }
 
-  if (data.output_text?.trim()) {
-    return { text: data.output_text.trim(), citations, webSearchUsed, webSearchCompleted };
-  }
-  for (const item of data.output ?? []) {
-    for (const part of item.content ?? []) {
-      if (part.type === "output_text" && part.text?.trim()) {
-        return { text: part.text.trim(), citations, webSearchUsed, webSearchCompleted };
-      }
-    }
-  }
-  return { text: null, citations, error: "empty_response", webSearchUsed, webSearchCompleted };
+  return gated.value;
 }
 
 export async function runModelAnswers(input: {
@@ -249,9 +316,17 @@ export async function runModelAnswers(input: {
             ? locale === "en"
               ? "AI check is not configured in this environment."
               : "בדיקת AI לא מוגדרת בסביבה זו."
-            : locale === "en"
-              ? "No result from provider."
-              : "לא התקבלה תוצאה מהספק.",
+            : error === "provider_budget_cap" || error === "invalid_budget"
+              ? locale === "en"
+                ? "Daily AI budget cap reached for this environment."
+                : "מכסת תקציב AI היומית בסביבה זו נוצלה."
+              : error?.startsWith("http_")
+                ? locale === "en"
+                  ? "AI provider returned an error."
+                  : "ספק ה-AI החזיר שגיאה."
+                : locale === "en"
+                  ? "No result from provider."
+                  : "לא התקבלה תוצאה מהספק.",
         citations: [],
         rawError: error ?? "provider_error",
         webSearchUsed,
