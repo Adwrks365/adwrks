@@ -17,7 +17,9 @@
     "qa-en-multilingual-seo": "node scripts/audit-en-multilingual-seo.mjs",
     "qa-location-copy-leaks": "npx tsx scripts/audit-internal-copy-leaks.mjs",
     "qa-location-rendered-copy": "npx tsx scripts/qa-rendered-location-copy.mjs",
-    "sync-en-seo": "node scripts/sync-en-seo-metadata.mjs"
+    "sync-en-seo": "node scripts/sync-en-seo-metadata.mjs",
+    "test:visibility-pg": "node scripts/visibility-budget-pg.integration.mjs",
+    "audit:visibility-sql": "node scripts/audit-visibility-budget-sql.mjs"
   },
   "dependencies": {
     "next": "16.3.7",
@@ -38,6 +40,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.7",
+    "pg": "^8.23.1",
     "playwright": "^1.63.0",
     "sharp": "^0.35.5",
     "tailwindcss": "^4",

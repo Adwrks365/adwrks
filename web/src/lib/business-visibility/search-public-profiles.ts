@@ -22,6 +22,7 @@ import {
   type RawDataForSeoJson,
 } from "@/lib/search-visibility/dataforseo-response";
 import { logDataForSeoServerEvent } from "@/lib/search-visibility/dataforseo-server-log";
+import { withDataForSeoPaidApiCall } from "@/lib/search-visibility/visibility-dataforseo-gate";
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 const PUBLIC_SEARCH_ENDPOINT = "serp/google/organic/live/advanced";
@@ -105,7 +106,117 @@ type QueryFetchOutcome =
   | { kind: "ok"; query: string; items: SerpItem[] }
   | { kind: "provider_error"; query: string; meta: ReturnType<typeof readDataForSeoTaskMeta>; failureReason: string }
   | { kind: "http_error"; query: string; httpStatus: number }
-  | { kind: "transport_error"; query: string; errorName: string };
+  | { kind: "transport_error"; query: string; errorName: string }
+  | { kind: "budget_error"; query: string; reason: string };
+
+async function fetchPublicProfileQuery(input: {
+  query: string;
+  location: number;
+  languageCode: string;
+  checkId?: string;
+  login: string;
+  password: string;
+}): Promise<QueryFetchOutcome> {
+  const gated = await withDataForSeoPaidApiCall<QueryFetchOutcome>({
+    cacheKeyParts: {
+      q: input.query,
+      loc: String(input.location),
+      lang: input.languageCode,
+      device: "mobile",
+      depth: "10",
+    },
+    depth: 10,
+    loadAsyncAiOverview: false,
+    provider: "dataforseo",
+    kind: "public_profile_serp",
+    parseCached: (payload) => {
+      if (!payload || typeof payload !== "object") return null;
+      const row = payload as QueryFetchOutcome;
+      return row.kind ? row : null;
+    },
+    execute: async () => {
+      const t0 = Date.now();
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${Buffer.from(`${input.login}:${input.password}`).toString("base64")}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([
+          dataforSeoOrganicTaskBase({
+            keyword: input.query,
+            location_code: input.location,
+            language_code: input.languageCode,
+            device: "mobile",
+            depth: 10,
+          }),
+        ]),
+        signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
+      });
+      const durationMs = Date.now() - t0;
+      const json = (await res.json()) as RawDataForSeoJson & {
+        cost?: number;
+        tasks?: { cost?: number; result?: { items?: SerpItem[] }[] }[];
+      };
+      const metaFromBody = readDataForSeoTaskMeta(json);
+      const costUsd =
+        typeof json.cost === "number"
+          ? json.cost
+          : typeof json.tasks?.[0]?.cost === "number"
+            ? json.tasks[0]!.cost!
+            : null;
+      if (!res.ok) {
+        const failureReason =
+          metaFromBody.apiStatusCode != null ? `api_${metaFromBody.apiStatusCode}` : `http_${res.status}`;
+        logDataForSeoServerEvent("public-profile-search", {
+          checkId: input.checkId,
+          endpoint: PUBLIC_SEARCH_ENDPOINT,
+          durationMs,
+          httpStatus: res.status,
+          ...metaFromBody,
+          failureReason,
+          extra: { query: input.query.slice(0, 120) },
+        });
+        const outcome: QueryFetchOutcome = { kind: "http_error", query: input.query, httpStatus: res.status };
+        return { value: outcome, taskId: metaFromBody.taskId, costUsd, cachePayload: outcome };
+      }
+      const meta = readDataForSeoTaskMeta(json);
+      if (!dataForSeoTaskHasResult(json)) {
+        const failureReason = dataForSeoTaskFailureReason(meta);
+        logDataForSeoServerEvent("public-profile-search", {
+          checkId: input.checkId,
+          endpoint: PUBLIC_SEARCH_ENDPOINT,
+          durationMs,
+          httpStatus: res.status,
+          ...meta,
+          failureReason,
+          extra: { query: input.query.slice(0, 120) },
+        });
+        const outcome: QueryFetchOutcome = { kind: "provider_error", query: input.query, meta, failureReason };
+        return { value: outcome, taskId: meta.taskId, costUsd, cachePayload: outcome };
+      }
+      const result = json.tasks![0]!.result![0]!;
+      const items = result.items ?? [];
+      logDataForSeoServerEvent("public-profile-search", {
+        checkId: input.checkId,
+        endpoint: PUBLIC_SEARCH_ENDPOINT,
+        durationMs,
+        httpStatus: res.status,
+        ...meta,
+        failureReason: null,
+        extra: { query: input.query.slice(0, 120), itemCount: items.length },
+      });
+      const outcome: QueryFetchOutcome = { kind: "ok", query: input.query, items };
+      return { value: outcome, taskId: meta.taskId, costUsd, cachePayload: outcome };
+    },
+  });
+
+  if (gated.ok) return gated.value;
+  if (gated.reason === "budget_blocked" || gated.reason === "full_check_not_reserved") {
+    return { kind: "budget_error", query: input.query, reason: gated.reason };
+  }
+  return { kind: "transport_error", query: input.query, errorName: gated.reason };
+}
 
 export async function searchPublicProfiles(input: {
   locale: BusinessVisibilityLocale;
@@ -152,86 +263,33 @@ export async function searchPublicProfiles(input: {
   let lastError: string | null = null;
   let lastFailureReason: string | null = null;
 
+  const languageCode = input.profile.targetMarket.searchLanguage === "en" ? "en" : "he";
   const responses: QueryFetchOutcome[] = await Promise.all(
-    queries.map(async (query): Promise<QueryFetchOutcome> => {
-      const t0 = Date.now();
+    queries.map(async (query) => {
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify([
-            dataforSeoOrganicTaskBase({
-              keyword: query,
-              location_code: location,
-              language_code: input.profile.targetMarket.searchLanguage === "en" ? "en" : "he",
-              device: "mobile",
-              depth: 10,
-            }),
-          ]),
-          signal: AbortSignal.timeout(DATAFORSEO_REQUEST_TIMEOUT_MS),
-        });
-        const durationMs = Date.now() - t0;
-        const json = (await res.json()) as RawDataForSeoJson & { tasks?: { result?: { items?: SerpItem[] }[] }[] };
-        const metaFromBody = readDataForSeoTaskMeta(json);
-        if (!res.ok) {
-          lastHttp = res.status;
-          if (metaFromBody.apiStatusCode != null) {
-            lastFailureReason = `api_${metaFromBody.apiStatusCode}`;
-          }
-          logDataForSeoServerEvent("public-profile-search", {
-            checkId: input.checkId,
-            endpoint: PUBLIC_SEARCH_ENDPOINT,
-            durationMs,
-            httpStatus: res.status,
-            ...metaFromBody,
-            failureReason: lastFailureReason ?? `http_${res.status}`,
-            extra: { query: query.slice(0, 120) },
-          });
-          logPublicSearch(input.checkId, `http_${res.status} query=${JSON.stringify(query).slice(0, 80)}`);
-          return { kind: "http_error", query, httpStatus: res.status };
-        }
-        const meta = readDataForSeoTaskMeta(json);
-        if (!dataForSeoTaskHasResult(json)) {
-          const failureReason = dataForSeoTaskFailureReason(meta);
-          lastFailureReason = failureReason;
-          logDataForSeoServerEvent("public-profile-search", {
-            checkId: input.checkId,
-            endpoint: PUBLIC_SEARCH_ENDPOINT,
-            durationMs,
-            httpStatus: res.status,
-            ...meta,
-            failureReason,
-            extra: { query: query.slice(0, 120) },
-          });
-          logPublicSearch(input.checkId, `provider_${failureReason} query=${JSON.stringify(query).slice(0, 80)}`);
-          return { kind: "provider_error", query, meta, failureReason };
-        }
-        const result = json.tasks![0]!.result![0]!;
-        const items = result.items ?? [];
-        logDataForSeoServerEvent("public-profile-search", {
+        const outcome = await fetchPublicProfileQuery({
+          query,
+          location,
+          languageCode,
           checkId: input.checkId,
-          endpoint: PUBLIC_SEARCH_ENDPOINT,
-          durationMs,
-          httpStatus: res.status,
-          ...meta,
-          failureReason: null,
-          extra: { query: query.slice(0, 120), itemCount: items.length },
+          login,
+          password,
         });
-        return { kind: "ok", query, items };
+        if (outcome.kind === "http_error") {
+          lastHttp = outcome.httpStatus;
+          logPublicSearch(input.checkId, `http_${outcome.httpStatus} query=${JSON.stringify(query).slice(0, 80)}`);
+        } else if (outcome.kind === "provider_error") {
+          lastFailureReason = outcome.failureReason;
+          logPublicSearch(input.checkId, `provider_${outcome.failureReason} query=${JSON.stringify(query).slice(0, 80)}`);
+        } else if (outcome.kind === "transport_error") {
+          lastError = outcome.errorName;
+        } else if (outcome.kind === "budget_error") {
+          lastError = outcome.reason;
+          logPublicSearch(input.checkId, `error ${lastError} query=${JSON.stringify(query).slice(0, 80)}`);
+        }
+        return outcome;
       } catch (err) {
-        const durationMs = Date.now() - t0;
         lastError = err instanceof Error ? err.name : "fetch_error";
-        logDataForSeoServerEvent("public-profile-search", {
-          checkId: input.checkId,
-          endpoint: PUBLIC_SEARCH_ENDPOINT,
-          durationMs,
-          httpStatus: null,
-          failureReason: lastError,
-          extra: { query: query.slice(0, 120) },
-        });
         logPublicSearch(input.checkId, `error ${lastError} query=${JSON.stringify(query).slice(0, 80)}`);
         return { kind: "transport_error", query, errorName: lastError };
       }
@@ -346,7 +404,7 @@ export async function searchPublicProfiles(input: {
     } else {
       failedQueries.push({
         query: response.query,
-        failureReason: response.errorName,
+        failureReason: response.kind === "budget_error" ? response.reason : response.errorName,
         taskStatusCode: null,
       });
     }

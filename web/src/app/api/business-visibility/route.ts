@@ -1,15 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { fetchPublicHtml } from "@/lib/site-check/fetch-page";
 import type { AnalyzablePage } from "@/lib/site-check/findings";
 import { parsePageHtml } from "@/lib/site-check/parse-page";
 import type { SiteCheckReport } from "@/lib/site-check/types";
-import type { BusinessProfile } from "@/lib/business-visibility/types";
+import type { BusinessProfile, BusinessVisibilityLocale } from "@/lib/business-visibility/types";
 import { assertDiscoveryPhrasesValid } from "@/lib/business-visibility/discovery-phrase-validation";
 import { runBusinessVisibilitySuite } from "@/lib/business-visibility/run-suite";
 import { businessAiProviderMode } from "@/lib/business-visibility/ai-provider-mode";
 import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
 import { preflightPaidSearchProvider } from "@/lib/search-visibility/provider-preflight";
+import { runWithVisibilityFullCheckBudget } from "@/lib/search-visibility/visibility-full-check";
 import { notifyVisibilityAdmin } from "@/lib/search-visibility/visibility-admin-alert";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
@@ -100,7 +102,7 @@ export async function POST(request: Request) {
     visibilityUsage = afterConsume;
   }
 
-  const locale = body.locale === "en" ? "en" : "he";
+  const locale: BusinessVisibilityLocale = body.locale === "en" ? "en" : "he";
   const googleQueries = (body.googleQueries ?? []).map((q) => q.trim()).filter(Boolean).slice(0, 3);
   if (googleQueries.length > 0) {
     const phraseCheck = assertDiscoveryPhrasesValid(googleQueries, profile.businessName, profile.domain, locale);
@@ -130,19 +132,41 @@ export async function POST(request: Request) {
     return page;
   });
 
-  try {
-    const visibility = await runBusinessVisibilitySuite({
-      locale,
-      profile,
-      siteReport: report,
-      pages: enriched,
-      pageHtml,
-      marketOverride: body.market,
-      googleQueries: body.googleQueries,
-      searchLocation: body.searchLocation,
-      visibilityUsage,
-    });
+  const suiteInput = {
+    locale,
+    profile,
+    siteReport: report,
+    pages: enriched,
+    pageHtml,
+    marketOverride: body.market,
+    googleQueries: body.googleQueries,
+    searchLocation: body.searchLocation,
+    visibilityUsage,
+  };
 
+  try {
+    if (usesPaidProviders()) {
+      const budgetRunId = randomUUID();
+      const wrapped = await runWithVisibilityFullCheckBudget(
+        budgetRunId,
+        { googlePhraseCount: googleQueries.length || 3 },
+        () => runBusinessVisibilitySuite({ ...suiteInput, checkId: budgetRunId }),
+      );
+      if (!wrapped.ok) {
+        notifyVisibilityAdmin({ scope: "business-visibility-api", reason: wrapped.reason });
+        return NextResponse.json(
+          {
+            ok: false,
+            message: wrapped.reason === "budget_cap" ? "daily_limit" : "unavailable",
+            reason: wrapped.reason,
+          },
+          { status: wrapped.reason === "budget_cap" ? 429 : 503 },
+        );
+      }
+      return NextResponse.json(wrapped.value);
+    }
+
+    const visibility = await runBusinessVisibilitySuite(suiteInput);
     return NextResponse.json(visibility);
   } catch (error) {
     console.error("[business-visibility]", error);

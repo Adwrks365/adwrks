@@ -13,3 +13,5 @@ export function mayReleaseVisibilityCredits(reason: VisibilityReleaseReason): bo
     reason === "reconciliation_no_charge"
   );
 }
+
+export const mayReleaseVisibilitySpend = mayReleaseVisibilityCredits;

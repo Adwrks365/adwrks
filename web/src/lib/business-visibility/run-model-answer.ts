@@ -8,6 +8,11 @@ import type { PlannedAiQuery } from "./build-ai-queries";
 import { webSearchUserLocation } from "./build-ai-queries";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 import type { AiCitation, AiQueryResult, BusinessProfile } from "./types";
+import {
+  estimateOpenAiVisibilityQueryMicros,
+  openAiUsageMicrosFromResponse,
+  recordOpenAiVisibilitySpend,
+} from "@/lib/search-visibility/visibility-openai-spend";
 
 function brandRecognitionMention(
   text: string,
@@ -153,6 +158,7 @@ async function askOpenAi(input: {
 
   const data = (await res.json()) as {
     output_text?: string;
+    usage?: { input_tokens?: number; output_tokens?: number };
     output?: Array<{
       type?: string;
       content?: Array<{
@@ -162,6 +168,11 @@ async function askOpenAi(input: {
       }>;
     }>;
   };
+
+  const model = process.env.OPENAI_VISIBILITY_MODEL?.trim() || "gpt-4.1-mini";
+  const usageMicros =
+    openAiUsageMicrosFromResponse(data) ?? estimateOpenAiVisibilityQueryMicros({ withWebSearch: input.withWebSearch });
+  void recordOpenAiVisibilitySpend({ micros: usageMicros, withWebSearch: input.withWebSearch, model });
 
   const search = responseWebSearchState(data);
   const webSearchUsed = input.withWebSearch && search.used;

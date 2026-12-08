@@ -14,6 +14,7 @@ import {
   dataforSeoResolvePoisonedResults,
   dataforSeoSeDomain,
 } from "./dataforseo-request-options";
+import { withDataForSeoPaidApiCall } from "./visibility-dataforseo-gate";
 
 const API_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 
@@ -66,7 +67,31 @@ export type DataForSeoLiveTaskResult = {
   taskStatusCode: number | null;
 };
 
-export async function fetchDataForSeoOrganicLiveTask(input: {
+function partialTaskResult(
+  input: { query: string; locationCode: number; language: string; device: "mobile" | "desktop" },
+  partialError: string,
+): DataForSeoLiveTaskResult {
+  return {
+    costUsd: null,
+    checkUrl: null,
+    seDomainReturned: null,
+    taskId: null,
+    taskStatusCode: null,
+    row: {
+      query: input.query,
+      organicPosition: null,
+      organicUrl: null,
+      organicPageLabel: null,
+      organicPageNumber: null,
+      aiStatus: "unverified",
+      organicDepthChecked: 0,
+      aiCitationUrl: null,
+      partialError,
+    },
+  };
+}
+
+async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
   query: string;
   locationCode: number;
   language: string;
@@ -229,6 +254,62 @@ export async function fetchDataForSeoOrganicLiveTask(input: {
       providerTrace,
     },
   };
+}
+
+export async function fetchDataForSeoOrganicLiveTask(input: {
+  query: string;
+  locationCode: number;
+  language: string;
+  device: "mobile" | "desktop";
+  domain: string;
+  homeUrl: string;
+  serviceUrl?: string | null;
+  options?: DataForSeoLiveTaskOptions;
+}): Promise<DataForSeoLiveTaskResult> {
+  const loadAsyncAiOverview = input.options?.loadAsyncAiOverview ?? true;
+  const resolvePoisonedResults = input.options?.resolvePoisonedResults ?? dataforSeoResolvePoisonedResults();
+  const gated = await withDataForSeoPaidApiCall({
+    cacheKeyParts: {
+      q: input.query,
+      loc: String(input.locationCode),
+      lang: input.language,
+      device: input.device,
+      domain: input.domain,
+      home: input.homeUrl,
+      svc: input.serviceUrl ?? "",
+      ai: loadAsyncAiOverview ? "1" : "0",
+      poison: resolvePoisonedResults ? "1" : "0",
+    },
+    depth: ORGANIC_DEPTH,
+    loadAsyncAiOverview,
+    resolvePoisonedResults,
+    provider: "dataforseo",
+    kind: "organic_live_advanced",
+    parseCached: (payload) => {
+      if (!payload || typeof payload !== "object") return null;
+      const candidate = payload as DataForSeoLiveTaskResult;
+      return candidate.row ? candidate : null;
+    },
+    execute: async () => {
+      const value = await fetchDataForSeoOrganicLiveTaskUnchecked(input);
+      return {
+        value,
+        taskId: value.taskId,
+        costUsd: value.costUsd,
+        cachePayload: value,
+        chargeUncertain: value.costUsd == null && value.taskId != null,
+      };
+    },
+  });
+
+  if (gated.ok) return gated.value;
+  if (gated.reason === "in_flight") {
+    return partialTaskResult(input, "provider_in_flight");
+  }
+  if (gated.reason === "full_check_not_reserved" || gated.reason === "budget_blocked") {
+    return partialTaskResult(input, "budget_blocked");
+  }
+  return partialTaskResult(input, "provider_error");
 }
 
 export function countFromWebInItems(items: SerpItem[]): { organicRows: number; fromWeb: number } {

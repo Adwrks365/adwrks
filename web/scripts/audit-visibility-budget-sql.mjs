@@ -9,9 +9,13 @@ const required = [
   "visibility_day_lane_lock",
   "pg_advisory_xact_lock(hashtext('visibility_ledger:'",
   "revoke all on table public.visibility_daily_ledger",
-  "grant execute on function public.visibility_reserve_credits",
+  "grant execute on function public.visibility_reserve_micros",
+  "visibility_reserve_full_check",
+  "visibility_acquire_api_slot",
+  "visibility_settle_full_check",
   "visibility_uncertain_charges",
   "release_not_allowed",
+  "visibility_inflight_requests",
 ];
 
 const missing = required.filter((needle) => !sql.includes(needle));

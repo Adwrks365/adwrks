@@ -67,6 +67,7 @@ export async function runBusinessVisibilitySuite(input: {
   googleQueries?: string[];
   searchLocation?: SearchLocationSelection;
   visibilityUsage?: VisibilityUsageSummary | null;
+  checkId?: string;
 }): Promise<BusinessVisibilityReport> {
   const marketProfile = input.marketOverride
     ? applyMarketOverride(input.profile, input.marketOverride.countryCode, input.marketOverride.countryLabel)
@@ -81,7 +82,7 @@ export async function runBusinessVisibilitySuite(input: {
     input.googleQueries?.filter(Boolean).slice(0, 3) ??
     buildGoogleVisibilityQueries(profile, input.siteReport, input.locale);
 
-  const checkId = randomUUID();
+  const checkId = input.checkId ?? randomUUID();
   const searchLocation = input.searchLocation ?? { granularity: "country" };
   const providerSearchLoc = resolveProviderSearchLocation({
     countryCode: profile.targetMarket.countryCode,

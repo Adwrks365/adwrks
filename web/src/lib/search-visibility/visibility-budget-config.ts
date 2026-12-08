@@ -45,4 +45,18 @@ export function visibilityBudgetEnforced(): boolean {
   return v === "1" || v === "true" || v === "yes" || v === "on";
 }
 
-export const VISIBILITY_CACHE_TTL_HOURS = 6;
+export const VISIBILITY_CACHE_TTL_HOURS = Number.parseInt(process.env.VISIBILITY_CACHE_TTL_HOURS ?? "6", 10) || 6;
+
+export function visibilityOpenAiDailyBudgetMicros(): number {
+  return parseUsdMicrosEnv(
+    process.env.VISIBILITY_OPENAI_DAILY_BUDGET_MICROS ?? process.env.VISIBILITY_OPENAI_DAILY_BUDGET_USD,
+    usdToMicros(1),
+  );
+}
+
+export function visibilitySharedProviderPendingCapMicros(): number {
+  return parseUsdMicrosEnv(
+    process.env.VISIBILITY_SHARED_PENDING_CAP_MICROS ?? process.env.VISIBILITY_SHARED_PENDING_CAP_USD,
+    usdToMicros(2),
+  );
+}
