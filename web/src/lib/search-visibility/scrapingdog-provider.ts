@@ -1,6 +1,7 @@
 import { notifyVisibilityAdmin } from "./visibility-admin-alert";
 import {
-  releaseVisibilitySpend,
+  markVisibilityChargeUncertain,
+  reconcileProviderCredits,
   reserveVisibilitySpend,
   storeVisibilityCache,
   visibilityCacheKey,
@@ -92,6 +93,36 @@ function failureRow(query: string, code: string, locationCode: number, language:
   };
 }
 
+async function uncertainAfterProviderCall(input: {
+  apiKey: string;
+  pageCost: number;
+  cacheKey: string;
+  note: string;
+  balanceBefore: number | null;
+}): Promise<void> {
+  let balanceAfter: number | null = null;
+  try {
+    balanceAfter = await readScrapingdogCredits(input.apiKey);
+  } catch {
+    balanceAfter = null;
+  }
+  if (typeof input.balanceBefore === "number" && typeof balanceAfter === "number") {
+    await reconcileProviderCredits({
+      balanceBefore: input.balanceBefore,
+      balanceAfter,
+      attemptedCredits: input.pageCost,
+      cacheKey: input.cacheKey,
+    });
+    return;
+  }
+  await markVisibilityChargeUncertain({
+    credits: input.pageCost,
+    cacheKey: input.cacheKey,
+    note: input.note,
+  });
+  notifyVisibilityAdmin({ scope: "scrapingdog", reason: "provider_charge_uncertain" });
+}
+
 export async function fetchScrapingdogQuery(input: {
   query: string;
   apiKey: string;
@@ -130,21 +161,39 @@ export async function fetchScrapingdogQuery(input: {
     return { httpStatus: 200, row: gate.cached as VisibilityRow };
   }
 
+  const balanceBefore = gate.charged ? await readScrapingdogCredits(input.apiKey) : null;
+
   let first: { httpStatus: number; json: ScrapingdogGoogleJson };
   try {
     first = await fetchGoogle(
       scrapingdogSearchParams({ query: input.query, apiKey: input.apiKey, target: input.target, page: 0 }),
     );
   } catch {
-    await releaseVisibilitySpend(pageCost);
+    if (gate.charged) {
+      await uncertainAfterProviderCall({
+        apiKey: input.apiKey,
+        pageCost,
+        cacheKey,
+        note: "network_or_timeout_page0",
+        balanceBefore,
+      });
+    }
     notifyVisibilityAdmin({ scope: "scrapingdog", reason: "provider_timeout" });
     return {
       httpStatus: 0,
-      row: failureRow(input.query, "provider_error", input.locationCode, input.language, input.device),
+      row: failureRow(input.query, "provider_charge_uncertain", input.locationCode, input.language, input.device),
     };
   }
   if (first.httpStatus === 402 || /credit|balance/i.test(first.json.message ?? "")) {
-    await releaseVisibilitySpend(pageCost);
+    if (gate.charged) {
+      await uncertainAfterProviderCall({
+        apiKey: input.apiKey,
+        pageCost,
+        cacheKey,
+        note: "http_402_or_balance_message",
+        balanceBefore,
+      });
+    }
     notifyVisibilityAdmin({ scope: "scrapingdog", reason: "provider_insufficient_balance", httpStatus: first.httpStatus });
     return {
       httpStatus: first.httpStatus,
@@ -152,13 +201,21 @@ export async function fetchScrapingdogQuery(input: {
     };
   }
   if (first.httpStatus !== 200) {
-    await releaseVisibilitySpend(pageCost);
+    if (gate.charged) {
+      await uncertainAfterProviderCall({
+        apiKey: input.apiKey,
+        pageCost,
+        cacheKey,
+        note: `http_${first.httpStatus}`,
+        balanceBefore,
+      });
+    }
     notifyVisibilityAdmin({ scope: "scrapingdog", reason: "provider_error", httpStatus: first.httpStatus });
     return {
       httpStatus: first.httpStatus,
       row: failureRow(
         input.query,
-        first.httpStatus === 400 ? "provider_request_rejected" : "provider_error",
+        first.httpStatus === 400 ? "provider_request_rejected" : "provider_charge_uncertain",
         input.locationCode,
         input.language,
         input.device,
@@ -170,21 +227,36 @@ export async function fetchScrapingdogQuery(input: {
   const needSecond =
     maxPages > 1 && (first.json.organic_results?.length ?? 0) < 20 && scrapingdogHasNextPage(first.json);
   if (needSecond) {
-    const secondGate = await reserveVisibilitySpend({
-      credits: pageCost,
-      cacheKey: visibilityCacheKey({ parent: cacheKey, page: "1" }),
-    });
+    const secondKey = visibilityCacheKey({ parent: cacheKey, page: "1" });
+    const secondGate = await reserveVisibilitySpend({ credits: pageCost, cacheKey: secondKey });
     if (!secondGate.ok) {
       notifyVisibilityAdmin({ scope: "scrapingdog", reason: "credit_cap_partial_depth" });
     } else if (!secondGate.cached) {
+      const secondBalanceBefore = secondGate.charged ? await readScrapingdogCredits(input.apiKey) : null;
       try {
         const second = await fetchGoogle(
           scrapingdogSearchParams({ query: input.query, apiKey: input.apiKey, target: input.target, page: 1 }),
         );
         if (second.httpStatus === 200) pages.push(second.json);
-        else await releaseVisibilitySpend(pageCost);
+        else if (secondGate.charged) {
+          await uncertainAfterProviderCall({
+            apiKey: input.apiKey,
+            pageCost,
+            cacheKey: secondKey,
+            note: `page1_http_${second.httpStatus}`,
+            balanceBefore: secondBalanceBefore,
+          });
+        }
       } catch {
-        await releaseVisibilitySpend(pageCost);
+        if (secondGate.charged) {
+          await uncertainAfterProviderCall({
+            apiKey: input.apiKey,
+            pageCost,
+            cacheKey: secondKey,
+            note: "page1_network_or_timeout",
+            balanceBefore: secondBalanceBefore,
+          });
+        }
       }
     }
   }
@@ -192,15 +264,22 @@ export async function fetchScrapingdogQuery(input: {
   let json = mergeScrapingdogPages(pages);
   const asyncLink = scrapingdogAsyncAiLink(json);
   if (asyncLink) {
-    const followGate = await reserveVisibilitySpend({
-      credits: pageCost,
-      cacheKey: visibilityCacheKey({ parent: cacheKey, ai: "1" }),
-    });
+    const aiKey = visibilityCacheKey({ parent: cacheKey, ai: "1" });
+    const followGate = await reserveVisibilitySpend({ credits: pageCost, cacheKey: aiKey });
     if (followGate.ok && !followGate.cached) {
+      const followBalanceBefore = followGate.charged ? await readScrapingdogCredits(input.apiKey) : null;
       try {
         const follow = await fetch(asyncLink, { signal: AbortSignal.timeout(SCRAPINGDOG_TIMEOUT_MS), cache: "no-store" });
         if (!follow.ok) {
-          await releaseVisibilitySpend(pageCost);
+          if (followGate.charged) {
+            await uncertainAfterProviderCall({
+              apiKey: input.apiKey,
+              pageCost,
+              cacheKey: aiKey,
+              note: `ai_follow_http_${follow.status}`,
+              balanceBefore: followBalanceBefore,
+            });
+          }
         } else {
           const followed = (await follow.json()) as ScrapingdogGoogleJson & ScrapingdogAiOverview;
           const overview: ScrapingdogGoogleJson["ai_overview"] =
@@ -208,7 +287,15 @@ export async function fetchScrapingdogQuery(input: {
           json = { ...json, ai_overview: overview };
         }
       } catch {
-        await releaseVisibilitySpend(pageCost);
+        if (followGate.charged) {
+          await uncertainAfterProviderCall({
+            apiKey: input.apiKey,
+            pageCost,
+            cacheKey: aiKey,
+            note: "ai_follow_network_or_timeout",
+            balanceBefore: followBalanceBefore,
+          });
+        }
       }
     }
   }
@@ -259,12 +346,18 @@ export async function fetchScrapingdogVisibility(input: {
         device: input.device,
       }).catch(() => ({
         httpStatus: 0,
-        row: failureRow(query, "provider_error", input.locationCode, input.language, input.device),
+        row: failureRow(query, "provider_charge_uncertain", input.locationCode, input.language, input.device),
       })),
     ),
   );
   const rows = results.map((result) => result.row);
-  const anyUsable = rows.some((row) => row.organicDepthChecked > 0 || row.aiStatus === "not_shown" || row.aiStatus === "shown_site_cited" || row.aiStatus === "shown_site_not_cited");
+  const anyUsable = rows.some(
+    (row) =>
+      row.organicDepthChecked > 0 ||
+      row.aiStatus === "not_shown" ||
+      row.aiStatus === "shown_site_cited" ||
+      row.aiStatus === "shown_site_not_cited",
+  );
   if (!anyUsable) return null;
   return { rows, partial: rows.some((row) => Boolean(row.partialError)) };
 }

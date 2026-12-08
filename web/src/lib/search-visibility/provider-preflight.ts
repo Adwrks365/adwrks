@@ -1,7 +1,11 @@
 import { paidSearchProvider, visibilityProviderMode } from "./provider-mode";
 import { readScrapingdogCredits, scrapingdogCreditsCoverReserve } from "./scrapingdog-provider";
 import { notifyVisibilityAdmin } from "./visibility-admin-alert";
-import { visibilityBudgetStore, visibilityCreditReserve } from "./visibility-budget";
+import {
+  visibilityBudgetStore,
+  visibilityCreditReserve,
+  visibilityProviderLowBalanceAlert,
+} from "./visibility-budget";
 
 export type ProviderPreflightResult =
   | { ok: true; provider: "dataforseo" | "scrapingdog" | "none" }
@@ -41,7 +45,8 @@ async function preflightScrapingdog(scope: string): Promise<ProviderPreflightRes
           "We could not complete the check — the search provider balance is empty. Try again later or leave your details for a manual review.",
       };
     }
-    if (typeof credits === "number" && credits <= visibilityCreditReserve() + 15) {
+    const lowAlert = visibilityProviderLowBalanceAlert();
+    if (typeof credits === "number" && lowAlert > 0 && credits < lowAlert) {
       notifyVisibilityAdmin({ scope, reason: "provider_low_balance" });
     }
     return { ok: true, provider: "scrapingdog" };
