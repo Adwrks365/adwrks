@@ -39,6 +39,15 @@ import { getLocationPilotPageContent, getLocationPilotSeo } from "@/lib/pages/lo
 import { buildLocationPilotJsonLd } from "@/lib/pages/locations/pilot/location-pilot-schema";
 import { getSiteCheckView, siteCheckStaticParams } from "@/lib/pages/site-check/registry";
 import { buildSiteCheckJsonLd } from "@/lib/pages/site-check/schema";
+import { ToolsHubPage } from "@/components/pages/ToolsHubPage";
+import { PageSpeedToolPage } from "@/components/pages/PageSpeedToolPage";
+import { RoiCalculatorToolPage } from "@/components/pages/RoiCalculatorToolPage";
+import { getToolPageView, toolsStaticParams } from "@/lib/tools/registry";
+import {
+  buildPageSpeedToolJsonLd,
+  buildRoiToolJsonLd,
+  buildToolsHubJsonLd,
+} from "@/lib/tools/schema";
 
 type PageProps = {
   params: Promise<{ locale: string; slug?: string[] }>;
@@ -61,7 +70,7 @@ export const revalidate = 3600;
 export function generateStaticParams() {
   const base = getAllLocaleStaticParams();
   const seen = new Set(base.map((entry) => `${entry.locale}:${(entry.slug ?? []).join("/")}`));
-  const extra = [...locationStaticParams(), ...siteCheckStaticParams()].filter(
+  const extra = [...locationStaticParams(), ...siteCheckStaticParams(), ...toolsStaticParams()].filter(
     (entry) => !seen.has(`${entry.locale}:${entry.slug.join("/")}`),
   );
   return [...base, ...extra];
@@ -107,6 +116,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteCheck.path,
       siteCheck.copy.seoTitle,
       siteCheck.copy.seoDescription,
+      validLocale,
+    );
+  }
+
+  const toolPage = getToolPageView(pathKey, validLocale);
+  if (toolPage) {
+    return buildAreaMetadata(
+      toolPage.path,
+      toolPage.copy.seoTitle,
+      toolPage.copy.seoDescription,
       validLocale,
     );
   }
@@ -212,6 +231,32 @@ export default async function CatchAllPage({ params }: PageProps) {
       <>
         <JsonLd data={buildSiteCheckJsonLd(validLocale, siteCheck.copy)} />
         <SiteCheckPage view={siteCheck} />
+      </>
+    );
+  }
+
+  const toolPage = getToolPageView(pathKey, validLocale);
+  if (toolPage) {
+    if (toolPage.kind === "hub") {
+      return (
+        <>
+          <JsonLd data={buildToolsHubJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+          <ToolsHubPage view={toolPage} />
+        </>
+      );
+    }
+    if (toolPage.kind === "pagespeed") {
+      return (
+        <>
+          <JsonLd data={buildPageSpeedToolJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+          <PageSpeedToolPage view={toolPage} />
+        </>
+      );
+    }
+    return (
+      <>
+        <JsonLd data={buildRoiToolJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+        <RoiCalculatorToolPage view={toolPage} />
       </>
     );
   }

@@ -1,5 +1,7 @@
 import type { Locale } from "@/i18n/routing";
 import { serviceAreasNavItem } from "@/lib/pages/locations/nav";
+import { liveToolsNavGroups } from "@/lib/tools/catalog";
+import { TOOLS_HUB_EN_PATH, TOOLS_HUB_HE_PATH } from "@/lib/tools/paths";
 
 /** Local migrated asset path under /public/wp-content/uploads. */
 export function asset(path: string): string {
@@ -78,6 +80,12 @@ export type NavAreaGroup = {
   items: { label: string; href: string }[];
 };
 
+export type NavToolGroup = {
+  id: string;
+  label: string;
+  items: { label: string; href: string }[];
+};
+
 export type NavItem = {
   label: string;
   href: string;
@@ -86,6 +94,8 @@ export type NavItem = {
   parentMenuToggleOnly?: boolean;
   /** Multi-column service-area menu (regions → cities). */
   areaGroups?: NavAreaGroup[];
+  /** Grouped business tools mega menu (live tools only). */
+  toolGroups?: NavToolGroup[];
 };
 
 /** Primary navigation mirrored from live production header (verified Phase 3.2B). */
@@ -115,13 +125,9 @@ export const PRIMARY_NAV: NavItem[] = [
     ],
   },
   {
-    label: "כלים חינמיים",
-    href: "#free-tools-menu",
+    label: "כלי בדיקה",
+    href: TOOLS_HUB_HE_PATH,
     parentMenuToggleOnly: true,
-    children: [
-      { label: "בדיקת נראות בגוגל וב-AI", href: "/בדיקת-אתר/" },
-      { label: "בדיקת מהירות אתר", href: "/בדיקת-מהירות-אתר/" },
-    ],
   },
   { label: "יצירת קשר", href: "/contact-us/" },
 ];
@@ -144,13 +150,17 @@ export const FOLLOW_SOCIAL = [
 const FREE_TOOLS_PARENT_FLAG = (n: NavItem) => Boolean(n.parentMenuToggleOnly);
 
 export const FOOTER_FREE_TOOL_LINKS = [
+  { label: "לכל כלי הבדיקה והמחשבונים", href: TOOLS_HUB_HE_PATH },
   { label: "בדיקת נראות בגוגל וב-AI", href: "/בדיקת-אתר/" },
-  { label: "בדיקת מהירות אתר", href: "/בדיקת-מהירות-אתר/" },
+  { label: "בדיקת מהירות אתר", href: "/כלי-בדיקה/בדיקת-מהירות-אתר/" },
+  { label: "מחשבון ROI", href: "/כלי-בדיקה/מחשבון-roi/" },
 ] as const;
 
 export const FOOTER_FREE_TOOL_LINKS_EN = [
+  { label: "All tools & calculators", href: TOOLS_HUB_EN_PATH },
   { label: "Visibility on Google and AI", href: "/en/website-check/" },
-  { label: "Website speed test", href: "/en/website-speed-test/" },
+  { label: "Website speed test", href: "/en/tools/website-speed-test/" },
+  { label: "ROI calculator", href: "/en/tools/roi-calculator/" },
 ] as const;
 
 /** Top-level footer navigation (parent destinations; free tools listed separately). */
@@ -200,13 +210,9 @@ export const PRIMARY_NAV_EN: NavItem[] = [
     ],
   },
   {
-    label: "Free tools",
-    href: "#free-tools-menu",
+    label: "Tools",
+    href: TOOLS_HUB_EN_PATH,
     parentMenuToggleOnly: true,
-    children: [
-      { label: "Visibility on Google and AI", href: "/en/website-check/" },
-      { label: "Website speed test", href: "/en/website-speed-test/" },
-    ],
   },
   { label: "Contact", href: "/en/contact-us/" },
 ];
@@ -268,6 +274,15 @@ export type SiteConfig = {
   footerLocationLinks: readonly { label: string; href: string }[];
 };
 
+function primaryNavWithToolGroups(nav: NavItem[], locale: Locale): NavItem[] {
+  return nav.map((item) =>
+    item.parentMenuToggleOnly &&
+    (item.href === TOOLS_HUB_HE_PATH || item.href === TOOLS_HUB_EN_PATH)
+      ? { ...item, toolGroups: liveToolsNavGroups(locale) }
+      : item,
+  );
+}
+
 function primaryNavWithServiceAreas(nav: NavItem[], locale: Locale): NavItem[] {
   const contactHref = locale === "en" ? "/en/contact-us/" : "/contact-us/";
   const idx = nav.findIndex((item) => item.href === contactHref);
@@ -286,7 +301,7 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
       dir: "ltr",
       locale: "en-US",
       foundedNote: "Since 2018",
-      primaryNav: primaryNavWithServiceAreas(PRIMARY_NAV_EN, "en"),
+      primaryNav: primaryNavWithServiceAreas(primaryNavWithToolGroups(PRIMARY_NAV_EN, "en"), "en"),
       footerLegalLinks: FOOTER_LEGAL_LINKS_EN,
       footerBrand: FOOTER_BRAND_EN,
       footerNavLinks: PRIMARY_NAV_EN.filter((n) => !FREE_TOOLS_PARENT_FLAG(n)).map(
@@ -294,7 +309,7 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
       ),
       footerServiceLinks: PRIMARY_NAV_EN.find((n) => n.children)?.children ?? [],
       footerFreeToolLinks: FOOTER_FREE_TOOL_LINKS_EN,
-      footerFreeToolsHeading: "Free tools",
+      footerFreeToolsHeading: "Tools",
       footerLocationLinks: [
         { label: "Google Maps", href: SITE.mapsUrl },
         { label: "Waze", href: SITE.wazeUrl },
@@ -305,13 +320,13 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
 
   return {
     ...SITE,
-    primaryNav: primaryNavWithServiceAreas(PRIMARY_NAV, "he"),
+    primaryNav: primaryNavWithServiceAreas(primaryNavWithToolGroups(PRIMARY_NAV, "he"), "he"),
     footerLegalLinks: FOOTER_LEGAL_LINKS,
     footerBrand: FOOTER_BRAND,
     footerNavLinks: FOOTER_NAV_LINKS,
     footerServiceLinks: FOOTER_SERVICE_LINKS,
     footerFreeToolLinks: FOOTER_FREE_TOOL_LINKS,
-    footerFreeToolsHeading: "כלים חינמיים",
+    footerFreeToolsHeading: "כלי בדיקה",
     footerLocationLinks: FOOTER_LOCATION_LINKS,
   };
 }

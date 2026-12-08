@@ -142,6 +142,16 @@ Ordered by **lead potential**, **SEO**, and **reuse** of verified code. Costs ar
 | Complexity | L |
 | Services | SEO, PPC |
 
+## PricingCalculator (existing — not in hub B1)
+
+| | |
+|---|---|
+| Component | `PricingCalculator` + `PricingCalculatorSection` on hosting/pricing pages |
+| Article | `/כמה-עולה-לבנות-אתר-מחירון-מחשבון/` |
+| Purpose | **Website build cost** checklist (features → indicative range), not ad ROI |
+
+**Future hub item (needs owner approval):** standalone **«מחשבון עלות בניית אתר»** could reuse `PricingCalculator` with tool-page SEO copy distinct from the long-form article and from the **service pricing page** (which is commercial IA, not an interactive estimator). Do not conflate with ROI/ROAS/CPL calculators.
+
 ## Cross-cutting
 
 - All paid tools must use **`visibility-budget`** lanes (prod free tools vs `professional`).
@@ -149,10 +159,36 @@ Ordered by **lead potential**, **SEO**, and **reuse** of verified code. Costs ar
 - Kill switch: `VISIBILITY_KILL_SWITCH=on`.
 - No Scrapingdog in production roadmap (DataForSEO primary per owner decision).
 
-## Suggested build waves
+## Phase roadmap (owner-approved)
+
+| Phase | Scope |
+|---|---|
+| **B1** | Full capability map; tools hub HE/EN; standalone PageSpeed + ROI (reuse components); admin shell `/admin/`; leads + `agency_check_runs` SQL **proposal only**; no paid API expansion |
+| **B2** | Professional audit engine + `professional` lane budget ($5/day est.); cost preview UI |
+| **B3** | Backlinks on screen + measurement/pixel detector (public) |
+| **B4** | Keyword research, competitors, Maps depth |
+| **B5** | Branded PDF reports HE/EN |
+| **C1** | New public paid tools under shared $1/day public cap (future) |
+| **C2** | Hub SEO/AEO expansion, more `live` nav entries |
+
+## B1 delivered (public)
+
+- Hub: `/כלי-בדיקה/`, `/en/tools/`
+- Nav mega-menu: 3 categories, **3 live links** + “all tools” hub footer link
+- Standalone: speed + ROI only; visibility links to existing `/בדיקת-אתר/` paths
+- Sitemap, hreflang, breadcrumbs, JSON-LD via `lib/tools/schema.ts`
+- Articles unchanged; embeds via `ArticleHtmlWithEmbeds` + ROI slot
+
+## Budget split (unchanged in B1)
+
+- Public visibility tool: existing PR #71 caps; **no** new per-tool dollar allocation
+- Future public paid tools: shared **$1/day** public ceiling (planning)
+- Professional: **not enabled** until B2 (`lane: professional`, `tool_id: visibility_pro`)
+
+## Suggested build waves (legacy ordering)
 
 1. **Wave 1:** On-page snapshot, speed (promote existing), contact checker.  
 2. **Wave 2:** Rank spot-check + AI sampler (budget-hardened).  
 3. **Wave 3:** Profiles + JSON-LD tool.  
-4. **Wave 4:** Suspicious links + analytics detector.  
+4. **Wave 4:** Suspicious links (security) + analytics detector.  
 5. **Wave 5:** Competitor light + pro-only backends from `PROFESSIONAL_AUDIT_PLAN.md`.

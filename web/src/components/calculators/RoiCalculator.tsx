@@ -12,6 +12,7 @@ import {
 
 type RoiCalculatorProps = {
   locale?: Locale;
+  embedded?: boolean;
 };
 
 function parseNumber(value: string): number {
@@ -24,7 +25,7 @@ function formatMoney(value: number, locale: string): string {
 }
 
 /** Interactive ROI calculator for paid campaigns (CPL funnel + platform benchmarks). */
-export function RoiCalculator({ locale = "he" }: RoiCalculatorProps) {
+export function RoiCalculator({ locale = "he", embedded = false }: RoiCalculatorProps) {
   const data = getRoiCalculatorData(locale);
   const { labels } = data;
 
@@ -69,10 +70,14 @@ export function RoiCalculator({ locale = "he" }: RoiCalculatorProps) {
     .replace("{max}", String(preset.roiMax));
 
   return (
-    <div className="roi-calculator-root" dir={data.dir}>
+    <div className={`roi-calculator-root${embedded ? " roi-calculator-root--embedded" : ""}`} dir={data.dir}>
       <div className="rcalc-shell">
-        <h3 className="rcalc-title">{labels.title}</h3>
-        <p className="rcalc-intro">{labels.intro}</p>
+        {embedded ? null : (
+          <>
+            <h3 className="rcalc-title">{labels.title}</h3>
+            <p className="rcalc-intro">{labels.intro}</p>
+          </>
+        )}
 
         <div className="rcalc-presets">
           <div className="rcalc-preset-block">

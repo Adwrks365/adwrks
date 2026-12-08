@@ -101,6 +101,22 @@ export function SiteCheckIconTarget({ className = "" }: IconProps) {
   );
 }
 
+export function SiteCheckIconGauge({ className = "" }: IconProps) {
+  return (
+    <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 4a8 8 0 018 8c0 3.2-1.9 5.9-4.6 7.2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path d="M12 12l3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
+      <path d="M4 19h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function SiteCheckIconChart({ className = "" }: IconProps) {
   return (
     <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
