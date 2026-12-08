@@ -52,7 +52,17 @@ async function checkPage(spec) {
   if (spec.lang === "en" && !/dir=["']ltr["']/i.test(html)) failures.push("expected ltr");
   if (spec.name.includes("roi") && !html.includes("roi-calculator-root")) failures.push("roi component missing");
   if (spec.name.includes("speed") && !html.includes("pagespeed-insights-root")) failures.push("pagespeed component missing");
-  if (spec.name.includes("hub") && !html.includes("tools-card-grid")) failures.push("hub cards missing");
+  if (
+    spec.name.includes("hub") &&
+    !html.includes("tools-hub-catalog-grid") &&
+    !html.includes("tools-hub-product-card")
+  ) {
+    failures.push("hub catalog missing");
+  }
+  if (spec.name.includes("hub")) {
+    const productCards = (html.match(/tools-hub-product-card/g) || []).length;
+    if (productCards < 3) failures.push(`hub product cards ${productCards}`);
+  }
   return { name: spec.name, ok: failures.length === 0, failures, url };
 }
 
