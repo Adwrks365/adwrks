@@ -2,7 +2,7 @@
 
 **PR:** https://github.com/Adwrks365/adwrks/pull/73  
 **Branch:** `feat/phase-b1-public-tools-hub`  
-**Commit:** _(לאחר push סופי)_  
+**Commit:** `50b862b`  
 **Baseline:** `ca857fb`  
 **Preview (ישיר):** https://adwrks-git-feat-phase-b1-public-tools-hub-adwrks.vercel.app  
 **Vercel deployment:** https://vercel.com/adwrks/adwrks/7RrJSvMm4kZ6E8H78bgFmQpSe2xW  
