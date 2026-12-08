@@ -96,6 +96,26 @@ describe("shared visitor and full-check caps (memory)", () => {
     if (!afford.ok) assert.equal(afford.reason, "credit_cap");
   });
 
+  it("enforces global full-check cap across different visitors", async () => {
+    process.env.VISIBILITY_BUDGET_STORE = "memory";
+    process.env.VISIBILITY_MAX_FULL_CHECKS_PER_DAY = "3";
+    for (let i = 0; i < 3; i++) {
+      const r = await consumeSharedVisitorCheck({
+        userKey: `visitor_global_${i}_xxxxxxxx`,
+        userLimit: 10,
+        fullLimit: 3,
+      });
+      assert.equal(r.ok, true);
+    }
+    const blocked = await consumeSharedVisitorCheck({
+      userKey: "visitor_global_new_xxxxxxxxx",
+      userLimit: 10,
+      fullLimit: 3,
+    });
+    assert.equal(blocked.ok, false);
+    if (!blocked.ok) assert.equal(blocked.reason, "full_check_cap");
+  });
+
   it("isolates QA lane credit cap from prod", async () => {
     process.env.VISIBILITY_BUDGET_STORE = "memory";
     process.env.VISIBILITY_DAILY_CREDIT_CAP = "2000";
