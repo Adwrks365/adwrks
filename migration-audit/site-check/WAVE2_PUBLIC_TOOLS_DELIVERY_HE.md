@@ -111,4 +111,6 @@ QA_BASE_URL=http://127.0.0.1:3461 npx tsx scripts/qa-pr73-hub-filter.mjs
 
 ## PR / Preview / SHA
 
-_(מתעדכן לאחר push)_
+- **Commit:** `f50ff18`
+- **PR:** _(לאחר push)_
+- **Preview:** Vercel על `feat/public-tools-wave2-tags-leads`
