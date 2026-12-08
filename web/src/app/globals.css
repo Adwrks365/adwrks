@@ -18761,19 +18761,123 @@ body.contextual-popup-open {
   margin: 0;
 }
 
-.tools-hub-flow .tools-hub-footer-cta.site-check-marketing-cta {
-  border-top: none;
-  margin-bottom: 0;
-  padding-bottom: 2.5rem;
-  padding-top: 2.25rem;
-}
-
 .tools-hub-flow .tools-hub-faq-section {
-  padding-bottom: 1.75rem;
+  padding-bottom: 2rem;
 }
 
-.tools-hub-footer-cta .site-check-marketing-cta-inner {
+.tools-hub-closing {
+  background: linear-gradient(155deg, #0b1f33 0%, #0c4a6e 42%, #0369a1 100%);
+  padding: 2.75rem 0 3.25rem;
+  position: relative;
+}
+
+.tools-hub-closing-topfade {
+  background: linear-gradient(180deg, #f8fafc 0%, transparent 100%);
+  height: 2.5rem;
+  inset-inline: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+}
+
+.tools-hub-closing-panel {
+  backdrop-filter: blur(6px);
+  background: rgb(15 23 42 / 0.42);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 1.35rem;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+  margin-inline: auto;
+  max-width: 46rem;
+  padding: 2rem 1.65rem 1.75rem;
   text-align: center;
+}
+
+.tools-hub-closing-eyebrow {
+  color: #7dd3fc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.65rem;
+  text-transform: uppercase;
+}
+
+.tools-hub-closing-title {
+  color: #fff;
+  font-size: clamp(1.5rem, 3.8vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.22;
+  margin: 0 0 0.85rem;
+  text-wrap: balance;
+}
+
+.tools-hub-closing-body {
+  color: #e2e8f0;
+  font-size: clamp(1rem, 2.2vw, 1.08rem);
+  line-height: 1.7;
+  margin: 0 auto 1.35rem;
+  max-width: 38rem;
+  text-wrap: pretty;
+}
+
+.tools-hub-closing-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .tools-hub-closing-actions {
+    align-items: stretch;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tools-hub-closing-btn {
+    flex: 1 1 14rem;
+    max-width: 17rem;
+  }
+}
+
+.tools-hub-closing-btn {
+  justify-content: center;
+  min-height: 3.25rem;
+  text-align: center;
+}
+
+.tools-hub-closing-btn--primary {
+  box-shadow: 0 10px 28px rgb(2 132 199 / 0.45);
+  font-weight: 700;
+}
+
+.tools-hub-closing-btn--secondary {
+  background: rgb(255 255 255 / 0.08);
+  border: 2px solid rgb(255 255 255 / 0.9);
+  color: #fff;
+}
+
+.tools-hub-closing-btn--secondary:hover {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+
+.tools-hub-closing-micro {
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.tools-hub-before-footer {
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 40%, #0f2744 100%);
+  border-top: 1px solid rgb(148 163 184 / 0.45);
+  height: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.tools-hub-page--catalog {
+  margin-bottom: 0;
 }
 
 .tools-tool-panel {
