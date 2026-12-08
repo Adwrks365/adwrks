@@ -1,5 +1,5 @@
 import { ToolBreadcrumbs } from "@/components/pages/ToolBreadcrumbs";
-import { ToolPageCtaBand } from "@/components/pages/ToolMarketingSections";
+import { ToolsHubClosingCta } from "@/components/pages/ToolsHubClosingCta";
 import { ToolsHubCatalog, type HubFilterOption } from "@/components/pages/ToolsHubCatalog";
 import {
   ToolsHubFaqSection,
@@ -97,15 +97,7 @@ export function ToolsHubPage({ view }: { view: ToolsHubView }) {
         <ToolsHubWhySection content={page} />
         <ToolsHubFaqSection content={page} />
 
-        <ToolPageCtaBand
-          className="tools-hub-footer-cta"
-          title={page.ctaTitle}
-          body={page.ctaBody}
-          primaryLabel={page.ctaPrimaryLabel}
-          primaryHref={page.ctaPrimaryHref}
-          secondaryLabel={page.ctaSecondaryLabel}
-          secondaryHref={page.ctaSecondaryHref}
-        />
+        <ToolsHubClosingCta content={page} />
       </div>
     </article>
   );

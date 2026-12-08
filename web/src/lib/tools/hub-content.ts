@@ -26,8 +26,10 @@ export type ToolsHubPageContent = {
   whyCards: { title: string; text: string }[];
   faqTitle: string;
   faq: HubFaqItem[];
+  ctaEyebrow: string;
   ctaTitle: string;
   ctaBody: string;
+  ctaMicroCopy: string;
   ctaPrimaryLabel: string;
   ctaPrimaryHref: string;
   ctaSecondaryLabel: string;
@@ -144,9 +146,11 @@ const HE: Omit<ToolsHubPageContent, "liveToolsBadge" | "ctaPrimaryHref" | "ctaSe
         "ניתן ליצור קשר לייעוץ, או לבחור בשירותי SEO, Google Ads, בניית אתרים ואחסון של ADWRKS 365. הצוות עובד עם הדוחות שהכלים מפיקים כנקודת פתיחה.",
     },
   ],
-  ctaTitle: "הנתונים הם רק ההתחלה. בואו נשפר את התוצאות.",
+  ctaEyebrow: "השלב הבא אחרי הדוח",
+  ctaTitle: "מדדים חכמים מתחילים בכלי — הצמיחה מתחילה בליווי",
   ctaBody:
-    "צוות ADWRKS 365 מסייע לעסקים לשפר את הנראות הדיגיטלית, ביצועי האתר, הקמפיינים ותהליכי קבלת הפניות.",
+    "כלים חינמיים נותנים תמונת מצב. ייעוץ עם ADWRKS 365 הופך תובנות לתוכנית עבודה: נראות, אתר, פרסום והמרות — עם עדיפויות ברורות ומדידה שוטפת.",
+  ctaMicroCopy: "שיחה קצרה ללא התחייבות · בעברית · סוכנות שיווק דיגיטלי מאז 2018",
   ctaPrimaryLabel: "לתיאום ייעוץ מקצועי",
   ctaSecondaryLabel: "לבדיקת האתר והנראות",
 };
@@ -260,9 +264,11 @@ const EN: Omit<ToolsHubPageContent, "liveToolsBadge" | "ctaPrimaryHref" | "ctaSe
       answer: "Contact us for a consult, or explore ADWRKS SEO, Google Ads, websites, and hosting — using tool output as a starting point.",
     },
   ],
-  ctaTitle: "Data is only the start. Let's improve results.",
+  ctaEyebrow: "What comes after the report",
+  ctaTitle: "Smart metrics start with tools — growth starts with guidance",
   ctaBody:
-    "ADWRKS 365 helps businesses improve digital visibility, site performance, campaigns, and lead capture.",
+    "Free tools give you a snapshot. ADWRKS consulting turns insight into a plan: visibility, site, ads, and conversions — with clear priorities and ongoing measurement.",
+  ctaMicroCopy: "Short intro call · No obligation · Digital marketing agency since 2018",
   ctaPrimaryLabel: "Book a professional consult",
   ctaSecondaryLabel: "Website & visibility check",
 };
