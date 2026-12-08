@@ -2,7 +2,7 @@
 
 **Branch:** `feat/visibility-shared-budget-dataforseo`  
 **PR:** https://github.com/Adwrks365/adwrks/pull/71  
-**Commit:** *(מתעדכן לאחר push)*
+**Commit:** `fdfc626`
 
 ## סיכום מנהלים
 
