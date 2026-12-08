@@ -12,7 +12,11 @@ import { visibilityProviderMode } from "@/lib/search-visibility/provider-mode";
 import { consumeVisibilityReport, readVisibilityUsage } from "@/lib/search-visibility/quota";
 import { preflightPaidSearchProvider } from "@/lib/search-visibility/provider-preflight";
 import { runWithVisibilityFullCheckBudget } from "@/lib/search-visibility/visibility-full-check";
-import { visibilityOpenAiMaxQueriesPerCheck } from "@/lib/search-visibility/visibility-budget-config";
+import {
+  visibilityBudgetEnforced,
+  visibilityOpenAiMaxQueriesPerCheck,
+  visibilityPaidBudgetCapsConfigured,
+} from "@/lib/search-visibility/visibility-budget-config";
 import { notifyVisibilityAdmin } from "@/lib/search-visibility/visibility-admin-alert";
 import type { SearchLocationSelection } from "@/lib/search-visibility/provider-search-location";
 
@@ -68,6 +72,21 @@ export async function POST(request: Request) {
 
   let visibilityUsage = await readVisibilityUsage(request);
   if (usesPaidProviders()) {
+    if (visibilityBudgetEnforced() && !visibilityPaidBudgetCapsConfigured()) {
+      notifyVisibilityAdmin({ scope: "business-visibility-api", reason: "invalid_budget_config" });
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "unavailable",
+          reason: "invalid_budget_config",
+          detail:
+            body.locale === "en"
+              ? "The visibility budget is misconfigured in this environment."
+              : "תצורת תקציב הנראות בסביבה זו אינה תקינה.",
+        },
+        { status: 503 },
+      );
+    }
     const preflight = await preflightPaidSearchProvider();
     if (!preflight.ok) {
       notifyVisibilityAdmin({ scope: "business-visibility-api", reason: preflight.reason });

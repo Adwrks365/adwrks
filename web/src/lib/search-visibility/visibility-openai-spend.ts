@@ -1,4 +1,4 @@
-import { usdToMicros } from "./money-micros";
+import { isValidVisibilityBudgetMicros, usdToMicros } from "./money-micros";
 import {
   visibilityBudgetEnforced,
   visibilityOpenAiDailyBudgetMicros,
@@ -12,6 +12,7 @@ import {
   settleVisibilityProviderMicros,
   visibilityBudgetStore,
 } from "./visibility-budget";
+import type { VisibilityChargeDisposition } from "./visibility-charge-policy";
 
 const OPENAI_PROVIDER = "openai";
 
@@ -63,6 +64,7 @@ export async function reserveOpenAiVisibilityCall(input: {
     return { ok: true };
   }
   const cap = visibilityOpenAiDailyBudgetMicros();
+  if (!isValidVisibilityBudgetMicros(cap)) return { ok: false, reason: "invalid_budget" };
   const res = await reserveVisibilityProviderMicros({
     provider: OPENAI_PROVIDER,
     micros: input.estimatedMicros,
@@ -70,6 +72,21 @@ export async function reserveOpenAiVisibilityCall(input: {
   });
   if (!res.ok) return { ok: false, reason: "provider_budget_cap" };
   return { ok: true };
+}
+
+/** Maps settlement to charge disposition (reserve release only when not_charged). */
+export function openAiSettlementMicros(input: {
+  reservedMicros: number;
+  actualMicros: number;
+  uncertain: boolean;
+}): { billMicros: number; disposition: VisibilityChargeDisposition } {
+  if (input.uncertain) {
+    return { billMicros: input.reservedMicros, disposition: "uncertain" };
+  }
+  if (input.actualMicros <= 0) {
+    return { billMicros: 0, disposition: "not_charged" };
+  }
+  return { billMicros: input.actualMicros, disposition: "confirmed" };
 }
 
 export async function settleOpenAiVisibilityCall(input: {
@@ -80,18 +97,18 @@ export async function settleOpenAiVisibilityCall(input: {
 }): Promise<void> {
   const store = visibilityBudgetStore();
   if (store === "off") return;
-  if (input.uncertain) {
+  const { billMicros, disposition } = openAiSettlementMicros(input);
+  if (disposition === "uncertain") {
     await markVisibilityChargeUncertain({
       micros: input.reservedMicros,
       cacheKey: input.cacheKey,
       note: "openai_call_uncertain",
     });
-    return;
   }
   await settleVisibilityProviderMicros({
     provider: OPENAI_PROVIDER,
     reservedMicros: input.reservedMicros,
-    actualMicros: input.actualMicros,
+    actualMicros: billMicros,
     capMicros: visibilityOpenAiDailyBudgetMicros(),
   });
 }
@@ -112,25 +129,29 @@ export async function withOpenAiVisibilityBudget<T>(input: {
   const reserved = await reserveOpenAiVisibilityCall({ estimatedMicros, cacheKey: input.cacheKey });
   if (!reserved.ok) return { ok: false, reason: reserved.reason };
 
+  let settled = false;
   try {
     const result = await input.run();
-    const actualMicros = result.usageMicros ?? estimatedMicros;
+    const uncertain = Boolean(result.uncertain);
+    const actualMicros = uncertain ? 0 : (result.usageMicros ?? estimatedMicros);
     await settleOpenAiVisibilityCall({
       reservedMicros: estimatedMicros,
-      actualMicros: result.uncertain ? 0 : actualMicros,
-      uncertain: Boolean(result.uncertain),
+      actualMicros,
+      uncertain,
       cacheKey: input.cacheKey,
     });
+    settled = true;
     return { ok: true, value: result.value };
   } catch (error) {
-    const uncertain = error instanceof Error && error.name === "TimeoutError";
-    if (uncertain) {
+    if (!settled) {
+      const uncertain = error instanceof Error && error.name === "TimeoutError";
       await settleOpenAiVisibilityCall({
         reservedMicros: estimatedMicros,
         actualMicros: 0,
-        uncertain: true,
+        uncertain,
         cacheKey: input.cacheKey,
       });
+      settled = true;
     }
     throw error;
   }

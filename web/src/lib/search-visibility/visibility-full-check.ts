@@ -4,7 +4,11 @@ import {
 } from "./dataforseo-pricing";
 import { estimateOpenAiFullCheckMicros } from "./visibility-openai-spend";
 import { usdToMicros } from "./money-micros";
-import { visibilityOpenAiMaxQueriesPerCheck } from "./visibility-budget-config";
+import {
+  visibilityBudgetEnforced,
+  visibilityOpenAiMaxQueriesPerCheck,
+  visibilityPaidBudgetCapsConfigured,
+} from "./visibility-budget-config";
 import { fullCheckBudgetContext } from "./visibility-check-context";
 import {
   assertFullCheckAffordable,
@@ -78,6 +82,9 @@ export async function runWithVisibilityFullCheckBudget<T>(
   if (visibilityBudgetStore() === "off" && !visibilityBudgetRequired()) {
     const value = await fn();
     return { ok: true, value };
+  }
+  if (visibilityBudgetEnforced() && !visibilityPaidBudgetCapsConfigured()) {
+    return { ok: false, reason: "invalid_budget" };
   }
   const began = await beginVisibilityFullCheck({ runId, reserveMicros });
   if (!began.ok) {

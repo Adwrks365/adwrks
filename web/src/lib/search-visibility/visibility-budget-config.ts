@@ -1,4 +1,8 @@
-import { parseUsdMicrosEnv, usdToMicros } from "./money-micros";
+import {
+  isValidVisibilityBudgetMicros,
+  resolveVisibilityBudgetMicros,
+  usdToMicros,
+} from "./money-micros";
 
 export type VisibilityUsageLane = "prod" | "qa";
 export type VisibilityToolId = "visibility_free" | "visibility_pro" | "qa";
@@ -21,21 +25,31 @@ export function visibilityMaxFullChecksPerDay(): number {
 
 export function visibilityDailyBudgetMicros(lane: VisibilityUsageLane = visibilityUsageLane()): number {
   if (lane === "qa") {
-    return parseUsdMicrosEnv(process.env.VISIBILITY_QA_DAILY_BUDGET_MICROS ?? process.env.VISIBILITY_QA_DAILY_BUDGET_USD, usdToMicros(1));
+    return resolveVisibilityBudgetMicros(
+      process.env.VISIBILITY_QA_DAILY_BUDGET_MICROS,
+      process.env.VISIBILITY_QA_DAILY_BUDGET_USD,
+      usdToMicros(1),
+    );
   }
-  return parseUsdMicrosEnv(process.env.VISIBILITY_DAILY_BUDGET_MICROS ?? process.env.VISIBILITY_DAILY_BUDGET_USD, usdToMicros(1));
+  return resolveVisibilityBudgetMicros(
+    process.env.VISIBILITY_DAILY_BUDGET_MICROS,
+    process.env.VISIBILITY_DAILY_BUDGET_USD,
+    usdToMicros(1),
+  );
 }
 
 export function visibilityProviderBalanceReserveMicros(): number {
-  return parseUsdMicrosEnv(
-    process.env.VISIBILITY_PROVIDER_BALANCE_RESERVE_MICROS ?? process.env.VISIBILITY_PROVIDER_BALANCE_RESERVE_USD,
+  return resolveVisibilityBudgetMicros(
+    process.env.VISIBILITY_PROVIDER_BALANCE_RESERVE_MICROS,
+    process.env.VISIBILITY_PROVIDER_BALANCE_RESERVE_USD,
     usdToMicros(1),
   );
 }
 
 export function visibilityProviderLowBalanceAlertMicros(): number {
-  return parseUsdMicrosEnv(
-    process.env.VISIBILITY_PROVIDER_LOW_BALANCE_ALERT_MICROS ?? process.env.VISIBILITY_PROVIDER_LOW_BALANCE_ALERT_USD,
+  return resolveVisibilityBudgetMicros(
+    process.env.VISIBILITY_PROVIDER_LOW_BALANCE_ALERT_MICROS,
+    process.env.VISIBILITY_PROVIDER_LOW_BALANCE_ALERT_USD,
     usdToMicros(5),
   );
 }
@@ -48,8 +62,9 @@ export function visibilityBudgetEnforced(): boolean {
 export const VISIBILITY_CACHE_TTL_HOURS = Number.parseInt(process.env.VISIBILITY_CACHE_TTL_HOURS ?? "6", 10) || 6;
 
 export function visibilityOpenAiDailyBudgetMicros(): number {
-  return parseUsdMicrosEnv(
-    process.env.VISIBILITY_OPENAI_DAILY_BUDGET_MICROS ?? process.env.VISIBILITY_OPENAI_DAILY_BUDGET_USD,
+  return resolveVisibilityBudgetMicros(
+    process.env.VISIBILITY_OPENAI_DAILY_BUDGET_MICROS,
+    process.env.VISIBILITY_OPENAI_DAILY_BUDGET_USD,
     usdToMicros(1),
   );
 }
@@ -60,9 +75,18 @@ export function visibilityToolDailyBudgetMicros(lane: VisibilityUsageLane = visi
     lane === "qa"
       ? process.env.VISIBILITY_QA_TOOL_DAILY_BUDGET_USD ?? process.env.VISIBILITY_TOOL_DAILY_BUDGET_USD
       : process.env.VISIBILITY_TOOL_DAILY_BUDGET_USD;
-  return parseUsdMicrosEnv(
-    process.env.VISIBILITY_TOOL_DAILY_BUDGET_MICROS ?? laneUsd,
-    usdToMicros(1),
+  return resolveVisibilityBudgetMicros(process.env.VISIBILITY_TOOL_DAILY_BUDGET_MICROS, laneUsd, usdToMicros(1));
+}
+
+/** When enforce is on, every cap used for paid calls must be valid. */
+export function visibilityPaidBudgetCapsConfigured(): boolean {
+  const lane = visibilityUsageLane();
+  return (
+    isValidVisibilityBudgetMicros(visibilityDailyBudgetMicros(lane)) &&
+    isValidVisibilityBudgetMicros(visibilityToolDailyBudgetMicros(lane)) &&
+    isValidVisibilityBudgetMicros(visibilityOpenAiDailyBudgetMicros()) &&
+    isValidVisibilityBudgetMicros(visibilitySharedProviderPendingCapMicros()) &&
+    isValidVisibilityBudgetMicros(visibilityProviderBalanceReserveMicros())
   );
 }
 
@@ -83,8 +107,9 @@ export function visibilityOpenAiMaxEstimatedOutputTokens(): number {
 }
 
 export function visibilitySharedProviderPendingCapMicros(): number {
-  return parseUsdMicrosEnv(
-    process.env.VISIBILITY_SHARED_PENDING_CAP_MICROS ?? process.env.VISIBILITY_SHARED_PENDING_CAP_USD,
+  return resolveVisibilityBudgetMicros(
+    process.env.VISIBILITY_SHARED_PENDING_CAP_MICROS,
+    process.env.VISIBILITY_SHARED_PENDING_CAP_USD,
     usdToMicros(2),
   );
 }

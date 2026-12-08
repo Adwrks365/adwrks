@@ -10,14 +10,14 @@
 | `VISIBILITY_BUDGET_ENFORCE` | yes | `on` |
 | `VISIBILITY_USAGE_LANE` | yes | `qa` |
 | `VISIBILITY_TOOL_ID` | yes | `qa` (מסלול Preview) |
-| `VISIBILITY_TOOL_DAILY_BUDGET_USD` | yes | `1` (**תקרה מצטברת** לכל API) |
-| `VISIBILITY_QA_DAILY_BUDGET_USD` | yes | `1` (תת-תקרה ledger DFS) |
+| `VISIBILITY_TOOL_DAILY_BUDGET_USD` | yes | `1` או `1.0` (= **דולר אחד**; PR #71+) |
+| `VISIBILITY_QA_DAILY_BUDGET_USD` | yes | `1` (= דולר; lane QA) |
 | `VISIBILITY_OPENAI_DAILY_BUDGET_USD` | yes | `1` (תת-תקרה OpenAI) |
 | `VISIBILITY_SHARED_PENDING_CAP_USD` | yes | `2` |
 | `OPENAI_API_KEY` | if AI live | שרת בלבד |
 | `VISIBILITY_MAX_FULL_CHECKS_PER_DAY` | optional | `20` |
 | `SEARCH_VISIBILITY_DAILY_LIMIT` | optional | `2` |
-| `VISIBILITY_PROVIDER_BALANCE_RESERVE_USD` | optional | `1` |
+| `VISIBILITY_PROVIDER_BALANCE_RESERVE_USD` | optional | **`0.05`** ב-QA כשיתרת DataForSEO &lt; $1 (ברירת מחדל בקוד: `1.0`) |
 | `VISIBILITY_PROVIDER_LOW_BALANCE_ALERT_USD` | optional | `5` |
 | `VISIBILITY_KILL_SWITCH` | optional | `on` עוצר SERP בתשלום |
 | `BUSINESS_VISIBILITY_BACKLINKS` | optional | `off` (גם אם `on` — חסום ב-`visibility_free`) |

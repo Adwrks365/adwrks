@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { reserveOpenAiVisibilityCall, settleOpenAiVisibilityCall } from "./visibility-openai-spend";
+import {
+  openAiSettlementMicros,
+  reserveOpenAiVisibilityCall,
+  settleOpenAiVisibilityCall,
+} from "./visibility-openai-spend";
 
 const saved = new Map<string, string | undefined>();
 
@@ -16,6 +20,15 @@ afterEach(() => {
 function track(key: string) {
   if (!saved.has(key)) saved.set(key, process.env[key]);
 }
+
+test("openAiSettlementMicros: uncertain bills full reserve; http failure releases", () => {
+  const u = openAiSettlementMicros({ reservedMicros: 10_000, actualMicros: 0, uncertain: true });
+  assert.equal(u.disposition, "uncertain");
+  assert.equal(u.billMicros, 10_000);
+  const n = openAiSettlementMicros({ reservedMicros: 10_000, actualMicros: 0, uncertain: false });
+  assert.equal(n.disposition, "not_charged");
+  assert.equal(n.billMicros, 0);
+});
 
 test("openai reserve blocks when provider daily cap exceeded (memory)", async () => {
   track("VISIBILITY_BUDGET_STORE");

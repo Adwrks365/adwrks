@@ -164,6 +164,16 @@ async function askOpenAi(input: {
       });
 
       if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        console.info(
+          "[openai-visibility]",
+          JSON.stringify({
+            stage: "http",
+            status: res.status,
+            bodyHead: errBody.slice(0, 120),
+            web: input.withWebSearch,
+          }),
+        );
         return {
           value: {
             text: null as string | null,
@@ -242,10 +252,14 @@ async function askOpenAi(input: {
   });
 
   if (!gated.ok) {
+    console.info(
+      "[openai-visibility]",
+      JSON.stringify({ stage: "budget_gate", reason: gated.reason, web: input.withWebSearch }),
+    );
     return {
       text: null,
       citations: [],
-      error: "provider_budget_cap",
+      error: gated.reason,
       webSearchUsed: false,
       webSearchCompleted: false,
     };
@@ -302,9 +316,17 @@ export async function runModelAnswers(input: {
             ? locale === "en"
               ? "AI check is not configured in this environment."
               : "בדיקת AI לא מוגדרת בסביבה זו."
-            : locale === "en"
-              ? "No result from provider."
-              : "לא התקבלה תוצאה מהספק.",
+            : error === "provider_budget_cap" || error === "invalid_budget"
+              ? locale === "en"
+                ? "Daily AI budget cap reached for this environment."
+                : "מכסת תקציב AI היומית בסביבה זו נוצלה."
+              : error?.startsWith("http_")
+                ? locale === "en"
+                  ? "AI provider returned an error."
+                  : "ספק ה-AI החזיר שגיאה."
+                : locale === "en"
+                  ? "No result from provider."
+                  : "לא התקבלה תוצאה מהספק.",
         citations: [],
         rawError: error ?? "provider_error",
         webSearchUsed,
