@@ -173,6 +173,7 @@ export type SiteCheckCopy = {
   errorTimeout: string;
   errorBlocked: string;
   errorHttp: string;
+  errorScanBlocked: string;
   errorNotHtml: string;
   errorEmpty: string;
   errorGeneric: string;
@@ -372,12 +373,14 @@ const HE: SiteCheckCopy = {
   errorTimeout: "האתר לא הגיב בזמן. ייתכן שהוא איטי או לא זמין כרגע — נסו שוב או השאירו פרטים.",
   errorBlocked: "לא ניתן לבדוק את האתר אוטומטית מרחוק. אפשר להשאיר פרטים ונחזור אליכם אחרי בדיקה ידנית.",
   errorHttp: "השרת של האתר החזיר שגיאה. נסו שוב מאוחר יותר או השאירו פרטים.",
+  errorScanBlocked:
+    "לא הצלחנו להשלים את סריקת האתר באופן אוטומטי. ייתכן שהאתר מוגן מפני סריקות. השאירו פרטים ונשמח לבצע עבורכם בדיקה מקצועית.",
   errorNotHtml: "הכתובת לא החזירה דף אינטרנט שניתן לקרוא.",
   errorEmpty: "דף הבית נראה ריק או חסום לקריאה אוטומטית.",
   errorGeneric: "לא ניתן להשלים את הבדיקה כרגע. נסו שוב בעוד רגע.",
   errorService: "שירות הבדיקה לא זמין כרגע בשרת. נסו שוב מאוחר יותר, או השאירו פרטים.",
   errorRateLimited:
-    "האתר הגביל בקשות רגעית (429). לא סימנו את זה כקישור שבור — נסו שוב בעוד דקה או השאירו פרטים.",
+    "האתר הגביל בקשות לרגע. לא סימנו את זה כקישור שבור — נסו שוב בעוד דקה או השאירו פרטים.",
   retryScan: "נסו שוב",
   pillarsTitle: "מה הבדיקה בודקת",
   pillars: [
@@ -592,12 +595,14 @@ const EN: SiteCheckCopy = {
   errorTimeout: "The site didn't respond in time. It may be slow or down — try again or leave your details.",
   errorBlocked: "We can't run an automatic check on this site from here. Leave your details and we'll follow up manually.",
   errorHttp: "The site's server returned an error. Try again later or leave your details.",
+  errorScanBlocked:
+    "We couldn't finish an automatic scan of this site. It may be protected against scans. Leave your details and we'll gladly review it for you.",
   errorNotHtml: "That address didn't return a readable web page.",
   errorEmpty: "The homepage looks empty or blocked for automatic reading.",
   errorGeneric: "The check couldn't be completed just now. Try again in a moment.",
   errorService: "The check service isn't available on the server right now. Try again later or leave your details.",
   errorRateLimited:
-    "The site briefly limited requests (429). We didn't treat that as a broken link — try again in a minute or leave your details.",
+    "The site briefly limited requests. We didn't treat that as a broken link — try again in a minute or leave your details.",
   retryScan: "Try again",
   pillarsTitle: "What the check looks at",
   pillars: [

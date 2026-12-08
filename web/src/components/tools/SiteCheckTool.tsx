@@ -11,7 +11,7 @@ import { measureOpenAiLeadCreated } from "@/lib/openai-pixel";
 import { submitContactForm } from "@/lib/forms/submit-contact-form";
 import type { SiteCheckCopy } from "@/lib/pages/site-check/copy";
 import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
-import type { FetchFailureReason } from "@/lib/site-check/fetch-page";
+import { scanErrorMessage, type ScanErrorPayload } from "@/lib/site-check/scan-error-message";
 import { displayHostReadable } from "@/lib/site-check/display-url";
 import type { BusinessInsight, SiteCheckAuditMetric, SiteCheckReport } from "@/lib/site-check/types";
 import { BusinessVisibilityResults } from "@/components/tools/BusinessVisibilityResults";
@@ -51,39 +51,6 @@ function displayHost(raw: string): string {
 function scrollToLiveArea() {
   if (typeof window === "undefined") return;
   document.getElementById("site-check-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-type ScanErrorPayload = {
-  message?: string;
-  normalizedUrl?: string;
-  finalUrl?: string;
-  fetchReason?: FetchFailureReason;
-  httpStatus?: number;
-};
-
-function scanErrorMessage(copy: SiteCheckCopy, data: ScanErrorPayload): string {
-  if (data.message === "invalid_url") return copy.errorInvalid;
-  if (data.message === "daily_limit") return copy.errorLimit;
-  if (data.message === "service_unavailable" || data.message === "unavailable") return copy.errorService;
-  if (data.fetchReason === "http" && data.httpStatus === 429) return copy.errorRateLimited;
-  if (data.message === "home_unreadable") {
-    /* fall through to fetch-specific copy */
-  } else if (data.message && data.message !== "home_unreadable") {
-    return copy.errorGeneric;
-  }
-  const byFetch: Partial<Record<FetchFailureReason, string>> = {
-    dns: copy.errorDns,
-    timeout: copy.errorTimeout,
-    blocked: copy.errorBlocked,
-    not_html: copy.errorNotHtml,
-    empty: copy.errorEmpty,
-    http: copy.errorHttp,
-  };
-  const base = data.fetchReason ? byFetch[data.fetchReason] ?? copy.errorUnread : copy.errorUnread;
-  if (data.fetchReason === "http" && data.httpStatus) {
-    return `${base} (${data.httpStatus})`;
-  }
-  return base;
 }
 
 function failureLeadNote(
