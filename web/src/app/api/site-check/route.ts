@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
+import { notifyVisibilityAdmin } from "@/lib/search-visibility/visibility-admin-alert";
 import { consumeSiteCheck, readSiteCheckUsage } from "@/lib/site-check/quota";
 import { runSiteCheck } from "@/lib/site-check/run-scan";
+import { targetBlockedScan } from "@/lib/site-check/scan-error-message";
 import type { SiteCheckLocale } from "@/lib/site-check/types";
 
 export const maxDuration = 60;
@@ -63,6 +65,13 @@ export async function POST(request: Request) {
       fetchReason: report.fetchReason,
       httpStatus: report.httpStatus,
     });
+    if (targetBlockedScan(report.httpStatus)) {
+      notifyVisibilityAdmin({
+        scope: "site-check",
+        reason: "target_blocked_scan",
+        httpStatus: report.httpStatus,
+      });
+    }
     return NextResponse.json(
       {
         ok: false,
