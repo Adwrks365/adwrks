@@ -1,8 +1,10 @@
 # Phase B1 — PR תשתית ניהול (מסירה)
 
+**PR:** https://github.com/Adwrks365/adwrks/pull/74  
 **ענף:** `feat/phase-b1-admin-foundation`  
+**Commit:** `e45ebcb`  
 **Baseline:** `ca857fb`  
-**מקור:** פיצול מ-PR #72 — **ללא** מרכז כלים ציבורי (משולב ב-PR הציבורי הנפרד).
+**מקור:** פיצול מ-PR #72; כלים ציבוריים ב-[PR #73](https://github.com/Adwrks365/adwrks/pull/73).
 
 ## עצמאות
 
@@ -45,12 +47,18 @@
 
 ## QA מקומי
 
-`npm run typecheck`, `npm run build` (בלי `NODE_ENV=development`), `npm run audit:agency-admin-sql`  
-PG integration: בסביבה מבודדת בלבד — לא מול Preview המשותף.
+| בדיקה | תוצאה |
+|--------|--------|
+| `npm run typecheck` | ok |
+| `npm run build` | ok (`NODE_ENV` לא development) |
+| `npm run audit:agency-admin-sql` | ok |
+| `npm run audit:visibility-sql` | ללא שינוי |
+
+PG integration: DB מבודד בלבד — לא Preview המשותף ל-`zdtdypwndphsytdsckto`.
 
 ## Preview
 
-_(URL אחרי push)_
+Vercel לפי PR #74 (Deployment Protection נשאר פעיל).
 
 ## מיזוג
 
