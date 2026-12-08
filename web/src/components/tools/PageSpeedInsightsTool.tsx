@@ -17,6 +17,8 @@ type Scores = Record<PageSpeedCategoryKey, number | null>;
 
 type PageSpeedInsightsToolProps = {
   locale?: Locale;
+  /** Hide duplicate page title/intro when wrapped in site-check-panel */
+  embedded?: boolean;
 };
 
 const CATEGORY_ORDER: PageSpeedCategoryKey[] = [
@@ -26,7 +28,7 @@ const CATEGORY_ORDER: PageSpeedCategoryKey[] = [
   "seo",
 ];
 
-export function PageSpeedInsightsTool({ locale = "he" }: PageSpeedInsightsToolProps) {
+export function PageSpeedInsightsTool({ locale = "he", embedded = false }: PageSpeedInsightsToolProps) {
   const { labels, dir } = getPageSpeedInsightsData(locale);
   const [url, setUrl] = useState("");
   const [strategy, setStrategy] = useState<PageSpeedStrategy>("mobile");
@@ -184,10 +186,14 @@ export function PageSpeedInsightsTool({ locale = "he" }: PageSpeedInsightsToolPr
   const showForm = canRun || loading || showResults;
 
   return (
-    <div className="pagespeed-insights-root" dir={dir}>
+    <div className={`pagespeed-insights-root${embedded ? " pagespeed-insights-root--embedded" : ""}`} dir={dir}>
       <div className="psi-shell">
-        <h2 className="psi-title">{labels.title}</h2>
-        <p className="psi-intro">{labels.intro}</p>
+        {embedded ? null : (
+          <>
+            <h2 className="psi-title">{labels.title}</h2>
+            <p className="psi-intro">{labels.intro}</p>
+          </>
+        )}
         <p className="psi-meta">{labels.poweredBy}</p>
         {remainingText ? <p className="psi-quota">{remainingText}</p> : null}
 

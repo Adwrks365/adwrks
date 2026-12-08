@@ -2,6 +2,8 @@ import type { Locale } from "@/i18n/routing";
 
 export type ToolFaqItem = { question: string; answer: string };
 
+export type ToolStepCard = { title: string; text: string };
+
 export type PageSpeedToolCopy = {
   title: string;
   seoTitle: string;
@@ -9,6 +11,9 @@ export type PageSpeedToolCopy = {
   intro: string;
   howTitle: string;
   howSteps: string[];
+  howStepCards: ToolStepCard[];
+  whatYouGetTitle: string;
+  whatYouGet: ToolStepCard[];
   limitsTitle: string;
   limits: string[];
   resultsTitle: string;
@@ -37,6 +42,17 @@ const HE: PageSpeedToolCopy = {
     "מזינים כתובת דף (בית או עמוד פנימי).",
     "בוחרים נייד או מחשב ומפעילים בדיקה.",
     "מקבלים ציון ביצועים וארבע קטגוריות איכות (כשזמין בממשק).",
+  ],
+  howStepCards: [
+    { title: "כתובת לבדיקה", text: "מזינים דף בית או עמוד נחיתה — הכלי בודק URL אחד בכל ריצה." },
+    { title: "נייד או מחשב", text: "בוחרים אסטרטגיה ומריצים — המכסה היומית משותפת לכל הגולשים באתר." },
+    { title: "ציון ומדדים", text: "מקבלים ציון ביצועים וקטגוריות איכות כשהממשק מחזיר אותן." },
+  ],
+  whatYouGetTitle: "מה מקבלים?",
+  whatYouGet: [
+    { title: "ציון ביצועים", text: "מדד PageSpeed רשמי לדף שנבחר — נייד ו/או מחשב." },
+    { title: "Core Web Vitals", text: "קשר ישיר לחוויית משתמש ולמדדי איכות שגוגל מדגישה." },
+    { title: "המלצת המשך", text: "רמזים לפי הציון + קישורים למדריך ולבדיקת נראות." },
   ],
   limitsTitle: "מגבלות",
   limits: [
@@ -80,6 +96,17 @@ const EN: PageSpeedToolCopy = {
     "Enter a page URL (home or inner page).",
     "Choose mobile or desktop and run the test.",
     "See a performance score plus quality categories when the API returns them.",
+  ],
+  howStepCards: [
+    { title: "Pick a URL", text: "Enter a home or landing page — one URL per run." },
+    { title: "Mobile or desktop", text: "Choose a strategy and run — daily quota is shared across visitors." },
+    { title: "Scores & categories", text: "Get a performance score plus quality categories when the API returns them." },
+  ],
+  whatYouGetTitle: "What you get",
+  whatYouGet: [
+    { title: "Performance score", text: "Official PageSpeed score for the URL you tested — mobile and/or desktop." },
+    { title: "Core Web Vitals context", text: "Tied to user experience and the quality signals Google emphasizes." },
+    { title: "Next steps", text: "Hints based on your score plus links to our guide and visibility check." },
   ],
   limitsTitle: "Limits",
   limits: [

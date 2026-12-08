@@ -1,13 +1,16 @@
 import type { Locale } from "@/i18n/routing";
-import type { ToolFaqItem } from "./pagespeed-tool-copy";
+import type { ToolFaqItem, ToolStepCard } from "./pagespeed-tool-copy";
 
 export type RoiToolCopy = {
   title: string;
   seoTitle: string;
   seoDescription: string;
   intro: string;
+  audienceTitle: string;
+  audienceItems: string[];
   howTitle: string;
   howSteps: string[];
+  howStepCards: ToolStepCard[];
   limitsTitle: string;
   limits: string[];
   resultsTitle: string;
@@ -30,11 +33,22 @@ const HE: RoiToolCopy = {
     "חשבו החזר השקעה לפי תקציב פרסום, CPL, המרה ושווי עסקה. כלי תכנון — לא תחזית או הבטחת תוצאה.",
   intro:
     "המחשבון מסייע להבין כמה לידים ורווח נטו צפויים מתקציב נתון. הנתונים מבוססים על הקלט שלכם ובenchmarkים מהמדריך המקצועי.",
-  howTitle: "איך להשתמש?",
+  audienceTitle: "למי זה מתאים?",
+  audienceItems: [
+    "בעלי עסקים שמתכננים תקציב Google Ads או Meta",
+    "צוותי שיווק שרוצים להשוות CPL והמרות לפני קמפיין",
+    "סוכנויות שמציגות תרחיש ROI ללקוח בתחילת התהליך",
+  ],
+  howTitle: "איך מחשבים ROI?",
   howSteps: [
     "בוחרים ערוץ (Google או Meta) וסוג עסק.",
     "מזינים תקציב פרסום, עלות ליד (CPL), אחוז המרה ושווי עסקה.",
     "רואים לידים, הכנסה משוערת, רווח, ROI ו-ROAS.",
+  ],
+  howStepCards: [
+    { title: "ערוץ וסוג עסק", text: "בוחרים Google או Meta ותחום פעילות — נטענים benchmark ל-CPL." },
+    { title: "נתוני הקמפיין", text: "תקציב, עלות ליד, אחוז המרה ושווי עסקה — אפשר לערוך ידנית." },
+    { title: "תוצאות מיידיות", text: "לידים משוערים, רווח נטו, ROI ו-ROAS לפי הנתונים שהזנתם." },
   ],
   limitsTitle: "מגבלות",
   limits: [
@@ -72,11 +86,22 @@ const EN: RoiToolCopy = {
     "Estimate return on ad spend from budget, CPL, conversion rate, and order value. Planning tool — not a forecast or guarantee.",
   intro:
     "See how many leads and how much net profit you might get from a given budget. Benchmarks come from our guide; adjust inputs to your reality.",
-  howTitle: "How to use it",
+  audienceTitle: "Who is it for?",
+  audienceItems: [
+    "Owners planning Google Ads or Meta budgets",
+    "Marketing teams comparing CPL and conversion before launch",
+    "Agencies presenting ROI scenarios early in the pitch",
+  ],
+  howTitle: "How ROI is calculated",
   howSteps: [
     "Pick channel (Google or Meta) and business type.",
     "Enter ad budget, cost per lead (CPL), conversion rate, and order value.",
     "Review leads, revenue, profit, ROI, and ROAS.",
+  ],
+  howStepCards: [
+    { title: "Channel & business type", text: "Pick Google or Meta and your vertical — CPL benchmarks load automatically." },
+    { title: "Campaign inputs", text: "Budget, cost per lead, conversion rate, and order value — all editable." },
+    { title: "Instant outputs", text: "Estimated leads, net profit, ROI, and ROAS from your numbers." },
   ],
   limitsTitle: "Limits",
   limits: [
