@@ -128,7 +128,6 @@ export const PRIMARY_NAV: NavItem[] = [
     label: "כלי בדיקה",
     href: TOOLS_HUB_HE_PATH,
     parentMenuToggleOnly: true,
-    toolGroups: liveToolsNavGroups("he"),
   },
   { label: "יצירת קשר", href: "/contact-us/" },
 ];
@@ -214,7 +213,6 @@ export const PRIMARY_NAV_EN: NavItem[] = [
     label: "Tools",
     href: TOOLS_HUB_EN_PATH,
     parentMenuToggleOnly: true,
-    toolGroups: liveToolsNavGroups("en"),
   },
   { label: "Contact", href: "/en/contact-us/" },
 ];
@@ -276,6 +274,15 @@ export type SiteConfig = {
   footerLocationLinks: readonly { label: string; href: string }[];
 };
 
+function primaryNavWithToolGroups(nav: NavItem[], locale: Locale): NavItem[] {
+  return nav.map((item) =>
+    item.parentMenuToggleOnly &&
+    (item.href === TOOLS_HUB_HE_PATH || item.href === TOOLS_HUB_EN_PATH)
+      ? { ...item, toolGroups: liveToolsNavGroups(locale) }
+      : item,
+  );
+}
+
 function primaryNavWithServiceAreas(nav: NavItem[], locale: Locale): NavItem[] {
   const contactHref = locale === "en" ? "/en/contact-us/" : "/contact-us/";
   const idx = nav.findIndex((item) => item.href === contactHref);
@@ -294,7 +301,7 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
       dir: "ltr",
       locale: "en-US",
       foundedNote: "Since 2018",
-      primaryNav: primaryNavWithServiceAreas(PRIMARY_NAV_EN, "en"),
+      primaryNav: primaryNavWithServiceAreas(primaryNavWithToolGroups(PRIMARY_NAV_EN, "en"), "en"),
       footerLegalLinks: FOOTER_LEGAL_LINKS_EN,
       footerBrand: FOOTER_BRAND_EN,
       footerNavLinks: PRIMARY_NAV_EN.filter((n) => !FREE_TOOLS_PARENT_FLAG(n)).map(
@@ -313,7 +320,7 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
 
   return {
     ...SITE,
-    primaryNav: primaryNavWithServiceAreas(PRIMARY_NAV, "he"),
+    primaryNav: primaryNavWithServiceAreas(primaryNavWithToolGroups(PRIMARY_NAV, "he"), "he"),
     footerLegalLinks: FOOTER_LEGAL_LINKS,
     footerBrand: FOOTER_BRAND,
     footerNavLinks: FOOTER_NAV_LINKS,

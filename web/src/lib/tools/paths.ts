@@ -1,5 +1,3 @@
-import { normalizePath } from "@/lib/content/paths";
-
 export const TOOLS_HUB_HE_PATH = "/כלי-בדיקה/" as const;
 export const TOOLS_HUB_EN_PATH = "/en/tools/" as const;
 
@@ -19,12 +17,30 @@ const ROUTABLE = new Set<string>(
   TOOL_ALTERNATES.flatMap((p) => [p.he, p.en]),
 );
 
+/** Local normalize — avoids importing content/paths → site (middleware edge cycle). */
+function normalizeToolPath(path: string): string {
+  if (!path || path === "/") return "/";
+  let p = path.startsWith("/") ? path : `/${path}`;
+  p = p
+    .split("/")
+    .map((segment) => {
+      if (!segment) return segment;
+      try {
+        return decodeURIComponent(segment);
+      } catch {
+        return segment;
+      }
+    })
+    .join("/");
+  return p.endsWith("/") ? p : `${p}/`;
+}
+
 export function isToolsRoutablePath(path: string): boolean {
-  return ROUTABLE.has(normalizePath(path));
+  return ROUTABLE.has(normalizeToolPath(path));
 }
 
 export function toolsAlternatePaths(path: string): { he: string; en: string } | null {
-  const key = normalizePath(path);
+  const key = normalizeToolPath(path);
   return TOOL_ALTERNATES.find((p) => p.he === key || p.en === key) ?? null;
 }
 
