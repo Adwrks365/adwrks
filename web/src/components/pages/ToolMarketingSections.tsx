@@ -125,6 +125,7 @@ export function ToolPageCtaBand({
   primaryHref,
   secondaryLabel,
   secondaryHref,
+  className = "",
 }: {
   title: string;
   body: string;
@@ -132,9 +133,13 @@ export function ToolPageCtaBand({
   primaryHref: string;
   secondaryLabel?: string;
   secondaryHref?: string;
+  className?: string;
 }) {
   return (
-    <Section tone="dark" className="site-check-marketing-cta site-check-marketing-cta--prominent">
+    <Section
+      tone="dark"
+      className={`site-check-marketing-cta site-check-marketing-cta--prominent ${className}`.trim()}
+    >
       <div className="site-check-marketing-cta-inner">
         <h2 className="site-check-marketing-cta-title">{title}</h2>
         <p className="site-check-marketing-cta-body">{body}</p>

@@ -1,145 +1,113 @@
-import Link from "next/link";
 import { ToolBreadcrumbs } from "@/components/pages/ToolBreadcrumbs";
 import { ToolPageCtaBand } from "@/components/pages/ToolMarketingSections";
-import { PublicToolIcon, ToolCategoryIcon } from "@/components/tools/PublicToolIcon";
+import { ToolsHubCatalog, type HubFilterOption } from "@/components/pages/ToolsHubCatalog";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import type { Locale } from "@/i18n/routing";
-import { liveToolsForHub, liveToolsNavGroups, type PublicToolDefinition } from "@/lib/tools/catalog";
-import {
-  getCategoryHubCopy,
-  getToolHubCardCopy,
-  getToolsHeroExtras,
-  getToolsWhyUse,
-} from "@/lib/tools/hub-marketing";
-import type { ToolsHubView } from "@/lib/tools/registry";
-import { toolBreadcrumbs } from "@/lib/tools/schema";
 import {
   SiteCheckIconChart,
+  SiteCheckIconGlobe,
   SiteCheckIconLayout,
   SiteCheckIconSpark,
 } from "@/components/tools/SiteCheckIcons";
+import type { Locale } from "@/i18n/routing";
+import { liveToolsForHub, liveToolsNavGroups, type ToolCategoryId } from "@/lib/tools/catalog";
+import { getToolsHeroPerks, getToolsWhyUse } from "@/lib/tools/hub-marketing";
+import type { ToolsHubView } from "@/lib/tools/registry";
+import { toolBreadcrumbs } from "@/lib/tools/schema";
 
 const WHY_ICONS = [SiteCheckIconSpark, SiteCheckIconLayout, SiteCheckIconChart] as const;
 
-function HubToolCard({ tool, locale }: { tool: PublicToolDefinition; locale: Locale }) {
-  const detail = getToolHubCardCopy(tool.id, locale);
-  const href = tool.href(locale);
+const PERK_ICONS = [SiteCheckIconSpark, SiteCheckIconGlobe, SiteCheckIconChart] as const;
 
-  return (
-    <li>
-      <Link href={href} className="tools-hub-tool-card" prefetch={false}>
-        <div className="tools-hub-tool-card-top">
-          <span className="site-check-marketing-icon-well site-check-marketing-icon-well--sm">
-            <PublicToolIcon tool={tool} />
-          </span>
-          <h3 className="tools-hub-tool-card-title">{tool.labels[locale].title}</h3>
-        </div>
-        <p className="tools-hub-tool-card-desc">
-          {detail?.description ?? tool.labels[locale].short}
-        </p>
-        {detail?.bullets?.length ? (
-          <ul className="tools-hub-tool-card-bullets">
-            {detail.bullets.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-        ) : null}
-        <span className="tools-hub-tool-card-cta">{detail?.cta ?? (locale === "en" ? "Open tool" : "לכלי")}</span>
-      </Link>
-    </li>
-  );
+function buildFilters(locale: Locale): HubFilterOption[] {
+  const allLabel = locale === "en" ? "All tools" : "כל הכלים";
+  const groups = liveToolsNavGroups(locale);
+  return [
+    { id: "all", label: allLabel },
+    ...groups.map((g) => ({ id: g.id as ToolCategoryId, label: g.label })),
+  ];
 }
 
 export function ToolsHubPage({ view }: { view: ToolsHubView }) {
   const { locale, copy, path } = view;
   const dir = locale === "en" ? "ltr" : "rtl";
-  const groups = liveToolsNavGroups(locale);
   const crumbs = toolBreadcrumbs(path, locale, copy.title).slice(0, 2);
-  const hero = getToolsHeroExtras(locale);
+  const tools = liveToolsForHub(locale).map((tool) => ({
+    id: tool.id,
+    category: tool.category,
+    href: tool.href(locale),
+    title: tool.labels[locale].title,
+    short: tool.labels[locale].short,
+    icon: tool.icon,
+  }));
+  const filters = buildFilters(locale);
+  const perks = getToolsHeroPerks(locale);
   const whyUse = getToolsWhyUse(locale);
+
   const whyCards = whyUse.cards.map((card, i) => {
     const Icon = WHY_ICONS[i] ?? SiteCheckIconSpark;
     return (
-      <li key={card.title} className="site-check-marketing-card site-check-marketing-card--feature">
-        <span className="site-check-marketing-icon-well site-check-marketing-icon-well--sm">
+      <li key={card.title} className="tools-hub-benefit-card">
+        <span className="tools-hub-benefit-icon-well" aria-hidden="true">
           <Icon className="site-check-marketing-card-icon-svg" />
         </span>
-        <h3 className="site-check-marketing-card-title">{card.title}</h3>
-        <p className="site-check-marketing-card-text">{card.text}</p>
+        <h3 className="tools-hub-benefit-title">{card.title}</h3>
+        <p className="tools-hub-benefit-text">{card.text}</p>
       </li>
     );
   });
 
   return (
-    <article className="sp-page structured-page site-check-page tools-hub-page" dir={dir}>
-      <section className="site-check-hero-band" aria-label={copy.title}>
+    <article className="sp-page structured-page site-check-page tools-hub-page tools-hub-page--catalog" dir={dir}>
+      <section className="site-check-hero-band tools-hub-hero-band" aria-label={copy.title}>
         <div className="site-check-hero-bg" aria-hidden="true" />
         <Container className="site-check-container">
-          <div className="site-check-hero-copy site-check-workspace">
+          <div className="tools-hub-hero-inner">
             <ToolBreadcrumbs items={crumbs} dir={dir} />
-            <h1 className="site-check-title">{copy.title}</h1>
-            <p className="site-check-lead">{copy.intro}</p>
-            <p className="tools-hub-hero-subtitle">{hero.subtitle}</p>
-            <ul className="site-check-hero-trust tools-hub-hero-trust">
-              {hero.trust.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
+            <h1 className="site-check-title tools-hub-hero-title">{copy.title}</h1>
+            <p className="site-check-lead tools-hub-hero-lead">{copy.intro}</p>
+            <ul className="tools-hub-hero-perks">
+              {perks.map((perk, i) => {
+                const Icon = PERK_ICONS[i] ?? SiteCheckIconSpark;
+                return (
+                  <li key={perk} className="tools-hub-hero-perk">
+                    <span className="tools-hub-hero-perk-icon" aria-hidden="true">
+                      <Icon className="site-check-marketing-card-icon-svg" />
+                    </span>
+                    <span>{perk}</span>
+                  </li>
+                );
+              })}
             </ul>
-            <p className="tools-hub-note tools-hub-note--hero">{copy.articleNote}</p>
           </div>
         </Container>
       </section>
 
-      <div className="site-check-marketing-flow">
-        {groups.map((group) => {
-          const tools = liveToolsForHub(locale).filter((t) => t.category === group.id);
-          if (tools.length === 0) return null;
-          const cat = getCategoryHubCopy(group.id, locale);
-          return (
-            <Section
-              key={group.id}
-              tone="white"
-              align="center"
-              className="site-check-marketing-section tools-hub-category-section"
-            >
-              <div className="tools-hub-category-head">
-                <span className="site-check-marketing-icon-well">
-                  <ToolCategoryIcon category={group.id} />
-                </span>
-                <h2 className="section-title tools-hub-category-title">{group.label}</h2>
-                <p className="section-subtitle tools-hub-category-intro">{cat.intro}</p>
-              </div>
-              <ul className="tools-hub-tool-grid">
-                {tools.map((tool) => (
-                  <HubToolCard key={tool.id} tool={tool} locale={locale} />
-                ))}
-              </ul>
-            </Section>
-          );
-        })}
+      <Section tone="white" className="tools-hub-catalog-section site-check-marketing-section site-check-marketing-section--compact">
+        <Container>
+          <ToolsHubCatalog locale={locale} tools={tools} filters={filters} />
+        </Container>
+      </Section>
 
-        <Section
-          tone="muted"
-          title={whyUse.title}
-          subtitle={whyUse.subtitle}
-          align="center"
-          className="site-check-marketing-section"
-        >
-          <ul className="site-check-marketing-grid site-check-marketing-grid--features tools-benefit-grid--compact">
-            {whyCards}
-          </ul>
-        </Section>
+      <Section
+        tone="muted"
+        title={whyUse.title}
+        subtitle={whyUse.subtitle}
+        align="center"
+        className="tools-hub-benefits-section site-check-marketing-section site-check-marketing-section--compact"
+      >
+        <ul className="tools-hub-benefits-grid">{whyCards}</ul>
+      </Section>
 
-        <ToolPageCtaBand
-          title={copy.ctaTitle}
-          body={copy.ctaBody}
-          primaryLabel={copy.ctaButton}
-          primaryHref={copy.ctaHref}
-          secondaryLabel={locale === "en" ? "All visibility tools" : "בדיקת נראות מלאה"}
-          secondaryHref={locale === "en" ? "/en/website-check/" : "/בדיקת-אתר/"}
-        />
-      </div>
+      <ToolPageCtaBand
+        className="tools-hub-footer-cta"
+        title={copy.ctaTitle}
+        body={copy.ctaBody}
+        primaryLabel={copy.ctaButton}
+        primaryHref={copy.ctaHref}
+        secondaryLabel={locale === "en" ? "Full visibility check" : "בדיקת נראות מלאה"}
+        secondaryHref={locale === "en" ? "/en/website-check/" : "/בדיקת-אתר/"}
+      />
     </article>
   );
 }
