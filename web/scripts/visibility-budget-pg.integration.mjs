@@ -58,11 +58,23 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+/** Supabase roles referenced in visibility-budget.sql GRANT/REVOKE (vanilla Postgres CI has none). */
+async function ensureSupabaseRoles(admin) {
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    try {
+      await admin.query(`create role ${role}`);
+    } catch (error) {
+      if (error?.code !== "42710") throw error;
+    }
+  }
+}
+
 async function freshDb(Client, url) {
   const admin = new Client({ connectionString: url });
   await admin.connect();
   await admin.query("drop schema if exists public cascade");
   await admin.query("create schema public");
+  await ensureSupabaseRoles(admin);
   await admin.query(readFileSync(sqlPath, "utf8"));
   await admin.end();
 }
@@ -199,6 +211,32 @@ async function main() {
   );
   const visitorWins = parallelIdentical.filter((r) => r.ok).length;
   assert(visitorWins === 1, `parallel visitor cap allows one winner (got ${visitorWins})`);
+
+  const runParallel = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+  const parallelFullSame = await Promise.all(
+    Array.from({ length: 2 }, async () => {
+      const c = await pool.connect();
+      try {
+        return await rpc(c, "visibility_reserve_full_check", {
+          p_day: day2,
+          p_run_id: runParallel,
+          p_reserve_micros: 5000,
+          p_lane: "prod",
+          p_prod_cap: prodCap,
+          p_qa_cap: qaCap,
+          p_pending_cap: pendingCap,
+          p_tool_id: "visibility_free",
+          p_tool_cap: toolCap,
+        });
+      } finally {
+        c.release();
+      }
+    }),
+  );
+  assert(
+    parallelFullSame.every((r) => r.ok === true),
+    "parallel identical full-check reserve is idempotent",
+  );
 
   const anon = await client.query(
     "select has_function_privilege('anon', 'public.visibility_reserve_micros(date,bigint,text,text,bigint,bigint)', 'execute') as allowed",
