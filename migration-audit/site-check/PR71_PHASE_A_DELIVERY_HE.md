@@ -2,8 +2,8 @@
 
 **Branch:** `feat/visibility-shared-budget-dataforseo`  
 **PR:** https://github.com/Adwrks365/adwrks/pull/71  
-**Commit:** `60a7acc` (Phase A code: `fdfc626`)  
-**אימות סופי:** `PR71_FINAL_VERIFICATION_HE.md` (דוח מלא; שינויי אכיפה OpenAI/Backlinks/PG CI בעץ מקומי עד push)
+**Commit HEAD:** `a69492d` (Phase A core: `fdfc626`)  
+**אימות סופי:** `PR71_FINAL_VERIFICATION_HE.md` — PG CI ירוק, OpenAI reserve לפני API
 
 ## סיכום מנהלים
 

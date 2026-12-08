@@ -4,11 +4,10 @@
 |---|---|
 | **PR** | https://github.com/Adwrks365/adwrks/pull/71 |
 | **Branch** | `feat/visibility-shared-budget-dataforseo` |
-| **Commit ב-remote (נבדק ב-CI/Vercel)** | `60a7acc` |
+| **Commit HEAD (אימות סופי)** | `a69492d` |
 | **ליבת Phase A** | `fdfc626` |
 | **Supabase יעד** | `zdtdypwndphsytdsckto` (adwrks.co.il) בלבד |
-
-> **הערת מצב:** שינויי אימות סופי (אכיפת OpenAI לפני קריאה, `visibility_tool_daily`, הגנת Backlinks במסלול ציבורי, הרחבת בדיקות PG, workflow ב-GitHub Actions) קיימים **בעץ עבודה מקומי** וטרם נדחפו ל-remote. עד push — ה-Preview וה-commit `60a7acc` משקפים בעיקר את ליבת Phase A; ראו סעיף חסמים.
+| **GitHub Actions PG** | https://github.com/Adwrks365/adwrks/actions/runs/48024243777 (`VISIBILITY_PG_INTEGRATION_OK`) |
 
 ---
 
@@ -22,8 +21,8 @@
 
 | סביבה | תוצאה |
 |---|---|
-| **מקומי (Windows)** | **חסם:** `VISIBILITY_PG_AUTO_DOCKER=1` — Docker CLI קיים אך ה-daemon לא רץ (`npipe://dockerDesktopLinuxEngine`). אין התקנת PostgreSQL מקומית (`psql` לא נמצא). יציאה **2** (`PG_INTEGRATION_SKIP`). |
-| **GitHub Actions** | Workflow מוכן: `.github/workflows/visibility-budget-pg.yml` (Postgres 17 service + `VISIBILITY_PG_TEST_URL`). **לא על remote** עד push — לא רץ עדיין ב-PR. |
+| **GitHub Actions** | **ירוק:** Postgres 17 מבודד, run [48024243777](https://github.com/Adwrks365/adwrks/actions/runs/48024243777), לוג: `VISIBILITY_PG_INTEGRATION_OK`. תיקוני CI: יצירת תפקידי `anon`/`authenticated`/`service_role` לפני apply SQL; תיקון חשבון תקרת ספק בבדיקה. |
+| **מקומי (Windows)** | עדיין **skip** ללא Docker/Postgres מקומי (לא נדרש לאחר CI ירוק). |
 
 ### כיסוי הסקריפט (לאחר push / הרצה עם `VISIBILITY_PG_TEST_URL`)
 
@@ -54,11 +53,7 @@
 
 ## 2. אכיפת תקציב OpenAI
 
-### ב-commit `60a7acc` (remote)
-
-- `visibility-openai-spend.ts` משתמש ב-**`visibility_record_provider_micros` אחרי** התשובה — **אין** חסימה לפני HTTP; חריגה אפשרית תיאורטית בבקשות מקבילות לפני שהרישום נכשל.
-
-### בעץ עבודה מקומי (מיועד לסגירת הפער)
+### ב-`a69492d` (HEAD)
 
 | מנגנון | התנהגות |
 |---|---|
@@ -80,7 +75,17 @@
 | `VISIBILITY_TOOL_DAILY_BUDGET_USD` | תקרה **כוללת** לכל עלויות API של הכלי (DFS + OpenAI + ספקים עתידיים) ב-`visibility_tool_daily` |
 | `VISIBILITY_QA_*` | ערוצי QA נפרדים באותו מודל |
 
-**המלצה:** תקרת כלי ציבורית **$1/יום** + תת-תקרות לספק (DFS / OpenAI) לפי `OPENAI_VISIBILITY_COST_MAP.md` ו-`DATAFORSEO_COST_MAP.md`.
+**המלצה:** תקרת כלי ציבורית **$1/יום** (`visibility_tool_daily`) — זו התקרה המצטברת; תקרות lane/OpenAI הן **תת-תקרות** (ברירת מחדל $1 כל אחת, לא “$3 נוספים” מעבר לכלי).
+
+### אומדן רזרבה לבדיקה מלאה (לפני התחלה)
+
+| | USD (micros) |
+|---|---|
+| DFS (worst-case free check) | ~**0.0205** (20 500) |
+| OpenAI (4 שאילתות + web) | ~**0.0240** (24 000) |
+| **סה״כ רזרבה** | ~**0.0445** (44 500) |
+
+`runWithVisibilityFullCheckBudget` משתמש בסכום זה — בדיקה לא מתחילה אם התקרה היומית/הכלי לא מאפשרת.
 
 ---
 
@@ -127,7 +132,7 @@
 
 ---
 
-## 6. QA (על עץ עבודה מקומי, 8 דצמ׳ 2026)
+## 6. QA (`a69492d`, 8 דצמ׳ 2026)
 
 | בדיקה | תוצאה |
 |---|---|
@@ -139,14 +144,14 @@
 | PR68 smoke | `PR68_SMOKE_OK` |
 | Google Tags queue | `QUEUE_OK` |
 | Google Tags E2E | `E2E_OK` |
-| PostgreSQL integration | **חסם מקומי** (ראו §1) |
+| PostgreSQL integration | **OK ב-CI** (§1) |
 
-### GitHub / Vercel (`60a7acc`)
+### GitHub / Vercel (`a69492d`)
 
 | בדיקה | מצב |
 |---|---|
-| Vercel Preview | **Success** |
-| GitHub Actions PG | **לא מופעל** (workflow לא ב-remote) |
+| `visibility-budget-pg` | **Success** |
+| Vercel Preview | **Success** (מתאים ל-HEAD) |
 
 **Preview:** https://adwrks-git-feat-visibility-shared-budget-dataforseo-adwrks.vercel.app
 
