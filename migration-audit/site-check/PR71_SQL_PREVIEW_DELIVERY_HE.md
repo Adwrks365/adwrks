@@ -33,11 +33,11 @@
 
 | בדיקה | תוצאה |
 |---|---|
-| `verify-supabase-visibility-target.mjs` | **לא הורץ בהצלחה בסביבת הסוכן** — אין `SUPABASE_URL` / `DATABASE_URL` ב-`.env.local` או בסביבה; `vercel env pull` מחזיר `[SENSITIVE]` לסודות |
-| Ref יעד | `zdtdypwndphsytdsckto` (hardcoded בסקריפטים) |
-| SQL destructive | נדחה אוטומטית ב-`audit-supabase-visibility-preapply.mjs` (אין DROP/TRUNCATE) |
+| פרויקט | **adwrks.co.il** · `zdtdypwndphsytdsckto` (CLI `projects list`) |
+| `article_rating_*` | 3 טבלאות — ללא פגיעה |
+| אמצעי | **Supabase CLI** `--remote` (ללא סודות ב-`.env.local`) |
 
-**עצירה מבוקרת:** לפי ההנחיה — ללא זהות פרויקט וחיבור DB מאומתים **לא הוחל SQL**.
+פירוט מפתחות / Preview: **`PR71_INFRA_KEYS_PREVIEW_SPLIT_HE.md`**.
 
 ---
 
@@ -45,17 +45,10 @@
 
 | | |
 |---|---|
-| **סטטוס** | **לא בוצע** (חסם credentials — ראה §2) |
-| **קובץ מוכן** | `web/supabase/visibility-budget.sql` |
-| **סקריפטים** | `npm run audit:supabase-visibility-preapply` → `apply:visibility-sql` → `verify:visibility-supabase` |
-
-לאחר שתספקו (מקומית בלבד, לא ב-git):
-
-```env
-SUPABASE_URL=https://zdtdypwndphsytdsckto.supabase.co
-SUPABASE_SECRET_KEY=<service_role>
-VISIBILITY_SUPABASE_DB_URL=<postgres direct URI — Session pooler או DB password>
-```
+| **סטטוס** | **בוצע** — `supabase db query --remote --yes -f web/supabase/visibility-budget.sql` |
+| טבלאות `visibility_*` | 9 |
+| פונקציות `visibility_*` | 17 |
+| הרשאות | `anon` לא יכול reserve; `service_role` כן |
 
 ---
 
