@@ -10,7 +10,7 @@
 | מאמר — צדדי | `/blog/...` | `/api/contact/` | כן | כן | `article-sidebar` | מחובר |
 | פופאפ ייעוץ | גלובלי (הקשר מותר) | `/api/contact/` | כן | כן | `contextual-popup` | מחובר |
 | בדיקת אתר ונראות | `/בדיקת-אתר/`, `/en/website-check/`, `?focus=seo` | `/api/contact/` | כן | כן | `site-check` / `visibility_check` | מחובר |
-| דוח במייל (נראות) | בתוך כלי בדיקת נראות | `/api/visibility-report-email/` | כן (דוח) | **לא** — אין טלפון בשדות החובה; לא ממפה ל-`agency_leads` | — | מייל בלבד (מכוון) |
+| דוח במייל (נראות) | בתוך כלי בדיקת נראות | `/api/visibility-report-email/` | כן (דוח) | **כן** — ליד אימייל בלבד (`phone=""`, `form_id=visibility-report-email`, `visibility_check_id`) | `visibility-report-email` / `visibility_check` | מחובר (ללא SQL; `phone NOT NULL` מקבל מחרוזת ריקה) |
 | PageSpeed | `/כלים/.../בדיקת-מהירות-אתר/` | — | לא | לא | — | סריקה בלבד; CTA לצור קשר |
 | תגי מדידה | `/כלים/.../תגי-מדידה/` | `/api/tracking-tags/` | לא | לא | `tracking_tags` (סריקה) | סריקה בלבד |
 | מוכנות לפניות | `/כלים/.../מוכנות-לפניות/` | `/api/lead-readiness/` | לא | לא | `lead_readiness` | סריקה בלבד |

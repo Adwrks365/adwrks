@@ -1,6 +1,6 @@
 /**
  * Focused GA4 / Google Ads E2E with measurement interception (no production data pollution).
- * Requires production build + start: VERCEL_ENV=production NODE_ENV=production npm run start
+ * Requires production build + start with VERCEL_ENV=production (see production-serve-node22-docker.mjs).
  */
 import { chromium } from "playwright";
 
@@ -77,6 +77,8 @@ function assert(condition, message) {
 }
 
 async function waitForTags(page) {
+  // GoogleTags defers injection (~2.5s) until interaction or timeout.
+  await page.waitForTimeout(3_500);
   await page.waitForSelector('script[data-google-tags="gtag-js"]', { state: "attached", timeout: 20_000 });
   await page.waitForFunction(
     () =>

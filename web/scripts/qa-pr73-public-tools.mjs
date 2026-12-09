@@ -1,8 +1,11 @@
 /**
- * PR #73 public tools QA (static HTML) — no paid APIs.
+ * PR #73 public tools QA (initial HTML + RSC payload markers) — no paid APIs.
  * Usage: QA_BASE_URL=http://127.0.0.1:3458 node scripts/qa-pr73-public-tools.mjs
  */
+import { assertQaBaseReachable } from "./qa-fetch-guard.mjs";
+
 const BASE = process.env.QA_BASE_URL || "http://127.0.0.1:3458";
+await assertQaBaseReachable(BASE);
 
 const TOOL_PAGES = [
   { name: "hub-he", path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/", lang: "he", pair: "/en/tools/" },

@@ -12,7 +12,7 @@ const nodeModulesVol = process.env.ADWRKS_BUILD_NODE_MODULES_VOL || "adwrks-web-
 const nextCacheVol = process.env.ADWRKS_BUILD_NEXT_VOL || "adwrks-web-build-next-cache";
 
 const inner =
-  "npm ci --include=dev && npm run typecheck && NODE_ENV=production npm run build";
+  "npm ci --include=dev && npm run typecheck && NODE_ENV=production VERCEL_ENV=production npm run build";
 const run = spawnSync(
   "docker",
   [

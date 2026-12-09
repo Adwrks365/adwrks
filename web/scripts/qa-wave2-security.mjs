@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const BASE = process.env.QA_BASE_URL || "http://127.0.0.1:3470";
+/** When Next runs inside Docker, server-side fetches must use in-container origin (e.g. http://127.0.0.1:3000). */
+const LOOPBACK_ORIGIN = process.env.QA_LOOPBACK_ORIGIN || BASE;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.join(__dirname, "..");
 
@@ -52,7 +54,7 @@ function runUnitProductionFixtureBlock() {
 async function main() {
   await runUnitProductionFixtureBlock();
 
-  const loopbackFixture = `${BASE}/site-check-sample/wave2/ga4-only/`;
+  const loopbackFixture = `${LOOPBACK_ORIGIN}/site-check-sample/wave2/ga4-only/`;
   const { res: okRes, data: okData } = await post("/api/tracking-tags/", { url: loopbackFixture });
   if (!okRes.ok || !okData.ok) fail(`QA loopback fixture should work outside production (status ${okRes.status})`);
 
@@ -68,7 +70,7 @@ async function main() {
     if (res.status === 200 && data.ok) fail(`SSRF accepted ${url}`);
   }
 
-  const redirectUrl = `${BASE}/site-check-sample/wave2/redirect-metadata/`;
+  const redirectUrl = `${LOOPBACK_ORIGIN}/site-check-sample/wave2/redirect-metadata/`;
   const { data: redData } = await post("/api/tracking-tags/", { url: redirectUrl });
   if (redData.ok) fail("redirect to metadata must not yield ok scan");
 

@@ -1,5 +1,8 @@
+import { after } from "next/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { agencyLeadFromVisibilityReport } from "@/lib/admin/lead-from-visibility-report";
+import { persistAgencyLeadIfEnabled } from "@/lib/admin/leads-server";
 import {
   verifyReportEmail,
   type ReportEmailSnapshot,
@@ -80,6 +83,22 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
+
+  const referer = request.headers.get("referer")?.trim();
+  const leadPayload = agencyLeadFromVisibilityReport({
+    email,
+    name,
+    checkId: snapshot.checkId,
+    pageUrl: referer || undefined,
+    pagePath: referer ? (() => {
+      try {
+        return new URL(referer).pathname;
+      } catch {
+        return undefined;
+      }
+    })() : undefined,
+  });
+  after(() => persistAgencyLeadIfEnabled(leadPayload));
 
   const response = NextResponse.json({ ok: true, alreadySent: false });
   response.cookies.set(SENT_COOKIE, [...sentIds, snapshot.checkId].slice(-20).join(","), {

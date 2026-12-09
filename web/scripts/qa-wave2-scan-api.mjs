@@ -3,6 +3,7 @@
  * Usage: QA_BASE_URL=http://127.0.0.1:3000 node scripts/qa-wave2-scan-api.mjs
  */
 const BASE = process.env.QA_BASE_URL || "http://127.0.0.1:3000";
+const LOOPBACK_ORIGIN = process.env.QA_LOOPBACK_ORIGIN || BASE;
 
 function fail(msg) {
   console.error("WAVE2_API_FAIL", msg);
@@ -20,7 +21,7 @@ async function postJson(path, body) {
 }
 
 async function main() {
-  const ga4Url = `${BASE}/site-check-sample/wave2/ga4-only`;
+  const ga4Url = `${LOOPBACK_ORIGIN}/site-check-sample/wave2/ga4-only`;
   const { res: tRes, data: tData } = await postJson("/api/tracking-tags/", { url: ga4Url });
   if (!tRes.ok || !tData.ok) fail(`tracking-tags ga4 fixture status ${tRes.status}`);
   const systems = tData.report?.systems ?? [];
@@ -29,12 +30,12 @@ async function main() {
   const gtm = tData.report?.systems?.find((s) => s.id === "gtm");
   if (gtm?.status === "detected") fail("gtm should not be detected on ga4-only fixture");
 
-  const gtmUrl = `${BASE}/site-check-sample/wave2/gtm-only`;
+  const gtmUrl = `${LOOPBACK_ORIGIN}/site-check-sample/wave2/gtm-only`;
   const { data: gtmData } = await postJson("/api/tracking-tags/", { url: gtmUrl });
   const gtmSys = gtmData.report?.systems?.find((s) => s.id === "gtm");
   if (gtmSys?.status !== "detected") fail(`gtm-only fixture: gtm ${gtmSys?.status}`);
 
-  const leadUrl = `${BASE}/site-check-sample/wave2/lead-landing`;
+  const leadUrl = `${LOOPBACK_ORIGIN}/site-check-sample/wave2/lead-landing`;
   const { res: lRes, data: lData } = await postJson("/api/lead-readiness/", { url: leadUrl });
   if (!lRes.ok || !lData.ok) fail(`lead-readiness landing status ${lRes.status}`);
   if (!(lData.report?.channels?.length > 0)) fail("lead-landing: expected contact channels");

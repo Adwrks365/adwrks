@@ -39,6 +39,10 @@ export async function middleware(request: NextRequest) {
       adminSession.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       return adminSession;
     }
+    const passthrough = NextResponse.next();
+    passthrough.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    passthrough.headers.set("Cache-Control", "no-store");
+    return passthrough;
   }
 
   if (JUNK_PATH.test(pathname)) {

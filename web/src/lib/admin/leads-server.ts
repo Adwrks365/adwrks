@@ -25,10 +25,19 @@ export type AgencyLeadInsert = {
   dataLane?: AgencyDataLane;
 };
 
-function idempotencyKey(input: AgencyLeadInsert): string {
+/** Exported for integration tests (deterministic lead de-duplication). */
+export function computeAgencyLeadIdempotencyKey(input: AgencyLeadInsert): string {
   const lane = input.dataLane ?? getAgencyDataLane();
   const day = new Date().toISOString().slice(0, 10);
-  const raw = [lane, day, input.phone, input.pagePath ?? "", input.formId, input.toolId ?? ""].join("|");
+  const raw = [
+    lane,
+    day,
+    input.phone,
+    input.pagePath ?? "",
+    input.formId,
+    input.toolId ?? "",
+    input.visibilityCheckId ?? "",
+  ].join("|");
   return createHash("sha256").update(raw).digest("hex").slice(0, 40);
 }
 
@@ -39,7 +48,7 @@ export async function persistAgencyLeadIfEnabled(input: AgencyLeadInsert): Promi
   if (!agencyLeadsStoreEnabled()) return;
 
   const lane = input.dataLane ?? getAgencyDataLane();
-  const idempotency = idempotencyKey({ ...input, dataLane: lane });
+  const idempotency = computeAgencyLeadIdempotencyKey({ ...input, dataLane: lane });
 
   const work = async () => {
     const supabase = createAdminServiceClient();

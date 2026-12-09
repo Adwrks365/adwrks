@@ -39,6 +39,7 @@ const FORM_ID_HE: Record<string, string> = {
   "contact-wb": "טופס בניית אתר",
   "whatsapp-widget": "ווידג'ט WhatsApp",
   "site-chat": "צ'אט באתר",
+  "visibility-report-email": "בקשה לקבלת דוח נראות במייל",
 };
 
 const MARKETING_SOURCE_HE: Record<string, string> = {
