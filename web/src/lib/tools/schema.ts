@@ -4,6 +4,7 @@ import { SITE } from "@/lib/site";
 import { toolsHubPath } from "./catalog";
 import type { ToolsHubCopy } from "./hub-copy";
 import type { PageSpeedToolCopy } from "./pagespeed-tool-copy";
+import type { Wave2ScanToolCopy } from "./wave2-scan-tool-copy";
 import type { RoiToolCopy } from "./roi-tool-copy";
 import type { MarketingToolCopy } from "./marketing-tool-copy";
 
@@ -28,6 +29,22 @@ export function buildToolsHubJsonLd(path: string, locale: Locale, copy: ToolsHub
         "@type": "ItemList",
         name: copy.title,
         itemListElement: [],
+      },
+    ],
+  };
+}
+
+export function buildWave2ScanToolJsonLd(path: string, locale: Locale, copy: Wave2ScanToolCopy) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      webPage(path, copy.seoTitle, copy.seoDescription, locale),
+      {
+        "@type": "SoftwareApplication",
+        name: copy.title,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
       },
     ],
   };

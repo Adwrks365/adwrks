@@ -307,7 +307,7 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
       ),
       footerServiceLinks: PRIMARY_NAV_EN.find((n) => n.children)?.children ?? [],
       footerFreeToolLinks: buildFooterFreeToolLinks("en"),
-      footerFreeToolsHeading: "Tools",
+      footerFreeToolsHeading: "Business Tools & Calculators",
       footerLocationLinks: [
         { label: "Google Maps", href: SITE.mapsUrl },
         { label: "Waze", href: SITE.wazeUrl },
@@ -324,7 +324,7 @@ export function getSiteConfig(locale: Locale = "he"): SiteConfig {
     footerNavLinks: FOOTER_NAV_LINKS,
     footerServiceLinks: FOOTER_SERVICE_LINKS,
     footerFreeToolLinks: buildFooterFreeToolLinks("he"),
-    footerFreeToolsHeading: "כלי בדיקה",
+    footerFreeToolsHeading: "כלי בדיקה ומחשבונים",
     footerLocationLinks: FOOTER_LOCATION_LINKS,
   };
 }

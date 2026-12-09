@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { FooterToolsNav } from "@/components/footer/FooterToolsNav";
 import { ServiceAreasFooterNav } from "@/components/locations/ServiceAreasFooterNav";
 import { PartnerBadges } from "@/components/trust/PartnerBadges";
 import { Container } from "@/components/ui/Container";
@@ -218,14 +219,7 @@ export function SiteFooter({ locale = "he" }: SiteFooterProps) {
                 </li>
               ))}
             </ul>
-            <h3 className="site-footer-subheading">{site.footerFreeToolsHeading}</h3>
-            <ul className="site-footer-links">
-              {site.footerFreeToolLinks.map((item) => (
-                <li key={item.href}>
-                  <FooterLink href={item.href}>{item.label}</FooterLink>
-                </li>
-              ))}
-            </ul>
+            <FooterToolsNav locale={locale} />
           </div>
 
           <div className="site-footer-col site-footer-contact-col">

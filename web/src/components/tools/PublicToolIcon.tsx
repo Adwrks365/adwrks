@@ -29,7 +29,10 @@ export function PublicToolIcon({
     case "budget":
       return <SiteCheckIconChart className={className} />;
     case "website":
+    case "leads":
       return <SiteCheckIconLayout className={className} />;
+    case "tags":
+      return <SiteCheckIconTarget className={className} />;
     case "seo":
     case "rank":
       return <SiteCheckIconTarget className={className} />;

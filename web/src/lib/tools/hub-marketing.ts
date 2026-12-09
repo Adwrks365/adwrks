@@ -26,6 +26,30 @@ const TOOL_CARDS: Record<string, Record<Locale, ToolHubCardCopy>> = {
       cta: "Check your site",
     },
   },
+  tracking_tags: {
+    he: {
+      description: "גלו אילו מערכות מדידה מופיעות בקוד — GA4, GTM, Meta, TikTok ועוד. בדיקה סטטית ללא אירועים.",
+      bullets: ["זיהוי בקוד HTML", "סטטוס והמלצות", "שקיפות על מגבלות"],
+      cta: "בדקו תגים",
+    },
+    en: {
+      description: "See which measurement tags appear in HTML — GA4, GTM, Meta, TikTok, and more. Static, no events fired.",
+      bullets: ["HTML signature scan", "Status and tips", "Clear limits"],
+      cta: "Check tags",
+    },
+  },
+  lead_readiness: {
+    he: {
+      description: "בדקו טלפון, וואטסאפ, טפסים ו-CTA — דוח מוכנות מותאם לסוג האתר, בלי לשלוח פניות.",
+      bullets: ["ערוצי פנייה", "ציון אוטומטי", "שלושה צעדי שיפור"],
+      cta: "בדקו מוכנות",
+    },
+    en: {
+      description: "Review phone, WhatsApp, forms, and CTAs — readiness report by site type, no real submissions.",
+      bullets: ["Contact channels", "Automated score", "Top three fixes"],
+      cta: "Check readiness",
+    },
+  },
   pagespeed: {
     he: {
       description: "בדקו מהירות טעינה לדף חשוב — ציון ביצועים ומדדים כשהממשק מחזיר אותם.",
