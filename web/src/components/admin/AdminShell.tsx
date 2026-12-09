@@ -13,6 +13,7 @@ export function AdminShell({ role, displayName, email, showPreviewBadge, childre
   return (
     <AdminShellClient
       role={role}
+      canEdit={role === "admin"}
       displayName={displayName}
       email={email}
       showPreviewBadge={showPreviewBadge}

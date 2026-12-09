@@ -26,6 +26,21 @@ const SOURCE_LABEL_HE: Record<string, string> = {
   referral: "הפניה",
 };
 
+const SERVICE_SLUG_HE: Record<string, string> = {
+  seo: "קידום אורגני (SEO)",
+  "google-ads": "Google Ads",
+  "website-building": "בניית אתרים",
+  "social-media-management": "ניהול סושיאל",
+  "hosting-plans": "שירותי אחסון אתרים",
+};
+
+const FORM_ID_HE: Record<string, string> = {
+  "contact-main": "טופס יצירת קשר",
+  "contact-wb": "טופס בניית אתר",
+  "whatsapp-widget": "ווידג'ט WhatsApp",
+  "site-chat": "צ'אט באתר",
+};
+
 const MARKETING_SOURCE_HE: Record<string, string> = {
   google: "Google",
   cpc: "מודעות בתשלום (CPC)",
@@ -73,8 +88,15 @@ export function labelMarketingSource(marketingSource: string | null | undefined)
 export function labelFormId(formId: string | null | undefined): string {
   if (!formId?.trim()) return "—";
   const id = formId.trim();
+  if (FORM_ID_HE[id]) return FORM_ID_HE[id];
   if (isContactFormId(id)) return resolveFormLabel(id);
   return `טופס (${id})`;
+}
+
+export function labelServiceSlug(serviceSlug: string | null | undefined): string {
+  if (!serviceSlug?.trim()) return "—";
+  const key = serviceSlug.trim().toLowerCase();
+  return SERVICE_SLUG_HE[key] ?? titleCaseFallback(serviceSlug);
 }
 
 /** Primary channel for tables/charts — prefers tool, else form type, else page source. */

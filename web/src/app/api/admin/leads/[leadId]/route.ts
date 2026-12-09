@@ -28,17 +28,24 @@ export async function GET(_request: Request, { params }: Params) {
 
 export async function PATCH(request: Request, { params }: Params) {
   const session = await getAgencySession();
-  if (!session || session.role !== "admin") {
-    return NextResponse.json({ ok: false }, { status: 403 });
+  if (!session) {
+    return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
+  }
+  if (session.role !== "admin") {
+    return NextResponse.json({ ok: false, code: "forbidden" }, { status: 403 });
   }
   if (!assertAdminMutationRequest(request)) {
-    return NextResponse.json({ ok: false }, { status: 403 });
+    console.warn("admin_lead_patch_csrf_rejected", { leadId: (await params).leadId });
+    return NextResponse.json({ ok: false, code: "csrf" }, { status: 403 });
   }
 
   const { leadId } = await params;
   const body = (await request.json()) as { status?: string; notes?: string };
-  if (!body.status || !isAgencyLeadStatus(body.status)) {
-    return NextResponse.json({ ok: false }, { status: 400 });
+  if (body.status && !isAgencyLeadStatus(body.status)) {
+    return NextResponse.json({ ok: false, code: "validation" }, { status: 400 });
+  }
+  if (!body.status && body.notes === undefined) {
+    return NextResponse.json({ ok: false, code: "validation" }, { status: 400 });
   }
 
   const lane = getAgencyDataLane();
@@ -50,18 +57,25 @@ export async function PATCH(request: Request, { params }: Params) {
     .eq("data_lane", lane)
     .maybeSingle();
 
-  if (!existing) return NextResponse.json({ ok: false }, { status: 404 });
+  if (!existing) return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
 
-  const { error } = await supabase
+  const patch: { status?: string; notes?: string | null; updated_at: string } = {
+    updated_at: new Date().toISOString(),
+  };
+  if (body.status) patch.status = body.status;
+  if (body.notes !== undefined) patch.notes = body.notes.trim() || null;
+
+  const { data: updated, error } = await supabase
     .from("agency_leads")
-    .update({
-      status: body.status,
-      notes: body.notes?.trim() ?? undefined,
-      updated_at: new Date().toISOString(),
-    })
+    .update(patch)
     .eq("lead_id", leadId)
-    .eq("data_lane", lane);
+    .eq("data_lane", lane)
+    .select("*")
+    .maybeSingle();
 
-  if (error) return NextResponse.json({ ok: false }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  if (error) {
+    console.error("admin_lead_patch_db_error", { code: error.code });
+    return NextResponse.json({ ok: false, code: "server" }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, lead: updated });
 }

@@ -31,14 +31,13 @@ export function AdminChangePasswordForm() {
       { currentPassword: current, newPassword: next },
       "POST",
     );
-    const json = (await res.json()) as { ok?: boolean; message?: string };
     setLoading(false);
     submitting.current = false;
-    if (!res.ok || !json.ok) {
-      setError(json.message ?? "עדכון הסיסמה נכשל");
+    if (!res.ok) {
+      setError(res.message);
       return;
     }
-    setMsg(json.message ?? "הסיסמה עודכנה");
+    setMsg("הסיסמה עודכנה בהצלחה.");
     setCurrent("");
     setNext("");
     setConfirm("");

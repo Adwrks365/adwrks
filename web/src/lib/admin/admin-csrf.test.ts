@@ -25,6 +25,18 @@ test("CSRF accepts valid origin and header", () => {
   );
 });
 
+test("CSRF accepts Vercel preview origin", () => {
+  assert.equal(
+    assertAdminMutationRequest(
+      req({
+        origin: "https://adwrks-git-feat-phase-b1-admin-foundation-adwrks.vercel.app",
+        "x-adwrks-admin-action": "1",
+      }),
+    ),
+    true,
+  );
+});
+
 test("CSRF rejects foreign origin", () => {
   assert.equal(
     assertAdminMutationRequest(

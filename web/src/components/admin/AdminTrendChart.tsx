@@ -32,12 +32,14 @@ export function AdminTrendChart({ loading, trend, rangeLabel }: Props) {
     const innerW = Math.max(240, n * 28);
     const plotH = CHART_H - PAD.top - PAD.bottom;
     const barSlot = innerW / n;
+    const labelEvery = trend.length <= 10 ? 1 : Math.max(1, Math.ceil(trend.length / 8));
     const bars = trend.map((point, i) => {
       const h = point.value === 0 ? 0 : Math.max(4, Math.round((point.value / maxY) * plotH));
       const x = i * barSlot + barSlot * 0.2;
       const w = barSlot * 0.6;
       const y = PAD.top + (plotH - h);
-      return { ...point, x, y, w, h, cx: x + w / 2 };
+      const showLabel = i === 0 || i === trend.length - 1 || i % labelEvery === 0;
+      return { ...point, x, y, w, h, cx: x + w / 2, showLabel };
     });
     return { maxY, ticks, bars, innerW };
   }, [trend]);
@@ -116,14 +118,16 @@ export function AdminTrendChart({ loading, trend, rangeLabel }: Props) {
                   role="img"
                   aria-label={`${bar.date}: ${bar.value}`}
                 />
-                <text
-                  x={PAD.left + bar.cx}
-                  y={CHART_H - 6}
-                  textAnchor="middle"
-                  className="admin-trend-axis-x"
-                >
-                  {bar.date.slice(8, 10)}/{bar.date.slice(5, 7)}
-                </text>
+                {bar.showLabel ? (
+                  <text
+                    x={PAD.left + bar.cx}
+                    y={CHART_H - 6}
+                    textAnchor="middle"
+                    className="admin-trend-axis-x"
+                  >
+                    {bar.date.slice(8, 10)}/{bar.date.slice(5, 7)}
+                  </text>
+                ) : null}
               </g>
             ))}
           </svg>

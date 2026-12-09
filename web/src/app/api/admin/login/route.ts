@@ -7,8 +7,10 @@ import {
   recordAdminLoginFailure,
 } from "@/lib/admin/login-rate-limit";
 import { adminProfileMatchesDeploymentLane } from "@/lib/admin/profile-env-lane";
+import { cookies } from "next/headers";
 import {
   adminSessionCookieMaxAge,
+  ADMIN_REMEMBER_MARKER_COOKIE,
   ADMIN_REMEMBER_ME_MAX_AGE_SEC,
 } from "@/lib/admin/session-cookies";
 
@@ -80,6 +82,20 @@ export async function POST(request: Request) {
   }
 
   await clearAdminLoginRateLimit(bucketKey);
+
+  const jar = await cookies();
+  if (rememberMe) {
+    jar.set(ADMIN_REMEMBER_MARKER_COOKIE, "1", {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: ADMIN_REMEMBER_ME_MAX_AGE_SEC,
+    });
+  } else {
+    jar.delete(ADMIN_REMEMBER_MARKER_COOKIE);
+  }
+
   return NextResponse.json({
     ok: true,
     rememberMe,

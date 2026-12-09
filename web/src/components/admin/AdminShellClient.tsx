@@ -7,6 +7,7 @@ import type { AgencyRole } from "@/lib/admin/auth";
 import { AdminLogo } from "./AdminLogo";
 import { IconDashboard, IconHistory, IconLeads, IconLogout } from "./AdminIcons";
 import { AdminUserMenu } from "./AdminUserMenu";
+import { AdminWorkspaceProvider } from "./AdminWorkspaceProvider";
 
 const NAV: { href: string; label: string; Icon: typeof IconDashboard }[] = [
   { href: "/admin/", label: "סקירה כללית", Icon: IconDashboard },
@@ -16,13 +17,14 @@ const NAV: { href: string; label: string; Icon: typeof IconDashboard }[] = [
 
 type Props = {
   role: AgencyRole;
+  canEdit: boolean;
   displayName: string | null;
   email: string | null;
   showPreviewBadge: boolean;
   children: React.ReactNode;
 };
 
-export function AdminShellClient({ role, displayName, email, showPreviewBadge, children }: Props) {
+export function AdminShellClient({ role, canEdit, displayName, email, showPreviewBadge, children }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -90,7 +92,9 @@ export function AdminShellClient({ role, displayName, email, showPreviewBadge, c
         </aside>
 
         <main className="admin-main">
-          <div className="admin-main-inner">{children}</div>
+          <div className="admin-main-inner">
+            <AdminWorkspaceProvider canEdit={canEdit}>{children}</AdminWorkspaceProvider>
+          </div>
         </main>
       </div>
     </div>

@@ -1,6 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import {
+  ADMIN_REMEMBER_MARKER_COOKIE,
+  ADMIN_REMEMBER_ME_MAX_AGE_SEC,
+} from "./session-cookies";
 import { assertAgencySupabaseUrl } from "./supabase-target";
 
 export function adminAuthConfigured(): boolean {
@@ -24,7 +28,10 @@ export async function createAdminServerClient(options?: AdminServerClientOptions
   if (!anonKey) throw new Error("missing_supabase_anon_key");
 
   const cookieStore = await cookies();
-  const maxAge = options?.cookieMaxAgeSec;
+  const remembered = cookieStore.get(ADMIN_REMEMBER_MARKER_COOKIE)?.value === "1";
+  const maxAge =
+    options?.cookieMaxAgeSec ??
+    (remembered ? ADMIN_REMEMBER_ME_MAX_AGE_SEC : undefined);
   return createServerClient(url, anonKey, {
     cookieOptions: {
       path: "/",
@@ -39,10 +46,9 @@ export async function createAdminServerClient(options?: AdminServerClientOptions
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options: cookieOpts }) => {
-            cookieStore.set(name, value, {
-              ...cookieOpts,
-              ...(typeof maxAge === "number" ? { maxAge } : { maxAge: undefined }),
-            });
+            const next: Record<string, unknown> = { ...cookieOpts };
+            if (typeof maxAge === "number") next.maxAge = maxAge;
+            cookieStore.set(name, value, next);
           });
         } catch {
           /* Server Component — ignore */

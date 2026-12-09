@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { AdminPasswordField } from "./AdminPasswordField";
 
 const LOGIN_ERRORS: Record<number, string> = {
@@ -14,7 +13,6 @@ const LOGIN_ERRORS: Record<number, string> = {
 };
 
 export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEnabled: boolean }) {
-  const router = useRouter();
   const submitting = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,13 +35,14 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
       const json = (await res.json()) as { ok?: boolean; message?: string };
       if (!res.ok || !json.ok) {
         setError(LOGIN_ERRORS[res.status] ?? json.message ?? "התחברות נכשלה");
+        setLoading(false);
+        submitting.current = false;
         return;
       }
-      router.replace("/admin/");
-      router.refresh();
+      window.location.assign("/admin/");
+      return;
     } catch {
       setError("בעיית תקשורת. בדקו את החיבור ונסו שוב.");
-    } finally {
       setLoading(false);
       submitting.current = false;
     }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { useAdminWorkspace } from "./AdminWorkspaceProvider";
 import {
   DEFAULT_DASHBOARD_PRESET,
   type DashboardDatePreset,
@@ -39,6 +40,7 @@ type DashboardPayload = {
 };
 
 export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
+  const { openLead } = useAdminWorkspace();
   const defaultRange = rangeForPreset(DEFAULT_DASHBOARD_PRESET);
   const [preset, setPreset] = useState<DashboardDatePreset>(DEFAULT_DASHBOARD_PRESET);
   const [from, setFrom] = useState(defaultRange.from);
@@ -222,9 +224,13 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
                         {data?.recent.map((row) => (
                           <tr key={row.lead_id}>
                             <td className="admin-table-name">
-                              <Link className="admin-table-link" href={`/admin/leads/${row.lead_id}/`}>
+                              <button
+                                type="button"
+                                className="admin-table-link-btn"
+                                onClick={() => openLead(row.lead_id)}
+                              >
                                 {row.full_name?.trim() || "—"}
-                              </Link>
+                              </button>
                             </td>
                             <td>
                               <span className={`admin-pill ${adminLeadStatusPillClass(row.status)}`}>
@@ -234,9 +240,13 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
                             <td>{labelLeadChannel(row)}</td>
                             <td className="admin-table-meta">{formatAdminDateTime(row.created_at)}</td>
                             <td>
-                              <Link className="admin-btn admin-btn--ghost admin-btn--table" href={`/admin/leads/${row.lead_id}/`}>
+                              <button
+                                type="button"
+                                className="admin-btn admin-btn--ghost admin-btn--table"
+                                onClick={() => openLead(row.lead_id)}
+                              >
                                 פרטים
-                              </Link>
+                              </button>
                             </td>
                           </tr>
                         ))}

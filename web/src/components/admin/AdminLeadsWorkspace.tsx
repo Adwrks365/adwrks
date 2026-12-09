@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AGENCY_LEAD_STATUS_LABELS, AGENCY_LEAD_STATUSES, type AgencyLeadStatus } from "@/lib/admin/lead-status";
 import { formatAdminDateTime } from "@/lib/admin/format-admin-datetime";
 import { labelLeadChannel, labelMarketingSource } from "@/lib/admin/lead-display-labels";
 import { adminLeadStatusPillClass } from "@/lib/admin/lead-status-ui";
 import { PUBLIC_TOOLS } from "@/lib/tools/catalog";
+import { ADMIN_SAVE_TOAST } from "@/lib/admin/admin-save-messages";
 import { adminMutate } from "./admin-fetch";
 import { AdminEmptyState } from "./AdminEmptyState";
 import { AdminPageHeader } from "./AdminPageHeader";
 import { IconSearch } from "./AdminIcons";
+import { useAdminWorkspace, type LeadRecord } from "./AdminWorkspaceProvider";
 
 type LeadRow = {
   lead_id: string;
@@ -25,6 +26,7 @@ type LeadRow = {
   page_path: string | null;
   marketing_source: string | null;
   status: string;
+  notes?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -41,7 +43,7 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
   const [rows, setRows] = useState<LeadRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [toast, setToast] = useState<string | null>(null);
+  const { openLead, pushToast, subscribeLeadSaved } = useAdminWorkspace();
 
   const pageSize = 25;
   const liveTools = PUBLIC_TOOLS.filter((t) => t.status === "live");
@@ -74,6 +76,27 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
     void load();
   }, [load]);
 
+  useEffect(() => {
+    return subscribeLeadSaved((saved: LeadRecord) => {
+      setRows((prev) => {
+        const nextStatus = saved.status ?? "";
+        if (status && nextStatus !== status) {
+          return prev.filter((r) => r.lead_id !== saved.lead_id);
+        }
+        return prev.map((r) =>
+          r.lead_id === saved.lead_id
+            ? {
+                ...r,
+                status: saved.status ?? r.status,
+                notes: saved.notes ?? r.notes,
+                updated_at: saved.updated_at ?? r.updated_at,
+              }
+            : r,
+        );
+      });
+    });
+  }, [subscribeLeadSaved, status]);
+
   function resetFilters() {
     setQ("");
     setStatus("");
@@ -87,13 +110,20 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
 
   async function updateStatus(leadId: string, next: string) {
     if (!canEdit) return;
+    pushToast(ADMIN_SAVE_TOAST.saving, "info");
     const res = await adminMutate("/api/admin/leads/", { leadId, status: next });
     if (!res.ok) {
-      setToast("לא ניתן לעדכן סטטוס");
+      pushToast(res.message, "error");
+      void load();
       return;
     }
-    setToast("הסטטוס עודכן");
-    void load();
+    pushToast(ADMIN_SAVE_TOAST.success, "success");
+    setRows((prev) =>
+      prev.map((r) => (r.lead_id === leadId ? { ...r, status: next, updated_at: new Date().toISOString() } : r)),
+    );
+    if (status && status !== next) {
+      setRows((prev) => prev.filter((r) => r.lead_id !== leadId));
+    }
   }
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -141,8 +171,6 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
               {loading ? "טוען..." : `${total} תוצאות`}
             </p>
 
-            {toast ? <div className="admin-toast">{toast}</div> : null}
-
             {loading ? (
               <p className="admin-lead">טוען פניות...</p>
             ) : rows.length === 0 ? (
@@ -163,7 +191,7 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
                 }
               />
             ) : (
-              <LeadsTable rows={rows} canEdit={canEdit} updateStatus={updateStatus} />
+              <LeadsTable rows={rows} canEdit={canEdit} updateStatus={updateStatus} onOpenLead={openLead} />
             )}
 
             <div className="admin-pagination">
@@ -344,11 +372,12 @@ function LeadsTable(props: {
   rows: LeadRow[];
   canEdit: boolean;
   updateStatus: (id: string, status: string) => void;
+  onOpenLead: (id: string, el?: HTMLElement | null) => void;
 }) {
-  const { rows, canEdit, updateStatus } = props;
+  const { rows, canEdit, updateStatus, onOpenLead } = props;
   return (
     <div className="admin-table-wrap">
-      <table className="admin-table">
+      <table className="admin-table admin-table--interactive">
         <thead>
           <tr>
             <th>תאריך</th>
@@ -362,14 +391,32 @@ function LeadsTable(props: {
         </thead>
         <tbody>
           {rows.map((lead) => (
-            <tr key={lead.lead_id}>
+            <tr
+              key={lead.lead_id}
+              className="admin-table-row--clickable"
+              tabIndex={0}
+              onClick={(e) => onOpenLead(lead.lead_id, e.currentTarget)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onOpenLead(lead.lead_id, e.currentTarget);
+                }
+              }}
+            >
               <td className="admin-table-meta">{formatAdminDateTime(lead.created_at)}</td>
               <td className="admin-table-name">
-                <Link className="admin-table-link" href={`/admin/leads/${lead.lead_id}/`}>
+                <button
+                  type="button"
+                  className="admin-table-link-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenLead(lead.lead_id, e.currentTarget);
+                  }}
+                >
                   {lead.full_name?.trim() || "—"}
-                </Link>
+                </button>
               </td>
-              <td dir="ltr" className="admin-table-meta">
+              <td dir="ltr" className="admin-table-meta admin-ltr-field">
                 {lead.phone}
               </td>
               <td>
@@ -377,7 +424,7 @@ function LeadsTable(props: {
                 {lead.page_path ? <div className="admin-table-sub">{lead.page_path}</div> : null}
               </td>
               <td>{labelMarketingSource(lead.marketing_source)}</td>
-              <td>
+              <td onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                 {canEdit ? (
                   <select
                     className="admin-select admin-select--compact"
@@ -396,10 +443,14 @@ function LeadsTable(props: {
                   </span>
                 )}
               </td>
-              <td>
-                <Link className="admin-btn admin-btn--ghost admin-btn--table" href={`/admin/leads/${lead.lead_id}/`}>
+              <td onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost admin-btn--table"
+                  onClick={(e) => onOpenLead(lead.lead_id, e.currentTarget)}
+                >
                   פרטים
-                </Link>
+                </button>
               </td>
             </tr>
           ))}

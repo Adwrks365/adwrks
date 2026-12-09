@@ -28,11 +28,15 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   const session = await getAgencySession();
-  if (!session || session.role !== "admin") {
-    return NextResponse.json({ ok: false }, { status: 403 });
+  if (!session) {
+    return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
+  }
+  if (session.role !== "admin") {
+    return NextResponse.json({ ok: false, code: "forbidden" }, { status: 403 });
   }
   if (!assertAdminMutationRequest(request)) {
-    return NextResponse.json({ ok: false }, { status: 403 });
+    console.warn("admin_leads_patch_csrf_rejected");
+    return NextResponse.json({ ok: false, code: "csrf" }, { status: 403 });
   }
 
   const body = (await request.json()) as { leadId?: string; status?: string; notes?: string };
@@ -63,7 +67,10 @@ export async function PATCH(request: Request) {
     .eq("lead_id", body.leadId)
     .eq("data_lane", lane);
 
-  if (error) return NextResponse.json({ ok: false }, { status: 500 });
+  if (error) {
+    console.error("admin_leads_patch_db_error", { code: error.code });
+    return NextResponse.json({ ok: false, code: "server" }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }
 
