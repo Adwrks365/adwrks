@@ -7,6 +7,7 @@ import {
   publicScanPayloadMaxBytes,
   publicScanToolDailyLimit,
   publicScanVisitorDailyLimit,
+  publicScanQuotaLane,
   type PublicScanToolId,
 } from "./public-scan-config";
 import { publicScanStoreBackend, type PublicScanStoreBackend } from "./public-scan-store";
@@ -80,7 +81,7 @@ async function supabaseRpc(name: string, body: unknown): Promise<Record<string, 
 }
 
 export function publicScanCacheKey(toolId: PublicScanToolId, normalizedUrl: string): string {
-  return createHash("sha256").update(`${toolId}:${normalizedUrl}`).digest("hex");
+  return createHash("sha256").update(`${publicScanQuotaLane()}:${toolId}:${normalizedUrl}`).digest("hex");
 }
 
 function limits() {
@@ -113,6 +114,7 @@ export async function readPublicScanQuota(
   }
 
   const json = await supabaseRpc("public_scan_read_quota", {
+    p_lane: publicScanQuotaLane(),
     p_day: dayKey(),
     p_visitor_key: visitorKey,
     p_tool_id: toolId,
@@ -150,6 +152,7 @@ export async function beginPublicScan<T>(
   }
 
   const json = await supabaseRpc("public_scan_begin_scan", {
+    p_lane: publicScanQuotaLane(),
     p_day: dayKey(),
     p_visitor_key: visitorKey,
     p_tool_id: toolId,
@@ -206,6 +209,7 @@ export async function finishPublicScan(
   }
 
   const json = await supabaseRpc("public_scan_finish_scan", {
+    p_lane: publicScanQuotaLane(),
     p_cache_key: cacheKey,
     p_scan_id: scanId,
     p_payload: safe,
@@ -222,5 +226,9 @@ export async function abortPublicScan(cacheKey: string, scanId: string): Promise
     memory.abortScan(cacheKey, scanId);
     return;
   }
-  await supabaseRpc("public_scan_abort_scan", { p_cache_key: cacheKey, p_scan_id: scanId });
+  await supabaseRpc("public_scan_abort_scan", {
+    p_lane: publicScanQuotaLane(),
+    p_cache_key: cacheKey,
+    p_scan_id: scanId,
+  });
 }

@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 
 function quotaSecret(): string | null {
   const candidates = [
+    process.env.ADWRKS_SCAN_QUOTA_SECRET,
     process.env.PUBLIC_SCAN_QUOTA_SECRET,
     process.env.SITE_CHECK_USAGE_SECRET,
     process.env.PAGESPEED_USAGE_SECRET,

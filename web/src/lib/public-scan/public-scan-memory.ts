@@ -1,4 +1,4 @@
-import type { PublicScanToolId } from "./public-scan-config";
+import { publicScanQuotaLane, type PublicScanToolId } from "./public-scan-config";
 import type { BeginScanResult, PublicScanQuotaView } from "./public-scan-quota";
 
 type Limits = {
@@ -21,6 +21,7 @@ function state() {
       cache: Map<string, CacheRow>;
       inflight: Map<string, { scanId: string; expiresAt: number }>;
       day: string;
+      lane: string;
     };
   };
   if (!g.__adwrksPublicScanMemory) {
@@ -31,6 +32,7 @@ function state() {
       cache: new Map(),
       inflight: new Map(),
       day: "",
+      lane: "",
     };
   }
   return g.__adwrksPublicScanMemory;
@@ -38,7 +40,9 @@ function state() {
 
 function syncDay(day: string) {
   const s = state();
-  if (s.day !== day) {
+  const lane = publicScanQuotaLane();
+  if (s.day !== day || s.lane !== lane) {
+    s.lane = lane;
     s.day = day;
     s.visitors.clear();
     s.tools.clear();

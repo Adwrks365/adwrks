@@ -1,4 +1,13 @@
 export type PublicScanToolId = "tracking_tags" | "lead_readiness";
+export type PublicScanQuotaLane = "prod" | "preview";
+
+/** Isolates Preview counters/cache from future Production on the same Supabase project. */
+export function publicScanQuotaLane(): PublicScanQuotaLane {
+  const raw = process.env.PUBLIC_SCAN_QUOTA_LANE?.trim().toLowerCase();
+  if (raw === "preview" || raw === "prod") return raw;
+  if (process.env.VERCEL_ENV === "preview") return "preview";
+  return "prod";
+}
 
 function intEnv(name: string, fallback: number): number {
   const raw = process.env[name]?.trim();

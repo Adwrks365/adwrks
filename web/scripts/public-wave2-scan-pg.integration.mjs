@@ -91,7 +91,10 @@ async function main() {
   const client = new Client({ connectionString: url });
   await client.connect();
 
+  const lane = "preview";
+
   const begin1 = await rpc(client, "public_scan_begin_scan", {
+    p_lane: lane,
     p_day: day,
     p_visitor_key: visitor,
     p_tool_id: tool,
@@ -106,6 +109,7 @@ async function main() {
   if (!begin1?.ok || begin1.from_cache) throw new Error("begin1 failed");
 
   const beginCache = await rpc(client, "public_scan_begin_scan", {
+    p_lane: lane,
     p_day: day,
     p_visitor_key: visitor,
     p_tool_id: tool,
@@ -120,6 +124,7 @@ async function main() {
   if (beginCache?.reason !== "in_flight") throw new Error(`expected in_flight got ${JSON.stringify(beginCache)}`);
 
   await rpc(client, "public_scan_finish_scan", {
+    p_lane: lane,
     p_cache_key: cacheKey,
     p_scan_id: "11111111-1111-4111-8111-111111111111",
     p_payload: { ok: true, sample: true },
@@ -129,6 +134,7 @@ async function main() {
   });
 
   const hit = await rpc(client, "public_scan_begin_scan", {
+    p_lane: lane,
     p_day: day,
     p_visitor_key: visitor,
     p_tool_id: tool,
@@ -146,18 +152,10 @@ async function main() {
   const workers = Array.from({ length: 8 }, (_, i) =>
     pool.connect().then(async (c) => {
       const kid = `bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb${i}`;
-      const r = await c.query("select public.public_scan_begin_scan($1,$2,$3,$4,$5::uuid,$6,$7,$8,$9,$10) as result", [
-        day,
-        visitor,
-        tool,
-        `key_parallel_${i}_` + "x".repeat(24),
-        kid,
-        5,
-        50,
-        100,
-        3600,
-        90,
-      ]);
+      const r = await c.query(
+        "select public.public_scan_begin_scan($1,$2,$3,$4,$5,$6::uuid,$7,$8,$9,$10,$11) as result",
+        [lane, day, visitor, tool, `key_parallel_${i}_` + "x".repeat(24), kid, 5, 50, 100, 3600, 90],
+      );
       await c.release();
       return r.rows[0]?.result;
     }),
