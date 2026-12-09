@@ -139,6 +139,33 @@ for (const p of locationPaths.he) hePaths.add(p);
   if (siteCheckHe) hePaths.add(siteCheckHe);
   if (siteCheckEn) enPaths.add(siteCheckEn);
 
+  const toolsSrc = fs.readFileSync(path.join(WEB_ROOT, "src/lib/tools/paths.ts"), "utf8");
+  for (const name of [
+    "TOOLS_HUB_HE_PATH",
+    "TOOLS_HUB_EN_PATH",
+    "TOOL_PAGESPEED_HE_PATH",
+    "TOOL_PAGESPEED_EN_PATH",
+    "TOOL_ROI_HE_PATH",
+    "TOOL_ROI_EN_PATH",
+    "TOOL_WEBSITE_COST_HE_PATH",
+    "TOOL_WEBSITE_COST_EN_PATH",
+    "TOOL_ROAS_HE_PATH",
+    "TOOL_ROAS_EN_PATH",
+    "TOOL_CPL_HE_PATH",
+    "TOOL_CPL_EN_PATH",
+    "TOOL_AD_BUDGET_HE_PATH",
+    "TOOL_AD_BUDGET_EN_PATH",
+    "TOOL_TRACKING_TAGS_HE_PATH",
+    "TOOL_TRACKING_TAGS_EN_PATH",
+    "TOOL_LEAD_READINESS_HE_PATH",
+    "TOOL_LEAD_READINESS_EN_PATH",
+  ]) {
+    const p = readPathConstant(toolsSrc, name);
+    if (!p) continue;
+    if (p.startsWith("/en/")) enPaths.add(p);
+    else hePaths.add(p);
+  }
+
 const all = new Set([...hePaths, ...enPaths, ...REDIRECT_SOURCES.map(normalizePath)]);
 
 const payload = {

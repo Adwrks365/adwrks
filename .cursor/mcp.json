@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "supabase-adwrks": {
+      "comment": "ADWRKS only — ref zdtdypwndphsytdsckto. Do not reuse NexEstate token.",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase@latest",
+        "--project-ref=zdtdypwndphsytdsckto",
+        "--read-only"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "${env:ADWRKS_SUPABASE_ACCESS_TOKEN}"
+      }
+    }
+  }
+}

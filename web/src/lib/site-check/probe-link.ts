@@ -1,4 +1,4 @@
-import { isLocalSiteCheckFixtureUrl, normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
+import { normalizePageSpeedTargetUrl, shouldSkipPublicDnsPinning } from "@/lib/pagespeed/validate-url";
 import { isPublicHostname } from "./fetch-page";
 
 const PROBE_TIMEOUT_MS = 4_000;
@@ -33,7 +33,7 @@ export async function probeImageAsset(rawUrl: string): Promise<LinkProbeResult> 
   } catch {
     return "blocked";
   }
-  if (!isLocalSiteCheckFixtureUrl(parsed)) {
+  if (!shouldSkipPublicDnsPinning(parsed)) {
     const hostCheck = await isPublicHostname(parsed.hostname);
     if (hostCheck !== true) return "blocked";
   }
@@ -72,7 +72,7 @@ export async function probeInternalLink(rawUrl: string): Promise<LinkProbeResult
   } catch {
     return "blocked";
   }
-  if (!isLocalSiteCheckFixtureUrl(parsed)) {
+  if (!shouldSkipPublicDnsPinning(parsed)) {
     const hostCheck = await isPublicHostname(parsed.hostname);
     if (hostCheck !== true) return "blocked";
   }

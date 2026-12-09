@@ -25,7 +25,9 @@ export function detectSiteKindFromSignals(input: {
   if (storeHits >= 2) return "store";
 
   const serviceHits =
-    (/(?:service|שירות|solution|פתרון|saas|platform|software|דמו|demo|trial|pricing|מחירון)/i.test(htmlSignals)
+    (/(?:service|שירות|solution|פתרון|saas|platform|software|דמו|demo|trial|pricing|מחירון|spa|ספא|מסאז|wellness|טיפול)/i.test(
+      htmlSignals,
+    )
       ? 1
       : 0) + (page.hasForm ? 1 : 0);
 

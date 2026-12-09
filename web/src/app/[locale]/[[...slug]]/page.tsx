@@ -39,6 +39,23 @@ import { getLocationPilotPageContent, getLocationPilotSeo } from "@/lib/pages/lo
 import { buildLocationPilotJsonLd } from "@/lib/pages/locations/pilot/location-pilot-schema";
 import { getSiteCheckView, siteCheckStaticParams } from "@/lib/pages/site-check/registry";
 import { buildSiteCheckJsonLd } from "@/lib/pages/site-check/schema";
+import { ToolsHubPage } from "@/components/pages/ToolsHubPage";
+import { PageSpeedToolPage } from "@/components/pages/PageSpeedToolPage";
+import { RoiCalculatorToolPage } from "@/components/pages/RoiCalculatorToolPage";
+import { MarketingCalculatorToolPage } from "@/components/pages/MarketingCalculatorToolPage";
+import { WebsiteCostProCalculator } from "@/components/calculators/pro/WebsiteCostProCalculator";
+import { RoasCalculator } from "@/components/calculators/RoasCalculator";
+import { CplCalculator } from "@/components/calculators/CplCalculator";
+import { AdBudgetCalculator } from "@/components/calculators/AdBudgetCalculator";
+import { Wave2ScanToolPage } from "@/components/pages/Wave2ScanToolPage";
+import { getToolPageView, toolsStaticParams, type Wave1CalculatorToolView } from "@/lib/tools/registry";
+import {
+  buildMarketingCalculatorToolJsonLd,
+  buildPageSpeedToolJsonLd,
+  buildRoiToolJsonLd,
+  buildToolsHubJsonLd,
+  buildWave2ScanToolJsonLd,
+} from "@/lib/tools/schema";
 
 type PageProps = {
   params: Promise<{ locale: string; slug?: string[] }>;
@@ -61,7 +78,7 @@ export const revalidate = 3600;
 export function generateStaticParams() {
   const base = getAllLocaleStaticParams();
   const seen = new Set(base.map((entry) => `${entry.locale}:${(entry.slug ?? []).join("/")}`));
-  const extra = [...locationStaticParams(), ...siteCheckStaticParams()].filter(
+  const extra = [...locationStaticParams(), ...siteCheckStaticParams(), ...toolsStaticParams()].filter(
     (entry) => !seen.has(`${entry.locale}:${entry.slug.join("/")}`),
   );
   return [...base, ...extra];
@@ -107,6 +124,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteCheck.path,
       siteCheck.copy.seoTitle,
       siteCheck.copy.seoDescription,
+      validLocale,
+    );
+  }
+
+  const toolPage = getToolPageView(pathKey, validLocale);
+  if (toolPage) {
+    return buildAreaMetadata(
+      toolPage.path,
+      toolPage.copy.seoTitle,
+      toolPage.copy.seoDescription,
       validLocale,
     );
   }
@@ -212,6 +239,71 @@ export default async function CatchAllPage({ params }: PageProps) {
       <>
         <JsonLd data={buildSiteCheckJsonLd(validLocale, siteCheck.copy)} />
         <SiteCheckPage view={siteCheck} />
+      </>
+    );
+  }
+
+  const toolPage = getToolPageView(pathKey, validLocale);
+  if (toolPage) {
+    if (toolPage.kind === "hub") {
+      return (
+        <>
+          <JsonLd data={buildToolsHubJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+          <ToolsHubPage view={toolPage} />
+        </>
+      );
+    }
+    if (toolPage.kind === "pagespeed") {
+      return (
+        <>
+          <JsonLd data={buildPageSpeedToolJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+          <PageSpeedToolPage view={toolPage} />
+        </>
+      );
+    }
+    if (toolPage.kind === "roi") {
+      return (
+        <>
+          <JsonLd data={buildRoiToolJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+          <RoiCalculatorToolPage view={toolPage} />
+        </>
+      );
+    }
+    if (toolPage.kind === "tracking_tags" || toolPage.kind === "lead_readiness") {
+      return (
+        <>
+          <JsonLd data={buildWave2ScanToolJsonLd(toolPage.path, validLocale, toolPage.copy)} />
+          <Wave2ScanToolPage view={toolPage} />
+        </>
+      );
+    }
+    const wave1 = toolPage as Wave1CalculatorToolView;
+    const wave1PageClass: Record<Wave1CalculatorToolView["kind"], string> = {
+      website_cost: "tool-page--website-cost",
+      roas: "tool-page--roas",
+      cpl: "tool-page--cpl",
+      ad_budget: "tool-page--ad-budget",
+    };
+    const wave1Calculator =
+      wave1.kind === "website_cost" ? (
+        <WebsiteCostProCalculator locale={validLocale} />
+      ) : wave1.kind === "roas" ? (
+        <RoasCalculator locale={validLocale} />
+      ) : wave1.kind === "cpl" ? (
+        <CplCalculator locale={validLocale} />
+      ) : (
+        <AdBudgetCalculator locale={validLocale} />
+      );
+    return (
+      <>
+        <JsonLd data={buildMarketingCalculatorToolJsonLd(wave1.path, validLocale, wave1.copy)} />
+        <MarketingCalculatorToolPage
+          path={wave1.path}
+          locale={validLocale}
+          copy={wave1.copy}
+          pageClassName={wave1PageClass[wave1.kind]}
+          calculator={wave1Calculator}
+        />
       </>
     );
   }

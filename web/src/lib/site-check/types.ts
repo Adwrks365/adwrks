@@ -14,6 +14,11 @@ export type ParsedPage = {
   navLinks: ParsedLink[];
   links: ParsedLink[];
   hasForm: boolean;
+  /** True when at least one form has label, aria-label, or placeholder on inputs. */
+  formHasAccessibleLabels: boolean;
+  /** Public contact emails (mailto, visible text, JSON-LD — not arbitrary JS). */
+  contactEmails: string[];
+  hasMailtoLink: boolean;
   hasPurchaseCta: boolean;
   telHrefs: string[];
   hasWhatsapp: boolean;
