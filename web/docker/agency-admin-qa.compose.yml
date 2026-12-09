@@ -1,0 +1,59 @@
+# Isolated ADWRKS agency-admin QA stack (not production). Known demo JWT secret / keys.
+name: adwrks-agency-qa
+services:
+  db:
+    image: supabase/postgres:15.8.1.085
+    container_name: adwrks-agency-qa-db
+    ports:
+      - "5437:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST: /var/run/postgresql
+    volumes:
+      - adwrks_agency_qa_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  auth:
+    image: supabase/gotrue:v2.176.1
+    container_name: adwrks-agency-qa-auth
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "9998:9999"
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:54321
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:postgres@db:5432/postgres
+      GOTRUE_SITE_URL: http://127.0.0.1:3011
+      GOTRUE_URI_ALLOW_LIST: http://127.0.0.1:3011,http://localhost:3011
+      GOTRUE_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+
+  rest:
+    image: postgrest/postgrest:v12.2.12
+    container_name: adwrks-agency-qa-rest
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3041:3000"
+    environment:
+      PGRST_DB_URI: postgres://postgres:postgres@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+
+volumes:
+  adwrks_agency_qa_db:

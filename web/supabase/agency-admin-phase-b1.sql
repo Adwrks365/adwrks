@@ -7,6 +7,7 @@ create table if not exists public.agency_admin_profiles (
   role text not null check (role in ('admin', 'manager')),
   display_name text,
   is_active boolean not null default true,
+  env_lane text not null default 'prod' check (env_lane in ('prod', 'preview')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -104,7 +105,7 @@ as $$
   limit 1;
 $$;
 
-/** Lane from JWT app_metadata (set server-side on bootstrap/login; not user-editable via RLS). */
+/** Lane bound to admin profile at bootstrap — not mutable by authenticated users. */
 create or replace function public.agency_admin_data_lane()
 returns text
 language sql
@@ -112,11 +113,11 @@ stable
 security definer
 set search_path = public
 as $$
-  select case coalesce(nullif(trim(auth.jwt() -> 'app_metadata' ->> 'agency_data_lane'), ''), 'prod')
-    when 'preview' then 'preview'
-    when 'qa' then 'preview'
-    else 'prod'
-  end;
+  select p.env_lane
+  from public.agency_admin_profiles p
+  where p.user_id = auth.uid()
+    and p.is_active = true
+  limit 1;
 $$;
 
 revoke all on function public.agency_admin_role() from public;
@@ -268,6 +269,6 @@ revoke all on function public.agency_admin_login_prune(integer) from public;
 grant execute on function public.agency_admin_login_prune(integer) to service_role;
 
 -- Bootstrap first admin (after Dashboard invite):
--- 1) app_metadata: {"agency_data_lane":"prod"} or "preview" (service role / Dashboard only)
--- 2) insert into public.agency_admin_profiles (user_id, role, display_name, is_active)
--- values ('<uuid>', 'admin', 'Owner', true);
+-- insert into public.agency_admin_profiles (user_id, role, display_name, is_active, env_lane)
+-- values ('<uuid>', 'admin', 'Owner', true, 'prod');
+-- Preview-only QA admins: env_lane = 'preview' (separate profile/user per lane recommended).

@@ -58,19 +58,15 @@ const USERS = {
   disabled: "55555555-5555-4555-8555-555555555505",
 };
 
-function jwtClaims(sub, lane) {
-  return JSON.stringify({
-    sub,
-    role: "authenticated",
-    app_metadata: { agency_data_lane: lane },
-  });
+function jwtClaims(sub) {
+  return JSON.stringify({ sub, role: "authenticated" });
 }
 
-async function asRole(client, userId, lane, fn) {
+async function asRole(client, userId, fn) {
   await client.query("begin");
   try {
     await client.query(`set local role authenticated`);
-    await client.query(`select set_config('request.jwt.claims', $1, true)`, [jwtClaims(userId, lane)]);
+    await client.query(`select set_config('request.jwt.claims', $1, true)`, [jwtClaims(userId)]);
     await fn();
     await client.query("commit");
   } catch (e) {
@@ -115,11 +111,11 @@ async function freshDb(Client, url) {
   await admin.query("grant usage on schema public to anon, authenticated, service_role");
 
   await admin.query(
-    `insert into agency_admin_profiles (user_id, role, display_name, is_active) values
-    ($1, 'admin', 'QA Admin Prod', true),
-    ($2, 'manager', 'QA Manager Prod', true),
-    ($3, 'admin', 'QA Admin Preview', true),
-    ($4, 'manager', 'QA Disabled', false)`,
+    `insert into agency_admin_profiles (user_id, role, display_name, is_active, env_lane) values
+    ($1, 'admin', 'QA Admin Prod', true, 'prod'),
+    ($2, 'manager', 'QA Manager Prod', true, 'prod'),
+    ($3, 'admin', 'QA Admin Preview', true, 'preview'),
+    ($4, 'manager', 'QA Disabled', false, 'prod')`,
     [USERS.adminProd, USERS.managerProd, USERS.adminPreview, USERS.disabled],
   );
 
@@ -153,17 +149,17 @@ try {
   );
   assert(!anonSelect.rows[0]?.ok, "anon_must_not_select_leads");
 
-  await asRole(client, USERS.noProfile, "prod", async () => {
+  await asRole(client, USERS.noProfile, async () => {
     const r = await client.query("select count(*)::int as c from agency_leads");
     assert(r.rows[0].c === 0, "no_profile_sees_zero_leads");
   });
 
-  await asRole(client, USERS.disabled, "prod", async () => {
+  await asRole(client, USERS.disabled, async () => {
     const r = await client.query("select count(*)::int as c from agency_leads");
     assert(r.rows[0].c === 0, "disabled_sees_zero_leads");
   });
 
-  await asRole(client, USERS.managerProd, "prod", async () => {
+  await asRole(client, USERS.managerProd, async () => {
     const r = await client.query("select full_name from agency_leads order by full_name");
     assert(r.rows.length === 1 && r.rows[0].full_name === "Lead Prod", "manager_reads_prod_lane");
     const upd = await client
@@ -173,32 +169,32 @@ try {
     assert(upd === 0, "manager_cannot_update_status");
   });
 
-  await asRole(client, USERS.adminProd, "prod", async () => {
+  await asRole(client, USERS.adminProd, async () => {
     const r = await client.query("select full_name from agency_leads");
     assert(r.rows.length === 1 && r.rows[0].full_name === "Lead Prod", "admin_prod_lane_only");
     await client.query("update agency_leads set status = 'contacted' where full_name = 'Lead Prod'");
   });
 
-  await asRole(client, USERS.adminPreview, "preview", async () => {
+  await asRole(client, USERS.adminPreview, async () => {
     const r = await client.query("select full_name from agency_leads");
     assert(r.rows.length === 1 && r.rows[0].full_name === "Lead Preview", "admin_preview_lane_only");
   });
 
-  await asRole(client, USERS.adminProd, "prod", async () => {
+  await asRole(client, USERS.adminProd, async () => {
     const r = await client.query(
       "select count(*)::int as c from agency_leads where full_name = 'Lead Preview'",
     );
-    assert(r.rows[0].c === 0, "prod_lane_jwt_cannot_read_preview_rows");
+    assert(r.rows[0].c === 0, "prod_profile_cannot_read_preview_rows");
   });
 
-  await asRole(client, USERS.adminPreview, "preview", async () => {
+  await asRole(client, USERS.adminPreview, async () => {
     const r = await client.query(
       "select count(*)::int as c from agency_leads where full_name = 'Lead Prod'",
     );
-    assert(r.rows[0].c === 0, "preview_lane_jwt_cannot_read_prod_rows");
+    assert(r.rows[0].c === 0, "preview_profile_cannot_read_prod_rows");
   });
 
-  await asRole(client, USERS.adminProd, "prod", async () => {
+  await asRole(client, USERS.adminProd, async () => {
     const denied = await client
       .query(
         "insert into agency_leads (full_name, phone, source_label, data_lane) values ('X','050','t','preview')",
@@ -208,7 +204,7 @@ try {
     assert(denied, "admin_cannot_insert_other_lane");
   });
 
-  await asRole(client, USERS.adminProd, "prod", async () => {
+  await asRole(client, USERS.adminProd, async () => {
     const denied = await client
       .query(
         "update agency_admin_profiles set role = 'admin' where user_id = $1",
@@ -217,6 +213,24 @@ try {
       .then((res) => res.rowCount === 0)
       .catch(() => true);
     assert(denied, "cannot_escalate_other_profile");
+  });
+
+  await asRole(client, USERS.adminProd, async () => {
+    const denied = await client
+      .query(
+        "update agency_admin_profiles set env_lane = 'preview' where user_id = $1",
+        [USERS.adminProd],
+      )
+      .then((res) => res.rowCount === 0)
+      .catch(() => true);
+    assert(denied, "cannot_change_own_env_lane");
+    const deniedRole = await client
+      .query("update agency_admin_profiles set role = 'manager' where user_id = $1", [
+        USERS.adminProd,
+      ])
+      .then((res) => res.rowCount === 0)
+      .catch(() => true);
+    assert(deniedRole, "cannot_change_own_role");
   });
 
   await client.query("set role service_role");

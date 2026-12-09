@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { adminProfileMatchesDeploymentLane } from "./profile-env-lane";
 import { adminAuthConfigured, createAdminServerClient } from "./supabase-server";
 
 export type AgencyRole = "admin" | "manager";
@@ -7,6 +8,7 @@ type AdminProfileRow = {
   role: AgencyRole;
   display_name: string | null;
   is_active: boolean | null;
+  env_lane: string | null;
 };
 
 export async function getAgencySession() {
@@ -25,12 +27,14 @@ export async function getAgencySession() {
 
   const { data: profile } = await supabase
     .from("agency_admin_profiles")
-    .select("role, display_name, is_active")
+    .select("role, display_name, is_active, env_lane")
     .eq("user_id", data.user.id)
     .maybeSingle();
 
   const row = profile as AdminProfileRow | null;
-  if (!row?.role || row.is_active === false) return null;
+  if (!row?.role || row.is_active === false || !adminProfileMatchesDeploymentLane(row.env_lane)) {
+    return null;
+  }
 
   return {
     user: data.user,

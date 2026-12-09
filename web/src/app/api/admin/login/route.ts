@@ -6,7 +6,7 @@ import {
   loginRateLimitBucketKey,
   recordAdminLoginFailure,
 } from "@/lib/admin/login-rate-limit";
-import { syncAgencyDataLaneAppMetadata } from "@/lib/admin/sync-agency-lane-claim";
+import { adminProfileMatchesDeploymentLane } from "@/lib/admin/profile-env-lane";
 
 function clientIp(request: Request): string {
   return (
@@ -56,17 +56,17 @@ export async function POST(request: Request) {
 
   const { data: profile } = await supabase
     .from("agency_admin_profiles")
-    .select("role, is_active")
+    .select("role, is_active, env_lane")
     .eq("user_id", data.user.id)
     .maybeSingle();
 
-  if (!profile?.role || profile.is_active === false) {
+  const envLane = (profile as { env_lane?: string } | null)?.env_lane;
+  if (!profile?.role || profile.is_active === false || !adminProfileMatchesDeploymentLane(envLane)) {
     await supabase.auth.signOut();
     await recordAdminLoginFailure(bucketKey);
     return NextResponse.json({ ok: false, message: GENERIC_AUTH_FAIL }, { status: 403 });
   }
 
-  await syncAgencyDataLaneAppMetadata(data.user.id);
   await clearAdminLoginRateLimit(bucketKey);
   return NextResponse.json({ ok: true });
 }

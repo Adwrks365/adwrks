@@ -21,6 +21,7 @@ const required = [
   "agency_admin_login_check",
   "agency_admin_login_bump",
   "agency_admin_data_lane()",
+  "env_lane text not null default 'prod'",
   "agency_admin_login_prune",
   "agency_profiles_no_self_update",
 ];
