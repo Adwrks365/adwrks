@@ -41,9 +41,9 @@ async function main() {
         fullPage: width <= 768,
       });
       if (pageSpec.id.startsWith("tags")) {
-        await page.locator(".wave2-scan-input").fill(`${BASE}/site-check-sample/wave2/ga4-only/`);
-        await page.locator(".wave2-scan-submit").click();
-        await page.locator(".wave2-scan-results").waitFor({ timeout: 20000 });
+        await page.locator(".pro-scan-input__field").fill(`${BASE}/site-check-sample/wave2/ga4-only/`);
+        await page.locator(".pro-scan-input__submit").click();
+        await page.locator(".pro-scan-report-band").waitFor({ timeout: 25000 });
         await page.screenshot({
           path: path.join(OUT, `${pageSpec.id}-w${width}-after.png`),
           fullPage: width <= 768,

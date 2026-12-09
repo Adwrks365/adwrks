@@ -1,3 +1,4 @@
+import { contactEmailSignalsFromHtml } from "./contact-emails";
 import { isGoogleMapsProfileUrl } from "./google-maps-profile";
 import { isPlaceholderPhone, phoneLooksLikeContact } from "./contact-signals";
 import type { ParsedLink, ParsedPage } from "./types";
@@ -163,6 +164,7 @@ export function parsePageHtml(html: string, baseUrl: string): ParsedPage {
 
   const hasWhatsapp = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:)/i.test(clean);
   const text = visibleText(clean);
+  const emailSignals = contactEmailSignalsFromHtml(html, text);
   const hasPurchaseCta =
     /add[\s-]*to[\s-]*cart|הוספ[\s\S]{0,12}לסל|buy\s+now|רכישה|להזמנה|לרכישה|checkout/i.test(
       `${clean} ${text}`,
@@ -177,6 +179,8 @@ export function parsePageHtml(html: string, baseUrl: string): ParsedPage {
     links: [...navLinks, ...bodyLinks],
     hasForm: formBlocks.length > 0,
     formHasAccessibleLabels,
+    contactEmails: emailSignals.contactEmails,
+    hasMailtoLink: emailSignals.hasMailtoLink,
     hasPurchaseCta,
     telHrefs,
     hasWhatsapp,

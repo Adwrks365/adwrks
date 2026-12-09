@@ -4,6 +4,7 @@ import { analyzeTrackingTagsHtml } from "./detect";
 import { fetchSameOriginScriptCorpus } from "./fetch-script-corpus";
 import type { TrackingTagsScanResult } from "./types";
 import { WAVE2_SCAN_LIMITS } from "@/lib/public-scan/limits";
+import { TAG_SCRIPT_SCAN } from "./scan-budget";
 
 const LIMITATIONS_HE = [
   "הבדיקה סטטית על HTML שנטען בבקשת HTTP — בלי הרצת JavaScript בדפדפן.",
@@ -25,7 +26,8 @@ export async function runTrackingTagsScan(inputUrl: string): Promise<TrackingTag
     return { ok: false, reason: "invalid_url" };
   }
 
-  const deadline = Date.now() + WAVE2_SCAN_LIMITS.scanBudgetMs;
+  const started = Date.now();
+  const deadline = started + WAVE2_SCAN_LIMITS.scanBudgetMs;
   const fetched = await fetchPublicHtml(normalized);
   if (!fetched.ok) {
     return {
@@ -41,12 +43,15 @@ export async function runTrackingTagsScan(inputUrl: string): Promise<TrackingTag
     return { ok: false, reason: "timeout", normalizedUrl: normalized, finalUrl: fetched.url };
   }
 
-  /** Tag check: 1 HTML + up to 6 same-origin JS (within time budget; separate from lead 5-fetch cap). */
-  const tagFetchCeiling = WAVE2_SCAN_LIMITS.maxFetches + 2;
-  const { corpus, fetchesUsed } = await fetchSameOriginScriptCorpus(fetched.html, fetched.url, {
-    maxFetches: tagFetchCeiling,
-    fetchesUsed: 1,
-  });
+  const { corpus, fetchesUsed, corpusBytes, scriptsFetched } = await fetchSameOriginScriptCorpus(
+    fetched.html,
+    fetched.url,
+    {
+      maxFetches: TAG_SCRIPT_SCAN.maxTotalFetches,
+      fetchesUsed: 1,
+      deadlineMs: deadline,
+    },
+  );
   const systems = analyzeTrackingTagsHtml(fetched.html, corpus);
   const summaryDetected = systems.filter((s) => s.status === "detected").length;
   const summaryPartial = systems.filter((s) => s.status === "partial").length;
@@ -54,12 +59,13 @@ export async function runTrackingTagsScan(inputUrl: string): Promise<TrackingTag
   const summaryNotInScan = systems.filter((s) => s.status === "not_found").length;
   const limitationsHe = [...LIMITATIONS_HE];
   const limitationsEn = [...LIMITATIONS_EN];
-  if (corpus && fetchesUsed > 1) {
+  const durationMs = Date.now() - started;
+  if (scriptsFetched > 0) {
     limitationsHe.push(
-      `נוספו עד ${fetchesUsed - 1} קבצי JavaScript מאותו דומיין לשיפור זיהוי באתרים דינמיים — בלי הרצת דפדפן.`,
+      `נמשכו ${scriptsFetched} קבצי JavaScript מאותו דומיין (עד ${TAG_SCRIPT_SCAN.maxScripts}, ${Math.round(corpusBytes / 1024)}KB, ${durationMs}ms) — ללא הרצת קוד.`,
     );
     limitationsEn.push(
-      `Up to ${fetchesUsed - 1} same-origin JavaScript files were included for SPAs — still no browser execution.`,
+      `Fetched ${scriptsFetched} same-origin JS file(s) (max ${TAG_SCRIPT_SCAN.maxScripts}, ${Math.round(corpusBytes / 1024)}KB, ${durationMs}ms) — not executed.`,
     );
   }
 

@@ -27,10 +27,6 @@ const LIMITATIONS_EN = [
   "Some UI is JavaScript-loaded and may be missing from static HTML.",
 ];
 
-function emailInHtml(html: string): boolean {
-  return /mailto:[^"'\s]+@[^"'\s]+/i.test(html) || /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(html);
-}
-
 function buildFindings(
   signals: ReturnType<typeof extractLeadSignals>,
   siteKind: string,
@@ -47,6 +43,16 @@ function buildFindings(
       titleEn: "Click-to-call",
       detailHe: "נמצא קישור tel או מספר במקטע פנייה.",
       detailEn: "tel link or phone in contact context found.",
+    });
+  }
+  if (signals.hasEmail) {
+    positives.push({
+      id: "email",
+      tone: "positive",
+      titleHe: "אימייל ליצירת קשר",
+      titleEn: "Contact email",
+      detailHe: "נמצאה כתובת אימייל בקוד או בטקסט גלוי (כולל נתונים מובנים ציבוריים).",
+      detailEn: "Contact email found in HTML, visible text, or public structured data.",
     });
   }
   if (signals.hasWhatsapp) {
@@ -259,9 +265,7 @@ export async function runLeadReadinessScan(inputUrl: string): Promise<LeadReadin
     innerLinkCount: innerLinks,
   });
 
-  const hasEmail = pages.some((p) => emailInHtml(JSON.stringify(p)));
   const signals = extractLeadSignals(pages, siteKind, { contactPageFound, brokenContactLinks });
-  if (hasEmail) signals.hasEmail = true;
 
   const breakdown = readinessScoreBreakdown(signals, siteKind);
   const score = breakdown.score;

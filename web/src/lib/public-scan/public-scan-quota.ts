@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   publicScanCacheTtlSeconds,
   publicScanCombinedDailyLimit,
+  publicScanEngineRevision,
   publicScanErrorCacheTtlSeconds,
   publicScanInflightTtlSeconds,
   publicScanPayloadMaxBytes,
@@ -81,7 +82,9 @@ async function supabaseRpc(name: string, body: unknown): Promise<Record<string, 
 }
 
 export function publicScanCacheKey(toolId: PublicScanToolId, normalizedUrl: string): string {
-  return createHash("sha256").update(`${publicScanQuotaLane()}:${toolId}:${normalizedUrl}`).digest("hex");
+  return createHash("sha256")
+    .update(`${publicScanQuotaLane()}:${toolId}:${publicScanEngineRevision(toolId)}:${normalizedUrl}`)
+    .digest("hex");
 }
 
 function limits() {

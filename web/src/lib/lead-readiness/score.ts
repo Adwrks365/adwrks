@@ -48,7 +48,7 @@ export function extractLeadSignals(
     (acc, p) => ({
       tel: acc.tel || p.telHrefs.length > 0 || p.contactPhones.length > 0,
       whatsapp: acc.whatsapp || p.hasWhatsapp,
-      email: acc.email || /@/.test(p.links.map((l) => l.href).join(" ")) || /mailto:/i.test(JSON.stringify(p)),
+      email: acc.email || p.contactEmails.length > 0 || p.hasMailtoLink,
       form: acc.form || p.hasForm,
       cta:
         acc.cta ||

@@ -11,6 +11,7 @@ import {
   ScanReportHeader,
   ScanReportSection,
 } from "@/components/tools/professional-scan/ScanReportShell";
+import { ScanScoreMeter } from "@/components/tools/professional-scan/ScanScoreMeter";
 
 const SITE_KIND_LABEL: Record<string, Record<Locale, string>> = {
   landing: { he: "דף נחיתה", en: "Landing page" },
@@ -121,9 +122,14 @@ export function LeadReadinessTool({ locale = "he" }: Props) {
             scannedPages={report.scannedPages}
             statusLabel={SITE_KIND_LABEL[report.siteKind]?.[locale] ?? report.siteKind}
           />
+          <ScanScoreMeter locale={locale} score={report.readinessScore} />
+          <p className="pro-scan-score-disclaimer" role="note">
+            {locale === "he"
+              ? "הציון משקף רק את הקטעים שנבדקו בסריקה האוטומטית — לא אימות טפסים, לא שיעור המרות ולא חוויית משתמש מלאה. גם 100/100 אינו הוכחה שהאתר מושלם."
+              : "This score reflects only what the automated scan checked — not verified form delivery, conversion rate, or full UX. Even 100/100 is not proof of a perfect site."}
+          </p>
           <ScanKpiGrid
             items={[
-              { label: locale === "he" ? "ציון מוכנות" : "Readiness", value: `${report.readinessScore}/100`, tone: "ok" },
               { label: locale === "he" ? "ערוצי פנייה" : "Channels", value: report.channels.length, tone: "default" },
               { label: locale === "he" ? "עמודים" : "Pages", value: report.scannedPages, tone: "muted" },
               {

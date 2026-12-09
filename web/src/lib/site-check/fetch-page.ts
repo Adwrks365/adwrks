@@ -172,6 +172,101 @@ async function fetchPublicHtmlOnce(rawUrl: string, timeoutMs: number): Promise<F
   return { ok: false, url: current, reason: "http" };
 }
 
+/** Bounded GET for same-origin assets (e.g. JS). SSRF-safe: DNS pinning + redirects must stay on allowedOrigin. */
+export async function fetchPublicSameOriginBytes(
+  rawUrl: string,
+  options: { allowedOrigin: string; maxBytes: number; timeoutMs?: number },
+): Promise<{ ok: true; body: string; truncated: boolean } | { ok: false }> {
+  const timeoutMs = options.timeoutMs ?? FETCH_TIMEOUT_MS;
+  const allowed = options.allowedOrigin.replace(/\/$/, "");
+  let current = normalizePageSpeedTargetUrl(rawUrl);
+  if (!current) return { ok: false };
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    let parsed: URL;
+    try {
+      parsed = new URL(current);
+    } catch {
+      return { ok: false };
+    }
+    const origin = `${parsed.protocol}//${parsed.host}`;
+    if (origin.replace(/\/$/, "") !== allowed) return { ok: false };
+
+    if (!shouldSkipPublicDnsPinning(parsed)) {
+      const hostCheck = await isPublicHostname(parsed.hostname);
+      if (hostCheck !== true) return { ok: false };
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(current, {
+        method: "GET",
+        redirect: "manual",
+        cache: "no-store",
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: {
+          Accept: "application/javascript,text/javascript,*/*;q=0.8",
+          "User-Agent": "Mozilla/5.0 (compatible; AdwrksSiteCheck/1.0; +https://adwrks.co.il/)",
+        },
+      });
+    } catch {
+      return { ok: false };
+    }
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location || hop === MAX_REDIRECTS) return { ok: false };
+      try {
+        current = new URL(location, current).toString();
+      } catch {
+        return { ok: false };
+      }
+      const next = normalizePageSpeedTargetUrl(current);
+      if (!next) return { ok: false };
+      current = next;
+      continue;
+    }
+
+    if (!response.ok) return { ok: false };
+    const body = await readBodyLimited(response, options.maxBytes);
+    if (!body) return { ok: false };
+    return { ok: true, body: body.text, truncated: body.truncated };
+  }
+
+  return { ok: false };
+}
+
+async function readBodyLimited(
+  response: Response,
+  maxBytes: number,
+): Promise<{ text: string; truncated: boolean } | null> {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    const text = await response.text();
+    if (!text) return null;
+    return { text: text.slice(0, maxBytes), truncated: text.length > maxBytes };
+  }
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  let truncated = false;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    if (total + value.byteLength > maxBytes) {
+      chunks.push(value.slice(0, maxBytes - total));
+      truncated = true;
+      await reader.cancel().catch(() => undefined);
+      break;
+    }
+    chunks.push(value);
+    total += value.byteLength;
+  }
+  const text = new TextDecoder("utf-8", { fatal: false }).decode(concat(chunks));
+  if (!text.trim()) return null;
+  return { text, truncated };
+}
+
 export async function fetchPublicHtml(
   rawUrl: string,
   options?: { timeoutMs?: number; retries?: number },

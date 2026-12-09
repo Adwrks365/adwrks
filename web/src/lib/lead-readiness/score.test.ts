@@ -12,6 +12,8 @@ const basePage: ParsedPage = {
   links: [],
   hasForm: false,
   formHasAccessibleLabels: false,
+  contactEmails: [],
+  hasMailtoLink: false,
   hasPurchaseCta: false,
   telHrefs: [],
   hasWhatsapp: false,
@@ -31,6 +33,26 @@ test("service site with contact paths scores higher than empty", () => {
     { contactPageFound: true, brokenContactLinks: 0 },
   );
   assert.ok(computeReadinessScore(rich, "service") > computeReadinessScore(empty, "service"));
+});
+
+test("json-ld contact email counts toward score", () => {
+  const withEmail = extractLeadSignals(
+    [
+      {
+        ...basePage,
+        contactEmails: ["info@business.co.il"],
+        hasMailtoLink: false,
+      },
+    ],
+    "service",
+    { contactPageFound: false, brokenContactLinks: 0 },
+  );
+  const without = extractLeadSignals([basePage], "service", {
+    contactPageFound: false,
+    brokenContactLinks: 0,
+  });
+  assert.equal(withEmail.hasEmail, true);
+  assert.ok(computeReadinessScore(withEmail, "service") > computeReadinessScore(without, "service"));
 });
 
 test("store with purchase path is not penalized for missing form only", () => {

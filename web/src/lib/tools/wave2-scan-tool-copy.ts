@@ -283,10 +283,10 @@ function lead(locale: Locale): Wave2ScanToolCopy {
     limitsTechnical: he
       ? ["מקסימום 5 בקשות HTTP ו-18 שניות לסריקה.", "מטמון שרת: 60 דקות לכתובת זהה."]
       : ["Max 5 HTTP requests and 18 seconds per scan.", "Server cache: 60 minutes per identical URL."],
-    resultsTitle: he ? "איך קוראים את הציון?" : "How to read the score",
+    resultsTitle: he ? "ציון מוכנות בסיסית לקבלת פניות" : "Basic lead-readiness score",
     resultsBody: he
-      ? "הציון מורכב מבסיס ונקודות לערוצים שנמצאו (טלפון, וואטסאפ, טופס, עמוד יצירת קשר וכו'). בחנות ניתנות נקודות על נתיב רכישה. כשהכיסוי קטן (מעט עמודים) מוצגת אזהרה — ציון גבוה לא אומר שהכל מאומת."
-      : "The score combines a base plus points for channels found (phone, WhatsApp, forms, contact page, etc.). Stores can earn purchase-path credit. When coverage is thin (few pages), a notice explains that a high score isn’t fully verified.",
+      ? "הציון מורכב מבסיס ונקודות לערוצים שנמצאו (טלפון, וואטסאפ, אימייל, טופס, עמוד יצירת קשר וכו'). בחנות ניתנות נקודות על נתיב רכישה. גם 100/100 משמעו רק שהאתר עומד בקריטריונים שנבדקו בסריקה — לא איכות טפסים, המרות או UX מלא."
+      : "The score combines a base plus points for channels found (phone, WhatsApp, email, forms, contact page, etc.). Stores can earn purchase-path credit. Even 100/100 only means the automated checks passed — not form quality, conversions, or full UX.",
     relatedLinks: [
       {
         label: he ? "בדיקת תגי מדידה" : "Tracking tag check",

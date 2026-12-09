@@ -14,6 +14,8 @@ function page(overrides: Partial<AnalyzablePage> & Pick<AnalyzablePage, "url" | 
     links: [],
     hasForm: false,
     formHasAccessibleLabels: false,
+    contactEmails: [],
+    hasMailtoLink: false,
     hasPurchaseCta: false,
     telHrefs: [],
     hasWhatsapp: false,

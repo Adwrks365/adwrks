@@ -16,6 +16,12 @@ function intEnv(name: string, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
+/** Bump to invalidate cached scan payloads when detection engine changes (no SQL purge). */
+export function publicScanEngineRevision(toolId: PublicScanToolId): string {
+  if (toolId === "tracking_tags") return "wave2-tags-js-v2";
+  return "wave2-lead-email-v2";
+}
+
 export const PUBLIC_SCAN_DEFAULTS = {
   visitorDailyLimit: 5,
   toolDailyLimit: 50,
