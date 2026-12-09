@@ -28,6 +28,7 @@
     "verify:public-scan-sql": "node scripts/verify-public-scan-supabase-postapply.mjs",
     "audit:visibility-sql": "node scripts/audit-visibility-budget-sql.mjs",
     "audit:agency-admin-sql": "node scripts/audit-agency-admin-sql.mjs",
+    "test:agency-admin-pg": "node scripts/agency-admin-pg.integration.mjs",
     "audit:supabase-visibility-preapply": "node scripts/audit-supabase-visibility-preapply.mjs",
     "apply:visibility-sql": "node scripts/apply-visibility-budget-sql.mjs",
     "verify:visibility-supabase": "node scripts/verify-visibility-supabase-postapply.mjs",

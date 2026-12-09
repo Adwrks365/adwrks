@@ -54,7 +54,7 @@ export function AdminLoginForm() {
         />
       </label>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+      <button type="submit" className="admin-btn w-full" disabled={loading}>
         {loading ? "מתחבר..." : "התחברות"}
       </button>
     </form>

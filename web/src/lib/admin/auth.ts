@@ -3,6 +3,12 @@ import { adminAuthConfigured, createAdminServerClient } from "./supabase-server"
 
 export type AgencyRole = "admin" | "manager";
 
+type AdminProfileRow = {
+  role: AgencyRole;
+  display_name: string | null;
+  is_active: boolean | null;
+};
+
 export async function getAgencySession() {
   if (!adminAuthConfigured()) return null;
   let supabase;
@@ -13,16 +19,23 @@ export async function getAgencySession() {
   }
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
+
+  const bannedUntil = (data.user as { banned_until?: string | null }).banned_until;
+  if (bannedUntil && new Date(bannedUntil).getTime() > Date.now()) return null;
+
   const { data: profile } = await supabase
     .from("agency_admin_profiles")
-    .select("role, display_name")
+    .select("role, display_name, is_active")
     .eq("user_id", data.user.id)
     .maybeSingle();
-  if (!profile?.role) return null;
+
+  const row = profile as AdminProfileRow | null;
+  if (!row?.role || row.is_active === false) return null;
+
   return {
     user: data.user,
-    role: profile.role as AgencyRole,
-    displayName: profile.display_name as string | null,
+    role: row.role,
+    displayName: row.display_name,
   };
 }
 

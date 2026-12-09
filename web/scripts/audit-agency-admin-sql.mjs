@@ -9,13 +9,17 @@ const required = [
   "agency_admin_profiles",
   "agency_leads",
   "agency_check_runs",
+  "agency_login_attempts",
   "enable row level security",
   "agency_admin_role()",
   "agency_leads_admin_all",
   "agency_leads_manager_read",
   "revoke all on table public.agency_leads from anon",
   "idempotency_key text unique",
-  "lane text not null default 'archive'",
+  "data_lane text not null default 'prod'",
+  "is_active boolean",
+  "agency_admin_login_check",
+  "agency_admin_login_bump",
 ];
 
 const sqlBody = sql
@@ -28,6 +32,7 @@ const forbidden = [
   "visibility_reserve_micros",
   "alter table public.article_rating",
   "drop table public.visibility",
+  "public_scan_",
 ];
 
 const missing = required.filter((needle) => !sql.includes(needle));

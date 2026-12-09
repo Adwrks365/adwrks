@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { NextResponse } from "next/server";
 import { resolveFormId } from "@/lib/email/contact-form-ids";
 import {
@@ -137,17 +138,17 @@ export async function POST(request: Request) {
       );
     }
 
-    void persistAgencyLeadIfEnabled(
-      agencyLeadFromContactForm({
-        formId,
-        name,
-        phone,
-        email: email || undefined,
-        message: message || undefined,
-        pagePath: clamp(body.pagePath, FIELD_LIMITS.pagePath) || undefined,
-        pageUrl: clamp(body.pageUrl, FIELD_LIMITS.pageUrl) || undefined,
-      }),
-    );
+    const leadPayload = agencyLeadFromContactForm({
+      formId,
+      name,
+      phone,
+      email: email || undefined,
+      message: message || undefined,
+      pagePath: clamp(body.pagePath, FIELD_LIMITS.pagePath) || undefined,
+      pageUrl: clamp(body.pageUrl, FIELD_LIMITS.pageUrl) || undefined,
+    });
+
+    after(() => persistAgencyLeadIfEnabled(leadPayload));
 
     return NextResponse.json({
       ok: true,

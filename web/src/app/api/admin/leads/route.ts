@@ -1,29 +1,29 @@
 import { NextResponse } from "next/server";
+import { assertAdminMutationRequest, ADMIN_ACTION_HEADER_NAME } from "@/lib/admin/admin-csrf";
 import { getAgencySession } from "@/lib/admin/auth";
+import { isAgencyLeadStatus } from "@/lib/admin/lead-status";
+import { fetchLeadsPage, parseLeadsListQuery } from "@/lib/admin/leads-query";
 import { createAdminServerClient } from "@/lib/admin/supabase-server";
+import { getAgencyDataLane } from "@/lib/admin/agency-lane";
 
-const ALLOWED_STATUS = new Set([
-  "new",
-  "in_progress",
-  "contacted",
-  "proposal_sent",
-  "won",
-  "not_relevant",
-]);
-
-export async function GET() {
+export async function GET(request: Request) {
   const session = await getAgencySession();
   if (!session) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
+  const url = new URL(request.url);
+  const query = parseLeadsListQuery(url.searchParams);
   const supabase = await createAdminServerClient();
-  const { data, error } = await supabase
-    .from("agency_leads")
-    .select("lead_id, full_name, phone, status, created_at")
-    .order("created_at", { ascending: false })
-    .limit(20);
+  const { data, error, count } = await fetchLeadsPage(supabase, query);
   if (error) return NextResponse.json({ ok: false }, { status: 500 });
-  return NextResponse.json({ ok: true, leads: data });
+  return NextResponse.json({
+    ok: true,
+    lane: getAgencyDataLane(),
+    page: query.page ?? 1,
+    pageSize: query.pageSize ?? 25,
+    total: count ?? 0,
+    leads: data ?? [],
+  });
 }
 
 export async function PATCH(request: Request) {
@@ -31,11 +31,28 @@ export async function PATCH(request: Request) {
   if (!session || session.role !== "admin") {
     return NextResponse.json({ ok: false }, { status: 403 });
   }
+  if (!assertAdminMutationRequest(request)) {
+    return NextResponse.json({ ok: false }, { status: 403 });
+  }
+
   const body = (await request.json()) as { leadId?: string; status?: string; notes?: string };
-  if (!body.leadId || !body.status || !ALLOWED_STATUS.has(body.status)) {
+  if (!body.leadId || !body.status || !isAgencyLeadStatus(body.status)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
+
+  const lane = getAgencyDataLane();
   const supabase = await createAdminServerClient();
+  const { data: existing, error: readError } = await supabase
+    .from("agency_leads")
+    .select("lead_id")
+    .eq("lead_id", body.leadId)
+    .eq("data_lane", lane)
+    .maybeSingle();
+
+  if (readError || !existing) {
+    return NextResponse.json({ ok: false }, { status: 404 });
+  }
+
   const { error } = await supabase
     .from("agency_leads")
     .update({
@@ -43,7 +60,15 @@ export async function PATCH(request: Request) {
       notes: body.notes?.trim() || undefined,
       updated_at: new Date().toISOString(),
     })
-    .eq("lead_id", body.leadId);
+    .eq("lead_id", body.leadId)
+    .eq("data_lane", lane);
+
   if (error) return NextResponse.json({ ok: false }, { status: 500 });
   return NextResponse.json({ ok: true });
+}
+
+export function OPTIONS() {
+  return new NextResponse(null, {
+    headers: { Allow: "GET, PATCH, OPTIONS", [ADMIN_ACTION_HEADER_NAME]: "1" },
+  });
 }
