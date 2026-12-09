@@ -1,34 +1,55 @@
 import { NextResponse } from "next/server";
-import type { DailyUsage } from "./daily-quota";
-import { tryConsumeGlobalScanSlot } from "./global-daily-cap";
+import { normalizePageSpeedTargetUrl, isVercelProductionDeploy } from "@/lib/pagespeed/validate-url";
 import { isPublicWave2ScanDisabled } from "./kill-switch";
 import { runScanDeduped } from "./scan-inflight";
-import { readScanCache, writeScanCache } from "./scan-cache";
-import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
-
-export type Wave2QuotaApi = {
-  readUsage: (request: Request) => Promise<DailyUsage | null>;
-  consume: (request: Request) => Promise<DailyUsage | null>;
-};
+import {
+  abortPublicScan,
+  beginPublicScan,
+  finishPublicScan,
+  publicScanCacheKey,
+  readPublicScanQuota,
+} from "./public-scan-quota";
+import type { PublicScanToolId } from "./public-scan-config";
+import { publicScanQuotaRequired, publicScanStoreBackend } from "./public-scan-store";
 
 type Options<T> = {
-  toolId: "tracking_tags" | "lead_readiness";
-  quota: Wave2QuotaApi;
-  cachePrefix: string;
+  toolId: PublicScanToolId;
   runScan: (rawUrl: string) => Promise<T>;
   sanitizeReport?: (report: T) => T;
 };
+
+function gateMessage(reason: string): string {
+  const map: Record<string, string> = {
+    visitor_cap: "daily_limit",
+    tool_cap: "tool_daily_limit",
+    combined_cap: "shared_daily_limit",
+    in_flight: "scan_in_progress",
+    shared_quota_unavailable: "service_unavailable",
+    invalid_visitor: "service_unavailable",
+  };
+  return map[reason] ?? "service_unavailable";
+}
+
+function gateStatus(reason: string): number {
+  if (reason === "visitor_cap" || reason === "tool_cap" || reason === "combined_cap") return 429;
+  if (reason === "in_flight") return 503;
+  return 503;
+}
 
 export async function handleWave2ScanPost<T extends { ok: boolean }>(
   request: Request,
   options: Options<T>,
 ): Promise<NextResponse> {
-  if (isPublicWave2ScanDisabled()) {
+  if (isPublicWave2ScanDisabled(options.toolId)) {
     return NextResponse.json({ ok: false, message: "maintenance" }, { status: 503 });
   }
 
-  const usagePreview = await options.quota.readUsage(request);
-  if (!usagePreview) {
+  if (publicScanQuotaRequired()) {
+    return NextResponse.json({ ok: false, message: "shared_quota_not_configured" }, { status: 503 });
+  }
+
+  const store = publicScanStoreBackend();
+  if (store === "off" && isVercelProductionDeploy()) {
     return NextResponse.json({ ok: false, message: "service_unavailable" }, { status: 503 });
   }
 
@@ -44,53 +65,75 @@ export async function handleWave2ScanPost<T extends { ok: boolean }>(
     return NextResponse.json({ ok: false, message: "invalid_url" }, { status: 400 });
   }
 
-  const cacheKey = `${options.cachePrefix}:${normalized}`;
-  const cached = readScanCache<T>(cacheKey);
-  if (cached) {
-    const report = options.sanitizeReport ? options.sanitizeReport(cached) : cached;
+  const cacheKey = publicScanCacheKey(options.toolId, normalized);
+  const quotaPreview = await readPublicScanQuota(request, options.toolId);
+
+  const gate = await beginPublicScan(request, options.toolId, cacheKey);
+  if (!gate.ok) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: gateMessage(gate.reason),
+        store,
+        remaining: quotaPreview?.remaining ?? 0,
+        limit: quotaPreview?.limit,
+      },
+      { status: gateStatus(gate.reason) },
+    );
+  }
+
+  if (gate.fromCache) {
+    const report = gate.cached as T;
     return NextResponse.json({
-      ok: report.ok,
+      ok: (report as { ok?: boolean }).ok !== false,
       report,
       cached: true,
-      limit: usagePreview.limit,
-      remaining: usagePreview.remaining,
+      limit: quotaPreview?.limit,
+      remaining: quotaPreview?.remaining,
     });
   }
 
-  type ScanPayload = { report: T; consumed: DailyUsage } | { error: string; status: number; limit?: number };
+  const scanId = gate.scanId;
 
-  const outcome = await runScanDeduped<ScanPayload>(cacheKey, async () => {
-    const usage = await options.quota.readUsage(request);
-    if (!usage || usage.remaining <= 0) {
-      return { error: "daily_limit", status: 429, limit: usage?.limit ?? usagePreview.limit };
-    }
-    if (!tryConsumeGlobalScanSlot(options.toolId)) {
-      return { error: "capacity_limit", status: 503 };
-    }
-    const consumed = await options.quota.consume(request);
-    if (!consumed) {
-      return { error: "service_unavailable", status: 503 };
-    }
-    const report = await options.runScan(body.url || "");
+  try {
+    const report = await runScanDeduped(`${cacheKey}:${scanId}`, () => options.runScan(body.url || ""));
     const safe = options.sanitizeReport ? options.sanitizeReport(report) : report;
-    if (safe.ok) writeScanCache(cacheKey, safe);
-    return { report: safe, consumed };
-  });
+    const outcome = safe.ok ? "ok" : "error";
+    await finishPublicScan(cacheKey, scanId, safe, outcome);
 
-  if ("error" in outcome) {
-    const bodyJson: Record<string, unknown> = { ok: false, message: outcome.error };
-    if (outcome.error === "daily_limit") {
-      bodyJson.limit = outcome.limit;
-      bodyJson.remaining = 0;
-    }
-    return NextResponse.json(bodyJson, { status: outcome.status });
+    return NextResponse.json({
+      ok: safe.ok,
+      report: safe,
+      cached: false,
+      limit: quotaPreview?.limit,
+      remaining: gate.visitorRemaining,
+      quota: {
+        toolRemaining: gate.toolRemaining,
+        combinedRemaining: gate.combinedRemaining,
+      },
+    });
+  } catch {
+    await abortPublicScan(cacheKey, scanId);
+    return NextResponse.json({ ok: false, message: "scan_failed" }, { status: 500 });
   }
+}
 
+export async function handleWave2ScanGet(request: Request, toolId: PublicScanToolId): Promise<NextResponse> {
+  if (publicScanQuotaRequired()) {
+    return NextResponse.json({ ok: false, message: "shared_quota_not_configured" }, { status: 503 });
+  }
+  const usage = await readPublicScanQuota(request, toolId);
+  if (!usage) {
+    return NextResponse.json({ ok: false, message: "service_unavailable" }, { status: 503 });
+  }
   return NextResponse.json({
-    ok: outcome.report.ok,
-    report: outcome.report,
-    cached: false,
-    limit: outcome.consumed.limit,
-    remaining: outcome.consumed.remaining,
+    ok: true,
+    limit: usage.limit,
+    remaining: usage.remaining,
+    used: usage.used,
+    toolRemaining: usage.toolRemaining,
+    combinedRemaining: usage.combinedRemaining,
+    scans: "POST only",
+    store: publicScanStoreBackend(),
   });
 }

@@ -8,7 +8,7 @@ import {
 
 const FIXTURE = "http://127.0.0.1:3461/site-check-sample/wave2/ga4-only/";
 
-test("Vercel deploy blocks loopback fixture URL even under /site-check-sample/", () => {
+test("Vercel production blocks loopback fixture URL even under /site-check-sample/", () => {
   const prevEnv = process.env.VERCEL;
   const prevVercelEnv = process.env.VERCEL_ENV;
   process.env.VERCEL = "1";
@@ -27,15 +27,19 @@ test("Vercel deploy blocks loopback fixture URL even under /site-check-sample/",
 });
 
 test("local server allows loopback fixture URL when VERCEL unset", () => {
-  const prev = process.env.VERCEL;
+  const prevVercel = process.env.VERCEL;
+  const prevEnv = process.env.VERCEL_ENV;
   delete process.env.VERCEL;
+  delete process.env.VERCEL_ENV;
   try {
     const normalized = normalizePageSpeedTargetUrl(FIXTURE);
     assert.ok(normalized);
     assert.match(normalized!, /site-check-sample\/wave2\/ga4-only/);
   } finally {
-    if (prev === undefined) delete process.env.VERCEL;
-    else process.env.VERCEL = prev;
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
+    if (prevEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = prevEnv;
   }
 });
 

@@ -31,9 +31,9 @@ function isLoopbackHost(host: string): boolean {
   return h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "0:0:0:0:0:0:0:1";
 }
 
-/** Vercel production — loopback fixture targets must never be accepted. */
+/** Vercel production deploy — loopback fixture targets must never be accepted. */
 export function isVercelProductionDeploy(): boolean {
-  return process.env.VERCEL_ENV === "production";
+  return process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production";
 }
 
 export function isSiteCheckFixturePath(pathname: string): boolean {
@@ -51,6 +51,7 @@ export function isAllowedFixtureTargetUrl(parsed: URL): boolean {
   const host = parsed.hostname.toLowerCase();
 
   if (isLoopbackHost(host)) {
+    if (isVercelProductionDeploy()) return false;
     return !process.env.VERCEL;
   }
 
@@ -82,6 +83,7 @@ export function isLocalSiteCheckFixtureUrl(parsed: URL): boolean {
 export function shouldSkipPublicDnsPinning(parsed: URL): boolean {
   if (!isSiteCheckFixturePath(parsed.pathname)) return false;
   if (!isLoopbackHost(parsed.hostname)) return false;
+  if (isVercelProductionDeploy()) return false;
   return !process.env.VERCEL;
 }
 

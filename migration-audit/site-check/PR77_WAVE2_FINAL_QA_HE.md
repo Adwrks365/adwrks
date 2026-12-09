@@ -1,107 +1,96 @@
-# PR #77 — Wave 2: QA סופי, אבטחה ומסירה
+# PR #77 — Wave 2: QA סופי + מכסות/Cache מבוזרים
 
 **PR:** https://github.com/Adwrks365/adwrks/pull/77  
 **ענף:** `feat/public-tools-wave2-tags-leads`  
-**Baseline:** `3c4fc3e`  
-**סטטוס:** ממתין לאישור בעלים — **לא ממוזג**
+**סטטוס:** ממתין לאישור בעלים — **לא ממוזג**, **לא SQL בפרוד**
 
 ## Commit
 
-_(מתעדכן לאחר push סופי)_
+עדכן ל-HEAD אחרי push (מכסות מבוזרות + תיקוני store/loopback).
 
 ## Preview
 
 https://adwrks-git-feat-public-tools-wave2-tags-leads-adwrks.vercel.app  
-(Deployment Protection פעיל — אימות מקומי `npm run build` + `PORT=3470 npm run start`)
+(Deployment Protection — אימות מקומי: `npm run build` + `PORT=3470 npm run start`)  
+**אחרי push:** Preview יישאר עם fail-closed עד החלת `public-wave2-scan-quota.sql` ו-`PUBLIC_SCAN_STORE=supabase` בפריוויו.
 
 ---
 
-## 1. אבטחה — שינויים והוכחות
+## 1. פתרון מומלץ — מכסה ו-Cache
+
+| נושא | החלטה |
+|------|--------|
+| אחסון | **Supabase Postgres** (`public_scan_*`) — אותו פרויקט ADWRKS, **נפרד** מ-`visibility_*` |
+| Redis/KV | **לא** |
+| מכסה גלובלית | RPC אטומי + `pg_advisory_xact_lock`, לא `Map` בפרוד |
+| Cache | `public_scan_result_cache` (JSON מצומצם, TTL נפרד לשגיאות) |
+| inflight | מניעת סריקה כפולה לאותו מפתח |
+| מקומי | `memory` (ברירת מחדל) — לא מדמה מכסה בין instances |
+
+מסמך מפורט: `migration-audit/site-check/PR77_DISTRIBUTED_QUOTA_HE.md`  
+SQL (ענף בלבד): `web/supabase/public-wave2-scan-quota.sql`
+
+### מכסות (env)
+
+- `PUBLIC_SCAN_VISITOR_DAILY_LIMIT` = 5  
+- `PUBLIC_SCAN_TOOL_DAILY_LIMIT` = 50  
+- `PUBLIC_SCAN_COMBINED_DAILY_LIMIT` = 100  
+- `PUBLIC_SCAN_CACHE_TTL_SECONDS` = 3600  
+- Kill switches: `PUBLIC_WAVE2_SCAN_DISABLED`, `PUBLIC_SCAN_TRACKING_TAGS_DISABLED`, `PUBLIC_SCAN_LEAD_READINESS_DISABLED`
+
+### בידוד נראות (PR #71)
+
+**ללא שינוי** תקציב $1, DataForSEO reserve, OpenAI, `visibility-budget.sql`, התנהגות site-check בתשלום.  
+`npm run test:visibility-pg` → **VISIBILITY_PG_INTEGRATION_OK**
+
+---
+
+## 2. אבטחה
 
 | דרישה | יישום |
 |--------|--------|
-| SSRF / IP פרטי / metadata | `normalizePageSpeedTargetUrl` + `isPublicHostname` (DNS) בכל hop ב-`fetchPublicHtml` |
-| localhost בפרודקשן | **`isAllowedFixtureTargetUrl`**: loopback רק כש-`!process.env.VERCEL` (שרת מקומי). ב-Vercel — גם `/site-check-sample/` על 127.0.0.1 **נדחה** |
-| IPv6 פרטי | חסימה ב-validate + `isPublicHostname` |
-| Redirect | `redirect: manual`, עד 3 hops, re-validate כל URL |
-| גודל / timeout | 800KB, 10s fetch (+ retries מוגבלים) |
-| XSS / דליפת סקריפטים | ראיות ≤80 תווים, ללא HTML גולמי בממשק; JSON דרך React text nodes |
-| סריקות מקבילות | `runScanDeduped` — מפתח cache אחד = promise משותף; מכסת מבקר נצרכת פעם אחת |
-| Kill switch | `PUBLIC_WAVE2_SCAN_DISABLED=1` → 503 |
-
-**בדיקות:** `node scripts/qa-wave2-security.mjs` + `src/lib/pagespeed/validate-url.test.ts` (כולל `VERCEL=1` + loopback fixture → null).
+| SSRF / DNS | `normalizePageSpeedTargetUrl` + pinning ב-fetch |
+| Loopback fixtures | רק **לא** על Vercel (`VERCEL=1`); פרודקשן Vercel: `VERCEL=1` + `VERCEL_ENV=production` |
+| מפתח מבקר | HMAC (`public-scan-visitor-key`) — ללא IP גולמי ב-DB |
+| Fail closed | Preview/Production ללא Supabase מוגדר → 503 `shared_quota_not_configured` |
+| Cookie מחיקה | לא עוקפת מכסה מבוזרת (מפתח מבקר מ-IP/headers Vercel + secret) |
 
 ---
 
-## 2. מכסות ו-Cache — מציאות serverless
+## 3. QA אוטומטי (מקומי, פורט 3470, build עדכני)
 
-| מנגנון | אחסון | בין instances? | הערות |
-|--------|--------|----------------|--------|
-| מכסה יומית מבקר (10/כלי) | עוגיה חתומה HMAC + **IP bucket ב-Vercel preview/production** | IP: לא (זיכרון תהליך). עוגיה: לדפדפן | מחיקת cookie **לא** עוקפת IP בפרוד/פריוויו |
-| Cache 10 דק׳ | `Map` ב-`scan-cache.ts` | **לא** | חיסכון fetch בתוך instance; לא מקומי גלובלי |
-| מכסה גלובלית per-instance | `globalDailyPerInstance: 240` / כלי / יום | **לא** | מסומן במפורש `per_instance` — לא מוצג כגלובלי |
-| GET `/api/*` | רק `remaining` / `limit` | — | `scans: "POST only"` |
-
-**אין** SQL חדש. תקציב נראות PR #71 — ללא שינוי בקוד (אומת `visibility-budget-pg.integration.mjs`).
-
----
-
-## 3. Fixtures
-
-נתיב דינמי: `/site-check-sample/wave2/[slug]/`  
-HTML: `ga4-only`, `gtm-only`, `consent-blocking`, `http-403`, `http-429`, `redirect-metadata`, `lead-*`, וכו׳.
-
-`node scripts/qa-wave2-fixtures.mjs` → **WAVE2_FIXTURE_MATRIX_OK**
-
----
-
-## 4. אתרים אמיתיים (מוגבל, ללא API בתשלום)
-
-הרצה: `node scripts/qa-wave2-real-sites.mjs` (מקומי).  
-**הערה:** לאחר ריצות QA מרובות מכסת 10/יום נוצלה — אתרים 2–3 עלולים להחזיר `daily_limit` בלי דוח.
-
-### adwrks.co.il (דוגמה מריצה מוצלחת)
-
-- **תגים:** consent_cmp (detected), Insytix (detected) — לא GA4 גלוי ב-HTML סטטי.
-- **פניות:** סוג `service`, ערוצים tel/WhatsApp/form/contact/CTA, ציון 92, ~260–330ms.
-
-### express-hovalot.co.il (דוגמה מריצה מוצלחת מוקדמת)
-
-- תגים: consent partial, Insytix detected.
-- פניות: service, ציון 92, ערוצים מלאים.
-
-חסימות / timeout / 403 — מוחזרות כ-`ok: false` עם `reason` — **בלי** קנס UI שלילי על בדיקות שלא בוצעו.
-
----
-
-## 5. QA אוטומטי (מקומי, build עדכני, פורט 3470)
-
-| סקריפט | תוצאה |
+| בדיקה | תוצאה |
 |--------|--------|
-| Unit (11) incl. validate-url | PASS |
-| typecheck + build | PASS |
-| qa-pr73-public-tools (20) | PR73_TOOLS_SEO_OK |
-| qa-pr73-hub-filter | 9 live OK |
-| qa-pr68-site-check-smoke | OK |
-| qa-pr73-console | CONSOLE_OK |
-| qa-google-tags-e2e | OK (json סוף) |
-| qa-google-tags-runtime | (ראה לוג הרצה) |
-| qa-wave2-scan-api | WAVE2_SCAN_API_OK |
-| qa-wave2-security | WAVE2_SECURITY_OK |
-| qa-wave2-fixtures | WAVE2_FIXTURE_MATRIX_OK |
-| qa-wave2-visual (25 shots) | WAVE2_VISUAL_OK |
-| test:visibility-pg | VISIBILITY_PG_INTEGRATION_OK |
+| `npm run typecheck` + `npm run build` | PASS |
+| Unit: validate-url, public-scan-memory, public-scan-store | PASS |
+| `npm run test:public-scan-pg` (Docker מבודד) | PUBLIC_SCAN_PG_INTEGRATION_OK |
+| `npm run test:visibility-pg` | VISIBILITY_PG_INTEGRATION_OK |
+| `node scripts/qa-wave2-scan-api.mjs` | WAVE2_SCAN_API_OK |
+| `node scripts/qa-wave2-security.mjs` | WAVE2_SECURITY_OK |
+| `node scripts/qa-wave2-fixtures.mjs` | WAVE2_FIXTURE_MATRIX_OK |
+| `node scripts/qa-wave2-distributed-quota.mjs` | WAVE2_DISTRIBUTED_QUOTA_OK |
+| `node scripts/qa-pr73-public-tools.mjs` | PR73_TOOLS_SEO_OK |
+| `node scripts/qa-pr68-site-check-smoke.mjs` | OK |
+| `node scripts/qa-pr73-console.mjs` | CONSOLE_OK |
 
-צילומים: `migration-audit/site-check/wave2-screenshots/` (לפני/אחרי, רוחבים 1440–390).
+מקביליות / אטומיות בין instances — מכוסה ב-`public-wave2-scan-pg.integration.mjs` (8 חיבורים מקבילים).
+
+צילומים: `migration-audit/site-check/wave2-screenshots/` (artifacts, לא ב-Git).
 
 ---
 
-## 6. המלצה למיזוג
+## 4. חסמים לפני פרסום
 
-**מומלץ לאשר merge לאחר:**
+1. **אישור מפורש** להחלת `web/supabase/public-wave2-scan-quota.sql` על פרויקט Supabase (לא בוצע).  
+2. Vercel Preview/Production: `PUBLIC_SCAN_STORE=supabase` + `SUPABASE_URL` + מפתח service role + (מומלץ) `PUBLIC_SCAN_QUOTA_SECRET`.  
+3. Preview מוגן ב-SSO — QA מלא מול URL ציבורי דורש ביטול הגנה או הרצה ידנית אחרי התחברות.  
+4. **לא merge** עד אישור בעלים.
 
-1. סקירה ידנית של צילומים ודוחות אתרים אמיתיים.
-2. אישור שהגבלת loopback ב-Vercel מקובלת (fixtures בפריוויו דרך `https://<preview>/site-check-sample/...` בלבד).
-3. הבנה שמכסות גלובליות הן per-instance — לשדרוג עתידי נדרש KV/Redis (מחוץ ל-Wave 2).
+### Rollback
 
-**לא בוצע merge לפרודקשן.**
+- SQL: drop טבלאות/פונקציות `public_scan_*` (סדר ב-`PR77_DISTRIBUTED_QUOTA_HE.md`).  
+- Env: `PUBLIC_WAVE2_SCAN_DISABLED=1` או `PUBLIC_SCAN_STORE=off` → כלים כבויים (fail closed בפרוד).
+
+### עלות צפויה
+
+שורות דקות + JSON ב-Postgres על Supabase קיים — **זניח**; אין API בתשלום ל-Wave 2.

@@ -86,15 +86,15 @@ function tracking(locale: Locale): Wave2ScanToolCopy {
     limitsTitle: he ? "מכסות ומגבלות" : "Quotas & limits",
     limits: he
       ? [
-          "עד 10 בדיקות ליום למבקר (מכסה נפרדת מכלי בדיקת האתר).",
+          "עד 5 בדיקות ליום למבקר לכל כלי (מכסה נפרדת מכלי בדיקת האתר).",
           "עד 3 עמודים / 5 בקשות / 18 שניות לסריקה (בכלי מוכנות לפניות; כאן עמוד אחד).",
-          "תוצאה זהה לכתובת נשמרת ב-cache ל-10 דקות ללא צריכת מכסה.",
+          "תוצאה זהה לכתובת נשמרת ב-cache ל-60 דקות ללא צריכת מכסה.",
           "אין קריאות API בתשלום ואין שליחת אירועי המרה לאתר הנבדק.",
         ]
       : [
-          "Up to 10 checks per visitor per day (separate from the site visibility tool).",
+          "Up to 5 checks per visitor per day per tool (separate from the site visibility tool).",
           "Lead tool: up to 3 pages / 5 requests / 18s; tag check: one HTML fetch.",
-          "Identical URL results cached 10 minutes without using daily quota.",
+          "Identical URL results cached 60 minutes without using daily quota.",
           "No paid APIs and no conversion events sent to the scanned site.",
         ],
     resultsTitle: he ? "פרשנות התוצאות" : "Reading results",
@@ -192,13 +192,13 @@ function lead(locale: Locale): Wave2ScanToolCopy {
     limitsTitle: he ? "מכסות ומגבלות" : "Quotas & limits",
     limits: he
       ? [
-          "עד 10 בדיקות ליום למבקר.",
+          "עד 5 בדיקות ליום למבקר לכל כלי.",
           "עד 3 עמודים, 5 בקשות HTTP, 18 שניות — אין שליחת טפסים.",
           "ציון המוכנות הוא הערכה אוטומטית — לא שיעור המרה.",
-          "cache ל-10 דקות לכתובת זהה.",
+          "cache ל-60 דקות לכתובת זהה.",
         ]
       : [
-          "Up to 10 checks per visitor per day.",
+          "Up to 5 checks per visitor per day per tool.",
           "Max 3 pages, 5 HTTP requests, 18 seconds — no form submits.",
           "Readiness score is automated — not a real conversion rate.",
           "10-minute cache for identical URLs.",
