@@ -42,3 +42,12 @@ test("empty html yields not_found for GA4", () => {
   const r = analyzeTrackingTagsHtml("<html></html>");
   assert.equal(r.find((s) => s.id === "ga4")?.status, "not_found");
 });
+
+test("GA4 id in JS bundle only is partial, not detected", () => {
+  const html = "<html><head></head><body><script src=/app.js></script></body></html>";
+  const corpus = "gtag('config','G-BUNDLE1234'); AW-99999999999";
+  const r = analyzeTrackingTagsHtml(html, corpus);
+  assert.equal(r.find((s) => s.id === "ga4")?.status, "partial");
+  assert.equal(r.find((s) => s.id === "ga4")?.publicId, "G-BUNDLE1234");
+  assert.equal(r.find((s) => s.id === "google_ads")?.status, "partial");
+});

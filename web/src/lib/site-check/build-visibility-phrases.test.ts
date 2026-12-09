@@ -41,6 +41,7 @@ function minimalPage(h1: string): AnalyzablePage {
       links: [],
       navLinks: [],
       hasForm: false,
+      formHasAccessibleLabels: false,
       hasPurchaseCta: false,
       telHrefs: [],
       hasWhatsapp: false,

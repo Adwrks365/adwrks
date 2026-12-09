@@ -5,12 +5,28 @@ import type { Locale } from "@/i18n/routing";
 import { getLeadReadinessToolCopy } from "@/lib/tools/wave2-scan-tool-copy";
 import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
 import type { LeadFinding, LeadReadinessScanResult } from "@/lib/lead-readiness/types";
+import {
+  ScanInputSection,
+  ScanKpiGrid,
+  ScanReportHeader,
+  ScanReportSection,
+} from "@/components/tools/professional-scan/ScanReportShell";
 
 const SITE_KIND_LABEL: Record<string, Record<Locale, string>> = {
   landing: { he: "דף נחיתה", en: "Landing page" },
   store: { he: "חנות", en: "Store" },
   service: { he: "אתר שירותים", en: "Services site" },
   general: { he: "אתר כללי", en: "General site" },
+};
+
+const CHANNEL_LABEL: Record<string, Record<Locale, string>> = {
+  tel: { he: "טלפון לחיצה", en: "Click-to-call" },
+  whatsapp: { he: "וואטסאפ", en: "WhatsApp" },
+  email: { he: "אימייל", en: "Email" },
+  form: { he: "טופס", en: "Form" },
+  contact_page: { he: "עמוד יצירת קשר", en: "Contact page" },
+  cta: { he: "כפתורי פעולה", en: "CTA" },
+  purchase_path: { he: "נתיב רכישה", en: "Purchase path" },
 };
 
 type Props = { locale?: Locale };
@@ -22,7 +38,7 @@ export function LeadReadinessTool({ locale = "he" }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<LeadReadinessScanResult | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(5);
 
   const refreshQuota = useCallback(async () => {
     const res = await fetch("/api/lead-readiness/", { method: "GET" });
@@ -82,52 +98,111 @@ export function LeadReadinessTool({ locale = "he" }: Props) {
       : copy.ui.remaining.replace("{count}", String(remaining)).replace("{limit}", String(limit));
 
   return (
-    <div className="wave2-scan-tool">
-      <form className="wave2-scan-form" onSubmit={onSubmit}>
-        <label className="wave2-scan-label">
-          <span>{copy.ui.urlLabel}</span>
-          <input
-            className="wave2-scan-input"
-            type="url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder={copy.ui.urlHint}
-            disabled={loading}
-          />
-        </label>
-        <button type="submit" className="btn btn-primary btn-lg wave2-scan-submit" disabled={loading}>
-          {loading ? copy.ui.loading : copy.ui.submit}
-        </button>
-        {remainingText ? <p className="wave2-scan-quota">{remainingText}</p> : null}
-        {error ? <p className="wave2-scan-error" role="alert">{error}</p> : null}
-      </form>
+    <div className="pro-scan-tool">
+      <ScanInputSection
+        locale={locale}
+        urlLabel={copy.ui.urlLabel}
+        urlHint={copy.ui.urlHint}
+        submitLabel={copy.ui.submit}
+        loadingLabel={copy.ui.loading}
+        remainingText={remainingText}
+        error={error}
+        url={url}
+        onUrlChange={setUrl}
+        onSubmit={onSubmit}
+        loading={loading}
+      />
 
       {report && report.ok ? (
-        <div className="wave2-scan-results" aria-live="polite">
-          <p className="wave2-scan-summary">
-            {locale === "he"
-              ? `סוג אתר: ${SITE_KIND_LABEL[report.siteKind]?.he ?? report.siteKind} · ${report.scannedPages} עמודים`
-              : `Site: ${SITE_KIND_LABEL[report.siteKind]?.en ?? report.siteKind} · ${report.scannedPages} page(s)`}
-          </p>
-          {report.readinessScore != null ? (
-            <p className="wave2-scan-score">
-              {locale === "he" ? "ציון מוכנות (אוטומטי): " : "Readiness score (auto): "}
-              <strong>{report.readinessScore}</strong>/100
-            </p>
-          ) : null}
-          <p className="wave2-scan-formula">
+        <ScanReportSection>
+          <ScanReportHeader
+            locale={locale}
+            finalUrl={report.finalUrl}
+            scannedPages={report.scannedPages}
+            statusLabel={SITE_KIND_LABEL[report.siteKind]?.[locale] ?? report.siteKind}
+          />
+          <ScanKpiGrid
+            items={[
+              { label: locale === "he" ? "ציון מוכנות" : "Readiness", value: `${report.readinessScore}/100`, tone: "ok" },
+              { label: locale === "he" ? "ערוצי פנייה" : "Channels", value: report.channels.length, tone: "default" },
+              { label: locale === "he" ? "עמודים" : "Pages", value: report.scannedPages, tone: "muted" },
+              {
+                label: locale === "he" ? "כיסוי מקסימלי" : "Max in scan",
+                value: report.scoreMaxReachable,
+                tone: "muted",
+              },
+            ]}
+          />
+          <p className="pro-scan-score-formula">
             {locale === "he" ? report.scoreFormulaHe : report.scoreFormulaEn}
           </p>
+          {report.scoreConfidence === "limited" ? (
+            <p className="pro-scan-score-note" role="status">
+              {locale === "he"
+                ? "הציון מבוסס על אותות בדפים שנסרקו בלבד — לא אימות איכות ההמרה בפועל."
+                : "Score reflects signals on scanned pages only — not real conversion quality."}
+            </p>
+          ) : null}
+          <FindingBlock title={locale === "he" ? "פירוט הציון" : "Score breakdown"}>
+            <ul className="pro-scan-breakdown">
+              {report.scoreBreakdown.map((line) => (
+                <li key={line.id}>
+                  <span>{locale === "he" ? line.labelHe : line.labelEn}</span>
+                  <span dir="ltr">
+                    {line.points}/{line.maxPoints}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </FindingBlock>
+          <FindingBlock title={locale === "he" ? "עמודים שנסרקו" : "Pages scanned"}>
+            <ul className="pro-scan-url-list">
+              {report.scannedPageUrls.map((u) => (
+                <li key={u} dir="ltr">
+                  {u}
+                </li>
+              ))}
+            </ul>
+          </FindingBlock>
+          <FindingBlock title={locale === "he" ? "דרכי יצירת קשר" : "Contact channels"}>
+            <ul className="pro-scan-channels">
+              {report.channels.map((c) => (
+                <li key={c}>{CHANNEL_LABEL[c]?.[locale] ?? c}</li>
+              ))}
+            </ul>
+          </FindingBlock>
           <FindingList title={locale === "he" ? "חוזקות" : "Strengths"} items={report.positives} locale={locale} />
-          <FindingList title={locale === "he" ? "לשיפור" : "To improve"} items={report.issues} locale={locale} />
+          <FindingList title={locale === "he" ? "נקודות לשיפור" : "Issues"} items={report.issues} locale={locale} />
           <FindingList
-            title={locale === "he" ? "שלושה צעדים" : "Top three"}
-            items={report.topImprovements}
+            title={locale === "he" ? "המלצות" : "Recommendations"}
+            items={report.recommendations}
             locale={locale}
           />
-        </div>
+          <FindingList
+            title={locale === "he" ? "בדיקות שלא בוצעו" : "Not verified in this scan"}
+            items={report.unverifiedChecks}
+            locale={locale}
+          />
+          <section className="pro-scan-limits">
+            <h3 className="pro-scan-section-title">{locale === "he" ? "מגבלות" : "Limits"}</h3>
+            <ul>
+              {(locale === "he" ? report.limitationsHe : report.limitationsEn).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        </ScanReportSection>
       ) : null}
     </div>
+  );
+}
+
+function FindingBlock({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="pro-scan-block">
+      <h3 className="pro-scan-section-title">{title}</h3>
+      {children}
+    </section>
   );
 }
 
@@ -142,11 +217,11 @@ function FindingList({
 }) {
   if (!items.length) return null;
   return (
-    <section className="wave2-scan-findings">
-      <h3 className="wave2-scan-findings-title">{title}</h3>
+    <section className="pro-scan-findings">
+      <h3 className="pro-scan-section-title">{title}</h3>
       <ul>
         {items.map((item) => (
-          <li key={item.titleEn}>
+          <li key={`${title}-${item.id}`}>
             <strong>{locale === "he" ? item.titleHe : item.titleEn}</strong>
             <span> — {locale === "he" ? item.detailHe : item.detailEn}</span>
           </li>

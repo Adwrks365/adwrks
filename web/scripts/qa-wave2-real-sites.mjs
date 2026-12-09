@@ -52,7 +52,7 @@ async function main() {
         siteKind: leads.data.report?.siteKind,
         channels: leads.data.report?.channels,
         score: leads.data.report?.readinessScore,
-        top: leads.data.report?.topImprovements?.map((f) => f.titleHe)?.slice(0, 3),
+        recommendations: leads.data.report?.recommendations?.map((f) => f.titleHe)?.slice(0, 3),
         reason: leads.data.report?.reason,
       },
     });

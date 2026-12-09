@@ -156,6 +156,11 @@ export function parsePageHtml(html: string, baseUrl: string): ParsedPage {
     heroImages.push(resolved);
   }
 
+  const formBlocks = [...clean.matchAll(/<form\b[\s\S]*?<\/form>/gi)].map((m) => m[0] ?? "");
+  const formHasAccessibleLabels =
+    formBlocks.length > 0 &&
+    formBlocks.some((block) => /<label\b|aria-label\s*=|placeholder\s*=/i.test(block));
+
   const hasWhatsapp = /(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsapp:)/i.test(clean);
   const text = visibleText(clean);
   const hasPurchaseCta =
@@ -170,7 +175,8 @@ export function parsePageHtml(html: string, baseUrl: string): ParsedPage {
     h1,
     navLinks,
     links: [...navLinks, ...bodyLinks],
-    hasForm: /<form\b/i.test(clean),
+    hasForm: formBlocks.length > 0,
+    formHasAccessibleLabels,
     hasPurchaseCta,
     telHrefs,
     hasWhatsapp,

@@ -1,4 +1,5 @@
 import type { SiteKind } from "@/lib/site-check/site-kind";
+import type { ScoreBreakdownLine, ScoreConfidence } from "./score";
 
 export type LeadChannelId =
   | "tel"
@@ -29,8 +30,13 @@ export type LeadReadinessScanResult =
       channels: LeadChannelId[];
       positives: LeadFinding[];
       issues: LeadFinding[];
-      topImprovements: LeadFinding[];
+      recommendations: LeadFinding[];
+      unverifiedChecks: LeadFinding[];
+      scannedPageUrls: string[];
       readinessScore: number | null;
+      scoreBreakdown: ScoreBreakdownLine[];
+      scoreMaxReachable: number;
+      scoreConfidence: ScoreConfidence;
       scoreFormulaHe: string;
       scoreFormulaEn: string;
       limitationsHe: string[];

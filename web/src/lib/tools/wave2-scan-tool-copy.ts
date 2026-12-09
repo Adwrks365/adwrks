@@ -19,8 +19,11 @@ export type Wave2ScanToolCopy = {
   howStepCards: ToolStepCard[];
   whatYouGetTitle: string;
   whatYouGet: ToolStepCard[];
+  benefitsTitle: string;
+  benefits: ToolStepCard[];
   limitsTitle: string;
   limits: string[];
+  limitsTechnical?: string[];
   resultsTitle: string;
   resultsBody: string;
   relatedLinks: { label: string; href: string }[];
@@ -32,7 +35,6 @@ export type Wave2ScanToolCopy = {
   ctaPrimaryHref: string;
   ctaSecondary: string;
   ctaSecondaryHref: string;
-  /** Client UI strings */
   ui: {
     urlLabel: string;
     urlHint: string;
@@ -54,53 +56,68 @@ function tracking(locale: Locale): Wave2ScanToolCopy {
       ? "בדיקת תגי מדידה ופיקסלים בחינם | ADWRKS 365"
       : "Free tracking tag & pixel check | ADWRKS 365",
     seoDescription: he
-      ? "הזינו כתובת אתר וגלו אילו מערכות מדידה (GA4, GTM, Meta ועוד) מופיעות בקוד — בדיקה סטטית, ללא שליחת אירועים."
-      : "Enter a URL to see which measurement systems (GA4, GTM, Meta, and more) appear in HTML — static check, no events fired.",
+      ? "גלו אילו מערכות מדידה ופרסום מופיעות בקוד האתר — GA4, GTM, Meta ועוד. בדיקה מהירה לבעלי עסקים, בלי שליחת אירועים."
+      : "See which measurement and ad platforms appear in your site code — GA4, GTM, Meta, and more. Quick check for business owners, no events fired.",
     intro: he
-      ? "הכלי סורק את קוד ה-HTML הראשוני של הדף ומזהה חתימות של מערכות מדידה ופרסום. זו בדיקה טכנית בלבד — לא אימות שהמרות עובדות."
-      : "The tool scans initial page HTML for measurement and advertising signatures. Technical detection only — not proof that conversions work.",
-    howTitle: he ? "איך משתמשים?" : "How to use",
+      ? "הכלי סורק את קוד האתר הראשוני ומזהה סימנים של מערכות מדידה ופרסום. התוצאה עוזרת להבין אם הגדרות הבסיס קיימות בקוד — לא אם כל המרה נמדדת בפועל."
+      : "The tool scans initial site code for measurement and advertising signatures. Results show whether basics appear in code — not whether every conversion is actually tracked.",
+    howTitle: he ? "איך זה עובד?" : "How it works",
     howStepCards: he
       ? [
-          { title: "כתובת", text: "הדביקו דף בית או עמוד נחיתה." },
-          { title: "סריקה", text: "בדיקה סטטית על HTML — ללא הרצת סקריפטים בדפדפן." },
-          { title: "דוח", text: "כרטיס לכל מערכת עם סטטוס, ראיה והמלצה." },
+          { title: "הזינו כתובת", text: "דף הבית או עמוד נחיתה מייצג." },
+          { title: "סריקה אוטומטית", text: "ניתוח HTML וקבצי JavaScript מאותו דומיין — בלי הרצת דפדפן ציבורי." },
+          { title: "דוח מסודר", text: "לכל מערכת: סטטוס, הסבר, ראיה ומזהה כשזוהה בבטחה." },
         ]
       : [
-          { title: "URL", text: "Paste a homepage or landing page." },
-          { title: "Scan", text: "Static HTML analysis — no browser script execution." },
-          { title: "Report", text: "Card per platform with status, evidence, and tips." },
+          { title: "Enter a URL", text: "Homepage or a representative landing page." },
+          { title: "Automated scan", text: "HTML plus same-origin JavaScript bundles — no public headless browser." },
+          { title: "Structured report", text: "Per platform: status, explanation, evidence, and ID when confidently found." },
         ],
-    whatYouGetTitle: he ? "מה מקבלים?" : "What you get",
+    whatYouGetTitle: he ? "מה מקבלים בבדיקה?" : "What’s in the report?",
     whatYouGet: he
       ? [
-          { title: "זיהוי מערכות", text: "GA4, GTM, Google Ads, Meta, TikTok, Clarity ועוד." },
-          { title: "סטטוס ברור", text: "זוהה / חלקי / לא בבדיקה / לא ניתן לאמת." },
-          { title: "מגבלות שקופות", text: "מה הבדיקה לא רואה (עוגיות, GTM דחוי, Server-Side)." },
+          { title: "11 מערכות נתמכות", text: "GA4, GTM, Google Ads, Meta, TikTok, LinkedIn, Pinterest, Hotjar, Clarity, Cookiebot/CMP ועוד." },
+          { title: "סטטוסים ברורים", text: "זוהתה בקוד · זוהו סימנים · לא זוהתה בבדיקה · לא ניתן לאמת." },
+          { title: "שקיפות מלאה", text: "תגים שנטענים רק אחרי באנר עוגיות או בסקריפט חיצוני עשויים להופיע כחלקיים או לא זוהו." },
         ]
       : [
-          { title: "Platform list", text: "GA4, GTM, Google Ads, Meta, TikTok, Clarity, and more." },
-          { title: "Clear status", text: "Detected / partial / not in scan / unverified." },
-          { title: "Honest limits", text: "What static HTML cannot see (consent, deferred GTM, server-side)." },
+          { title: "11 supported platforms", text: "GA4, GTM, Google Ads, Meta, TikTok, LinkedIn, Pinterest, Hotjar, Clarity, Cookiebot/CMP, and more." },
+          { title: "Clear statuses", text: "Detected in code · partial signals · not in scan · could not verify." },
+          { title: "Honest limits", text: "Tags loaded only after consent or from external scripts may show as partial or not found." },
         ],
-    limitsTitle: he ? "מכסות ומגבלות" : "Quotas & limits",
+    benefitsTitle: he ? "למה זה חשוב לעסק?" : "Why it matters",
+    benefits: he
+      ? [
+          { title: "תקציב פרסום מדויק", text: "בלי מדידה נכונה קשה לדעת אילו קמפיינים מייצרים פניות אמיתיות." },
+          { title: "דיווח להנהלה", text: "מזהי GA4 ו-Google Ads בקוד הם תנאי בסיס לדוחות אמינים." },
+          { title: "ציות ועוגיות", text: "זיהוי CMP עוזר להבין אם תגים ממתינים להסכמה לפני טעינה." },
+        ]
+      : [
+          { title: "Smarter ad spend", text: "Without solid measurement it’s hard to see which campaigns drive real inquiries." },
+          { title: "Leadership reporting", text: "GA4 and Google Ads IDs in code are a baseline for trustworthy reports." },
+          { title: "Consent awareness", text: "Seeing a CMP helps explain tags that load only after users accept cookies." },
+        ],
+    limitsTitle: he ? "מגבלות והגינות" : "Limits & fairness",
     limits: he
       ? [
-          "עד 5 בדיקות ליום למבקר לכל כלי (מכסה נפרדת מכלי בדיקת האתר).",
-          "עד 3 עמודים / 5 בקשות / 18 שניות לסריקה (בכלי מוכנות לפניות; כאן עמוד אחד).",
-          "תוצאה זהה לכתובת נשמרת ב-cache ל-60 דקות ללא צריכת מכסה.",
-          "אין קריאות API בתשלום ואין שליחת אירועי המרה לאתר הנבדק.",
+          "ניתן לבצע עד 5 בדיקות חינמיות ביום בכל כלי (מכסה נפרדת מבדיקת הנראות).",
+          "הכלי בודק עד שלושה עמודים מרכזיים באתר כדי לזהות מערכות מדידה (בכלי מוכנות לפניות); בדיקת התגים מתמקדת בעמוד שהזנתם ובקבצי JS מאותו אתר.",
+          "תוצאה זהה לאותה כתובת נשמרת במטמון ולא צורכת מכסה נוספת למשך שעה.",
+          "אין שליחת אירועי המרה, אין מילוי טפסים ואין קריאות API בתשלום לאתר הנבדק.",
         ]
       : [
-          "Up to 5 checks per visitor per day per tool (separate from the site visibility tool).",
-          "Lead tool: up to 3 pages / 5 requests / 18s; tag check: one HTML fetch.",
-          "Identical URL results cached 60 minutes without using daily quota.",
-          "No paid APIs and no conversion events sent to the scanned site.",
+          "Up to 5 free checks per visitor per day per tool (separate from the visibility check).",
+          "The lead tool scans up to three key pages for contact paths; the tag tool focuses on your URL and same-origin JS bundles.",
+          "Identical URLs reuse cached results for about an hour without spending another daily check.",
+          "No conversion events, no form submits, and no paid API calls against the scanned site.",
         ],
-    resultsTitle: he ? "פרשנות התוצאות" : "Reading results",
+    limitsTechnical: he
+      ? ["מקסימום 5 בקשות HTTP ו-18 שניות לסריקת מוכנות לפניות.", "מטמון שרת: 60 דקות לכתובת זהה."]
+      : ["Lead scan: max 5 HTTP requests and 18 seconds.", "Server cache: 60 minutes per identical URL."],
+    resultsTitle: he ? "איך קוראים את התוצאות?" : "How to read results",
     resultsBody: he
-      ? "זיהוי GTM לא אומר ש-GA4 פעיל. «לא זוהה» לא אומר שלא מותקן — רק שלא נראה ב-HTML שנסרק."
-      : "GTM detected does not mean GA4 is active. “Not found” means not in scanned HTML, not necessarily absent.",
+      ? "«זוהתה בקוד» אומר שנמצאה חתימה ב-HTML או בקובץ JS שנסרק. «זוהו סימנים» מרמז על מזהה בבאנדל בלי אימות טעינת gtag בדף. GTM לבדו לא אומר ש-GA4 פעיל. «לא זוהתה בבדיקה» אינה אומרת שהמערכת לא מותקנת — רק שלא נראתה בסריקה הסטטית."
+      : "“Detected in code” means a signature in HTML or a scanned JS bundle. “Partial signals” suggests an ID in a bundle without confirming gtag loaded on the page. GTM alone doesn’t prove GA4 is active. “Not in this scan” doesn’t mean the tool isn’t installed — only that static analysis didn’t see it.",
     relatedLinks: [
       {
         label: he ? "בדיקת מוכנות לפניות" : "Lead readiness check",
@@ -108,26 +125,74 @@ function tracking(locale: Locale): Wave2ScanToolCopy {
       },
       { label: he ? "ניהול קמפיינים" : "Google Ads services", href: localizeHref("/google-ads/", locale) },
     ],
-    faqTitle: "FAQ",
+    faqTitle: he ? "שאלות נפוצות" : "FAQ",
     faq: he
       ? [
           {
-            question: "האם הבדיקה שולחת אירועים?",
-            answer: "לא. נטען HTML בלבד — בלי לחיצות, טפסים או אירועי המרה.",
+            question: "האם הבדיקה שולחת אירועים לאתר שלי?",
+            answer: "לא. נטען קוד האתר לניתוח בלבד — בלי לחיצות, טפסים או אירועי המרה.",
           },
           {
-            question: "למה Meta מופיע כ«לא זוהה» למרות שיש לי פיקסל?",
-            answer: "תגים שנטענים רק אחרי באנר עוגיות או דרך GTM עלולים לא להופיע בבדיקה סטטית.",
+            question: "למה Meta מופיע «לא זוהתה בבדיקה» למרות שיש לי פיקסל?",
+            answer: "פיקסלים שנטענים רק אחרי הסכמה לעוגיות, דרך GTM או מ-JavaScript דחוי, עלולים לא להופיע ב-HTML הראשוני.",
+          },
+          {
+            question: "מה ההבדל בין «זוהתה בקוד» ל«זוהו סימנים»?",
+            answer: "זיהוי בקוד ראשי חזק יותר. סימנים בבאנדל JS מעידים על מזהה בפרויקט — לא על אימות שליחת נתונים.",
+          },
+          {
+            question: "האם הבדיקה רואה תגים שנטענים רק בדפדפן?",
+            answer: "רק אם המזהה מופיע ב-HTML או בקבצי JS מאותו דומיין שנמשכו במסגרת הסריקה. טעינה אחרי אינטראקציה בדפדפן אינה מדומה.",
+          },
+          {
+            question: "כמה עמודים נבדקים?",
+            answer: "בכלי התגים — העמוד שהזנתם ובקשות מוגבלות לסקריפטים מאותו אתר. בכלי מוכנות לפניות — עד שלושה עמודים מרכזיים.",
+          },
+          {
+            question: "מתי כדאי לפנות למומחה?",
+            answer: "כאשר יש פער בין מה שאתם יודעים שמותקן לבין הדוח, או לפני השקת קמפיין חדש שדורש המרות מאומתות.",
+          },
+          {
+            question: "למה התוצאה זהה כשאני בודק שוב?",
+            answer: "תוצאה לאותה כתובת עשויה להישמר במטמון כשעה כדי לא לבזבז מכסה יומית על אותה בדיקה.",
+          },
+          {
+            question: "האם הכלי מתאים לאתרי חנות?",
+            answer: "כן. מזהים GTM, GA4, Google Ads, Meta ומערכות נפוצות גם בחנויות — עם אותן מגבלות סריקה סטטית.",
           },
         ]
       : [
           {
-            question: "Does this fire tracking events?",
-            answer: "No. Only HTML is fetched — no clicks, forms, or conversion events.",
+            question: "Does this send tracking events to my site?",
+            answer: "No. We fetch code for analysis only — no clicks, forms, or conversion events.",
           },
           {
-            question: "Why is Meta “not found” when I use a pixel?",
-            answer: "Tags loaded after consent or via GTM may be missing from static HTML.",
+            question: "Why is Meta “not in this scan” when I use a pixel?",
+            answer: "Pixels loaded after consent, via GTM, or from deferred JavaScript may be missing from initial HTML.",
+          },
+          {
+            question: "What’s the difference between “detected in code” and “partial signals”?",
+            answer: "Code detection is stronger. Bundle signals show an ID in your project — not verified data sending.",
+          },
+          {
+            question: "Can you see tags that load only in the browser?",
+            answer: "Only if the ID appears in HTML or same-origin JS bundles fetched during the scan. Post-interaction loads aren’t simulated.",
+          },
+          {
+            question: "How many pages are checked?",
+            answer: "Tag tool: your URL plus limited same-origin scripts. Lead tool: up to three key pages.",
+          },
+          {
+            question: "When should I talk to an expert?",
+            answer: "When the report doesn’t match what you know is installed, or before a major campaign that needs verified conversions.",
+          },
+          {
+            question: "Why do I get the same result again?",
+            answer: "Identical URLs may be cached for about an hour so repeat checks don’t spend your daily quota.",
+          },
+          {
+            question: "Does this work for online stores?",
+            answer: "Yes. GTM, GA4, Google Ads, Meta, and common platforms are detected on stores — with the same static limits.",
           },
         ],
     ctaTitle: he ? "האם אתם מודדים נכון את תוצאות הפרסום שלכם?" : "Are you measuring campaigns correctly?",
@@ -160,53 +225,68 @@ function lead(locale: Locale): Wave2ScanToolCopy {
       ? "בדיקת מוכנות לקבלת פניות בחינם | ADWRKS 365"
       : "Free lead readiness website check | ADWRKS 365",
     seoDescription: he
-      ? "בדקו טלפון, וואטסאפ, טפסים, CTA ונתיבי פנייה באתר — בלי לשלוח פניות אמיתיות."
-      : "Check phone, WhatsApp, forms, CTAs, and contact paths — without submitting real leads.",
+      ? "בדקו טלפון, וואטסאפ, טפסים, עמודי יצירת קשר וכפתורי פעולה — בלי לשלוח פניות אמיתיות. ציון מוכנות ופירוט שקוף."
+      : "Check phone, WhatsApp, forms, contact pages, and CTAs — without real submissions. Readiness score with transparent breakdown.",
     intro: he
-      ? "הכלי מזהה דרכי יצירת קשר ומסלולי פנייה בדפים שנסרקו, ומתאים את ההערכה לסוג האתר (תדמית, שירותים, נחיתה, חנות)."
-      : "The tool finds contact paths on scanned pages and adapts guidance to site type (brochure, services, landing, store).",
+      ? "הכלי בודק עד שלושה עמודים מרכזיים באתר כדי לזהות דרכי יצירת קשר ומסלולי פנייה. הציון משקף נוכחות ונגישות בסיסית — לא כמה לידים באמת הגיעו."
+      : "The tool checks up to three key pages for contact paths and CTAs. The score reflects presence and basic accessibility — not how many leads you actually receive.",
     howTitle: he ? "איך זה עובד?" : "How it works",
     howStepCards: he
       ? [
-          { title: "כתובת", text: "בחרו דף בית או נחיתה." },
-          { title: "סריקה מוגבלת", text: "עד 3 עמודים — כולל קישור ליצירת קשר אם קיים." },
-          { title: "דוח פעולה", text: "סיכום, ציון מוכנות אוטומטי ושלושה צעדי שיפור." },
+          { title: "הזינו כתובת", text: "דף הבית או נחיתה מייצג." },
+          { title: "סריקה ממוקדת", text: "עד שלושה עמודים — כולל קישור ליצירת קשר כשמזוהה בתפריט." },
+          { title: "דוח פעולה", text: "ציון, פירוט משקלים, חוזקות, ממצאים והמלצות ממוקדות." },
         ]
       : [
-          { title: "URL", text: "Choose homepage or landing page." },
-          { title: "Bounded scan", text: "Up to 3 pages — including a contact link if present." },
-          { title: "Action report", text: "Summary, automated readiness score, top three improvements." },
+          { title: "Enter a URL", text: "Homepage or representative landing page." },
+          { title: "Focused scan", text: "Up to three pages — including a contact link when found in navigation." },
+          { title: "Action report", text: "Score, weighted breakdown, strengths, issues, and targeted recommendations." },
         ],
-    whatYouGetTitle: he ? "מה בדוח?" : "Report includes",
+    whatYouGetTitle: he ? "מה מקבלים בבדיקה?" : "What’s in the report?",
     whatYouGet: he
       ? [
-          { title: "סוג אתר", text: "תדמית, שירותים, נחיתה, חנות או כללי." },
-          { title: "ערוצי פנייה", text: "טלפון, וואטסאפ, אימייל, טופס, CTA, רכישה." },
-          { title: "שלושה ממצאים", text: "חיזוקים ושיפורים מעשיים — בלי מספרים מומצאים." },
+          { title: "סוג אתר", text: "שירותים, תדמית, נחיתה, חנות או כללי — כדי להתאים ציפיות." },
+          { title: "ערוצי פנייה", text: "הבחנה בין קישור tel: אמיתי לבין מספר טקסט, וואטסאפ, טופס, אימייל ועוד." },
+          { title: "פירוט ציון", text: "כל רכיב עם נקודות שהושגו ומקסימום — בלי להציג אתר «מושלם» רק כי יש טלפון." },
         ]
       : [
-          { title: "Site type", text: "Brochure, services, landing, store, or general." },
-          { title: "Channels", text: "Phone, WhatsApp, email, forms, CTAs, purchase path." },
-          { title: "Top three", text: "Strengths and fixes — no invented revenue or lead counts." },
+          { title: "Site type", text: "Services, brochure, landing, store, or general — so expectations match reality." },
+          { title: "Contact channels", text: "Distinguishes real tel: links from plain text, plus WhatsApp, forms, email, and more." },
+          { title: "Score breakdown", text: "Each component shows points earned vs max — no fake “perfect” from a phone alone." },
         ],
-    limitsTitle: he ? "מכסות ומגבלות" : "Quotas & limits",
+    benefitsTitle: he ? "יתרונות הבדיקה" : "Benefits",
+    benefits: he
+      ? [
+          { title: "פחות פניות אבודות", text: "מבקרים שנתקעים בלי דרך ליצור קשר — עוזבים." },
+          { title: "החלטות שיווק", text: "דף נחיתה בלי CTA ברור מבזבז תקציב פרסום." },
+          { title: "שפה משותפת", text: "דוח שאפשר להעביר למפתח או לסוכנות עם רשימת ממצאים ממוקדת." },
+        ]
+      : [
+          { title: "Fewer lost inquiries", text: "Visitors who can’t find a contact path leave." },
+          { title: "Marketing decisions", text: "A landing page without a clear CTA wastes ad spend." },
+          { title: "Shared language", text: "A report you can hand to a developer or agency with focused findings." },
+        ],
+    limitsTitle: he ? "מגבלות והגינות" : "Limits & fairness",
     limits: he
       ? [
-          "עד 5 בדיקות ליום למבקר לכל כלי.",
-          "עד 3 עמודים, 5 בקשות HTTP, 18 שניות — אין שליחת טפסים.",
-          "ציון המוכנות הוא הערכה אוטומטית — לא שיעור המרה.",
-          "cache ל-60 דקות לכתובת זהה.",
+          "ניתן לבצע עד 5 בדיקות חינמיות ביום בכל כלי.",
+          "הכלי בודק עד שלושה עמודים מרכזיים באתר כדי לזהות דרכי יצירת קשר או מערכות מדידה.",
+          "ציון המוכנות הוא הערכה אוטומטית לפי אותות בדפים שנסרקו — לא שיעור המרה ולא איכות שירות.",
+          "אין שליחת טפסים, אין מילוי פניות ואין מדידת זמן מענה.",
         ]
       : [
-          "Up to 5 checks per visitor per day per tool.",
-          "Max 3 pages, 5 HTTP requests, 18 seconds — no form submits.",
-          "Readiness score is automated — not a real conversion rate.",
-          "10-minute cache for identical URLs.",
+          "Up to 5 free checks per visitor per day per tool.",
+          "Scans up to three key pages on your site for contact paths.",
+          "The readiness score is automated from scanned pages only — not conversion rate or service quality.",
+          "No form submits, no test leads, and no response-time measurement.",
         ],
-    resultsTitle: he ? "ציון מוכנות" : "Readiness score",
+    limitsTechnical: he
+      ? ["מקסימום 5 בקשות HTTP ו-18 שניות לסריקה.", "מטמון שרת: 60 דקות לכתובת זהה."]
+      : ["Max 5 HTTP requests and 18 seconds per scan.", "Server cache: 60 minutes per identical URL."],
+    resultsTitle: he ? "איך קוראים את הציון?" : "How to read the score",
     resultsBody: he
-      ? "הציון מבוסס על נוכחות ערוצי פנייה ונגישות בסיסית — לא על כמות לידים אמיתית."
-      : "Score reflects contact channels and basic UX signals — not actual lead volume.",
+      ? "הציון מורכב מבסיס ונקודות לערוצים שנמצאו (טלפון, וואטסאפ, טופס, עמוד יצירת קשר וכו'). בחנות ניתנות נקודות על נתיב רכישה. כשהכיסוי קטן (מעט עמודים) מוצגת אזהרה — ציון גבוה לא אומר שהכל מאומת."
+      : "The score combines a base plus points for channels found (phone, WhatsApp, forms, contact page, etc.). Stores can earn purchase-path credit. When coverage is thin (few pages), a notice explains that a high score isn’t fully verified.",
     relatedLinks: [
       {
         label: he ? "בדיקת תגי מדידה" : "Tracking tag check",
@@ -214,26 +294,74 @@ function lead(locale: Locale): Wave2ScanToolCopy {
       },
       { label: he ? "בדיקת מהירות" : "Speed test", href: he ? TOOL_PAGESPEED_HE_PATH : TOOL_PAGESPEED_EN_PATH },
     ],
-    faqTitle: "FAQ",
+    faqTitle: he ? "שאלות נפוצות" : "FAQ",
     faq: he
       ? [
           {
             question: "האם הכלי שולח פניות?",
-            answer: "לא. רק ניתוח HTML — בלי שליחת טפסים.",
+            answer: "לא. רק ניתוח קוד HTML — בלי ללחוץ «שלח» בטופס.",
           },
           {
-            question: "למה חנות בלי טופס לא מקבלת ציון נמוך?",
-            answer: "אתרי חנות מקבלים נקודות על נתיב רכישה — המטרה אינה בהכרח השארת פרטים.",
+            question: "למה חנות יכולה לקבל ציון גבוה בלי טופס?",
+            answer: "באתרי חנות נבדק גם נתיב רכישה/סל — המטרה לא תמיד השארת פרטים.",
+          },
+          {
+            question: "מה ההבדל בין חוזקות להמלצות?",
+            answer: "חוזקות = מה שנמצא. המלצות = צעדים מעשיים רק כשיש ממצא שדורש טיפול.",
+          },
+          {
+            question: "למה סווג אתרי ספא כ«כללי»?",
+            answer: "כשחסרים אותות שירות מספיקים (מילות מפתח, טופס, מבנה תפריט) הסיווג נשאר זהיר — אפשר לעדכן תוכן שמבהיר שירותים.",
+          },
+          {
+            question: "למה הציון ירד בגלל טופס?",
+            answer: "ייתכן שלא זוהו תוויות לשדות בטופס שנמצא — זה משפיע על נקודות נגישות, לא על קיום הטופס.",
+          },
+          {
+            question: "כמה עמודים נסרקים בפועל?",
+            answer: "עד שלושה, לפי דף הכניסה, קישור ליצירת קשר ועמוד בית אם רלוונטי — הרשימה מופיעה בדוח.",
+          },
+          {
+            question: "מתי כדאי בדיקה מקצועית נוספת?",
+            answer: "לפני קמפיין יקר, אחרי רדיזיין, או כשאחוז הנפילה בטופס גבוה בניתוח המרות.",
+          },
+          {
+            question: "האם זה תחליף לבדיקת נגישות מלאה?",
+            answer: "לא. נבדקות רק אותות בסיסיים — לא תקן נגישות מלא ולא חוויית מובייל מקיפה.",
           },
         ]
       : [
           {
             question: "Does this submit leads?",
-            answer: "No. HTML analysis only — no form posts.",
+            answer: "No. HTML analysis only — we never press submit on your forms.",
           },
           {
-            question: "Why isn’t a store penalized without a form?",
-            answer: "Stores earn credit for purchase paths — goals differ from lead-gen sites.",
+            question: "Why can a store score high without a form?",
+            answer: "Stores are judged on purchase/cart paths too — goals differ from lead-gen sites.",
+          },
+          {
+            question: "Strengths vs recommendations?",
+            answer: "Strengths are what we found. Recommendations are practical steps only when something needs action.",
+          },
+          {
+            question: "Why was a spa classified as general?",
+            answer: "Without enough service signals (keywords, form, nav structure) classification stays cautious.",
+          },
+          {
+            question: "Why did a form lower the score?",
+            answer: "Missing field labels on a detected form can reduce accessibility points — the form still counts as found.",
+          },
+          {
+            question: "How many pages are actually scanned?",
+            answer: "Up to three — listed in the report from entry, contact link, and home when relevant.",
+          },
+          {
+            question: "When is a pro review worth it?",
+            answer: "Before an expensive campaign, after a redesign, or when form drop-off is high in analytics.",
+          },
+          {
+            question: "Is this a full accessibility audit?",
+            answer: "No. Only basic signals — not full WCAG or comprehensive mobile UX testing.",
           },
         ],
     ctaTitle: he ? "האתר שלכם יכול לייצר יותר פניות?" : "Could your site generate more leads?",

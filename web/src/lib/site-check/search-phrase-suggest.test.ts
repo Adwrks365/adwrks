@@ -13,6 +13,7 @@ function page(overrides: Partial<AnalyzablePage> & Pick<AnalyzablePage, "url" | 
     navLinks: [],
     links: [],
     hasForm: false,
+    formHasAccessibleLabels: false,
     hasPurchaseCta: false,
     telHrefs: [],
     hasWhatsapp: false,

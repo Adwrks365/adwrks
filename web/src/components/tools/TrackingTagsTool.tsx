@@ -4,13 +4,20 @@ import { useCallback, useEffect, useState } from "react";
 import type { Locale } from "@/i18n/routing";
 import { getTrackingTagsToolCopy } from "@/lib/tools/wave2-scan-tool-copy";
 import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
-import type { TrackingSystemResult, TrackingTagsScanResult } from "@/lib/tracking-tags/types";
+import { TRACKING_SYSTEM_META } from "@/lib/tracking-tags/system-meta";
+import type { DetectionStatus, TrackingSystemResult, TrackingTagsScanResult } from "@/lib/tracking-tags/types";
+import {
+  ScanInputSection,
+  ScanKpiGrid,
+  ScanReportHeader,
+  ScanReportSection,
+} from "@/components/tools/professional-scan/ScanReportShell";
 
-const STATUS_LABEL: Record<string, Record<Locale, string>> = {
-  detected: { he: "זוהה בקוד", en: "Detected in HTML" },
-  partial: { he: "סימנים חלקיים", en: "Partial signals" },
-  not_found: { he: "לא בבדיקה", en: "Not in scan" },
-  unverified: { he: "לא ניתן לאמת", en: "Unverified" },
+const STATUS_COPY: Record<DetectionStatus, Record<Locale, string>> = {
+  detected: { he: "זוהתה בקוד האתר", en: "Detected in site code" },
+  partial: { he: "זוהו סימנים למערכת", en: "Partial signals found" },
+  not_found: { he: "לא זוהתה בבדיקה", en: "Not found in this scan" },
+  unverified: { he: "לא ניתן היה לאמת", en: "Could not verify" },
 };
 
 type Props = { locale?: Locale };
@@ -22,7 +29,7 @@ export function TrackingTagsTool({ locale = "he" }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<TrackingTagsScanResult | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(5);
 
   const refreshQuota = useCallback(async () => {
     const res = await fetch("/api/tracking-tags/", { method: "GET" });
@@ -82,72 +89,98 @@ export function TrackingTagsTool({ locale = "he" }: Props) {
       : copy.ui.remaining.replace("{count}", String(remaining)).replace("{limit}", String(limit));
 
   return (
-    <div className="wave2-scan-tool">
-      <form className="wave2-scan-form" onSubmit={onSubmit}>
-        <label className="wave2-scan-label">
-          <span>{copy.ui.urlLabel}</span>
-          <input
-            className="wave2-scan-input"
-            type="url"
-            inputMode="url"
-            placeholder={copy.ui.urlHint}
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            disabled={loading}
-          />
-        </label>
-        <button type="submit" className="btn btn-primary btn-lg wave2-scan-submit" disabled={loading}>
-          {loading ? copy.ui.loading : copy.ui.submit}
-        </button>
-        {remainingText ? <p className="wave2-scan-quota">{remainingText}</p> : null}
-        {error ? <p className="wave2-scan-error" role="alert">{error}</p> : null}
-      </form>
+    <div className="pro-scan-tool">
+      <ScanInputSection
+        locale={locale}
+        urlLabel={copy.ui.urlLabel}
+        urlHint={copy.ui.urlHint}
+        submitLabel={copy.ui.submit}
+        loadingLabel={copy.ui.loading}
+        remainingText={remainingText}
+        error={error}
+        url={url}
+        onUrlChange={setUrl}
+        onSubmit={onSubmit}
+        loading={loading}
+      />
 
       {report && report.ok ? (
-        <div className="wave2-scan-results" aria-live="polite">
-          <p className="wave2-scan-summary">
-            {locale === "he"
-              ? `זוהו ${report.summaryDetected} מערכות · ${report.summaryPartial} חלקיות · ${report.scannedPages} עמוד`
-              : `${report.summaryDetected} detected · ${report.summaryPartial} partial · ${report.scannedPages} page(s)`}
-          </p>
-          <ul className="wave2-scan-cards">
-            {report.systems
-              .filter((s) => s.status !== "not_found" || ["ga4", "gtm", "meta_pixel", "google_ads"].includes(s.id))
-              .map((s) => (
-                <SystemCard key={s.id} system={s} locale={locale} />
-              ))}
-          </ul>
-          <ul className="wave2-scan-limits-list">
-            {(locale === "he" ? report.limitationsHe : report.limitationsEn).map((line) => (
-              <li key={line}>{line}</li>
+        <ScanReportSection>
+          <ScanReportHeader
+            locale={locale}
+            finalUrl={report.finalUrl}
+            scannedPages={report.scannedPages}
+            statusLabel={locale === "he" ? "הושלם" : "Complete"}
+          />
+          <ScanKpiGrid
+            items={[
+              { label: locale === "he" ? "זוהו בקוד" : "Detected", value: report.summaryDetected, tone: "ok" },
+              { label: locale === "he" ? "סימנים חלקיים" : "Partial", value: report.summaryPartial, tone: "warn" },
+              {
+                label: locale === "he" ? "לא בבדיקה" : "Not in scan",
+                value: report.summaryNotInScan,
+                tone: "muted",
+              },
+              {
+                label: locale === "he" ? "לא אומתו" : "Unverified",
+                value: report.summaryUnverified,
+                tone: "muted",
+              },
+            ]}
+          />
+          <ul className="pro-scan-system-grid">
+            {report.systems.map((system) => (
+              <SystemCard key={system.id} system={system} locale={locale} />
             ))}
           </ul>
-        </div>
+          <section className="pro-scan-limits">
+            <h3 className="pro-scan-section-title">{locale === "he" ? "מגבלות הבדיקה" : "Scan limits"}</h3>
+            <ul>
+              {(locale === "he" ? report.limitationsHe : report.limitationsEn).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        </ScanReportSection>
       ) : null}
     </div>
   );
 }
 
 function SystemCard({ system, locale }: { system: TrackingSystemResult; locale: Locale }) {
-  const name = system.id.replace(/_/g, " ");
+  const meta = TRACKING_SYSTEM_META[system.id];
+  const showTip =
+    system.status === "partial" || system.status === "detected"
+      ? locale === "he"
+        ? system.tipHe
+        : system.tipEn
+      : null;
+
   return (
-    <li className={`wave2-scan-card wave2-scan-card--${system.status}`}>
-      <h3 className="wave2-scan-card-title">{name}</h3>
-      <p className="wave2-scan-card-status">{STATUS_LABEL[system.status]?.[locale] ?? system.status}</p>
-      {system.publicId ? (
-        <p className="wave2-scan-card-id">
-          {locale === "he" ? "מזהה: " : "ID: "}
-          <code>{system.publicId}</code>
+    <li className={`pro-scan-system-card pro-scan-system-card--${system.status}`}>
+      <div className="pro-scan-system-card__head">
+        <span className="pro-scan-system-card__glyph" aria-hidden>
+          {meta.glyph}
+        </span>
+        <div>
+          <h3 className="pro-scan-system-card__title">{locale === "he" ? meta.nameHe : meta.nameEn}</h3>
+          <p className="pro-scan-system-card__status">{STATUS_COPY[system.status][locale]}</p>
+        </div>
+      </div>
+      <p className="pro-scan-system-card__blurb">{locale === "he" ? meta.blurbHe : meta.blurbEn}</p>
+      {system.publicId && (system.status === "detected" || system.status === "partial") ? (
+        <p className="pro-scan-system-card__id">
+          {locale === "he" ? "מזהה שנראה בקוד: " : "ID seen in code: "}
+          <code dir="ltr">{system.publicId}</code>
         </p>
       ) : null}
-      <p className="wave2-scan-card-meaning">{locale === "he" ? system.meaningHe : system.meaningEn}</p>
-      {system.evidence.length > 0 ? (
-        <p className="wave2-scan-card-evidence">
+      {system.evidence[0] ? (
+        <p className="pro-scan-system-card__evidence">
           {locale === "he" ? "ראיה: " : "Evidence: "}
-          {system.evidence[0]!.summary.slice(0, 72)}
+          <span dir="ltr">{system.evidence[0].summary.slice(0, 72)}</span>
         </p>
       ) : null}
-      <p className="wave2-scan-card-tip">{locale === "he" ? system.tipHe : system.tipEn}</p>
+      {showTip ? <p className="pro-scan-system-card__tip">{showTip}</p> : null}
     </li>
   );
 }

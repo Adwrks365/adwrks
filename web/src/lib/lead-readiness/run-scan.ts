@@ -8,6 +8,8 @@ import { WAVE2_SCAN_LIMITS } from "@/lib/public-scan/limits";
 import {
   computeReadinessScore,
   extractLeadSignals,
+  readinessScoreBreakdown,
+  scoreConfidence,
   SCORE_FORMULA_EN,
   SCORE_FORMULA_HE,
 } from "./score";
@@ -33,7 +35,7 @@ function buildFindings(
   signals: ReturnType<typeof extractLeadSignals>,
   siteKind: string,
   locale: "he" | "en",
-): { positives: LeadFinding[]; issues: LeadFinding[]; top: LeadFinding[] } {
+): { positives: LeadFinding[]; issues: LeadFinding[]; recommendations: LeadFinding[]; unverified: LeadFinding[] } {
   const positives: LeadFinding[] = [];
   const issues: LeadFinding[] = [];
 
@@ -109,8 +111,79 @@ function buildFindings(
     });
   }
 
-  const top = [...issues, ...positives].slice(0, 3);
-  return { positives, issues, top };
+  const unverified: LeadFinding[] = [
+    {
+      id: "form-delivery",
+      tone: "info",
+      titleHe: "שליחת טופס",
+      titleEn: "Form delivery",
+      detailHe: "לא נשלחה פנייה אמיתית — לא ניתן לאשר שהטופס מגיע לארגון.",
+      detailEn: "No real submit — cannot confirm the form reaches your team.",
+    },
+    {
+      id: "response-time",
+      tone: "info",
+      titleHe: "זמן תגובה",
+      titleEn: "Response time",
+      detailHe: "לא נמדד זמן מענה ללידים — רק נוכחות של ערוצים.",
+      detailEn: "Lead response time was not measured — only channel presence.",
+    },
+    {
+      id: "mobile-ux",
+      tone: "info",
+      titleHe: "חוויית מובייל",
+      titleEn: "Mobile UX",
+      detailHe: "לא בוצעה בדיקת שימושיות בטלפון — מומלץ לבדוק ידנית.",
+      detailEn: "Mobile usability was not tested — manual check recommended.",
+    },
+  ];
+
+  const recommendations: LeadFinding[] = [];
+  const pushRec = (item: LeadFinding) => {
+    if (recommendations.length < 3) recommendations.push(item);
+  };
+  if (issues.some((i) => i.id === "no-path")) {
+    pushRec({
+      id: "rec-path",
+      tone: "info",
+      titleHe: "הוסיפו ערוץ פנייה ברור",
+      titleEn: "Add a clear contact path",
+      detailHe: "טלפון, וואטסאפ או טופס בולט מקלים על המבקר להשאיר פרטים.",
+      detailEn: "A visible phone, WhatsApp, or form makes it easier for visitors to reach you.",
+    });
+  }
+  if (issues.some((i) => i.id === "broken")) {
+    pushRec({
+      id: "rec-broken",
+      tone: "info",
+      titleHe: "תקנו קישורי פנייה",
+      titleEn: "Fix contact links",
+      detailHe: "קישורים שבורים מונעים פנייה — עדכנו את היעד או הסירו את הקישור.",
+      detailEn: "Broken links block inquiries — update the target URL or remove the link.",
+    });
+  }
+  if (issues.some((i) => i.id === "form-a11y")) {
+    pushRec({
+      id: "rec-form",
+      tone: "info",
+      titleHe: "שפרו את הטופס",
+      titleEn: "Improve the form",
+      detailHe: "הוסיפו תוויות לשדות והבהירו מה קורה אחרי השליחה.",
+      detailEn: "Add field labels and clarify what happens after submit.",
+    });
+  }
+  if (recommendations.length === 0) {
+    pushRec({
+      id: "pro-verify",
+      tone: "info",
+      titleHe: "אימות מקצועי",
+      titleEn: "Professional verification",
+      detailHe: "האותות בבדיקה טובים — מומלץ לבדוק שליחת טופס ומעקב פניות בסביבת פרודקשן.",
+      detailEn: "Signals look good — verify form delivery and lead routing in production.",
+    });
+  }
+
+  return { positives, issues, recommendations, unverified };
 }
 
 export async function runLeadReadinessScan(inputUrl: string): Promise<LeadReadinessScanResult> {
@@ -132,6 +205,7 @@ export async function runLeadReadinessScan(inputUrl: string): Promise<LeadReadin
   const origin = siteOrigin(entryFetch.url);
   if (!origin) return { ok: false, reason: "invalid_url", normalizedUrl: normalized, finalUrl: entryFetch.url };
   const pages = [parsePageHtml(entryFetch.html, entryFetch.url)];
+  const scannedPageUrls = [entryFetch.url];
   let fetches = 1;
 
   const contactCandidate = pages[0]!.links.find(
@@ -153,6 +227,7 @@ export async function runLeadReadinessScan(inputUrl: string): Promise<LeadReadin
     fetches += 1;
     if (contactRes.ok) {
       pages.push(parsePageHtml(contactRes.html, contactRes.url));
+      scannedPageUrls.push(contactRes.url);
       contactPageFound = true;
     } else if (contactRes.reason === "http" && contactRes.httpStatus && [404, 410].includes(contactRes.httpStatus)) {
       brokenContactLinks += 1;
@@ -168,7 +243,10 @@ export async function runLeadReadinessScan(inputUrl: string): Promise<LeadReadin
     if (homeUrl !== entryFetch.url.replace(/\/$/, "/") && !pages.some((_, i) => i > 0)) {
       const home = await fetchPublicHtml(homeUrl);
       fetches += 1;
-      if (home.ok) pages.push(parsePageHtml(home.html, home.url));
+      if (home.ok) {
+        pages.push(parsePageHtml(home.html, home.url));
+        scannedPageUrls.push(home.url);
+      }
     }
   }
 
@@ -185,8 +263,10 @@ export async function runLeadReadinessScan(inputUrl: string): Promise<LeadReadin
   const signals = extractLeadSignals(pages, siteKind, { contactPageFound, brokenContactLinks });
   if (hasEmail) signals.hasEmail = true;
 
-  const score = computeReadinessScore(signals, siteKind);
-  const { positives, issues, top } = buildFindings(signals, siteKind, "he");
+  const breakdown = readinessScoreBreakdown(signals, siteKind);
+  const score = breakdown.score;
+  const confidence = scoreConfidence(signals, siteKind, score);
+  const { positives, issues, recommendations, unverified } = buildFindings(signals, siteKind, "he");
 
   const channelList: LeadChannelId[] = [];
   if (signals.hasTel) channelList.push("tel");
@@ -207,8 +287,13 @@ export async function runLeadReadinessScan(inputUrl: string): Promise<LeadReadin
     channels: channelList,
     positives,
     issues,
-    topImprovements: top,
+    recommendations,
+    unverifiedChecks: unverified,
+    scannedPageUrls,
     readinessScore: score,
+    scoreBreakdown: breakdown.lines,
+    scoreMaxReachable: breakdown.maxReachable,
+    scoreConfidence: confidence,
     scoreFormulaHe: SCORE_FORMULA_HE,
     scoreFormulaEn: SCORE_FORMULA_EN,
     limitationsHe: LIMITATIONS_HE,

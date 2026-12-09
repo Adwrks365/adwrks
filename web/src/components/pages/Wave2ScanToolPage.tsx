@@ -35,7 +35,7 @@ export function Wave2ScanToolPage({ view }: { view: Wave2ScanToolView }) {
               <h1 className="site-check-title">{copy.title}</h1>
               <p className="site-check-lead">{copy.intro}</p>
             </div>
-            <div className="site-check-panel tools-tool-panel">
+            <div className="site-check-panel tools-tool-panel tools-tool-panel--wave2-scan">
               {kind === "tracking_tags" ? (
                 <TrackingTagsTool locale={locale} />
               ) : (
@@ -49,12 +49,18 @@ export function Wave2ScanToolPage({ view }: { view: Wave2ScanToolView }) {
       <div className="site-check-marketing-flow">
         <ToolHowItWorksSection title={copy.howTitle} steps={copy.howStepCards} />
         <ToolBenefitCardsSection title={copy.whatYouGetTitle} items={copy.whatYouGet} />
+        <ToolBenefitCardsSection title={copy.benefitsTitle} items={copy.benefits} />
         <ToolCalloutSection title={copy.resultsTitle} body={copy.resultsBody} tone="sky" />
-        <Section tone="muted" title={copy.limitsTitle} narrow align="center" className="site-check-marketing-section">
+        <Section tone="muted" title={copy.limitsTitle} align="center" className="site-check-marketing-section">
           <ul className="tools-limits-list">
             {copy.limits.map((line) => (
               <li key={line}>{line}</li>
             ))}
+            {copy.limitsTechnical?.length ? (
+              <li className="tools-limits-list__technical">
+                {copy.limitsTechnical.join(" · ")}
+              </li>
+            ) : null}
           </ul>
           <p className="tools-related-links tools-related-links--center">
             {copy.relatedLinks.map((link, i) => (

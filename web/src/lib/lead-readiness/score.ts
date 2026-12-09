@@ -60,8 +60,7 @@ export function extractLeadSignals(
     { tel: false, whatsapp: false, email: false, form: false, cta: false, purchase: false },
   );
 
-  const rawHtmlHint = pages.some((p) => p.hasForm);
-  const formHasLabel = rawHtmlHint;
+  const formHasLabel = pages.some((p) => p.formHasAccessibleLabels);
 
   return {
     hasTel: merged.tel,
@@ -77,19 +76,85 @@ export function extractLeadSignals(
   };
 }
 
-export function computeReadinessScore(signals: LeadSignals, siteKind: SiteKind): number {
+export type ScoreBreakdownLine = {
+  id: string;
+  labelHe: string;
+  labelEn: string;
+  points: number;
+  maxPoints: number;
+};
+
+export function readinessScoreBreakdown(
+  signals: LeadSignals,
+  siteKind: SiteKind,
+): { score: number; lines: ScoreBreakdownLine[]; maxReachable: number } {
   const w = siteKind === "store" ? WEIGHTS_STORE : WEIGHTS_SERVICE;
-  let score = w.base;
-  if (signals.hasTel) score += w.tel;
-  if (signals.hasWhatsapp) score += w.whatsapp;
-  if (signals.hasEmail) score += w.email;
-  if (signals.hasForm) score += w.form;
-  if (signals.hasContactPage) score += w.contactPage;
-  if (signals.hasCta) score += w.cta;
-  if (signals.hasPurchasePath && siteKind === "store") score += w.purchasePath;
-  if (signals.formHasLabel && signals.hasForm) score += w.formA11y;
-  score -= Math.min(20, signals.brokenContactLinks * 10);
-  return Math.max(0, Math.min(100, Math.round(score)));
+  const lines: ScoreBreakdownLine[] = [
+    { id: "base", labelHe: "בסיס", labelEn: "Base", points: w.base, maxPoints: w.base },
+  ];
+  const add = (id: string, he: string, en: string, earned: boolean, pts: number) => {
+    lines.push({ id, labelHe: he, labelEn: en, points: earned ? pts : 0, maxPoints: pts });
+  };
+  add("tel", "טלפון לחיצה", "Click-to-call", signals.hasTel, w.tel);
+  add("whatsapp", "וואטסאפ", "WhatsApp", signals.hasWhatsapp, w.whatsapp);
+  add("email", "אימייל", "Email", signals.hasEmail, w.email);
+  add("form", "טופס פנייה", "Contact form", signals.hasForm, w.form);
+  add("contact", "עמוד יצירת קשר", "Contact page", signals.hasContactPage, w.contactPage);
+  add("cta", "כפתורי פעולה", "CTA buttons", signals.hasCta, w.cta);
+  if (siteKind === "store") {
+    add("purchase", "נתיב רכישה", "Purchase path", signals.hasPurchasePath, w.purchasePath);
+  }
+  add(
+    "form_labels",
+    "תוויות בטופס",
+    "Form field labels",
+    signals.formHasLabel && signals.hasForm,
+    w.formA11y,
+  );
+  let score = lines.reduce((sum, l) => sum + l.points, 0);
+  const penalty = Math.min(20, signals.brokenContactLinks * 10);
+  if (penalty > 0) {
+    lines.push({
+      id: "broken_links",
+      labelHe: "קישורי פנייה שבורים",
+      labelEn: "Broken contact links",
+      points: -penalty,
+      maxPoints: 0,
+    });
+    score -= penalty;
+  }
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const maxReachable = Math.max(
+    0,
+    Math.min(100, lines.filter((l) => l.maxPoints > 0).reduce((s, l) => s + l.maxPoints, 0)),
+  );
+  return { score, lines, maxReachable };
+}
+
+export function computeReadinessScore(signals: LeadSignals, siteKind: SiteKind): number {
+  return readinessScoreBreakdown(signals, siteKind).score;
+}
+
+export type ScoreConfidence = "high" | "limited";
+
+/** Flags when a perfect score is based on few pages / shallow automated checks only. */
+export function scoreConfidence(
+  signals: LeadSignals,
+  siteKind: SiteKind,
+  score: number,
+): ScoreConfidence {
+  if (score < 95) return "high";
+  const channelCount = [
+    signals.hasTel,
+    signals.hasWhatsapp,
+    signals.hasEmail,
+    signals.hasForm,
+    signals.hasContactPage,
+    signals.hasCta,
+  ].filter(Boolean).length;
+  if (signals.scannedPages <= 2 && channelCount <= 4) return "limited";
+  if (siteKind === "general" && !signals.hasContactPage) return "limited";
+  return "high";
 }
 
 export const SCORE_FORMULA_HE =

@@ -48,6 +48,8 @@ export type TrackingTagsScanResult =
       systems: TrackingSystemResult[];
       summaryDetected: number;
       summaryPartial: number;
+      summaryUnverified: number;
+      summaryNotInScan: number;
       limitationsHe: string[];
       limitationsEn: string[];
     }

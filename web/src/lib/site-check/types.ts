@@ -14,6 +14,8 @@ export type ParsedPage = {
   navLinks: ParsedLink[];
   links: ParsedLink[];
   hasForm: boolean;
+  /** True when at least one form has label, aria-label, or placeholder on inputs. */
+  formHasAccessibleLabels: boolean;
   hasPurchaseCta: boolean;
   telHrefs: string[];
   hasWhatsapp: boolean;

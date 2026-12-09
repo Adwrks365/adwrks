@@ -1,6 +1,7 @@
 import { fetchPublicHtml } from "@/lib/site-check/fetch-page";
 import { normalizePageSpeedTargetUrl } from "@/lib/pagespeed/validate-url";
 import { analyzeTrackingTagsHtml } from "./detect";
+import { fetchSameOriginScriptCorpus } from "./fetch-script-corpus";
 import type { TrackingTagsScanResult } from "./types";
 import { WAVE2_SCAN_LIMITS } from "@/lib/public-scan/limits";
 
@@ -40,9 +41,27 @@ export async function runTrackingTagsScan(inputUrl: string): Promise<TrackingTag
     return { ok: false, reason: "timeout", normalizedUrl: normalized, finalUrl: fetched.url };
   }
 
-  const systems = analyzeTrackingTagsHtml(fetched.html);
+  /** Tag check: 1 HTML + up to 6 same-origin JS (within time budget; separate from lead 5-fetch cap). */
+  const tagFetchCeiling = WAVE2_SCAN_LIMITS.maxFetches + 2;
+  const { corpus, fetchesUsed } = await fetchSameOriginScriptCorpus(fetched.html, fetched.url, {
+    maxFetches: tagFetchCeiling,
+    fetchesUsed: 1,
+  });
+  const systems = analyzeTrackingTagsHtml(fetched.html, corpus);
   const summaryDetected = systems.filter((s) => s.status === "detected").length;
   const summaryPartial = systems.filter((s) => s.status === "partial").length;
+  const summaryUnverified = systems.filter((s) => s.status === "unverified").length;
+  const summaryNotInScan = systems.filter((s) => s.status === "not_found").length;
+  const limitationsHe = [...LIMITATIONS_HE];
+  const limitationsEn = [...LIMITATIONS_EN];
+  if (corpus && fetchesUsed > 1) {
+    limitationsHe.push(
+      `נוספו עד ${fetchesUsed - 1} קבצי JavaScript מאותו דומיין לשיפור זיהוי באתרים דינמיים — בלי הרצת דפדפן.`,
+    );
+    limitationsEn.push(
+      `Up to ${fetchesUsed - 1} same-origin JavaScript files were included for SPAs — still no browser execution.`,
+    );
+  }
 
   return {
     ok: true,
@@ -53,7 +72,9 @@ export async function runTrackingTagsScan(inputUrl: string): Promise<TrackingTag
     systems,
     summaryDetected,
     summaryPartial,
-    limitationsHe: LIMITATIONS_HE,
-    limitationsEn: LIMITATIONS_EN,
+    summaryUnverified,
+    summaryNotInScan,
+    limitationsHe,
+    limitationsEn,
   };
 }

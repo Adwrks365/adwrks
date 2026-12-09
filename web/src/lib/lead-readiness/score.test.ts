@@ -11,6 +11,7 @@ const basePage: ParsedPage = {
   navLinks: [],
   links: [],
   hasForm: false,
+  formHasAccessibleLabels: false,
   hasPurchaseCta: false,
   telHrefs: [],
   hasWhatsapp: false,

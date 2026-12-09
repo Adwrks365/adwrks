@@ -180,7 +180,9 @@ function classify(html: string, matcher: Matcher): { status: DetectionStatus; ev
   }
 
   const publicId =
-    status === "detected" && matcher.extractId ? matcher.extractId(html) : null;
+    matcher.extractId && (status === "detected" || status === "partial")
+      ? matcher.extractId(html)
+      : null;
 
   return { status, evidence, publicId };
 }
@@ -197,10 +199,14 @@ function demoteLinkedWhenOnlyGtm(results: TrackingSystemResult[]): TrackingSyste
   });
 }
 
-export function analyzeTrackingTagsHtml(html: string): TrackingSystemResult[] {
-  const lower = html;
-  const results = SYSTEMS.map((matcher) => {
-    const { status, evidence, publicId } = classify(lower, matcher);
+const BUNDLE_PARTIAL_TIP_HE =
+  "הזיהוי מבוסס על קובץ JavaScript של האתר (לא על תג גלוי ב-HTML הראשוני). לא אומדן שאירועים נשלחים בפועל.";
+const BUNDLE_PARTIAL_TIP_EN =
+  "Detected inside a site JavaScript file, not visible in initial HTML. Does not prove events actually fire.";
+
+function mapResults(html: string): TrackingSystemResult[] {
+  return SYSTEMS.map((matcher) => {
+    const { status, evidence, publicId } = classify(html, matcher);
     return {
       id: matcher.id,
       status,
@@ -212,5 +218,31 @@ export function analyzeTrackingTagsHtml(html: string): TrackingSystemResult[] {
       tipEn: matcher.tipEn,
     };
   });
-  return demoteLinkedWhenOnlyGtm(results);
+}
+
+/** Merge optional JS corpus (same-origin bundles) and mark bundle-only hits as partial. */
+export function analyzeTrackingTagsHtml(html: string, extraCorpus = ""): TrackingSystemResult[] {
+  const initial = mapResults(html);
+  if (!extraCorpus.trim()) return demoteLinkedWhenOnlyGtm(initial);
+
+  const merged = mapResults(`${html}\n${extraCorpus}`);
+  const adjusted = merged.map((row) => {
+    const before = initial.find((r) => r.id === row.id);
+    const wasAbsent = !before || before.status === "not_found";
+    const nowFound = row.status === "detected" || row.status === "partial";
+    if (wasAbsent && nowFound && row.id !== "consent_cmp" && row.id !== "insytix") {
+      return {
+        ...row,
+        status: "partial" as DetectionStatus,
+        evidence: [
+          { kind: "inline_script" as EvidenceKind, summary: "same-origin JS bundle" },
+          ...row.evidence,
+        ].slice(0, 4),
+        tipHe: BUNDLE_PARTIAL_TIP_HE,
+        tipEn: BUNDLE_PARTIAL_TIP_EN,
+      };
+    }
+    return row;
+  });
+  return demoteLinkedWhenOnlyGtm(adjusted);
 }
