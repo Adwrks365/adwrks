@@ -6,7 +6,7 @@
 **Supabase (בידוד):** `zdtdypwndphsytdsckto` — **לא הוחל SQL בפרודקשן**  
 **Vercel:** `adwrks/adwrks` · `prj_Dire1pDrvlntJZUJ2mSko54FxnYY`  
 
-> **Commit SHA:** `f5af2d143a9a72abb9de4a7dad8c3e3d9e347879` (על גבי מיזוג `9e0e42e` עם `main` ב-`5a21b2f`).  
+> **Commit SHA:** `b3e608c` (על גבי מיזוג `9e0e42e` עם `main` ב-`5a21b2f`).  
 > **עצירה:** אין merge, אין החלת SQL בפרויקט החי, אין מנהל אמיתי, `AGENCY_LEADS_STORE` נשאר כבוי בפרודקשן.
 
 ---
@@ -222,7 +222,7 @@ web/src/app/api/admin/
 ## 14. Git — קומיט מסירה
 
 ```
-f5af2d143a9a72abb9de4a7dad8c3e3d9e347879
+b3e608c
 feat(admin): complete Phase B1 console, CRM leads, and hardened auth
 ```
 
