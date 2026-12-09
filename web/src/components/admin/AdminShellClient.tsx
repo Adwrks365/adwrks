@@ -4,36 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { AgencyRole } from "@/lib/admin/auth";
+import { AdminLogo } from "./AdminLogo";
+import { IconDashboard, IconHistory, IconLeads } from "./AdminIcons";
+import { AdminUserMenu } from "./AdminUserMenu";
 
-const NAV: { href: string; label: string; adminOnly?: boolean }[] = [
-  { href: "/admin/", label: "סקירה כללית" },
-  { href: "/admin/leads/", label: "ניהול פניות" },
-  { href: "/admin/history/", label: "היסטוריית בדיקות" },
+const NAV: { href: string; label: string; Icon: typeof IconDashboard }[] = [
+  { href: "/admin/", label: "סקירה כללית", Icon: IconDashboard },
+  { href: "/admin/leads/", label: "ניהול פניות", Icon: IconLeads },
+  { href: "/admin/history/", label: "היסטוריית בדיקות", Icon: IconHistory },
 ];
 
 type Props = {
   role: AgencyRole;
   displayName: string | null;
+  email: string | null;
+  showPreviewBadge: boolean;
   children: React.ReactNode;
 };
 
-function pageTitle(pathname: string): { title: string; subtitle: string } {
-  if (pathname === "/admin/" || pathname === "/admin") {
-    return { title: "סקירה כללית", subtitle: "מערכת הניהול" };
-  }
-  if (pathname.startsWith("/admin/leads")) {
-    return { title: "ניהול פניות", subtitle: "מעקב וסטטוסים" };
-  }
-  if (pathname.startsWith("/admin/history")) {
-    return { title: "היסטוריית בדיקות", subtitle: "ארכיון הרצות" };
-  }
-  return { title: "מערכת ניהול", subtitle: "ADWRKS 365" };
-}
-
-export function AdminShellClient({ role, displayName, children }: Props) {
+export function AdminShellClient({ role, displayName, email, showPreviewBadge, children }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { title, subtitle } = pageTitle(pathname);
 
   return (
     <div className="admin-app" dir="rtl">
@@ -42,26 +33,18 @@ export function AdminShellClient({ role, displayName, children }: Props) {
           <button
             type="button"
             className="admin-menu-btn"
-            aria-label="תפריט"
+            aria-label={open ? "סגור תפריט" : "פתח תפריט"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             <span className="admin-menu-icon" aria-hidden />
           </button>
-          <div className="admin-topbar-brand">
-            <span className="admin-topbar-logo">
-              ADWRKS <span className="admin-topbar-logo-accent">365</span>
-            </span>
-            <span className="admin-topbar-screen">
-              {title}
-              <span className="admin-topbar-screen-sub">{subtitle}</span>
-            </span>
-          </div>
+          <Link href="/admin/" className="admin-topbar-logo-link" prefetch={false}>
+            <AdminLogo compact />
+          </Link>
+          {showPreviewBadge ? <span className="admin-env-badge">Preview</span> : null}
         </div>
-        <div className="admin-topbar-user">
-          <span className="admin-topbar-user-name">{displayName ?? "מנהל"}</span>
-          <span className="admin-topbar-role">{role === "admin" ? "מנהל מערכת" : "צפייה בלבד"}</span>
-        </div>
+        <AdminUserMenu displayName={displayName} email={email} role={role} />
       </header>
 
       <div className={`admin-layout ${open ? "admin-layout--nav-open" : ""}`.trim()}>
@@ -76,11 +59,12 @@ export function AdminShellClient({ role, displayName, children }: Props) {
         <aside className="admin-sidebar" aria-label="תפריט ניהול">
           <p className="admin-sidebar-label">ניווט</p>
           <nav className="admin-nav">
-            {NAV.filter((item) => !item.adminOnly || role === "admin").map((item) => {
+            {NAV.map((item) => {
               const active =
                 item.href === "/admin/"
                   ? pathname === "/admin/" || pathname === "/admin"
                   : pathname.startsWith(item.href);
+              const Icon = item.Icon;
               return (
                 <Link
                   key={item.href}
@@ -89,13 +73,14 @@ export function AdminShellClient({ role, displayName, children }: Props) {
                   prefetch={false}
                   onClick={() => setOpen(false)}
                 >
-                  {item.label}
+                  <Icon className="admin-nav-link__icon" />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
           <form action="/api/admin/logout/" method="post" className="admin-logout-form">
-            <button type="submit" className="admin-nav-link admin-nav-link--button">
+            <button type="submit" className="admin-nav-link admin-nav-link--button admin-nav-link--logout">
               התנתקות
             </button>
           </form>

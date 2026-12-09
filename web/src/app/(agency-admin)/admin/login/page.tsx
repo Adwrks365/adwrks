@@ -1,45 +1,46 @@
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { AdminLogo } from "@/components/admin/AdminLogo";
 import { getAgencySession } from "@/lib/admin/auth";
+import { adminPasswordRecoveryEnabled } from "@/lib/admin/password-recovery";
 import { adminAuthConfigured } from "@/lib/admin/supabase-server";
 import { redirect } from "next/navigation";
 
-export default async function AdminLoginPage() {
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ logged_out?: string }>;
+}) {
   const session = await getAgencySession();
   if (session) redirect("/admin/");
   const configured = adminAuthConfigured();
+  const recovery = adminPasswordRecoveryEnabled();
+  const sp = await searchParams;
+  const loggedOut = sp.logged_out === "1";
+
   return (
     <div className="admin-login-page" dir="rtl">
       <div className="admin-login-bg" aria-hidden />
       <section className="admin-login-card">
-        <AdminLoginBrand />
+        <AdminLogo />
         <header className="admin-login-header">
           <h1 className="admin-login-title">כניסה למערכת הניהול</h1>
           <p className="admin-login-subtitle">
             גישה מאובטחת ללידים, סטטוסים והיסטוריית בדיקות — לצוות ADWRKS בלבד.
           </p>
         </header>
+        {loggedOut ? (
+          <div className="admin-alert admin-alert--info" role="status">
+            התנתקתם בהצלחה.
+          </div>
+        ) : null}
         {!configured ? (
           <div className="admin-alert admin-alert--info" role="status">
-            Supabase Auth לא הוגדר בסביבה זו. נדרשים `SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (פרויקט
-            zdtdypwndphsytdsckto בלבד). אין רישום ציבורי — יצירת מנהל ראשון דרך Supabase Dashboard + שורת
-            `agency_admin_profiles`.
+            ההתחברות אינה מוגדרת בסביבה זו. פנו למנהל המערכת להגדרת Supabase.
           </div>
         ) : (
-          <AdminLoginForm />
+          <AdminLoginForm passwordRecoveryEnabled={recovery} />
         )}
       </section>
-    </div>
-  );
-}
-
-function AdminLoginBrand() {
-  return (
-    <div className="admin-login-brand">
-      <span className="admin-login-logo" aria-hidden>
-        ADWRKS
-      </span>
-      <span className="admin-login-logo-badge">365</span>
-      <p className="admin-login-brand-line">מערכת ניהול פניות ותשתית</p>
     </div>
   );
 }

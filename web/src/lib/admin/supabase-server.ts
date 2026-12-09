@@ -10,7 +10,12 @@ export function adminAuthConfigured(): boolean {
   return Boolean(url && anon);
 }
 
-export async function createAdminServerClient() {
+type AdminServerClientOptions = {
+  /** When set, auth cookies use this max-age; omit for session cookies (browser closes). */
+  cookieMaxAgeSec?: number;
+};
+
+export async function createAdminServerClient(options?: AdminServerClientOptions) {
   const url = assertAgencySupabaseUrl(
     process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(),
   );
@@ -19,14 +24,26 @@ export async function createAdminServerClient() {
   if (!anonKey) throw new Error("missing_supabase_anon_key");
 
   const cookieStore = await cookies();
+  const maxAge = options?.cookieMaxAgeSec;
   return createServerClient(url, anonKey, {
+    cookieOptions: {
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      ...(typeof maxAge === "number" ? { maxAge } : {}),
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          cookiesToSet.forEach(({ name, value, options: cookieOpts }) => {
+            cookieStore.set(name, value, {
+              ...cookieOpts,
+              ...(typeof maxAge === "number" ? { maxAge } : { maxAge: undefined }),
+            });
+          });
         } catch {
           /* Server Component — ignore */
         }

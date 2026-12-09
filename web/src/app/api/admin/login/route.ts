@@ -7,6 +7,10 @@ import {
   recordAdminLoginFailure,
 } from "@/lib/admin/login-rate-limit";
 import { adminProfileMatchesDeploymentLane } from "@/lib/admin/profile-env-lane";
+import {
+  adminSessionCookieMaxAge,
+  ADMIN_REMEMBER_ME_MAX_AGE_SEC,
+} from "@/lib/admin/session-cookies";
 
 function clientIp(request: Request): string {
   return (
@@ -22,9 +26,14 @@ export async function POST(request: Request) {
   if (!adminAuthConfigured()) {
     return NextResponse.json({ ok: false, message: "המערכת אינה זמינה כרגע" }, { status: 503 });
   }
-  const body = (await request.json()) as { email?: string; password?: string };
+  const body = (await request.json()) as {
+    email?: string;
+    password?: string;
+    rememberMe?: boolean;
+  };
   const email = body.email?.trim();
   const password = body.password;
+  const rememberMe = body.rememberMe === true;
   if (!email || !password) {
     return NextResponse.json({ ok: false, message: GENERIC_AUTH_FAIL }, { status: 400 });
   }
@@ -41,7 +50,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const supabase = await createAdminServerClient();
+  const cookieMaxAgeSec = adminSessionCookieMaxAge(rememberMe ? "remember" : "session");
+  const supabase = await createAdminServerClient(
+    typeof cookieMaxAgeSec === "number" ? { cookieMaxAgeSec } : undefined,
+  );
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
     await recordAdminLoginFailure(bucketKey);
@@ -68,5 +80,11 @@ export async function POST(request: Request) {
   }
 
   await clearAdminLoginRateLimit(bucketKey);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    rememberMe,
+    sessionPolicy: rememberMe
+      ? { type: "persistent", maxAgeDays: ADMIN_REMEMBER_ME_MAX_AGE_SEC / 86400 }
+      : { type: "session", note: "session_cookie_until_browser_close" },
+  });
 }

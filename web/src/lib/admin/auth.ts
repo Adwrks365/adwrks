@@ -38,8 +38,10 @@ export async function getAgencySession() {
 
   return {
     user: data.user,
+    email: data.user.email ?? null,
     role: row.role,
     displayName: row.display_name,
+    envLane: row.env_lane,
   };
 }
 

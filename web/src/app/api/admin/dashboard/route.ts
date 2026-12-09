@@ -33,6 +33,15 @@ export async function GET(request: Request) {
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
     .slice(0, 8);
 
+  const trendMap = new Map<string, number>();
+  for (const row of rows) {
+    const day = row.created_at.slice(0, 10);
+    trendMap.set(day, (trendMap.get(day) ?? 0) + 1);
+  }
+  const trend = [...trendMap.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, value]) => ({ date, value }));
+
   return NextResponse.json({
     ok: true,
     lane,
@@ -45,6 +54,7 @@ export async function GET(request: Request) {
     },
     byStatus,
     bySource,
+    trend,
     recent,
   });
 }

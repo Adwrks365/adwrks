@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AGENCY_LEAD_STATUS_LABELS, AGENCY_LEAD_STATUSES, type AgencyLeadStatus } from "@/lib/admin/lead-status";
+import { adminLeadStatusPillClass } from "@/lib/admin/lead-status-ui";
 import { PUBLIC_TOOLS } from "@/lib/tools/catalog";
 import { adminMutate } from "./admin-fetch";
+import { AdminEmptyState } from "./AdminEmptyState";
+import { AdminPageHeader } from "./AdminPageHeader";
+import { IconSearch } from "./AdminIcons";
 
 type LeadRow = {
   lead_id: string;
@@ -39,6 +43,7 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
 
   const pageSize = 25;
   const liveTools = PUBLIC_TOOLS.filter((t) => t.status === "live");
+  const hasActiveFilters = Boolean(q || status || toolId || marketingSource || from || to);
 
   const load = useCallback(async () => {
     if (!storeEnabled) {
@@ -67,6 +72,17 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
     void load();
   }, [load]);
 
+  function resetFilters() {
+    setQ("");
+    setStatus("");
+    setToolId("");
+    setMarketingSource("");
+    setFrom("");
+    setTo("");
+    setSort("created_at_desc");
+    setPage(1);
+  }
+
   async function updateStatus(leadId: string, next: string) {
     if (!canEdit) return;
     const res = await adminMutate("/api/admin/leads/", { leadId, status: next });
@@ -81,136 +97,301 @@ export function AdminLeadsWorkspace({ canEdit, storeEnabled }: { canEdit: boolea
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="admin-card">
-      <h1 className="admin-h1">ניהול פניות</h1>
-      <p className="admin-lead">ריכוז פניות משליחת טפסים מפורשת בלבד — ללא שמירה אוטומטית מסריקות.</p>
+    <div className="admin-page">
+      <AdminPageHeader
+        title="ניהול פניות"
+        subtitle="ריכוז פניות מטפסי יצירת קשר באתר. ניתן לסנן לפי סטטוס, כלי, מקור ותאריכים."
+      />
 
-      {!storeEnabled ? (
-        <div className="admin-empty">
-          `agency_leads` לא מחובר. הפעילו SQL מאושר ו-`AGENCY_LEADS_STORE=supabase` בסביבת Preview לבדיקה.
-        </div>
-      ) : (
-        <>
-          <div className="admin-filters">
-            <input
-              className="admin-input"
-              placeholder="חיפוש שם / טלפון / אימייל"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (setPage(1), void load())}
+      <div className="admin-panel">
+        {!storeEnabled ? (
+          <AdminEmptyState
+            icon="settings"
+            title="שמירת לידים לא פעילה"
+            description="כאשר שמירת הפניות תופעל בסביבת הבדיקות, תוצג כאן רשימת הלידים."
+          />
+        ) : (
+          <>
+            <LeadsFilters
+              q={q}
+              setQ={setQ}
+              status={status}
+              setStatus={setStatus}
+              toolId={toolId}
+              setToolId={setToolId}
+              marketingSource={marketingSource}
+              setMarketingSource={setMarketingSource}
+              from={from}
+              setFrom={setFrom}
+              to={to}
+              setTo={setTo}
+              sort={sort}
+              setSort={setSort}
+              liveTools={liveTools}
+              onApply={() => {
+                setPage(1);
+                void load();
+              }}
+              onReset={resetFilters}
             />
-            <select className="admin-select" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-              <option value="">כל הסטטוסים</option>
-              {AGENCY_LEAD_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {AGENCY_LEAD_STATUS_LABELS[s]}
-                </option>
-              ))}
-            </select>
-            <select className="admin-select" value={toolId} onChange={(e) => { setToolId(e.target.value); setPage(1); }}>
-              <option value="">כל הכלים</option>
-              {liveTools.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.labels.he.title}
-                </option>
-              ))}
-            </select>
-            <input
-              className="admin-input"
-              placeholder="מקור שיווקי (מדויק)"
-              value={marketingSource}
-              onChange={(e) => setMarketingSource(e.target.value)}
-            />
-            <input className="admin-input" type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} aria-label="מתאריך" />
-            <input className="admin-input" type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} aria-label="עד תאריך" />
-            <select className="admin-select" value={sort} onChange={(e) => { setSort(e.target.value as typeof sort); setPage(1); }}>
-              <option value="created_at_desc">תאריך יצירה (חדש לישן)</option>
-              <option value="created_at_asc">תאריך יצירה (ישן לחדש)</option>
-              <option value="updated_at_desc">עדכון אחרון</option>
-            </select>
-            <button type="button" className="admin-btn" onClick={() => { setPage(1); void load(); }}>
-              סינון
-            </button>
-          </div>
 
-          {toast ? <div className="admin-toast">{toast}</div> : null}
+            <p className="admin-results-meta" aria-live="polite">
+              {loading ? "טוען..." : `${total} תוצאות`}
+            </p>
 
-          {loading ? (
-            <div className="admin-empty">טוען פניות…</div>
-          ) : rows.length === 0 ? (
-            <div className="admin-empty">לא נמצאו פניות בטווח הסינון.</div>
-          ) : (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>תאריך</th>
-                    <th>שם</th>
-                    <th>טלפון</th>
-                    <th>כלי / טופס</th>
-                    <th>שיווק</th>
-                    <th>סטטוס</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((lead) => (
-                    <tr key={lead.lead_id}>
-                      <td>{lead.created_at.slice(0, 16).replace("T", " ")}</td>
-                      <td>{lead.full_name}</td>
-                      <td dir="ltr">{lead.phone}</td>
-                      <td>
-                        <span className="admin-pill">{lead.tool_id ?? lead.form_id ?? lead.source_label}</span>
-                        {lead.page_path ? <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{lead.page_path}</div> : null}
-                      </td>
-                      <td>{lead.marketing_source ?? "לא ידוע"}</td>
-                      <td>
-                        {canEdit ? (
-                          <select
-                            className="admin-select"
-                            value={lead.status}
-                            onChange={(e) => updateStatus(lead.lead_id, e.target.value)}
-                          >
-                            {AGENCY_LEAD_STATUSES.map((s) => (
-                              <option key={s} value={s}>
-                                {AGENCY_LEAD_STATUS_LABELS[s]}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          AGENCY_LEAD_STATUS_LABELS[lead.status as AgencyLeadStatus] ?? lead.status
-                        )}
-                      </td>
-                      <td>
-                        <Link href={`/admin/leads/${lead.lead_id}/`}>פרטים</Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {toast ? <div className="admin-toast">{toast}</div> : null}
+
+            {loading ? (
+              <p className="admin-lead">טוען פניות...</p>
+            ) : rows.length === 0 ? (
+              <AdminEmptyState
+                icon="inbox"
+                title={hasActiveFilters ? "לא נמצאו תוצאות" : "אין פניות שמורות עדיין"}
+                description={
+                  hasActiveFilters
+                    ? "נסו לשנות את תנאי הסינון או לאפס את הטופס."
+                    : "פניות חדשות מטפסים באתר יופיעו כאן לאחר שליחה מוצלחת."
+                }
+                action={
+                  hasActiveFilters ? (
+                    <button type="button" className="admin-btn admin-btn--ghost" onClick={resetFilters}>
+                      איפוס סינון
+                    </button>
+                  ) : null
+                }
+              />
+            ) : (
+              <LeadsTable rows={rows} canEdit={canEdit} updateStatus={updateStatus} />
+            )}
+
+            <div className="admin-pagination">
+              <span>
+                עמוד {page} מתוך {totalPages}
+              </span>
+              <span className="admin-pagination__actions">
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  הקודם
+                </button>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  הבא
+                </button>
+              </span>
             </div>
-          )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
-          <div className="admin-pagination">
-            <span>
-              עמוד {page} מתוך {totalPages} · {total} סה״כ
-            </span>
-            <span>
-              <button type="button" className="admin-btn admin-btn--ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-                הקודם
-              </button>{" "}
-              <button
-                type="button"
-                className="admin-btn admin-btn--ghost"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                הבא
-              </button>
-            </span>
-          </div>
-        </>
-      )}
+function LeadsFilters(props: {
+  q: string;
+  setQ: (v: string) => void;
+  status: string;
+  setStatus: (v: string) => void;
+  toolId: string;
+  setToolId: (v: string) => void;
+  marketingSource: string;
+  setMarketingSource: (v: string) => void;
+  from: string;
+  setFrom: (v: string) => void;
+  to: string;
+  setTo: (v: string) => void;
+  sort: string;
+  setSort: (v: "created_at_desc" | "created_at_asc" | "updated_at_desc") => void;
+  liveTools: (typeof PUBLIC_TOOLS)[number][];
+  onApply: () => void;
+  onReset: () => void;
+}) {
+  const p = props;
+  return (
+    <div className="admin-filters admin-filters--labeled">
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="leads-q">
+          חיפוש
+        </label>
+        <div className="admin-input-wrap">
+          <IconSearch className="admin-input-wrap__icon" />
+          <input
+            id="leads-q"
+            className="admin-input admin-input--with-icon-start"
+            placeholder="שם, טלפון או אימייל"
+            value={p.q}
+            onChange={(e) => p.setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && p.onApply()}
+          />
+        </div>
+      </div>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="leads-status">
+          סטטוס
+        </label>
+        <select
+          id="leads-status"
+          className="admin-select"
+          value={p.status}
+          onChange={(e) => p.setStatus(e.target.value)}
+        >
+          <option value="">כל הסטטוסים</option>
+          {AGENCY_LEAD_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {AGENCY_LEAD_STATUS_LABELS[s]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="leads-tool">
+          כלי / מקור
+        </label>
+        <select
+          id="leads-tool"
+          className="admin-select"
+          value={p.toolId}
+          onChange={(e) => p.setToolId(e.target.value)}
+        >
+          <option value="">כל הכלים</option>
+          {p.liveTools.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.labels.he.title}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="leads-marketing">
+          מקור שיווקי
+        </label>
+        <input
+          id="leads-marketing"
+          className="admin-input"
+          placeholder="לדוגמה: google"
+          value={p.marketingSource}
+          onChange={(e) => p.setMarketingSource(e.target.value)}
+        />
+      </div>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="leads-from">
+          מתאריך
+        </label>
+        <input
+          id="leads-from"
+          className="admin-input"
+          type="date"
+          value={p.from}
+          onChange={(e) => p.setFrom(e.target.value)}
+        />
+      </div>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="leads-to">
+          עד תאריך
+        </label>
+        <input
+          id="leads-to"
+          className="admin-input"
+          type="date"
+          value={p.to}
+          onChange={(e) => p.setTo(e.target.value)}
+        />
+      </div>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="leads-sort">
+          מיון
+        </label>
+        <select
+          id="leads-sort"
+          className="admin-select"
+          value={p.sort}
+          onChange={(e) =>
+            p.setSort(e.target.value as "created_at_desc" | "created_at_asc" | "updated_at_desc")
+          }
+        >
+          <option value="created_at_desc">תאריך יצירה (חדש לישן)</option>
+          <option value="created_at_asc">תאריך יצירה (ישן לחדש)</option>
+          <option value="updated_at_desc">עדכון אחרון</option>
+        </select>
+      </div>
+      <div className="admin-filters__actions">
+        <button type="button" className="admin-btn admin-btn--primary" onClick={p.onApply}>
+          סינון
+        </button>
+        <button type="button" className="admin-btn admin-btn--ghost" onClick={p.onReset}>
+          איפוס
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function LeadsTable(props: {
+  rows: LeadRow[];
+  canEdit: boolean;
+  updateStatus: (id: string, status: string) => void;
+}) {
+  const { rows, canEdit, updateStatus } = props;
+  return (
+    <div className="admin-table-wrap">
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>תאריך</th>
+            <th>שם</th>
+            <th>טלפון</th>
+            <th>כלי / טופס</th>
+            <th>שיווק</th>
+            <th>סטטוס</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((lead) => (
+            <tr key={lead.lead_id}>
+              <td className="admin-table-meta">{lead.created_at.slice(0, 16).replace("T", " ")}</td>
+              <td>{lead.full_name}</td>
+              <td dir="ltr">{lead.phone}</td>
+              <td>
+                <span className="admin-pill">{lead.tool_id ?? lead.form_id ?? lead.source_label}</span>
+                {lead.page_path ? <div className="admin-table-sub">{lead.page_path}</div> : null}
+              </td>
+              <td>{lead.marketing_source ?? "לא ידוע"}</td>
+              <td>
+                {canEdit ? (
+                  <select
+                    className="admin-select admin-select--compact"
+                    value={lead.status}
+                    onChange={(e) => updateStatus(lead.lead_id, e.target.value)}
+                  >
+                    {AGENCY_LEAD_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {AGENCY_LEAD_STATUS_LABELS[s]}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className={`admin-pill ${adminLeadStatusPillClass(lead.status)}`}>
+                    {AGENCY_LEAD_STATUS_LABELS[lead.status as AgencyLeadStatus] ?? lead.status}
+                  </span>
+                )}
+              </td>
+              <td>
+                <Link className="admin-table-link" href={`/admin/leads/${lead.lead_id}/`}>
+                  פרטים
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

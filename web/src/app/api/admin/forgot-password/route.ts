@@ -1,0 +1,67 @@
+import { NextResponse } from "next/server";
+import { adminAuthConfigured, createAdminServerClient } from "@/lib/admin/supabase-server";
+import {
+  adminPasswordRecoveryEnabled,
+  adminPasswordRecoveryRedirectTo,
+  PASSWORD_RECOVERY_GENERIC_MESSAGE,
+} from "@/lib/admin/password-recovery";
+import {
+  checkAdminLoginRateLimit,
+  loginRateLimitBucketKey,
+  recordAdminLoginFailure,
+} from "@/lib/admin/login-rate-limit";
+
+function clientIp(request: Request): string {
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "unknown"
+  );
+}
+
+export async function POST(request: Request) {
+  if (!adminPasswordRecoveryEnabled()) {
+    return NextResponse.json(
+      { ok: false, message: "שחזור סיסמה אינו זמין בסביבה זו. פנו למנהל המערכת." },
+      { status: 503 },
+    );
+  }
+  if (!adminAuthConfigured()) {
+    return NextResponse.json({ ok: false, message: PASSWORD_RECOVERY_GENERIC_MESSAGE }, { status: 200 });
+  }
+
+  const body = (await request.json()) as { email?: string };
+  const email = body.email?.trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    return NextResponse.json({ ok: true, message: PASSWORD_RECOVERY_GENERIC_MESSAGE });
+  }
+
+  const bucketKey = `recover:${loginRateLimitBucketKey(clientIp(request), email)}`;
+  const rate = await checkAdminLoginRateLimit(bucketKey);
+  if (rate.status === "unavailable") {
+    return NextResponse.json({ ok: false, message: "המערכת אינה זמינה כרגע" }, { status: 503 });
+  }
+  if (!rate.ok) {
+    return NextResponse.json(
+      { ok: false, message: "יותר מדי ניסיונות. נסו שוב מאוחר יותר." },
+      { status: 429 },
+    );
+  }
+
+  const redirectTo = adminPasswordRecoveryRedirectTo(request);
+  if (!redirectTo) {
+    return NextResponse.json({ ok: false, message: "בקשה לא תקינה" }, { status: 400 });
+  }
+
+  try {
+    const supabase = await createAdminServerClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) {
+      await recordAdminLoginFailure(bucketKey);
+    }
+  } catch {
+    await recordAdminLoginFailure(bucketKey);
+  }
+
+  return NextResponse.json({ ok: true, message: PASSWORD_RECOVERY_GENERIC_MESSAGE });
+}

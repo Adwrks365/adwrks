@@ -1,32 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AdminPasswordField } from "./AdminPasswordField";
 
-export function AdminLoginForm() {
+const LOGIN_ERRORS: Record<number, string> = {
+  400: "נא למלא אימייל וסיסמה תקינים.",
+  401: "אימייל או סיסמה שגויים. נסו שוב או פנו למנהל המערכת.",
+  403: "אין הרשאה להתחבר מהסביבה הזו.",
+  429: "יותר מדי ניסיונות. המתינו מספר דקות ונסו שוב.",
+  503: "המערכת אינה זמינה כרגע. נסו שוב מאוחר יותר.",
+};
+
+export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEnabled: boolean }) {
   const router = useRouter();
+  const submitting = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setLoading(true);
     setError(null);
-    const res = await fetch("/api/admin/login/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    const json = (await res.json()) as { ok?: boolean; message?: string };
-    setLoading(false);
-    if (!res.ok || !json.ok) {
-      setError(json.message ?? "התחברות נכשלה");
-      return;
+    try {
+      const res = await fetch("/api/admin/login/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, rememberMe }),
+      });
+      const json = (await res.json()) as { ok?: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        setError(LOGIN_ERRORS[res.status] ?? json.message ?? "התחברות נכשלה");
+        return;
+      }
+      router.replace("/admin/");
+      router.refresh();
+    } catch {
+      setError("בעיית תקשורת. בדקו את החיבור ונסו שוב.");
+    } finally {
+      setLoading(false);
+      submitting.current = false;
     }
-    router.replace("/admin/");
-    router.refresh();
   }
 
   return (
@@ -39,33 +59,56 @@ export function AdminLoginForm() {
           id="admin-login-email"
           className="admin-input admin-input--lg"
           type="email"
+          name="email"
           autoComplete="username"
+          inputMode="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          disabled={loading}
         />
       </div>
-      <div className="admin-field">
-        <label className="admin-label" htmlFor="admin-login-password">
-          סיסמה
+      <AdminPasswordField
+        id="admin-login-password"
+        label="סיסמה"
+        autoComplete="current-password"
+        value={password}
+        onChange={setPassword}
+        required
+      />
+      <div className="admin-login-row">
+        <label className="admin-check">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+            disabled={loading}
+          />
+          <span>זכור אותי</span>
         </label>
-        <input
-          id="admin-login-password"
-          className="admin-input admin-input--lg"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        {passwordRecoveryEnabled ? (
+          <Link className="admin-link" href="/admin/forgot-password/" prefetch={false}>
+            שכחתי סיסמה
+          </Link>
+        ) : null}
       </div>
+      <p className="admin-login-hint">
+        ללא «זכור אותי» — ההתחברות תישמר עד סגירת הדפדפן (מדיניות session cookie).
+      </p>
       {error ? (
         <div className="admin-alert admin-alert--error" role="alert">
           {error}
         </div>
       ) : null}
       <button type="submit" className="admin-btn admin-btn--primary admin-btn--block" disabled={loading}>
-        {loading ? "מתחבר..." : "התחברות"}
+        {loading ? (
+          <span className="admin-btn__loading">
+            <span className="admin-spinner" aria-hidden />
+            מתחבר...
+          </span>
+        ) : (
+          "התחברות"
+        )}
       </button>
     </form>
   );

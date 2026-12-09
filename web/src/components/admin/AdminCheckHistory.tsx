@@ -33,12 +33,11 @@ export function AdminCheckHistory({ storeEnabled }: { storeEnabled: boolean }) {
     <div className="admin-card">
       <h1 className="admin-h1">היסטוריית בדיקות</h1>
       <p className="admin-lead">
-        רשומות `agency_check_runs` בלבד — לא מציג cache ציבורי ולא מפעיל סריקות חדשות. Phase B2 יוסיף בדיקה מקצועית
-        בתשלום.
+        היסטוריית הרצות בדיקות שנשמרו במערכת הניהול — ללא הפעלת סריקות חדשות ממסך זה.
       </p>
 
       {!storeEnabled ? (
-        <div className="admin-empty">הטבלה תוצג לאחר החלת SQL והפעלת שמירת לידים ב-Preview.</div>
+        <div className="admin-empty">אין גישה לנתוני היסטוריה בסביבה זו.</div>
       ) : loading ? (
         <div className="admin-empty">טוען…</div>
       ) : runs.length === 0 ? (
