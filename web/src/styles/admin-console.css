@@ -1450,3 +1450,113 @@
 .admin-nav-link {
   padding: 0.62rem 0.8rem;
 }
+
+.admin-date-toolbar-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.admin-date-toolbar__active {
+  color: var(--admin-text-soft);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.admin-chart-range,
+.admin-chart-footnote {
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+  margin: -0.35rem 0 0.5rem;
+}
+
+.admin-trend-svg-wrap {
+  margin-top: 0.25rem;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.admin-trend-svg {
+  display: block;
+  min-height: 12rem;
+  width: 100%;
+}
+
+.admin-trend-grid {
+  stroke: #f1f5f9;
+  stroke-width: 1;
+}
+
+.admin-trend-axis-y,
+.admin-trend-axis-x {
+  fill: var(--admin-muted);
+  font-family: var(--admin-font);
+  font-size: 10px;
+}
+
+.admin-trend-bar {
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-trend-bar:focus-visible {
+  stroke: var(--admin-brand);
+  stroke-width: 2;
+}
+
+.admin-trend-tooltip {
+  font-size: 0.82rem;
+  margin: 0 0 0.35rem;
+  min-height: 1.25rem;
+}
+
+.admin-trend-tooltip--hint {
+  color: var(--admin-muted);
+}
+
+.admin-bar-chart__fill--status-new {
+  background: #0284c7;
+}
+
+.admin-bar-chart__fill--status-progress {
+  background: #d97706;
+}
+
+.admin-bar-chart__fill--status-contacted {
+  background: #7c3aed;
+}
+
+.admin-bar-chart__fill--status-proposal {
+  background: #ea580c;
+}
+
+.admin-bar-chart__fill--status-won {
+  background: #16a34a;
+}
+
+.admin-bar-chart__fill--status-muted {
+  background: #94a3b8;
+}
+
+.admin-table--recent .admin-table-name,
+.admin-table-name {
+  font-weight: 600;
+  max-width: 14rem;
+}
+
+.admin-table {
+  font-size: 0.9rem;
+}
+
+.admin-pill--soft {
+  background: #f1f5f9;
+  color: var(--admin-text-soft);
+}
+
+.admin-btn--table {
+  font-size: 0.82rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.65rem;
+  white-space: nowrap;
+}

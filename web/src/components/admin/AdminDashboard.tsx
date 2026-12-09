@@ -7,17 +7,22 @@ import {
   type DashboardDatePreset,
   rangeForPreset,
 } from "@/lib/admin/date-range-presets";
+import { toolChartLabel } from "@/lib/admin/dashboard-analytics";
+import { formatAdminDateTime } from "@/lib/admin/format-admin-datetime";
+import { aggregateTopChartSlices, labelLeadChannel } from "@/lib/admin/lead-display-labels";
 import { AGENCY_LEAD_STATUS_LABELS, AGENCY_LEAD_STATUSES, type AgencyLeadStatus } from "@/lib/admin/lead-status";
-import { adminLeadStatusPillClass } from "@/lib/admin/lead-status-ui";
+import { adminLeadStatusBarClass, adminLeadStatusPillClass } from "@/lib/admin/lead-status-ui";
 import { AdminBarChart } from "./AdminBarChart";
 import { AdminDateRangeToolbar } from "./AdminDateRangeToolbar";
 import { AdminEmptyState } from "./AdminEmptyState";
-import { IconChartBars, IconKpiNew, IconKpiProgress, IconKpiTotal, IconKpiWon, IconTrend } from "./AdminIcons";
+import { IconChartBars, IconKpiNew, IconKpiProgress, IconKpiTotal, IconKpiWon } from "./AdminIcons";
 import { AdminKpiCard } from "./AdminKpiCard";
 import { AdminPageHeader } from "./AdminPageHeader";
+import { AdminTrendChart } from "./AdminTrendChart";
 
 type DashboardPayload = {
   total: number;
+  range: { labelHe: string } | null;
   kpis: { total: number; new: number; inProgress: number; won: number };
   byStatus: Record<string, number>;
   bySource: Record<string, number>;
@@ -28,7 +33,8 @@ type DashboardPayload = {
     status: string;
     created_at: string;
     tool_id?: string | null;
-    source_label?: string;
+    source_label?: string | null;
+    form_id?: string | null;
   }[];
 };
 
@@ -59,6 +65,7 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
       else
         setData({
           total: json.total ?? 0,
+          range: json.range ?? null,
           kpis: json.kpis,
           byStatus: json.byStatus ?? {},
           bySource: json.bySource ?? {},
@@ -86,19 +93,23 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
   const statusItems = AGENCY_LEAD_STATUSES.map((s) => ({
     label: AGENCY_LEAD_STATUS_LABELS[s],
     value: data?.byStatus[s] ?? 0,
+    barClass: adminLeadStatusBarClass(s),
   }));
-  const sourceItems = Object.entries(data?.bySource ?? {})
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
-    .map(([label, value]) => ({ label, value }));
+  const sourceItems = aggregateTopChartSlices(data?.bySource ?? {}, toolChartLabel, 7).map((s) => ({
+    label: s.label,
+    value: s.value,
+  }));
+  const sourceFootnote =
+    Object.keys(data?.bySource ?? {}).length > 7 ? "מוצגים 7 המקורות המובילים; השאר מרוכזים ב«אחרים»." : undefined;
 
   const dashValue = (n: number) => (loading ? "—" : n);
+  const rangeLabel = data?.range?.labelHe ?? null;
 
   return (
     <div className="admin-page">
       <AdminPageHeader
         title="סקירה כללית"
-        subtitle="מבט מהיר על פניות, סטטוסים ומקורות לפי טווח התאריכים שנבחר."
+        subtitle="מבט מהיר על פניות, סטטוסים ומקורות לפי טווח התאריכים שנבחר (שעון ישראל)."
       />
 
       {!storeEnabled ? (
@@ -117,6 +128,7 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
               from={from}
               to={to}
               busy={loading}
+              activeRangeLabel={rangeLabel}
               onPresetChange={handlePresetChange}
               onCustomFromChange={(v) => {
                 setPreset("custom");
@@ -163,7 +175,7 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
               </div>
 
               <div className="admin-dashboard-grid">
-                <AdminTrendChart loading={loading} trend={data?.trend ?? []} />
+                <AdminTrendChart loading={loading} trend={data?.trend ?? []} rangeLabel={rangeLabel} />
                 <AdminBarChart
                   title="התפלגות סטטוסים"
                   titleIcon={<IconChartBars />}
@@ -171,10 +183,11 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
                   emptyLabel="אין פניות בטווח שנבחר."
                 />
                 <AdminBarChart
-                  title="מקורות פנייה"
+                  title="מקורות פנייה (כלי / ערוץ)"
                   titleIcon={<IconChartBars />}
                   items={sourceItems}
                   emptyLabel="אין נתוני מקור בטווח שנבחר."
+                  footnote={sourceFootnote}
                 />
               </div>
 
@@ -195,21 +208,22 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
                   </div>
                 ) : (
                   <div className="admin-table-wrap">
-                    <table className="admin-table admin-table--compact">
+                    <table className="admin-table admin-table--compact admin-table--recent">
                       <thead>
                         <tr>
                           <th>שם</th>
                           <th>סטטוס</th>
                           <th>מקור</th>
                           <th>תאריך</th>
+                          <th />
                         </tr>
                       </thead>
                       <tbody>
                         {data?.recent.map((row) => (
                           <tr key={row.lead_id}>
-                            <td>
+                            <td className="admin-table-name">
                               <Link className="admin-table-link" href={`/admin/leads/${row.lead_id}/`}>
-                                {row.full_name}
+                                {row.full_name?.trim() || "—"}
                               </Link>
                             </td>
                             <td>
@@ -217,9 +231,12 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
                                 {AGENCY_LEAD_STATUS_LABELS[row.status as AgencyLeadStatus] ?? row.status}
                               </span>
                             </td>
-                            <td>{row.tool_id ?? row.source_label}</td>
-                            <td className="admin-table-meta">
-                              {row.created_at.slice(0, 16).replace("T", " ")}
+                            <td>{labelLeadChannel(row)}</td>
+                            <td className="admin-table-meta">{formatAdminDateTime(row.created_at)}</td>
+                            <td>
+                              <Link className="admin-btn admin-btn--ghost admin-btn--table" href={`/admin/leads/${row.lead_id}/`}>
+                                פרטים
+                              </Link>
                             </td>
                           </tr>
                         ))}
@@ -233,39 +250,5 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
         </>
       )}
     </div>
-  );
-}
-
-function AdminTrendChart({ loading, trend }: { loading: boolean; trend: { date: string; value: number }[] }) {
-  const max = Math.max(1, ...trend.map((t) => t.value));
-  return (
-    <section className="admin-chart admin-chart--trend">
-      <h3 className="admin-h3 admin-h3--with-icon">
-        <IconTrend className="admin-h3__icon" />
-        מגמת פניות
-      </h3>
-      {loading ? (
-        <div className="admin-chart-empty-box">
-          <p className="admin-chart-empty">טוען...</p>
-        </div>
-      ) : trend.length === 0 ? (
-        <div className="admin-chart-empty-box">
-          <p className="admin-chart-empty">אין פניות בטווח שנבחר.</p>
-        </div>
-      ) : (
-        <ul className="admin-trend-chart">
-          {trend.map((point) => (
-            <li key={point.date} className="admin-trend-chart__col">
-              <span
-                className="admin-trend-chart__bar"
-                style={{ height: `${Math.round((point.value / max) * 100)}%` }}
-                title={`${point.date}: ${point.value}`}
-              />
-              <span className="admin-trend-chart__label">{point.date.slice(5)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }

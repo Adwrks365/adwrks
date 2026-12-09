@@ -15,6 +15,7 @@ type Props = {
   onCustomToChange: (to: string) => void;
   onApply: () => void;
   busy?: boolean;
+  activeRangeLabel?: string | null;
 };
 
 const PRESETS: { id: Exclude<DashboardDatePreset, "custom">; label: string }[] = [
@@ -33,6 +34,7 @@ export function AdminDateRangeToolbar({
   onCustomToChange,
   onApply,
   busy,
+  activeRangeLabel,
 }: Props) {
   function selectPreset(id: Exclude<DashboardDatePreset, "custom">) {
     const r = rangeForPreset(id);
@@ -45,7 +47,13 @@ export function AdminDateRangeToolbar({
   }
 
   return (
-    <div className="admin-date-toolbar">
+    <div className="admin-date-toolbar-block">
+      {activeRangeLabel ? (
+        <p className="admin-date-toolbar__active" aria-live="polite">
+          טווח פעיל: <strong>{activeRangeLabel}</strong>
+        </p>
+      ) : null}
+      <div className="admin-date-toolbar">
       <DateRangePresetButtons
         preset={preset}
         onSelect={selectPreset}
@@ -88,6 +96,7 @@ export function AdminDateRangeToolbar({
         <button type="button" className="admin-btn admin-btn--ghost admin-btn--toolbar" onClick={resetDefault} disabled={busy}>
           איפוס
         </button>
+      </div>
       </div>
     </div>
   );

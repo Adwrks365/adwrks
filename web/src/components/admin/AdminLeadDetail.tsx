@@ -2,6 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { formatAdminDateTime } from "@/lib/admin/format-admin-datetime";
+import {
+  labelFormId,
+  labelLeadSourceLabel,
+  labelLeadToolId,
+  labelMarketingSource,
+} from "@/lib/admin/lead-display-labels";
 import { AGENCY_LEAD_STATUS_LABELS, AGENCY_LEAD_STATUSES, type AgencyLeadStatus } from "@/lib/admin/lead-status";
 import { adminMutate } from "./admin-fetch";
 
@@ -27,31 +34,31 @@ export function AdminLeadDetail({
     setMsg("נשמר בהצלחה");
   }
 
+  const fields: [string, string][] = [
+    ["תאריך פנייה", formatAdminDateTime(lead.created_at)],
+    ["שם", lead.full_name?.trim() || "—"],
+    ["טלפון", lead.phone?.trim() || "—"],
+    ["אימייל", lead.email?.trim() || "—"],
+    ["עסק", lead.business_name?.trim() || "—"],
+    ["אתר", lead.website_url?.trim() || "—"],
+    ["סוג טופס", labelFormId(lead.form_id)],
+    ["כלי מקור", labelLeadToolId(lead.tool_id)],
+    ["ערוץ כניסה (source)", labelLeadSourceLabel(lead.source_label)],
+    ["שירות", lead.service_slug?.trim() || "—"],
+    ["מקור שיווקי", labelMarketingSource(lead.marketing_source)],
+    ["עמוד מקור", lead.page_path?.trim() || "—"],
+  ];
+
   return (
     <div className="admin-card">
       <p>
         <Link href="/admin/leads/">← חזרה לרשימה</Link>
       </p>
-      <h1 className="admin-h1">פרטי פנייה</h1>
-      <p className="admin-lead">
-        עודכן לאחרונה: {lead.updated_at?.slice(0, 19).replace("T", " ") ?? "—"}
-      </p>
+      <h1 className="admin-h1">{lead.full_name?.trim() || "פרטי פנייה"}</h1>
+      <p className="admin-lead">עודכן לאחרונה: {formatAdminDateTime(lead.updated_at)}</p>
 
       <dl className="admin-detail-grid">
-        {[
-          ["תאריך", lead.created_at?.slice(0, 19).replace("T", " ")],
-          ["שם", lead.full_name],
-          ["טלפון", lead.phone],
-          ["אימייל", lead.email],
-          ["עסק", lead.business_name],
-          ["אתר", lead.website_url],
-          ["טופס (formId)", lead.form_id],
-          ["כלי (toolId)", lead.tool_id],
-          ["שירות", lead.service_slug],
-          ["מקור שיווקי", lead.marketing_source],
-          ["עמוד", lead.page_path],
-          ["URL", lead.page_url],
-        ].map(([label, value]) => (
+        {fields.map(([label, value]) => (
           <div key={label} className="admin-detail-row">
             <dt>{label}</dt>
             <dd>{value || "—"}</dd>
@@ -89,18 +96,18 @@ export function AdminLeadDetail({
           id="lead-notes"
           className="admin-input"
           rows={4}
-          readOnly={!canEdit}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
+          disabled={!canEdit}
         />
       </div>
 
       {canEdit ? (
-        <button type="button" className="admin-btn" style={{ marginTop: "0.75rem" }} onClick={() => void save()}>
+        <button type="button" className="admin-btn admin-btn--primary" style={{ marginTop: "1rem" }} onClick={() => void save()}>
           שמירה
         </button>
       ) : null}
-      {msg ? <div className="admin-toast">{msg}</div> : null}
+      {msg ? <p className="admin-toast">{msg}</p> : null}
     </div>
   );
 }

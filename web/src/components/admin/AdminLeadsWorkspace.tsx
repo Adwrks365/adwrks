@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AGENCY_LEAD_STATUS_LABELS, AGENCY_LEAD_STATUSES, type AgencyLeadStatus } from "@/lib/admin/lead-status";
+import { formatAdminDateTime } from "@/lib/admin/format-admin-datetime";
+import { labelLeadChannel, labelMarketingSource } from "@/lib/admin/lead-display-labels";
 import { adminLeadStatusPillClass } from "@/lib/admin/lead-status-ui";
 import { PUBLIC_TOOLS } from "@/lib/tools/catalog";
 import { adminMutate } from "./admin-fetch";
@@ -266,6 +268,11 @@ function LeadsFilters(props: {
               {t.labels.he.title}
             </option>
           ))}
+          <option value="organic-seo">קידום אורגני (SEO)</option>
+          <option value="google-ads">Google Ads</option>
+          <option value="meta-ads">Meta Ads</option>
+          <option value="referral">הפניה</option>
+          <option value="tool-public">כלי ציבורי</option>
         </select>
       </div>
       <div className="admin-field">
@@ -356,14 +363,20 @@ function LeadsTable(props: {
         <tbody>
           {rows.map((lead) => (
             <tr key={lead.lead_id}>
-              <td className="admin-table-meta">{lead.created_at.slice(0, 16).replace("T", " ")}</td>
-              <td>{lead.full_name}</td>
-              <td dir="ltr">{lead.phone}</td>
+              <td className="admin-table-meta">{formatAdminDateTime(lead.created_at)}</td>
+              <td className="admin-table-name">
+                <Link className="admin-table-link" href={`/admin/leads/${lead.lead_id}/`}>
+                  {lead.full_name?.trim() || "—"}
+                </Link>
+              </td>
+              <td dir="ltr" className="admin-table-meta">
+                {lead.phone}
+              </td>
               <td>
-                <span className="admin-pill">{lead.tool_id ?? lead.form_id ?? lead.source_label}</span>
+                <span className="admin-pill admin-pill--soft">{labelLeadChannel(lead)}</span>
                 {lead.page_path ? <div className="admin-table-sub">{lead.page_path}</div> : null}
               </td>
-              <td>{lead.marketing_source ?? "לא ידוע"}</td>
+              <td>{labelMarketingSource(lead.marketing_source)}</td>
               <td>
                 {canEdit ? (
                   <select
@@ -384,7 +397,7 @@ function LeadsTable(props: {
                 )}
               </td>
               <td>
-                <Link className="admin-table-link" href={`/admin/leads/${lead.lead_id}/`}>
+                <Link className="admin-btn admin-btn--ghost admin-btn--table" href={`/admin/leads/${lead.lead_id}/`}>
                   פרטים
                 </Link>
               </td>

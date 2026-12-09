@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { resolveIsraelDateFilterBounds } from "./admin-report-timezone";
 import { getAgencyDataLane } from "./agency-lane";
 import { isAgencyLeadStatus } from "./lead-status";
 
@@ -56,8 +57,9 @@ export async function fetchLeadsPage(supabase: SupabaseClient, query: LeadsListQ
   if (query.toolId) builder = builder.eq("tool_id", query.toolId);
   if (query.source) builder = builder.eq("source_label", query.source);
   if (query.marketingSource) builder = builder.eq("marketing_source", query.marketingSource);
-  if (query.from) builder = builder.gte("created_at", query.from);
-  if (query.to) builder = builder.lte("created_at", `${query.to}T23:59:59.999Z`);
+  const dateBounds = resolveIsraelDateFilterBounds(query.from, query.to);
+  if (dateBounds.fromIso) builder = builder.gte("created_at", dateBounds.fromIso);
+  if (dateBounds.toIso) builder = builder.lte("created_at", dateBounds.toIso);
   if (query.q) {
     const escaped = query.q.replace(/[%_]/g, "");
     builder = builder.or(
