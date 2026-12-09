@@ -30,31 +30,41 @@ export function AdminLoginForm() {
   }
 
   return (
-    <form className="mt-4 space-y-3" onSubmit={onSubmit}>
-      <label className="block text-sm">
-        אימייל
+    <form className="admin-login-form" onSubmit={onSubmit} noValidate>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="admin-login-email">
+          אימייל
+        </label>
         <input
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+          id="admin-login-email"
+          className="admin-input admin-input--lg"
           type="email"
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-      </label>
-      <label className="block text-sm">
-        סיסמה
+      </div>
+      <div className="admin-field">
+        <label className="admin-label" htmlFor="admin-login-password">
+          סיסמה
+        </label>
         <input
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+          id="admin-login-password"
+          className="admin-input admin-input--lg"
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-      </label>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <button type="submit" className="admin-btn w-full" disabled={loading}>
+      </div>
+      {error ? (
+        <div className="admin-alert admin-alert--error" role="alert">
+          {error}
+        </div>
+      ) : null}
+      <button type="submit" className="admin-btn admin-btn--primary admin-btn--block" disabled={loading}>
         {loading ? "מתחבר..." : "התחברות"}
       </button>
     </form>
