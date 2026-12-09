@@ -2,6 +2,17 @@ import { SITE } from "@/lib/site";
 
 const ADMIN_ACTION_HEADER = "x-adwrks-admin-action";
 
+function addOriginFromHostOrUrl(allowed: Set<string>, raw: string): void {
+  const trimmed = raw.trim();
+  if (!trimmed) return;
+  try {
+    const withScheme = trimmed.startsWith("http") ? trimmed : `https://${trimmed}`;
+    allowed.add(new URL(withScheme).origin);
+  } catch {
+    /* ignore invalid env */
+  }
+}
+
 function buildAllowedOrigins(): Set<string> {
   const siteUrl = SITE.domain.startsWith("http") ? SITE.domain : `https://${SITE.domain}`;
   const siteHost = new URL(siteUrl).hostname;
@@ -9,9 +20,14 @@ function buildAllowedOrigins(): Set<string> {
 
   for (const key of ["VERCEL_URL", "VERCEL_BRANCH_URL", "NEXT_PUBLIC_VERCEL_URL"] as const) {
     const raw = process.env[key]?.trim();
-    if (!raw) continue;
-    const host = raw.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    allowed.add(`https://${host}`);
+    if (raw) addOriginFromHostOrUrl(allowed, raw);
+  }
+
+  const extra = process.env.AGENCY_ADMIN_CSRF_ALLOWED_ORIGINS?.trim();
+  if (extra) {
+    for (const part of extra.split(",")) {
+      addOriginFromHostOrUrl(allowed, part);
+    }
   }
   return allowed;
 }
@@ -19,9 +35,7 @@ function buildAllowedOrigins(): Set<string> {
 function originAllowed(origin: string, allowed: Set<string>): boolean {
   try {
     const u = new URL(origin);
-    if (allowed.has(u.origin)) return true;
-    if (u.hostname.endsWith(".vercel.app")) return true;
-    return false;
+    return allowed.has(u.origin);
   } catch {
     return false;
   }

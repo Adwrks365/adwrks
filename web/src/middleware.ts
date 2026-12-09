@@ -1,6 +1,10 @@
 import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import {
+  isAdminSessionRefreshPath,
+  refreshAdminAuthSession,
+} from "@/lib/admin/admin-session-middleware";
 import { routing } from "@/i18n/routing";
 import { isPreviewOrNonProductionDeployment, isProductionHostname } from "@/lib/indexing";
 import { resolveLegacyRedirect } from "@/lib/routing/legacy-redirects";
@@ -26,8 +30,16 @@ function fastGone(): NextResponse {
   });
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (isAdminSessionRefreshPath(pathname)) {
+    const adminSession = await refreshAdminAuthSession(request);
+    if (adminSession) {
+      adminSession.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      return adminSession;
+    }
+  }
 
   if (JUNK_PATH.test(pathname)) {
     return fastNotFound();
@@ -85,6 +97,6 @@ function applyProductionRobots(request: NextRequest, response: NextResponse): Ne
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|robots\\.txt|llms\\.txt$|sitemap\\.xml|sitemap-he\\.xml|sitemap-en\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!api(?!/admin)|_next/static|_next/image|favicon.ico|robots\\.txt|llms\\.txt$|sitemap\\.xml|sitemap-he\\.xml|sitemap-en\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

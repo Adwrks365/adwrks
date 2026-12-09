@@ -29,6 +29,7 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
     try {
       const res = await fetch("/api/admin/login/", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, rememberMe }),
       });
@@ -49,7 +50,14 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
   }
 
   return (
-    <form className="admin-login-form" onSubmit={onSubmit} noValidate>
+    <form
+      className="admin-login-form"
+      method="post"
+      action="/api/admin/login/"
+      onSubmit={onSubmit}
+      noValidate
+      autoComplete="on"
+    >
       <div className="admin-field">
         <label className="admin-label" htmlFor="admin-login-email">
           אימייל
@@ -70,6 +78,7 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
       </div>
       <AdminPasswordField
         id="admin-login-password"
+        name="password"
         label="סיסמה"
         autoComplete="current-password"
         placeholder="הזינו את הסיסמה"

@@ -2,8 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import {
+  applyAdminAuthCookiePolicy,
+  resolveAdminAuthCookiePersistence,
+} from "./auth-cookie-policy";
+import {
   ADMIN_REMEMBER_MARKER_COOKIE,
-  ADMIN_REMEMBER_ME_MAX_AGE_SEC,
 } from "./session-cookies";
 import { assertAgencySupabaseUrl } from "./supabase-target";
 
@@ -15,8 +18,8 @@ export function adminAuthConfigured(): boolean {
 }
 
 type AdminServerClientOptions = {
-  /** When set, auth cookies use this max-age; omit for session cookies (browser closes). */
-  cookieMaxAgeSec?: number;
+  /** Login route: pass rememberMe to apply policy before marker cookie is written. */
+  loginRememberMe?: boolean;
 };
 
 export async function createAdminServerClient(options?: AdminServerClientOptions) {
@@ -28,17 +31,10 @@ export async function createAdminServerClient(options?: AdminServerClientOptions
   if (!anonKey) throw new Error("missing_supabase_anon_key");
 
   const cookieStore = await cookies();
-  const remembered = cookieStore.get(ADMIN_REMEMBER_MARKER_COOKIE)?.value === "1";
-  const maxAge =
-    options?.cookieMaxAgeSec ??
-    (remembered ? ADMIN_REMEMBER_ME_MAX_AGE_SEC : undefined);
+  const marker = cookieStore.get(ADMIN_REMEMBER_MARKER_COOKIE)?.value;
+  const persistence = resolveAdminAuthCookiePersistence(marker, options?.loginRememberMe);
+
   return createServerClient(url, anonKey, {
-    cookieOptions: {
-      path: "/",
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      ...(typeof maxAge === "number" ? { maxAge } : {}),
-    },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -46,12 +42,10 @@ export async function createAdminServerClient(options?: AdminServerClientOptions
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options: cookieOpts }) => {
-            const next: Record<string, unknown> = { ...cookieOpts };
-            if (typeof maxAge === "number") next.maxAge = maxAge;
-            cookieStore.set(name, value, next);
+            cookieStore.set(name, value, applyAdminAuthCookiePolicy(cookieOpts, persistence));
           });
         } catch {
-          /* Server Component — ignore */
+          /* Server Component — middleware refresh handles cookie writes */
         }
       },
     },

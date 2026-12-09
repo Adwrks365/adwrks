@@ -5,6 +5,7 @@ import { IconEye, IconEyeOff } from "./AdminIcons";
 
 type Props = {
   id?: string;
+  name?: string;
   label: string;
   autoComplete: string;
   value: string;
@@ -17,6 +18,7 @@ type Props = {
 
 export function AdminPasswordField({
   id: idProp,
+  name = "password",
   label,
   autoComplete,
   value,
@@ -38,6 +40,7 @@ export function AdminPasswordField({
       <div className="admin-input-wrap">
         <input
           id={id}
+          name={name}
           className="admin-input admin-input--lg admin-input--with-icon"
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}

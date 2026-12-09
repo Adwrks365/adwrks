@@ -8,11 +8,8 @@ import {
 } from "@/lib/admin/login-rate-limit";
 import { adminProfileMatchesDeploymentLane } from "@/lib/admin/profile-env-lane";
 import { cookies } from "next/headers";
-import {
-  adminSessionCookieMaxAge,
-  ADMIN_REMEMBER_MARKER_COOKIE,
-  ADMIN_REMEMBER_ME_MAX_AGE_SEC,
-} from "@/lib/admin/session-cookies";
+import { writeAdminRememberMarker } from "@/lib/admin/auth-cookie-policy";
+import { ADMIN_REMEMBER_ME_MAX_AGE_SEC } from "@/lib/admin/session-cookies";
 
 function clientIp(request: Request): string {
   return (
@@ -52,10 +49,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const cookieMaxAgeSec = adminSessionCookieMaxAge(rememberMe ? "remember" : "session");
-  const supabase = await createAdminServerClient(
-    typeof cookieMaxAgeSec === "number" ? { cookieMaxAgeSec } : undefined,
-  );
+  const supabase = await createAdminServerClient({ loginRememberMe: rememberMe });
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
     await recordAdminLoginFailure(bucketKey);
@@ -84,17 +78,11 @@ export async function POST(request: Request) {
   await clearAdminLoginRateLimit(bucketKey);
 
   const jar = await cookies();
-  if (rememberMe) {
-    jar.set(ADMIN_REMEMBER_MARKER_COOKIE, "1", {
-      path: "/",
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: ADMIN_REMEMBER_ME_MAX_AGE_SEC,
-    });
-  } else {
-    jar.delete(ADMIN_REMEMBER_MARKER_COOKIE);
-  }
+  writeAdminRememberMarker(
+    (name, value, options) => jar.set(name, value, options),
+    (name) => jar.delete(name),
+    rememberMe,
+  );
 
   return NextResponse.json({
     ok: true,

@@ -25,15 +25,53 @@ test("CSRF accepts valid origin and header", () => {
   );
 });
 
-test("CSRF accepts Vercel preview origin", () => {
+test("CSRF accepts VERCEL_BRANCH_URL origin", () => {
+  const prev = process.env.VERCEL_BRANCH_URL;
+  process.env.VERCEL_BRANCH_URL = "adwrks-git-feat-phase-b1-admin-foundation-adwrks.vercel.app";
+  try {
+    assert.equal(
+      assertAdminMutationRequest(
+        req({
+          origin: "https://adwrks-git-feat-phase-b1-admin-foundation-adwrks.vercel.app",
+          "x-adwrks-admin-action": "1",
+        }),
+      ),
+      true,
+    );
+  } finally {
+    if (prev === undefined) delete process.env.VERCEL_BRANCH_URL;
+    else process.env.VERCEL_BRANCH_URL = prev;
+  }
+});
+
+test("CSRF accepts AGENCY_ADMIN_CSRF_ALLOWED_ORIGINS", () => {
+  const prev = process.env.AGENCY_ADMIN_CSRF_ALLOWED_ORIGINS;
+  process.env.AGENCY_ADMIN_CSRF_ALLOWED_ORIGINS = "https://custom-preview.example";
+  try {
+    assert.equal(
+      assertAdminMutationRequest(
+        req({
+          origin: "https://custom-preview.example",
+          "x-adwrks-admin-action": "1",
+        }),
+      ),
+      true,
+    );
+  } finally {
+    if (prev === undefined) delete process.env.AGENCY_ADMIN_CSRF_ALLOWED_ORIGINS;
+    else process.env.AGENCY_ADMIN_CSRF_ALLOWED_ORIGINS = prev;
+  }
+});
+
+test("CSRF rejects random vercel.app origin", () => {
   assert.equal(
     assertAdminMutationRequest(
       req({
-        origin: "https://adwrks-git-feat-phase-b1-admin-foundation-adwrks.vercel.app",
+        origin: "https://evil-random.vercel.app",
         "x-adwrks-admin-action": "1",
       }),
     ),
-    true,
+    false,
   );
 });
 
