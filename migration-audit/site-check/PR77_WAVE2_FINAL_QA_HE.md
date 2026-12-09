@@ -6,7 +6,7 @@
 
 ## Commit
 
-עדכן ל-HEAD אחרי push (מכסות מבוזרות + תיקוני store/loopback).
+**HEAD:** `8de949b` (מכסות/Cache מבוזרים, אחרי `321d637`)
 
 ## Preview
 
