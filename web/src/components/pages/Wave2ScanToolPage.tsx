@@ -4,8 +4,8 @@ import {
   ToolBenefitCardsSection,
   ToolCalloutSection,
   ToolHowItWorksSection,
-  ToolPageCtaBand,
 } from "@/components/pages/ToolMarketingSections";
+import { ToolsHubClosingCta } from "@/components/pages/ToolsHubClosingCta";
 import { LeadReadinessTool } from "@/components/tools/LeadReadinessTool";
 import { TrackingTagsTool } from "@/components/tools/TrackingTagsTool";
 import { Container } from "@/components/ui/Container";
@@ -79,13 +79,17 @@ export function Wave2ScanToolPage({ view }: { view: Wave2ScanToolView }) {
             className="site-check-faq"
           />
         </Section>
-        <ToolPageCtaBand
-          title={copy.ctaTitle}
-          body={copy.ctaBody}
-          primaryLabel={copy.ctaPrimary}
-          primaryHref={copy.ctaPrimaryHref}
-          secondaryLabel={copy.ctaSecondary}
-          secondaryHref={copy.ctaSecondaryHref}
+        <ToolsHubClosingCta
+          content={{
+            ctaEyebrow: copy.ctaEyebrow,
+            ctaTitle: copy.ctaTitle,
+            ctaBody: copy.ctaBody,
+            ctaMicroCopy: copy.ctaMicro ?? "",
+            ctaPrimaryLabel: copy.ctaPrimary,
+            ctaPrimaryHref: copy.ctaPrimaryHref,
+            ctaSecondaryLabel: copy.ctaSecondary,
+            ctaSecondaryHref: copy.ctaSecondaryHref,
+          }}
         />
       </div>
     </article>

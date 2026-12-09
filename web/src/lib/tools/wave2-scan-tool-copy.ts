@@ -29,8 +29,10 @@ export type Wave2ScanToolCopy = {
   relatedLinks: { label: string; href: string }[];
   faqTitle: string;
   faq: ToolFaqItem[];
+  ctaEyebrow: string;
   ctaTitle: string;
   ctaBody: string;
+  ctaMicro?: string;
   ctaPrimary: string;
   ctaPrimaryHref: string;
   ctaSecondary: string;
@@ -195,10 +197,12 @@ function tracking(locale: Locale): Wave2ScanToolCopy {
             answer: "Yes. GTM, GA4, Google Ads, Meta, and common platforms are detected on stores — with the same static limits.",
           },
         ],
+    ctaEyebrow: he ? "מדידה וקמפיינים" : "Measurement & campaigns",
     ctaTitle: he ? "האם אתם מודדים נכון את תוצאות הפרסום שלכם?" : "Are you measuring campaigns correctly?",
     ctaBody: he
       ? "צוות ADWRKS 365 מסייע בהטמעת מערכות מדידה, הגדרת המרות ושיפור ניתוח קמפיינים ממומנים."
       : "ADWRKS 365 helps implement measurement, conversion setup, and paid campaign analytics.",
+    ctaMicro: he ? "ייעוץ ללא התחייבות — נשמח לעזור לפרש את הדוח ולהמשיך הלאה." : "No obligation — we can help interpret your report and plan next steps.",
     ctaPrimary: he ? "לייעוץ בנושא מעקב המרות" : "Conversion tracking consult",
     ctaPrimaryHref: localizeHref("/contact-us/", locale),
     ctaSecondary: he ? "לשירותי ניהול קמפיינים" : "Campaign management",
@@ -364,10 +368,12 @@ function lead(locale: Locale): Wave2ScanToolCopy {
             answer: "No. Only basic signals — not full WCAG or comprehensive mobile UX testing.",
           },
         ],
+    ctaEyebrow: he ? "פניות מאתר" : "Website leads",
     ctaTitle: he ? "האתר שלכם יכול לייצר יותר פניות?" : "Could your site generate more leads?",
     ctaBody: he
       ? "אנחנו מסייעים לשפר חוויית משתמש, דפי נחיתה ותהליכי קבלת פניות באתר."
       : "We help improve UX, landing pages, and on-site lead capture.",
+    ctaMicro: he ? "ייעוץ מקצועי — מתאימים את הפתרון לסוג העסק ולערוצי הפנייה שלכם." : "Professional consult — tailored to your business and contact channels.",
     ctaPrimary: he ? "לייעוץ מקצועי לשיפור האתר" : "Website improvement consult",
     ctaPrimaryHref: localizeHref("/contact-us/", locale),
     ctaSecondary: he ? "לשירותי בניית אתרים ודפי נחיתה" : "Website & landing pages",

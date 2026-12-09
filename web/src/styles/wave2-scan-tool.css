@@ -1,4 +1,91 @@
-/* Wave 2 professional scan reports — aligned with site-check / calculator pages */
+/* Wave 2 scan tools — layout aligned with site-check / tools hub (scoped to .wave2-scan-tool-page) */
+
+.wave2-scan-tool-page {
+  --pro-scan-content-width: min(72rem, 100%);
+}
+
+.wave2-scan-tool-page .site-check-container {
+  margin-inline: auto;
+  max-width: var(--pro-scan-content-width);
+  width: 100%;
+}
+
+.wave2-scan-tool-page .site-check-workspace {
+  margin-inline: auto;
+  max-width: min(44rem, 100%);
+  width: 100%;
+}
+
+.wave2-scan-tool-page .site-check-marketing-flow .section > .mx-auto {
+  margin-inline: auto;
+  max-width: var(--pro-scan-content-width);
+  width: 100%;
+}
+
+.wave2-scan-tool-page .site-check-marketing-flow .section {
+  padding-bottom: clamp(2.25rem, 4vw, 2.75rem);
+  padding-top: clamp(2.25rem, 4vw, 2.75rem);
+}
+
+.wave2-scan-tool-page .site-check-marketing-flow .section-tone-muted {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.wave2-scan-tool-page .site-check-marketing-flow .section-tone-sky {
+  background: linear-gradient(180deg, #f0f9ff 0%, #e8f4fc 45%, #f8fafc 100%);
+}
+
+.wave2-scan-tool-page .site-check-marketing-flow .section-tone-white {
+  background: #fff;
+}
+
+.wave2-scan-tool-page .site-check-faq-section {
+  background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+}
+
+.wave2-scan-tool-page .site-check-marketing-grid--features {
+  grid-template-columns: 1fr;
+  justify-items: stretch;
+  margin-inline: auto;
+  max-width: var(--pro-scan-content-width);
+}
+
+@media (min-width: 640px) {
+  .wave2-scan-tool-page .site-check-marketing-grid--features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .wave2-scan-tool-page .site-check-marketing-grid--features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wave2-scan-tool-page .site-check-marketing-grid--features > li {
+    grid-column: auto;
+  }
+}
+
+.wave2-scan-tool-page .site-check-marketing-steps--flow {
+  margin-inline: auto;
+  max-width: var(--pro-scan-content-width);
+}
+
+.wave2-scan-tool-page .tools-limits-list {
+  margin-inline: auto;
+  max-width: 40rem;
+  text-align: start;
+}
+
+.wave2-scan-tool-page .tools-related-links--center {
+  margin-inline: auto;
+  max-width: 40rem;
+}
+
+.wave2-scan-tool-page .site-check-marketing-callout.tools-page-callout {
+  margin-inline: auto;
+  max-width: 42rem;
+}
 
 .pro-scan-tool {
   width: 100%;
@@ -47,17 +134,23 @@
 }
 
 .pro-scan-report-band {
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid rgb(15 39 68 / 0.12);
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.15rem 0.25rem;
+}
+
+.pro-scan-report-inner {
+  margin-inline: auto;
+  max-width: 100%;
+  width: 100%;
 }
 
 .tools-tool-panel--wave2-scan {
-  max-width: none;
-}
-
-.wave2-scan-tool-page .site-check-container {
-  max-width: min(1120px, 100%);
+  margin-inline: auto;
+  max-width: 100%;
+  width: 100%;
 }
 
 .pro-scan-report-header {
@@ -125,8 +218,10 @@
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  justify-content: center;
   list-style: none;
-  margin: 0 0 1.5rem;
+  margin: 0 auto 1.5rem;
+  max-width: var(--pro-scan-content-width, 72rem);
   padding: 0;
 }
 
