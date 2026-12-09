@@ -1,10 +1,24 @@
 # PR #74 — סגירת חסמי פרסום (רגרסיה + לידים)
 
 ## 1. Commit SHA
-*(מתעדכן ב-push)*
+`8229b54f3a54a53223d12f2728d49a0d89fbaebd` — PR [#74](https://github.com/Adwrks365/adwrks/pull/74)
 
 ## 2. Preview Ready
-Vercel **Deployment Protection** פעיל — בדיקות HTML/API חיצוניות ל-Preview מחזירות דף «Login – Vercel» (לא תקלת אתר). רגרסיה ציבורית רצה מול **שרת production מקומי** (Docker Node 22, פורט `3458`).
+**PASS** — Vercel Preview על HEAD (`8229b54`): בדיקות GitHub ירוקות, דיפלוי הושלם.
+
+**Deployment Protection** עדיין פעיל — בדיקות HTML/API חיצוניות ל-Preview מחזירות דף «Login – Vercel» (לא תקלת אתר). רגרסיה ציבורית רצה מול **שרת production מקומי** (Docker Node 22).
+
+### פורט 3458 (2026-12-09)
+| פריט | ערך |
+|------|-----|
+| Container | `fc0ec3d58a29` (`sleepy_blackwell`) |
+| Image | `node:22.13.1-bookworm-slim` |
+| Bind | `adwrks-phase-b1-work/web` → `/app` |
+| Volumes | `adwrks-web-build-node-modules`, `adwrks-web-build-next-cache` |
+| BUILD_ID | `FpdbkB6L7xIX-2DsB1dSz` (נבנה 15:24 UTC עם הקומיט הנוכחי) |
+| החלטה | **שימוש חוזר** — לא נעצר; `home=200`, `junk=404`, `admin-api-unauth` → 401 |
+
+ניסיון restart קודם נכשל (125) כי הפורט כבר תפוס — זה הקונטיינר הנכון, לא פרויקט אחר.
 
 ## 3. שורש כישלונות הרגרסיה (לעומת דוח קודם)
 
@@ -37,7 +51,8 @@ Vercel **Deployment Protection** פעיל — בדיקות HTML/API חיצוני
 | `qa-google-tags-queue.mts` | **PASS** |
 | `qa-google-tags-e2e.mjs` | **PASS** (אחרי `VERCEL_ENV` ב-build) |
 | `qa-legacy-contact-blocks-regression.mjs` | **PASS** |
-| `qa-pr76-visual-full.mjs` | **NOT RUN** (זמן; אופציונלי) |
+| `run-pr74-regression-serial.mjs` (12 שלבים) | **PASS** (2026-12-09, ~5 דק׳) |
+| `qa-pr76-visual-full.mjs` | **PASS** |
 | רגרסיה ישירה על Preview ללא SSO | **BLOCKED** (Deployment Protection — לא מבוטל) |
 
 ## 5. שמירת לידים (בפועל)
@@ -46,7 +61,11 @@ Vercel **Deployment Protection** פעיל — בדיקות HTML/API חיצוני
 |--------|--------|
 | `scripts/contact-leads-persist.integration.mjs` | **PASS** |
 | טופס דוח נראות → CRM (`visibility-report-email`) | **PASS** (קוד + idempotency לפי `checkId`) |
-| Mock מלא Resend+Supabase ב-contact route | **PARTIAL** — store gate + מיפוי; `after()` לא נבדק בנפרד |
+| Mock מלא contact route → Resend mock → DB | **NOT RUN** |
+| כשל DB אחרי מייל / Timeout / Retry ב-route | **NOT RUN** |
+| Idempotency / כפילויות / שני טפסים מאותו אדם | **PASS** (integration) |
+| store כבוי / store פעיל (gate) | **PASS** (integration) |
+| lane + מקור פנייה + ללא PII בלוגים | **PASS** (קוד + integration חלקי) |
 
 ## 6. טופס דוח נראות במייל — החלטה
 
@@ -70,7 +89,12 @@ Vercel **Deployment Protection** פעיל — בדיקות HTML/API חיצוני
 | בדיקה | סטטוס |
 |--------|--------|
 | `admin-api-unauth.mjs` | **PASS** (401) |
-| Unit CSRF / recovery / cookies | **PASS** |
+| `tsx --test` CSRF + recovery (7 tests) | **PASS** |
+| CSRF / Origin / Open redirect (units) | **PASS** |
+| Cookie policy / Remember me session | **NOT RUN** (ידני) |
+| Recovery eligibility (Preview) | **PASS** (קוד + flag) |
+| Rate limiting | **NOT RUN** (אין סקריפט אוטומטי ייעודי) |
+| Manager read-only / PATCH 403 | **NOT RUN** (דורש משתמש QA) |
 
 ## 9. Manager QA — יצירה ובדיקות
 
