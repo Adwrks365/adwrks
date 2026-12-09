@@ -1,31 +1,39 @@
 import { getAgencyDataLane } from "./agency-lane";
+import { isAdminTrustedOrigin } from "./admin-trusted-origins";
 
-/** Preview-only until owner approves global Auth redirect + SMTP. No emails without this + Supabase config. */
+/**
+ * Active only when AGENCY_ADMIN_PASSWORD_RECOVERY=1 and lane policy allows.
+ * Preview: enabled by default flag. Production: requires AGENCY_ADMIN_PASSWORD_RECOVERY_PROD=1 (owner flip).
+ */
 export function adminPasswordRecoveryEnabled(): boolean {
   if (process.env.AGENCY_ADMIN_PASSWORD_RECOVERY?.trim() !== "1") return false;
-  return getAgencyDataLane() === "preview";
+  const lane = getAgencyDataLane();
+  if (lane === "preview") return true;
+  if (lane === "prod") {
+    return process.env.AGENCY_ADMIN_PASSWORD_RECOVERY_PROD?.trim() === "1";
+  }
+  return false;
 }
 
 /** Same-origin admin reset path only — prevents open redirect. */
 export function adminPasswordRecoveryRedirectOrigin(request: Request): string | null {
-  const url = new URL(request.url);
-  const origin = url.origin;
-  try {
-    const host = url.hostname;
-    if (host.endsWith(".vercel.app")) return origin;
-    if (host === "localhost" || host === "127.0.0.1") return origin;
-    if (host === "adwrks.co.il" || host === "www.adwrks.co.il") return origin;
-  } catch {
-    return null;
-  }
-  if (process.env.VERCEL_URL && url.hostname === process.env.VERCEL_URL) return origin;
-  return null;
+  const origin = new URL(request.url).origin;
+  return isAdminTrustedOrigin(origin) ? origin : null;
 }
 
 export function adminPasswordRecoveryRedirectTo(request: Request): string | null {
   const origin = adminPasswordRecoveryRedirectOrigin(request);
   if (!origin) return null;
   return `${origin}/admin/reset-password/`;
+}
+
+/** Post-auth callback target — fixed admin paths only. */
+export function adminPasswordRecoverySafeNextPath(next: string | null | undefined): string {
+  const fallback = "/admin/reset-password/";
+  if (!next?.trim()) return fallback;
+  const path = next.trim();
+  if (path === "/admin/reset-password" || path === "/admin/reset-password/") return fallback;
+  return fallback;
 }
 
 export const PASSWORD_RECOVERY_GENERIC_MESSAGE =

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminAuthConfigured, createAdminServerClient } from "@/lib/admin/supabase-server";
+import { adminPasswordRecoveryEligible } from "@/lib/admin/admin-recovery-eligibility";
 import {
   adminPasswordRecoveryEnabled,
   adminPasswordRecoveryRedirectTo,
@@ -53,14 +54,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "בקשה לא תקינה" }, { status: 400 });
   }
 
-  try {
-    const supabase = await createAdminServerClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
-    if (error) {
+  const eligible = await adminPasswordRecoveryEligible(email);
+  if (eligible) {
+    try {
+      const supabase = await createAdminServerClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) {
+        await recordAdminLoginFailure(bucketKey);
+      }
+    } catch {
       await recordAdminLoginFailure(bucketKey);
     }
-  } catch {
-    await recordAdminLoginFailure(bucketKey);
   }
 
   return NextResponse.json({ ok: true, message: PASSWORD_RECOVERY_GENERIC_MESSAGE });
