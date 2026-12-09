@@ -10,7 +10,7 @@
 
 ## 1. Commit SHA סופי
 
-*(מתעדכן לאחר push — ראה `git rev-parse HEAD` על הענף)*
+**`d7030fcb0406ef01a9d4435f8cab3417fe90790f`** (על גבי `5342251` — Remember me / CSRF / middleware)
 
 סבב זה מוסיף: שחזור סיסמה מוקשח (eligibility, prod gate, trusted origins), מיפוי/תיעוד, verify SQL לניקוי QA, דוחות מסירה.
 
