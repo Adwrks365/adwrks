@@ -1,11 +1,15 @@
+import type { ReactNode } from "react";
+
 type Item = { label: string; value: number };
 
 export function AdminBarChart({
   title,
+  titleIcon,
   items,
   emptyLabel,
 }: {
   title: string;
+  titleIcon?: ReactNode;
   items: Item[];
   emptyLabel: string;
 }) {
@@ -14,11 +18,14 @@ export function AdminBarChart({
 
   return (
     <section className="admin-chart" aria-labelledby={`chart-${title}`}>
-      <h3 id={`chart-${title}`} className="admin-h3">
+      <h3 id={`chart-${title}`} className="admin-h3 admin-h3--with-icon">
+        {titleIcon ? <span className="admin-h3__icon">{titleIcon}</span> : null}
         {title}
       </h3>
       {!hasData ? (
-        <p className="admin-chart-empty">{emptyLabel}</p>
+        <div className="admin-chart-empty-box">
+          <p className="admin-chart-empty">{emptyLabel}</p>
+        </div>
       ) : (
         <ul className="admin-bar-chart">
           {items.map((item) => (

@@ -62,6 +62,7 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
           name="email"
           autoComplete="username"
           inputMode="email"
+          placeholder="name@company.co.il"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -72,9 +73,11 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
         id="admin-login-password"
         label="סיסמה"
         autoComplete="current-password"
+        placeholder="הזינו את הסיסמה"
         value={password}
         onChange={setPassword}
         required
+        disabled={loading}
       />
       <div className="admin-login-row">
         <label className="admin-check">
@@ -92,12 +95,12 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
           </Link>
         ) : null}
       </div>
-      <p className="admin-login-hint">
-        ללא «זכור אותי» — ההתחברות תישמר עד סגירת הדפדפן (מדיניות session cookie).
-      </p>
       {error ? (
         <div className="admin-alert admin-alert--error" role="alert">
-          {error}
+          <span className="admin-alert__icon" aria-hidden>
+            !
+          </span>
+          <span>{error}</span>
         </div>
       ) : null}
       <button type="submit" className="admin-btn admin-btn--primary admin-btn--block" disabled={loading}>

@@ -29,8 +29,11 @@ export default async function AdminLoginPage({
           </p>
         </header>
         {loggedOut ? (
-          <div className="admin-alert admin-alert--info" role="status">
-            התנתקתם בהצלחה.
+          <div className="admin-alert admin-alert--success" role="status">
+            <span className="admin-alert__icon" aria-hidden>
+              ✓
+            </span>
+            <span>התנתקתם בהצלחה.</span>
           </div>
         ) : null}
         {!configured ? (

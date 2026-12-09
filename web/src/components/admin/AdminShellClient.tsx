@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { AgencyRole } from "@/lib/admin/auth";
 import { AdminLogo } from "./AdminLogo";
-import { IconDashboard, IconHistory, IconLeads } from "./AdminIcons";
+import { IconDashboard, IconHistory, IconLeads, IconLogout } from "./AdminIcons";
 import { AdminUserMenu } from "./AdminUserMenu";
 
 const NAV: { href: string; label: string; Icon: typeof IconDashboard }[] = [
@@ -79,9 +79,12 @@ export function AdminShellClient({ role, displayName, email, showPreviewBadge, c
               );
             })}
           </nav>
+          <hr className="admin-sidebar-divider" />
+          <p className="admin-sidebar-label admin-sidebar-label--account">חשבון</p>
           <form action="/api/admin/logout/" method="post" className="admin-logout-form">
             <button type="submit" className="admin-nav-link admin-nav-link--button admin-nav-link--logout">
-              התנתקות
+              <IconLogout className="admin-nav-link__icon" />
+              <span>התנתקות</span>
             </button>
           </form>
         </aside>

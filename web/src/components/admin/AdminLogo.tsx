@@ -10,8 +10,8 @@ export function AdminLogo({ compact }: Props) {
       <Image
         src="/wp-content/uploads/adwrks-logo.png"
         alt="ADWRKS 365"
-        width={compact ? 120 : 148}
-        height={compact ? 36 : 44}
+        width={compact ? 108 : 132}
+        height={compact ? 32 : 40}
         priority
         className="admin-brand-logo__img"
       />

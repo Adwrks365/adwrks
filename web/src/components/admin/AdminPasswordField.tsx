@@ -11,6 +11,8 @@ type Props = {
   onChange: (value: string) => void;
   required?: boolean;
   minLength?: number;
+  placeholder?: string;
+  disabled?: boolean;
 };
 
 export function AdminPasswordField({
@@ -21,6 +23,8 @@ export function AdminPasswordField({
   onChange,
   required,
   minLength,
+  placeholder,
+  disabled,
 }: Props) {
   const autoId = useId();
   const id = idProp ?? autoId;
@@ -41,6 +45,8 @@ export function AdminPasswordField({
           onChange={(e) => onChange(e.target.value)}
           required={required}
           minLength={minLength}
+          placeholder={placeholder}
+          disabled={disabled}
         />
         <button
           type="button"
@@ -48,6 +54,8 @@ export function AdminPasswordField({
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "הסתר סיסמה" : "הצג סיסמה"}
           aria-pressed={visible}
+          disabled={disabled}
+          tabIndex={disabled ? -1 : 0}
         >
           {visible ? <IconEyeOff /> : <IconEye />}
         </button>
