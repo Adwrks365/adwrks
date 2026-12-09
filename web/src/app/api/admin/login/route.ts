@@ -6,6 +6,7 @@ import {
   loginRateLimitBucketKey,
   recordAdminLoginFailure,
 } from "@/lib/admin/login-rate-limit";
+import { syncAgencyDataLaneAppMetadata } from "@/lib/admin/sync-agency-lane-claim";
 
 function clientIp(request: Request): string {
   return (
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
 
   const bucketKey = loginRateLimitBucketKey(clientIp(request), email);
   const rate = await checkAdminLoginRateLimit(bucketKey);
+  if (rate.status === "unavailable") {
+    return NextResponse.json({ ok: false, message: "המערכת אינה זמינה כרגע" }, { status: 503 });
+  }
   if (!rate.ok) {
     return NextResponse.json(
       { ok: false, message: "יותר מדי ניסיונות התחברות. נסו שוב מאוחר יותר." },
@@ -62,6 +66,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: GENERIC_AUTH_FAIL }, { status: 403 });
   }
 
+  await syncAgencyDataLaneAppMetadata(data.user.id);
   await clearAdminLoginRateLimit(bucketKey);
   return NextResponse.json({ ok: true });
 }

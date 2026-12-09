@@ -104,30 +104,69 @@ as $$
   limit 1;
 $$;
 
+/** Lane from JWT app_metadata (set server-side on bootstrap/login; not user-editable via RLS). */
+create or replace function public.agency_admin_data_lane()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case coalesce(nullif(trim(auth.jwt() -> 'app_metadata' ->> 'agency_data_lane'), ''), 'prod')
+    when 'preview' then 'preview'
+    when 'qa' then 'preview'
+    else 'prod'
+  end;
+$$;
+
 revoke all on function public.agency_admin_role() from public;
 grant execute on function public.agency_admin_role() to authenticated;
+revoke all on function public.agency_admin_data_lane() from public;
+grant execute on function public.agency_admin_data_lane() to authenticated;
 
 create policy agency_profiles_self_read on public.agency_admin_profiles
   for select to authenticated
   using (user_id = auth.uid());
 
+create policy agency_profiles_no_self_update on public.agency_admin_profiles
+  for update to authenticated
+  using (false);
+
 create policy agency_leads_admin_all on public.agency_leads
   for all to authenticated
-  using (public.agency_admin_role() = 'admin')
-  with check (public.agency_admin_role() = 'admin');
+  using (
+    public.agency_admin_role() = 'admin'
+    and data_lane = public.agency_admin_data_lane()
+  )
+  with check (
+    public.agency_admin_role() = 'admin'
+    and data_lane = public.agency_admin_data_lane()
+  );
 
 create policy agency_leads_manager_read on public.agency_leads
   for select to authenticated
-  using (public.agency_admin_role() = 'manager');
+  using (
+    public.agency_admin_role() = 'manager'
+    and data_lane = public.agency_admin_data_lane()
+  );
 
 create policy agency_check_runs_admin_all on public.agency_check_runs
   for all to authenticated
-  using (public.agency_admin_role() = 'admin')
-  with check (public.agency_admin_role() = 'admin');
+  using (
+    public.agency_admin_role() = 'admin'
+    and data_lane = public.agency_admin_data_lane()
+  )
+  with check (
+    public.agency_admin_role() = 'admin'
+    and data_lane = public.agency_admin_data_lane()
+  );
 
 create policy agency_check_runs_manager_read on public.agency_check_runs
   for select to authenticated
-  using (public.agency_admin_role() = 'manager');
+  using (
+    public.agency_admin_role() = 'manager'
+    and data_lane = public.agency_admin_data_lane()
+  );
 
 revoke all on table public.agency_admin_profiles from anon;
 revoke all on table public.agency_leads from anon;
@@ -209,6 +248,26 @@ grant execute on function public.agency_admin_login_check(text, integer) to serv
 grant execute on function public.agency_admin_login_bump(text, integer, integer) to service_role;
 grant execute on function public.agency_admin_login_clear(text) to service_role;
 
+create or replace function public.agency_admin_login_prune(p_older_than_days integer default 30)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_deleted integer;
+begin
+  delete from public.agency_login_attempts
+  where updated_at < now() - make_interval(days => greatest(p_older_than_days, 1));
+  get diagnostics v_deleted = row_count;
+  return v_deleted;
+end;
+$$;
+
+revoke all on function public.agency_admin_login_prune(integer) from public;
+grant execute on function public.agency_admin_login_prune(integer) to service_role;
+
 -- Bootstrap first admin (after Dashboard invite):
--- insert into public.agency_admin_profiles (user_id, role, display_name, is_active)
+-- 1) app_metadata: {"agency_data_lane":"prod"} or "preview" (service role / Dashboard only)
+-- 2) insert into public.agency_admin_profiles (user_id, role, display_name, is_active)
 -- values ('<uuid>', 'admin', 'Owner', true);

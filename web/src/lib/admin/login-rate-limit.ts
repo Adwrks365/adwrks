@@ -1,14 +1,10 @@
-import { createHash } from "node:crypto";
 import { createAdminServiceClient } from "./supabase-server";
+import { loginRateLimitBucketKey } from "./login-rate-limit-bucket";
+
+export { loginRateLimitBucketKey };
 
 const MAX_ATTEMPTS = 8;
 const LOCK_SECONDS = 900;
-
-export function loginRateLimitBucketKey(ip: string, email: string): string {
-  const day = new Date().toISOString().slice(0, 10);
-  const raw = `${day}|${ip}|${email.trim().toLowerCase()}`;
-  return createHash("sha256").update(raw).digest("hex").slice(0, 48);
-}
 
 export type LoginRateLimitResult =
   | { ok: true }
@@ -22,8 +18,14 @@ function rpcUnavailable(error: { code?: string; message?: string }): boolean {
   );
 }
 
-/** Distributed via Supabase RPC when SQL applied; fail-open if RPC/table missing. */
-export async function checkAdminLoginRateLimit(bucketKey: string): Promise<LoginRateLimitResult> {
+export type LoginRateLimitServiceState =
+  | { status: "ok" }
+  | { status: "unavailable" };
+
+/** Distributed via Supabase RPC when SQL applied; fail-closed if RPC/table missing. */
+export async function checkAdminLoginRateLimit(
+  bucketKey: string,
+): Promise<LoginRateLimitResult & LoginRateLimitServiceState> {
   try {
     const supabase = createAdminServiceClient();
     const { data, error } = await supabase.rpc("agency_admin_login_check", {
@@ -31,13 +33,17 @@ export async function checkAdminLoginRateLimit(bucketKey: string): Promise<Login
       p_max_attempts: MAX_ATTEMPTS,
     });
     if (error) {
-      if (rpcUnavailable(error)) return { ok: true };
+      if (rpcUnavailable(error)) {
+        console.error("[admin-login] rate_limit_rpc_unavailable", { code: error.code });
+        return { ok: false, status: "unavailable", retryAfterSeconds: 60 };
+      }
       console.error("[admin-login] rate_check_error", { code: error.code, message: error.message });
-      return { ok: true };
+      return { ok: false, status: "unavailable", retryAfterSeconds: 60 };
     }
-    if (data?.allowed !== false) return { ok: true };
+    if (data?.allowed !== false) return { ok: true, status: "ok" };
     return {
       ok: false,
+      status: "ok",
       retryAfterSeconds:
         typeof data?.retry_after_seconds === "number" ? data.retry_after_seconds : LOCK_SECONDS,
     };
@@ -45,7 +51,7 @@ export async function checkAdminLoginRateLimit(bucketKey: string): Promise<Login
     console.error("[admin-login] rate_check_failed", {
       message: err instanceof Error ? err.message : "unknown",
     });
-    return { ok: true };
+    return { ok: false, status: "unavailable", retryAfterSeconds: 60 };
   }
 }
 

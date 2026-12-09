@@ -20,6 +20,9 @@ const required = [
   "is_active boolean",
   "agency_admin_login_check",
   "agency_admin_login_bump",
+  "agency_admin_data_lane()",
+  "agency_admin_login_prune",
+  "agency_profiles_no_self_update",
 ];
 
 const sqlBody = sql
