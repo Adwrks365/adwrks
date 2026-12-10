@@ -55,17 +55,37 @@ export async function POST(request: Request) {
   }
 
   const eligible = await adminPasswordRecoveryEligible(email);
+  let resetInvoked = false;
+  let resetErrorSummary: string | null = null;
   if (eligible && process.env.ADWRKS_E2E_MOCK_ADMIN_RPC !== "allow") {
     try {
       const supabase = await createAdminServerClient();
+      resetInvoked = true;
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) {
+        resetErrorSummary = error.message?.slice(0, 120) ?? String(error.status ?? "error");
         await recordAdminLoginFailure(bucketKey);
       }
-    } catch {
+    } catch (err) {
+      resetErrorSummary =
+        err instanceof Error ? err.message.slice(0, 120) : "reset_password_for_email_exception";
       await recordAdminLoginFailure(bucketKey);
     }
   }
+
+  console.info("[admin-recovery] outcome", {
+    lane: process.env.AGENCY_DATA_LANE ?? "unset",
+    eligible,
+    reset_invoked: resetInvoked,
+    reset_error: resetErrorSummary,
+    redirect_host: (() => {
+      try {
+        return new URL(redirectTo).host;
+      } catch {
+        return "invalid";
+      }
+    })(),
+  });
 
   return NextResponse.json({ ok: true, message: PASSWORD_RECOVERY_GENERIC_MESSAGE });
 }
