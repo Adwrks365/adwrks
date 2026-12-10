@@ -234,8 +234,8 @@ Preview env — **ללא שינוי**. ערכים **לא** מתועדים בדו
 | חסם | סטטוס |
 |-----|--------|
 | QA cleanup + Admin prod + Vercel Production env | **סגור** (בעלים + סוכן) |
-| **Merge PR #74** | **ממתין לאישור מפורש** — לא בוצע |
-| Deploy Production + `/admin/` עם קוד חדש | אחרי merge |
+| **Merge PR #74** | **בוצע** — ראה §16 |
+| Deploy Production + `/admin/` עם קוד חדש | **בוצע** — ראה §16 |
 | UAT prod: login `info@adwrks.co.il` | **בעלים** אחרי deploy |
 | UAT prod: שחזור סיסמה | **בעלים** אחרי deploy |
 | פנייה אמיתית / המרה GA4 | **אישור נפרד** — לא בסבב זה |
@@ -250,8 +250,8 @@ Preview env — **ללא שינוי**. ערכים **לא** מתועדים בדו
 | **Supabase readiness** | **GO** |
 | **Vercel Production env readiness** | **GO** (יחול ב-deploy הבא) |
 | **קוד + בדיקות + Preview** | **GO** |
-| **Merge ל-main** | **GO מותנה** — ממתין **לאישור מפורש** מבעלים (**לא בוצע merge**) |
-| **פרסום Production מלא (CRM חי)** | **GO מותנה** — אחרי merge, deploy, login בעלים, ובדיקת שחזור/פנייה לפי §6–7 במסמך זה |
+| **Merge ל-main** | **בוצע** 10.12.2025 |
+| **פרסום Production (קוד + env)** | **בוצע** — UAT בעלים §16 |
 
 ### אחרי אישור Merge (תוכנית קצרה)
 
@@ -264,3 +264,56 @@ Preview env — **ללא שינוי**. ערכים **לא** מתועדים בדו
 7. Rollback: revert deploy ב-Vercel; CRM כשל לא חוסם מייל טפסים.
 
 **Phase B2 / Wave 3:** לא התחיל.
+
+---
+
+## 16. פרסום Production — בוצע (10.12.2025)
+
+### Merge & Deploy
+
+| פריט | ערך |
+|------|-----|
+| PR #74 | **Merged** |
+| Approved feature HEAD | `2a4c6a74f6584ebb2d10541dd6eb9c437a4d7bda` |
+| **Merge SHA (`main`)** | `94dde48745d92a5c3db19bdbcf5876c657a095df` |
+| Vercel Production deployment | **`dpl_752ipddDoVaK7csQbYFcEDkznTjA`** |
+| Vercel URL (build) | `adwrks-9vv4kz1su-adwrks.vercel.app` |
+| Production status | **Ready** |
+| Deploy כפול | **לא** — רק auto-deploy מ-merge |
+
+### אימות מערכת ניהול (HTTP — ללא סיסמה)
+
+| בדיקה | סטטוס |
+|--------|--------|
+| `/admin/` → `/admin/login/` | **PASS** |
+| `/admin/login/` | **PASS** |
+| `/admin/forgot-password/` (recovery מופעל) | **PASS** |
+| `/api/admin/dashboard/` ללא סשן → 401 | **PASS** |
+| `x-robots-tag: noindex` | **PASS** |
+| Logout `Cache-Control: no-store` | **PASS** |
+| QA ב-Supabase (`qa-pr74-preview-%`) | **PASS** (`0`) |
+
+### Smoke אתר ציבורי (`qa-pr74-prod-post-release-smoke.mjs`)
+
+| אזור | סטטוס |
+|------|--------|
+| דף הבית HE/EN | **PASS** |
+| שירותים / hub / כלי בדיקה / בדיקת-אתר / contact | **PASS** |
+| קמפיין `?focus=seo` | **PASS** |
+| sitemap + canonical + hreflang | **PASS** |
+| 404 למסלול פיקטיבי | **PASS** |
+| GA4/GTM בטעינה סטטית בלבד | **NOT RUN** (נטען דרך `GoogleTags` אחרי consent — לא אומת בדפדפן) |
+| טופס יצירת קשר (שליחה) | **לא בוצע** (לפי הנחיה) |
+
+### CRM & בעלים — ממתין ידני
+
+| בדיקה | סטטוס |
+|--------|--------|
+| התחברות Production `info@adwrks.co.il` | **NOT RUN** — בעלים |
+| שחזור סיסמה Production | **NOT RUN** — בעלים |
+| קליטת פנייה חיה | **NOT RUN** — אישור נפרד |
+| Session אחרי סגירת דפדפן | **NOT RUN** |
+
+### Phase B1
+
+**סטטוס:** מערכת הניהול **פורסמה** ב-`https://adwrks.co.il/admin/`. CRM מוכן טכנית (`AGENCY_LEADS_STORE=supabase`, `AGENCY_DATA_LANE=prod`). אימות תפעולי מלא — לאחר התחברות בעלים ובדיקות מבוקרות לעיל.
