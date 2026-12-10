@@ -60,3 +60,12 @@ for (const name of FORBIDDEN_ON) {
 
 const legacy = text.includes("PROFESSIONAL_AUDIT_LEGACY_ADVANCE");
 console.log("PROFESSIONAL_AUDIT_LEGACY_ADVANCE", legacy ? "present_remove_after_sql" : "absent_ok_for_final_uat");
+
+const anonOnBranch =
+  text.includes("NEXT_PUBLIC_SUPABASE_ANON_KEY") &&
+  text.includes(BRANCH) &&
+  text.split(BRANCH).some((chunk) => chunk.includes("NEXT_PUBLIC_SUPABASE_ANON_KEY") && chunk.length < 4000);
+console.log(
+  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  anonOnBranch ? "branch_ok" : text.includes("NEXT_PUBLIC_SUPABASE_ANON_KEY") ? "wrong_branch_only" : "MISSING",
+);

@@ -26,7 +26,7 @@ function readToken() {
   return process.env.ADWRKS_SUPABASE_ACCESS_TOKEN?.trim() || "";
 }
 
-function vercelAdd(name, value, { sensitive = false } = {}) {
+function vercelAdd(name, value, { sensitive = false, config = false } = {}) {
   const args = [
     "vercel@latest",
     "env",
@@ -44,20 +44,21 @@ function vercelAdd(name, value, { sensitive = false } = {}) {
     "--force",
   ];
   if (sensitive) args.push("--sensitive");
+  else if (config) args.push("--no-sensitive");
   return spawnSync("npx", args, { encoding: "utf8", cwd: webDir, shell: true });
 }
 
 spawnSync("npx", ["vercel@latest", "link", "--project", PROJECT, "--yes"], { cwd: webDir, shell: true });
 
 const configs = [
-  ["AGENCY_DATA_LANE", "preview", false],
-  ["AGENCY_LEADS_STORE", "supabase", false],
-  ["AGENCY_ADMIN_PASSWORD_RECOVERY", "1", false],
-  ["PROFESSIONAL_AUDIT_BUDGET_STORE", "supabase", false],
+  ["AGENCY_DATA_LANE", "preview", { config: true }],
+  ["AGENCY_LEADS_STORE", "supabase", { config: true }],
+  ["AGENCY_ADMIN_PASSWORD_RECOVERY", "1", { config: true }],
+  ["PROFESSIONAL_AUDIT_BUDGET_STORE", "supabase", { config: true }],
 ];
 
-for (const [name, value, sensitive] of configs) {
-  const r = vercelAdd(name, value, { sensitive });
+for (const [name, value, opts] of configs) {
+  const r = vercelAdd(name, value, opts);
   if (r.status !== 0) {
     console.error("VERCEL_ENV_FAIL", name, (r.stderr || r.stdout || "").slice(0, 180));
     process.exit(1);
@@ -66,25 +67,48 @@ for (const [name, value, sensitive] of configs) {
 }
 
 const token = readToken();
-if (token) {
-  const keysRun = spawnSync(
-    "npx",
-    ["supabase@latest", "projects", "api-keys", `--project-ref=${REF}`, "-o", "json"],
-    { encoding: "utf8", cwd: webDir, env: { ...process.env, SUPABASE_ACCESS_TOKEN: token }, shell: true },
-  );
-  const raw = keysRun.stdout?.trim() || "";
-  const start = raw.indexOf("[");
-  if (keysRun.status === 0 && start >= 0) {
-    const keys = JSON.parse(raw.slice(start));
-    const anon = keys.find((k) => k.name === "anon" || k.name === "anon_key");
-    if (anon?.api_key) {
-      const r = vercelAdd("NEXT_PUBLIC_SUPABASE_ANON_KEY", anon.api_key, { sensitive: false });
-      console.log("VERCEL_ENV_OK", "NEXT_PUBLIC_SUPABASE_ANON_KEY", r.status === 0);
-    }
-    const url = `https://${REF}.supabase.co`;
-    console.log("VERCEL_ENV_HINT", "Set SUPABASE_URL/SUPABASE_SECRET_KEY on branch if missing (reuse production preview pattern — not overwritten here).");
-    vercelAdd("SUPABASE_URL", url, { sensitive: false });
-  }
+if (!token) {
+  console.error("VERCEL_ENV_FAIL missing_ADWRKS_SUPABASE_ACCESS_TOKEN");
+  process.exit(1);
+}
+const keysRun = spawnSync(
+  "npx",
+  ["supabase@latest", "projects", "api-keys", `--project-ref=${REF}`, "-o", "json"],
+  { encoding: "utf8", cwd: webDir, env: { ...process.env, SUPABASE_ACCESS_TOKEN: token }, shell: true },
+);
+const raw = keysRun.stdout?.trim() || "";
+const start = raw.indexOf("[");
+if (keysRun.status !== 0 || start < 0) {
+  console.error("SUPABASE_KEYS_FAIL", (keysRun.stderr || "").slice(0, 200));
+  process.exit(1);
+}
+const keys = JSON.parse(raw.slice(start));
+const anon = keys.find((k) => k.name === "anon" || k.name === "anon_key");
+if (!anon?.api_key) {
+  console.error("SUPABASE_KEYS_FAIL no_anon");
+  process.exit(1);
+}
+const url = `https://${REF}.supabase.co`;
+
+const urlRun = vercelAdd("SUPABASE_URL", url, { config: true });
+if (urlRun.status !== 0) {
+  console.error("VERCEL_ENV_FAIL SUPABASE_URL");
+  process.exit(1);
+}
+console.log("VERCEL_ENV_OK", "SUPABASE_URL");
+
+const anonRun = vercelAdd("NEXT_PUBLIC_SUPABASE_ANON_KEY", anon.api_key, { config: true });
+if (anonRun.status !== 0) {
+  console.error("VERCEL_ENV_FAIL NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  process.exit(1);
+}
+console.log("VERCEL_ENV_OK", "NEXT_PUBLIC_SUPABASE_ANON_KEY");
+
+/** Server APIs use service role; inherit global Preview secret or set branch copy from API (not printed). */
+const service = keys.find((k) => k.name === "service_role" || k.name === "service_role_key");
+if (service?.api_key) {
+  const secRun = vercelAdd("SUPABASE_SECRET_KEY", service.api_key, { sensitive: true });
+  console.log("VERCEL_ENV_OK", "SUPABASE_SECRET_KEY", secRun.status === 0);
 }
 
 function readLocalEnvKey(name) {
