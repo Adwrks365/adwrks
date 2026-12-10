@@ -1,0 +1,12 @@
+-- Owner install — run in order in ONE transaction (Supabase SQL editor).
+-- 1) professional-audit-budget-monthly.sql
+-- 2) professional-audit-b2.3-install.sql
+-- 3) professional-audit-b2.3-verify.sql (read-only checks)
+--
+-- Preflight: professional-audit-owner-preflight.sql
+-- Rollback: professional-audit-b2.3-rollback.sql then professional-audit-budget-monthly-rollback.sql
+--
+-- begin;
+--   -- paste monthly.sql body
+--   -- paste b2.3-install.sql body
+-- commit;

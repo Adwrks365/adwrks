@@ -86,6 +86,7 @@ export async function POST(request: Request, ctx: Ctx) {
       const executionId = claim.executionId;
       const paid = isPaidModule(moduleId);
       const result = await runProfessionalModuleLive(moduleId, claim.state.input, {
+        checkId,
         pagespeed: { strategies: body.pagespeedStrategies ?? ["mobile", "desktop"] },
       });
 
@@ -178,6 +179,7 @@ export async function POST(request: Request, ctx: Ctx) {
     state = appendModuleResult(fresh.state, moduleId, fresh.state.modules.find((m) => m.moduleId === moduleId)!);
   } else {
     const result = await runProfessionalModuleLive(moduleId, state.input, {
+      checkId,
       pagespeed: { strategies: body.pagespeedStrategies ?? ["mobile", "desktop"] },
     });
     state = appendModuleResult(state, moduleId, result);

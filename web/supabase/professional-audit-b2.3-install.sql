@@ -101,7 +101,7 @@ declare
   next_mod text;
   i int;
   elem text;
-  found boolean;
+  elem_done boolean;
   mod_id text;
 begin
   if p_lease_seconds < 30 or p_lease_seconds > 600 then

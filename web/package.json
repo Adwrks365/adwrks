@@ -30,6 +30,8 @@
     "audit:agency-admin-sql": "node scripts/audit-agency-admin-sql.mjs",
     "test:agency-admin-pg": "node scripts/agency-admin-pg.integration.mjs",
     "test:agency-admin-service-role-grant-pg": "node scripts/agency-admin-service-role-grant-pg.integration.mjs",
+    "test:professional-audit-b23-pg": "node scripts/professional-audit-b2.3-pg.integration.mjs",
+    "test:professional-audit-unit": "npx tsx --test src/lib/professional-audit/*.test.ts",
     "verify:agency-admin-sql": "node scripts/verify-agency-admin-sql-readonly.mjs",
     "build:docker": "node scripts/production-build-node20-docker.mjs",
     "qa:agency-stack": "node scripts/agency-admin-qa-stack.mjs",

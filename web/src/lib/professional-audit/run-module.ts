@@ -11,6 +11,7 @@ import { moduleAvailability } from "./module-registry";
 import type { ProfessionalAuditInput, ProfessionalAuditModuleId, ProfessionalModuleResult } from "./types";
 
 export type RunModuleContext = {
+  checkId?: string;
   pagespeed?: PageSpeedModuleOptions;
 };
 
@@ -22,15 +23,28 @@ export async function runProfessionalModuleLive(
   const availability = moduleAvailability(moduleId);
 
   if (moduleId === "google_visibility" || moduleId === "ai_visibility") {
-    if (!professionalAuditPaidProvidersAllowed()) {
-      return unavailablePaidModule(
-        moduleId,
-        moduleId === "google_visibility"
-          ? "נראות בגוגל — ספק בתשלום לא מאושר"
-          : "נראות AI — ספק בתשלום לא מאושר",
-      );
+    const { assertPaidProviderInvocationAllowed } = await import("./paid-provider-guard");
+    const gate = await assertPaidProviderInvocationAllowed({
+      checkId: ctx.checkId ?? "00000000-0000-0000-0000-000000000000",
+      estimatedUsd: 0.25,
+    });
+    if (!gate.ok) {
+      const msg =
+        gate.reason === "mock_mode"
+          ? "מצב Mock — אין קריאות ספק"
+          : gate.reason === "paid_not_allowed"
+            ? "ספק בתשלום לא מאושר (PROFESSIONAL_AUDIT_ALLOW_PAID)"
+            : gate.reason === "budget_store_invalid"
+              ? "תקציב מקצועי לא מחובר ל-Supabase"
+              : "תקציב מקצועי חסום או לא זמין";
+      return {
+        ...unavailablePaidModule(moduleId, msg),
+        status: "blocked_by_budget",
+        dataSourceLabel: "blocked_by_budget",
+        errorCode: gate.reason,
+      };
     }
-    return unavailablePaidModule(moduleId, "ספק בתשלום — לא מופעל ב-Phase B2.1");
+    return unavailablePaidModule(moduleId, "ספק בתשלום — מנוע לא מופעל ב-Phase B2");
   }
 
   if (availability === "blocked_provider") {
