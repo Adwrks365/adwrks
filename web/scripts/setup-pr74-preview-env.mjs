@@ -82,11 +82,17 @@ if (!anon?.api_key) {
 }
 
 vercelAdd("AGENCY_DATA_LANE", "preview", { config: true });
+vercelAdd("AGENCY_ADMIN_PASSWORD_RECOVERY", "1", { config: true });
 vercelAdd("AGENCY_LEADS_STORE", "supabase", { config: true });
 vercelAdd("NEXT_PUBLIC_SUPABASE_ANON_KEY", anon.api_key, { config: true });
 
 console.log("PR74_PREVIEW_ENV_SETUP_DONE", {
   branch: BRANCH,
   project: PROJECT,
-  vars: ["AGENCY_DATA_LANE", "AGENCY_LEADS_STORE", "NEXT_PUBLIC_SUPABASE_ANON_KEY"],
+  vars: [
+    "AGENCY_DATA_LANE",
+    "AGENCY_ADMIN_PASSWORD_RECOVERY",
+    "AGENCY_LEADS_STORE",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  ],
 });
