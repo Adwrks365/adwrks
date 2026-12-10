@@ -50,6 +50,36 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
   const [lastCheckId, setLastCheckId] = useState<string | null>(null);
   const [progressLabel, setProgressLabel] = useState<string | null>(null);
   const searchParams = useSearchParams();
+  const STORAGE_KEY = "adwrks-professional-audit-active";
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem(STORAGE_KEY);
+    if (stored && !lastCheckId) setLastCheckId(stored);
+  }, [lastCheckId]);
+
+  const advanceLoop = async (checkId: string) => {
+    let done = false;
+    while (!done) {
+      setProgressLabel("מריץ מודול…");
+      const adv = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/advance/`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
+        body: JSON.stringify({ pagespeedStrategies: ["mobile", "desktop"] }),
+      });
+      if (adv.status === 409) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      const advJson = (await adv.json()) as { ok?: boolean; done?: boolean; module?: { moduleId: string } };
+      if (!adv.ok || !advJson.ok) {
+        pushToast("מודול נכשל או נעצר — ניתן לפתוח מההיסטוריה ולהמשיך.", "error");
+        break;
+      }
+      setProgressLabel(advJson.module ? `הושלם: ${advJson.module.moduleId}` : null);
+      done = Boolean(advJson.done);
+    }
+  };
 
   useEffect(() => {
     const qLead = searchParams.get("leadId");
@@ -142,24 +172,10 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         pushToast("לא התקבל מזהה בדיקה.", "error");
         return;
       }
-      let done = false;
-      while (!done) {
-        setProgressLabel("מריץ מודול…");
-        const adv = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/advance/`, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
-          body: JSON.stringify({ pagespeedStrategies: ["mobile"] }),
-        });
-        const advJson = (await adv.json()) as { ok?: boolean; done?: boolean; module?: { moduleId: string } };
-        if (!adv.ok || !advJson.ok) {
-          pushToast("מודול נכשל — חלק מהתוצאות נשמרו.", "error");
-          break;
-        }
-        setProgressLabel(advJson.module ? `הושלם: ${advJson.module.moduleId}` : null);
-        done = Boolean(advJson.done);
-      }
+      sessionStorage.setItem(STORAGE_KEY, checkId);
+      await advanceLoop(checkId);
       setLastCheckId(checkId);
+      sessionStorage.removeItem(STORAGE_KEY);
       setProgressLabel(null);
       pushToast("הבדיקה הסתיימה.", "success");
     } finally {
@@ -175,7 +191,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
     <div className="admin-professional-audit">
       <AdminPageHeader
         title="בדיקה מקצועית"
-        subtitle="כלי פנימי לבעל הסוכנות — Phase B2 (ללא קריאות בתשלום עד אישור תקציב וספקים)."
+        subtitle="כלי פנימי לבעל הסוכנות — הרצה בשלבים (דפדפן פתוח). ללא ספקים בתשלום עד אישור תקציב."
       />
 
       <section className="admin-card admin-card--padded">

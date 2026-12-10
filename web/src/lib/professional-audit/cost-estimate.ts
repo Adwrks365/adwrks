@@ -2,7 +2,7 @@ import {
   PROFESSIONAL_AUDIT_PROPOSED_PER_RUN_USD,
   professionalAuditPaidProvidersAllowed,
 } from "./budget-config";
-import { professionalBudgetSnapshot } from "./professional-budget-mock";
+import { professionalBudgetSnapshot } from "./professional-budget";
 import { estimateModule } from "./module-registry";
 import type { ProfessionalAuditEstimate, ProfessionalAuditModuleId } from "./types";
 

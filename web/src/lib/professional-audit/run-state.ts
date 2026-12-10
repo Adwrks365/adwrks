@@ -10,7 +10,12 @@ export type ProfessionalRunState = {
     queue: string[];
     completed: string[];
     running: string | null;
+    advanceToken?: string;
+    advanceLockUntil?: string;
   };
+  stateRevision?: number;
+  startedAt?: string;
+  finishedAt?: string;
   modules: ProfessionalModuleResult[];
   idempotencyKey?: string;
   budget?: {
@@ -34,6 +39,8 @@ export function initialRunState(input: ProfessionalAuditInput, idempotencyKey: s
     modules: [],
     idempotencyKey,
     budget: { estimateUsd: 0, reservedUsd: 0, actualUsd: 0 },
+    stateRevision: 0,
+    startedAt: new Date().toISOString(),
   };
 }
 

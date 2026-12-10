@@ -6,7 +6,8 @@ import { getAgencySession } from "@/lib/admin/auth";
 import { createAdminServerClient } from "@/lib/admin/supabase-server";
 import { buildProfessionalAuditEstimate } from "@/lib/professional-audit/cost-estimate";
 import { validateProfessionalAuditInput } from "@/lib/professional-audit/orchestrator";
-import { reserveProfessionalBudget, releaseProfessionalBudget } from "@/lib/professional-audit/professional-budget-mock";
+import { randomUUID } from "node:crypto";
+import { releaseProfessionalBudget, reserveProfessionalBudget } from "@/lib/professional-audit/professional-budget";
 import { initialRunState, type ProfessionalRunState } from "@/lib/professional-audit/run-state";
 import type { ProfessionalAuditInput } from "@/lib/professional-audit/types";
 
@@ -36,8 +37,9 @@ export async function POST(request: Request) {
     if (!onlyFree) return NextResponse.json({ ok: false, code: "paid_provider_blocked" }, { status: 403 });
   }
 
+  const checkId = randomUUID();
   const idem = body.idempotencyKey?.trim() || idempotencyKeyFor(session.user.id, validated.input);
-  const reserve = reserveProfessionalBudget(idem, estimate.totalUsdTypical);
+  const reserve = await reserveProfessionalBudget(checkId, estimate.totalUsdTypical);
   if (!reserve.ok) return NextResponse.json({ ok: false, code: reserve.code }, { status: 403 });
 
   const state = initialRunState(validated.input, idem);
@@ -46,12 +48,12 @@ export async function POST(request: Request) {
     reservedUsd: reserve.reservedUsd,
     actualUsd: 0,
   };
-
   const supabase = await createAdminServerClient();
   const dataLane = getAgencyDataLane();
   const { data: inserted, error: insertError } = await supabase
     .from("agency_check_runs")
     .insert({
+      check_id: checkId,
       tool_id: "professional_audit",
       lane: "professional",
       data_lane: dataLane,
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
     .single();
 
   if (insertError || !inserted?.check_id) {
-    releaseProfessionalBudget(idem);
+    await releaseProfessionalBudget(checkId);
     console.error("[professional-audit] insert_failed", { code: insertError?.code });
     return NextResponse.json({ ok: false, code: "persist_failed" }, { status: 500 });
   }

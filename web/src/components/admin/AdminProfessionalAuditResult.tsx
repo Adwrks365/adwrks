@@ -4,138 +4,128 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { adminGet } from "./admin-fetch";
 import { AdminPageHeader } from "./AdminPageHeader";
-
-type ModuleRow = {
-  moduleId: string;
-  status: string;
-  dataSourceLabel?: string;
-  summary: string;
-  limitations?: string[];
-  payload?: Record<string, unknown>;
-};
+import {
+  ProfessionalAuditResultPanels,
+  type ResultViewModel,
+} from "./professional-audit/ProfessionalAuditResultPanels";
+import type { ProfessionalModuleResult } from "@/lib/professional-audit/types";
 
 type RunRow = {
   check_id: string;
   website_url: string;
   status: string;
   data_lane?: string;
-  lane?: string;
+  created_at: string;
+  completed_at: string | null;
+  cost_micros?: number;
   result_json: {
-    schemaVersion?: string;
-    dataLane?: string;
-    budgetLane?: string;
+    input?: { businessName?: string; websiteUrl?: string };
+    startedAt?: string;
+    finishedAt?: string;
     report?: {
       executiveSummary?: string;
       findings?: string[];
-      recommendations?: string[];
+      modules?: ProfessionalModuleResult[];
       isMockData?: boolean;
-      modules?: ModuleRow[];
       costEstimateUsd?: number;
       costActualUsd?: number;
     };
-    modules?: ModuleRow[];
-    executiveSummary?: string;
-    findings?: string[];
-    recommendations?: string[];
-    isMockData?: boolean;
+    modules?: ProfessionalModuleResult[];
   } | null;
-  created_at: string;
 };
 
-function dataSourceBadge(label?: string) {
-  switch (label) {
-    case "live":
-      return "Live";
-    case "mock":
-      return "Mock";
-    case "unavailable":
-      return "לא זמין";
-    case "blocked_by_budget":
-      return "חסום תקציב";
-    default:
-      return label ?? "—";
-  }
+function toViewModel(run: RunRow): ResultViewModel {
+  const raw = run.result_json;
+  const report = raw?.report;
+  const modules = report?.modules ?? raw?.modules ?? [];
+  const liveAny = modules.some((m) => m.dataSourceLabel === "live");
+  return {
+    websiteUrl: run.website_url,
+    businessName: raw?.input?.businessName,
+    createdAt: raw?.startedAt ?? run.created_at,
+    finishedAt: raw?.finishedAt ?? run.completed_at ?? undefined,
+    status: run.status,
+    dataLane: run.data_lane,
+    modules,
+    executiveSummary: report?.executiveSummary,
+    findings: report?.findings,
+    costEstimateUsd: report?.costEstimateUsd ?? raw?.report?.costEstimateUsd,
+    costActualUsd:
+      report?.costActualUsd ??
+      (run.cost_micros != null ? run.cost_micros / 1_000_000 : undefined),
+    isMockData: report?.isMockData ?? (!liveAny && modules.length > 0),
+  };
 }
 
 export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
   const [run, setRun] = useState<RunRow | null>(null);
   const [loading, setLoading] = useState(true);
+  const [continuing, setContinuing] = useState(false);
+
+  const reload = async () => {
+    const res = await adminGet<{ run: RunRow }>(
+      `/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/`,
+    );
+    if (res.ok) setRun(res.data.run);
+  };
 
   useEffect(() => {
     (async () => {
-      const res = await adminGet<{ run: RunRow }>(
-        `/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/`,
-      );
-      if (res.ok) setRun(res.data.run);
+      await reload();
       setLoading(false);
     })();
   }, [checkId]);
 
+  const continueRun = async () => {
+    setContinuing(true);
+    try {
+      let done = false;
+      while (!done) {
+        const adv = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/advance/`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
+          body: JSON.stringify({ pagespeedStrategies: ["mobile", "desktop"] }),
+        });
+        if (adv.status === 409) {
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+        const json = (await adv.json()) as { ok?: boolean; done?: boolean };
+        if (!adv.ok || !json.ok) break;
+        done = Boolean(json.done);
+      }
+      await reload();
+    } finally {
+      setContinuing(false);
+    }
+  };
+
   if (loading) return <p className="admin-muted">טוען תוצאות…</p>;
   if (!run) return <p className="admin-muted">לא נמצאה בדיקה.</p>;
-
-  const raw = run.result_json;
-  const report = raw?.report ?? raw;
-  const modules = report?.modules ?? raw?.modules ?? [];
-  const costActualUsd =
-    raw?.report?.costActualUsd ??
-    (report && "costActualUsd" in report ? (report as { costActualUsd?: number }).costActualUsd : undefined);
 
   return (
     <div>
       <AdminPageHeader title="תוצאות בדיקה מקצועית" subtitle={run.website_url} />
-      <p className="admin-muted" style={{ marginBottom: "0.75rem" }}>
-        data_lane: {run.data_lane ?? raw?.dataLane ?? "—"} · budget lane: {run.lane ?? raw?.budgetLane ?? "professional"} ·
-        סטטוס: {run.status}
+      <ProfessionalAuditResultPanels model={toViewModel(run)} />
+      {run.status === "pending" || run.status === "running" ? (
+        <p style={{ marginTop: "1rem" }}>
+          <button type="button" className="admin-btn admin-btn--secondary" disabled={continuing} onClick={() => void continueRun()}>
+            {continuing ? "ממשיך הרצה…" : "המשך הרצה (מודולים שנותרו)"}
+          </button>
+          <span className="admin-muted" style={{ marginInlineStart: "0.75rem" }}>
+            ההרצה תלויה בדפדפן — אין job ברקע עצמאי.
+          </span>
+        </p>
+      ) : null}
+      <p style={{ marginTop: "1.25rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+        <Link href="/admin/professional-audit/" className="admin-btn admin-btn--ghost">
+          בדיקה חדשה
+        </Link>
+        <Link href="/admin/history/" className="admin-btn admin-btn--ghost">
+          היסטוריה
+        </Link>
       </p>
-      {report?.isMockData ? (
-        <p className="admin-env-badge" style={{ marginBottom: "1rem" }}>
-          ללא מודולים Live — Mock / חסום בלבד
-        </p>
-      ) : (
-        <p className="admin-env-badge" style={{ marginBottom: "1rem", background: "var(--admin-success-muted, #e8f5e9)" }}>
-          כולל נתוני Live ממנועים חינמיים
-        </p>
-      )}
-      <section className="admin-card admin-card--padded">
-        <h2 className="admin-card-title">סיכום מנהלים</h2>
-        <p>{report?.executiveSummary ?? "—"}</p>
-        {typeof costActualUsd === "number" ? (
-          <p className="admin-muted">עלות בפועל (mock ledger): ${costActualUsd.toFixed(2)}</p>
-        ) : null}
-      </section>
-      <section className="admin-card admin-card--padded">
-        <h2 className="admin-card-title">מודולים</h2>
-        <ul className="admin-module-list">
-          {modules.map((m) => (
-            <li key={m.moduleId} style={{ marginBottom: "1rem" }}>
-              <strong>{m.moduleId}</strong> — {m.status} · {dataSourceBadge(m.dataSourceLabel)}
-              <p>{m.summary}</p>
-              {m.limitations?.length ? (
-                <p className="admin-muted">מגבלות: {m.limitations.join(" · ")}</p>
-              ) : null}
-              {m.payload && Object.keys(m.payload).length > 0 ? (
-                <details>
-                  <summary>נתוני מודול</summary>
-                  <pre dir="ltr" style={{ fontSize: "0.75rem", overflow: "auto", maxHeight: "240px" }}>
-                    {JSON.stringify(m.payload, null, 2)}
-                  </pre>
-                </details>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="admin-card admin-card--padded">
-        <h2 className="admin-card-title">ממצאים והמלצות</h2>
-        <h3>ממצאים</h3>
-        <ul>{(report?.findings ?? []).map((f) => <li key={f}>{f}</li>)}</ul>
-        <h3>המלצות</h3>
-        <ul>{(report?.recommendations ?? []).map((r) => <li key={r}>{r}</li>)}</ul>
-      </section>
-      <Link href="/admin/professional-audit/" className="admin-btn admin-btn--ghost">
-        בדיקה חדשה
-      </Link>
     </div>
   );
 }
