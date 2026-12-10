@@ -4,9 +4,8 @@ import type {
   ProfessionalModuleEstimate,
 } from "./types";
 import {
-  professionalAuditMockMode,
+  professionalAuditLiveFreeModulesEnabled,
   professionalAuditPaidProvidersAllowed,
-  PROFESSIONAL_AUDIT_PROPOSED_PER_RUN_USD,
 } from "./budget-config";
 
 export type ModuleDefinition = {
@@ -112,27 +111,18 @@ export function getModuleDefinition(moduleId: ProfessionalAuditModuleId): Module
   return DEFINITIONS.find((m) => m.moduleId === moduleId);
 }
 
-function paidModuleAvailability(moduleId: ProfessionalAuditModuleId): ProfessionalModuleAvailability {
-  if (!professionalAuditPaidProvidersAllowed()) return "blocked_provider";
-  if (professionalAuditMockMode()) return "mock_only";
-  return "available";
-}
-
 export function moduleAvailability(moduleId: ProfessionalAuditModuleId): ProfessionalModuleAvailability {
   switch (moduleId) {
     case "technical_seo":
     case "lead_readiness":
-      return professionalAuditMockMode() && !process.env.PROFESSIONAL_AUDIT_LIVE_FREE_MODULES?.trim()
-        ? "mock_only"
-        : "available";
     case "tracking_tags":
-      return professionalAuditMockMode() ? "mock_only" : "available";
+      return professionalAuditLiveFreeModulesEnabled() ? "available" : "mock_only";
     case "pagespeed":
       if (!process.env.PAGESPEED_API_KEY?.trim()) return "blocked_provider";
-      return professionalAuditMockMode() ? "mock_only" : "available";
+      return professionalAuditLiveFreeModulesEnabled() ? "available" : "mock_only";
     case "google_visibility":
     case "ai_visibility":
-      return paidModuleAvailability(moduleId);
+      return professionalAuditPaidProvidersAllowed() ? "available" : "blocked_provider";
     default:
       return "coming_soon";
   }

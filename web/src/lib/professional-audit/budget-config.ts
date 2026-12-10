@@ -17,13 +17,16 @@ export function professionalAuditPaidProvidersAllowed(): boolean {
   return v === "1" || v === "true";
 }
 
+/** When true, entire audit uses fixtures (dev only). */
 export function professionalAuditMockMode(): boolean {
   const v = process.env.PROFESSIONAL_AUDIT_MOCK?.trim().toLowerCase();
-  if (v === "0" || v === "false") return false;
-  return true;
+  return v === "1" || v === "true";
 }
 
-export function professionalAuditLiveFreeModulesAllowed(): boolean {
+/** Live free engines (site-check, wave2, PSI). Default on in Preview unless MOCK=1. */
+export function professionalAuditLiveFreeModulesEnabled(): boolean {
+  if (professionalAuditMockMode()) return false;
   const v = process.env.PROFESSIONAL_AUDIT_LIVE_FREE_MODULES?.trim().toLowerCase();
-  return v === "1" || v === "true";
+  if (v === "0" || v === "false") return false;
+  return true;
 }

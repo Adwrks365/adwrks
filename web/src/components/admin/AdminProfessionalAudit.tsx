@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { adminGet } from "./admin-fetch";
 import { AdminPageHeader } from "./AdminPageHeader";
@@ -47,6 +48,15 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
   const [running, setRunning] = useState(false);
   const [approved, setApproved] = useState(false);
   const [lastCheckId, setLastCheckId] = useState<string | null>(null);
+  const [progressLabel, setProgressLabel] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const qLead = searchParams.get("leadId");
+    const qUrl = searchParams.get("websiteUrl");
+    if (qLead && !leadId) setLeadId(qLead);
+    if (qUrl && !websiteUrl) setWebsiteUrl(qUrl);
+  }, [searchParams, leadId, websiteUrl]);
 
   useEffect(() => {
     (async () => {
@@ -127,8 +137,31 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         pushToast("הרצה נכשלה.", "error");
         return;
       }
-      if (json.checkId) setLastCheckId(json.checkId);
-      pushToast("הבדיקה הושלמה (mock / מנועים חינמיים).", "success");
+      const checkId = json.checkId;
+      if (!checkId) {
+        pushToast("לא התקבל מזהה בדיקה.", "error");
+        return;
+      }
+      let done = false;
+      while (!done) {
+        setProgressLabel("מריץ מודול…");
+        const adv = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/advance/`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
+          body: JSON.stringify({ pagespeedStrategies: ["mobile"] }),
+        });
+        const advJson = (await adv.json()) as { ok?: boolean; done?: boolean; module?: { moduleId: string } };
+        if (!adv.ok || !advJson.ok) {
+          pushToast("מודול נכשל — חלק מהתוצאות נשמרו.", "error");
+          break;
+        }
+        setProgressLabel(advJson.module ? `הושלם: ${advJson.module.moduleId}` : null);
+        done = Boolean(advJson.done);
+      }
+      setLastCheckId(checkId);
+      setProgressLabel(null);
+      pushToast("הבדיקה הסתיימה.", "success");
     } finally {
       setRunning(false);
     }
@@ -220,7 +253,8 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
                     <strong>{m.displayNameHe}</strong>
                     <p className="admin-muted">{m.descriptionHe}</p>
                     <p className="admin-module-meta">
-                      {m.estimate.provider} · ~${m.estimate.costUsdTypical.toFixed(2)} · {avail}
+                      {m.estimate.provider} · ~${m.estimate.costUsdTypical.toFixed(2)} ·{" "}
+                      {avail === "blocked_provider" ? "בתשלום — חסום" : avail === "available" ? "חינמי / live" : avail}
                     </p>
                   </button>
                 </li>
@@ -265,6 +299,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         </Link>
       </div>
       {estimating ? <p className="admin-muted">מחשב אומדן…</p> : null}
+      {progressLabel ? <p className="admin-muted">{progressLabel}</p> : null}
     </div>
   );
 }

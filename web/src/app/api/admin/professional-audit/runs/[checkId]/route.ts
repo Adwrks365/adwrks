@@ -15,7 +15,9 @@ export async function GET(_request: Request, ctx: Ctx) {
   const supabase = await createAdminServerClient();
   const { data, error } = await supabase
     .from("agency_check_runs")
-    .select("check_id, tool_id, website_url, status, result_json, components, created_at, completed_at, lead_id")
+    .select(
+      "check_id, tool_id, lane, data_lane, website_url, status, result_json, components, created_at, completed_at, lead_id, schema_version",
+    )
     .eq("check_id", checkId)
     .eq("data_lane", lane)
     .eq("tool_id", "professional_audit")

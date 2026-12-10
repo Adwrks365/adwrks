@@ -10,6 +10,7 @@ type Run = {
   status: string;
   created_at: string;
   lead_id: string | null;
+  data_lane?: string;
 };
 
 export function AdminCheckHistory({ storeEnabled }: { storeEnabled: boolean }) {
@@ -51,7 +52,9 @@ export function AdminCheckHistory({ storeEnabled }: { storeEnabled: boolean }) {
                 <th>דומיין</th>
                 <th>כלי</th>
                 <th>סטטוס</th>
+                <th>סביבה</th>
                 <th>ליד</th>
+                <th>צפייה</th>
               </tr>
             </thead>
             <tbody>
@@ -61,9 +64,17 @@ export function AdminCheckHistory({ storeEnabled }: { storeEnabled: boolean }) {
                   <td dir="ltr">{run.website_url}</td>
                   <td>{run.tool_id}</td>
                   <td>{run.status}</td>
+                  <td>{run.data_lane ?? "—"}</td>
                   <td>
                     {run.lead_id ? (
                       <Link href={`/admin/leads/${run.lead_id}/`}>קישור</Link>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td>
+                    {run.tool_id === "professional_audit" ? (
+                      <Link href={`/admin/professional-audit/${run.check_id}/`}>תוצאות</Link>
                     ) : (
                       "—"
                     )}

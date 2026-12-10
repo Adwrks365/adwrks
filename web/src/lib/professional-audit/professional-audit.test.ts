@@ -33,6 +33,18 @@ test("paid modules blocked without PROFESSIONAL_AUDIT_ALLOW_PAID", () => {
   if (prev) process.env.PROFESSIONAL_AUDIT_ALLOW_PAID = prev;
 });
 
+test("free modules available when live free enabled", () => {
+  const prevMock = process.env.PROFESSIONAL_AUDIT_MOCK;
+  const prevLive = process.env.PROFESSIONAL_AUDIT_LIVE_FREE_MODULES;
+  delete process.env.PROFESSIONAL_AUDIT_MOCK;
+  process.env.PROFESSIONAL_AUDIT_LIVE_FREE_MODULES = "1";
+  assert.equal(moduleAvailability("technical_seo"), "available");
+  if (prevMock === undefined) delete process.env.PROFESSIONAL_AUDIT_MOCK;
+  else process.env.PROFESSIONAL_AUDIT_MOCK = prevMock;
+  if (prevLive === undefined) delete process.env.PROFESSIONAL_AUDIT_LIVE_FREE_MODULES;
+  else process.env.PROFESSIONAL_AUDIT_LIVE_FREE_MODULES = prevLive;
+});
+
 test("validate requires modules", async () => {
   const r = await validateProfessionalAuditInput({
     websiteUrl: "https://example.co.il",

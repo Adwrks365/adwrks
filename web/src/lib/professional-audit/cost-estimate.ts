@@ -1,9 +1,8 @@
 import {
-  PROFESSIONAL_AUDIT_PROPOSED_DAILY_USD,
-  PROFESSIONAL_AUDIT_PROPOSED_MONTHLY_USD,
   PROFESSIONAL_AUDIT_PROPOSED_PER_RUN_USD,
   professionalAuditPaidProvidersAllowed,
 } from "./budget-config";
+import { professionalBudgetSnapshot } from "./professional-budget-mock";
 import { estimateModule } from "./module-registry";
 import type { ProfessionalAuditEstimate, ProfessionalAuditModuleId } from "./types";
 
@@ -15,12 +14,13 @@ export function buildProfessionalAuditEstimate(
   const totalUsdTypical = modules.reduce((s, m) => s + m.costUsdTypical, 0);
   const totalUsdMax = modules.reduce((s, m) => s + m.costUsdMax, 0);
   const hasPaid = modules.some((m) => m.costUsdMax > 0);
+  const snap = professionalBudgetSnapshot();
   return {
     modules,
     totalUsdTypical,
     totalUsdMax,
-    dailyBudgetUsdRemaining: PROFESSIONAL_AUDIT_PROPOSED_DAILY_USD,
-    monthlyBudgetUsdRemaining: PROFESSIONAL_AUDIT_PROPOSED_MONTHLY_USD,
+    dailyBudgetUsdRemaining: snap.dailyRemainingUsd,
+    monthlyBudgetUsdRemaining: snap.monthlyRemainingUsd,
     perRunCapUsd: PROFESSIONAL_AUDIT_PROPOSED_PER_RUN_USD,
     requiresExplicitApproval: true,
     paidProvidersReady: professionalAuditPaidProvidersAllowed() && hasPaid,

@@ -77,7 +77,7 @@ export type ProfessionalModuleResult = {
 };
 
 export type ProfessionalAuditReport = {
-  schemaVersion: "b2.0";
+  schemaVersion: "b2.0" | "b2.1";
   checkId: string;
   input: ProfessionalAuditInput;
   overallStatus: ProfessionalModuleRunStatus;

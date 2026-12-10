@@ -1,26 +1,31 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { assertAdminMutationRequest } from "@/lib/admin/admin-csrf";
 import { getAgencyDataLane } from "@/lib/admin/agency-lane";
 import { getAgencySession } from "@/lib/admin/auth";
 import { createAdminServerClient } from "@/lib/admin/supabase-server";
 import { buildProfessionalAuditEstimate } from "@/lib/professional-audit/cost-estimate";
-import { runProfessionalAudit, validateProfessionalAuditInput } from "@/lib/professional-audit/orchestrator";
+import { validateProfessionalAuditInput } from "@/lib/professional-audit/orchestrator";
+import { reserveProfessionalBudget, releaseProfessionalBudget } from "@/lib/professional-audit/professional-budget-mock";
+import { initialRunState, type ProfessionalRunState } from "@/lib/professional-audit/run-state";
 import type { ProfessionalAuditInput } from "@/lib/professional-audit/types";
+
+function idempotencyKeyFor(userId: string, input: ProfessionalAuditInput): string {
+  const raw = [userId, input.websiteUrl, input.moduleIds.join(","), new Date().toISOString().slice(0, 10)].join("|");
+  return createHash("sha256").update(raw).digest("hex").slice(0, 40);
+}
 
 export async function POST(request: Request) {
   const session = await getAgencySession();
   if (!session) return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
-  if (session.role !== "admin") {
-    return NextResponse.json({ ok: false, code: "forbidden" }, { status: 403 });
-  }
-  if (!assertAdminMutationRequest(request)) {
-    return NextResponse.json({ ok: false, code: "csrf" }, { status: 403 });
-  }
+  if (session.role !== "admin") return NextResponse.json({ ok: false, code: "forbidden" }, { status: 403 });
+  if (!assertAdminMutationRequest(request)) return NextResponse.json({ ok: false, code: "csrf" }, { status: 403 });
 
-  const body = (await request.json()) as ProfessionalAuditInput & { approved?: boolean };
-  if (!body.approved) {
-    return NextResponse.json({ ok: false, code: "approval_required" }, { status: 400 });
-  }
+  const body = (await request.json()) as ProfessionalAuditInput & {
+    approved?: boolean;
+    idempotencyKey?: string;
+  };
+  if (!body.approved) return NextResponse.json({ ok: false, code: "approval_required" }, { status: 400 });
 
   const validated = await validateProfessionalAuditInput(body);
   if (!validated.ok) return NextResponse.json({ ok: false, code: validated.code }, { status: 400 });
@@ -28,71 +33,52 @@ export async function POST(request: Request) {
   const estimate = buildProfessionalAuditEstimate(validated.input.moduleIds);
   if (estimate.totalUsdMax > 0 && !estimate.paidProvidersReady) {
     const onlyFree = estimate.modules.every((m) => m.costUsdMax === 0);
-    if (!onlyFree) {
-      return NextResponse.json({ ok: false, code: "paid_provider_blocked" }, { status: 403 });
-    }
+    if (!onlyFree) return NextResponse.json({ ok: false, code: "paid_provider_blocked" }, { status: 403 });
   }
 
+  const idem = body.idempotencyKey?.trim() || idempotencyKeyFor(session.user.id, validated.input);
+  const reserve = reserveProfessionalBudget(idem, estimate.totalUsdTypical);
+  if (!reserve.ok) return NextResponse.json({ ok: false, code: reserve.code }, { status: 403 });
+
+  const state = initialRunState(validated.input, idem);
+  state.budget = {
+    estimateUsd: estimate.totalUsdTypical,
+    reservedUsd: reserve.reservedUsd,
+    actualUsd: 0,
+  };
+
   const supabase = await createAdminServerClient();
-  const lane = getAgencyDataLane();
+  const dataLane = getAgencyDataLane();
   const { data: inserted, error: insertError } = await supabase
     .from("agency_check_runs")
     .insert({
       tool_id: "professional_audit",
       lane: "professional",
-      data_lane: lane,
+      data_lane: dataLane,
       website_url: validated.input.websiteUrl,
       locale: validated.input.market.language,
-      status: "running",
-      schema_version: "b2.0",
+      status: "pending",
+      schema_version: "b2.1",
       components: validated.input.moduleIds,
       lead_id: validated.input.leadId || null,
       created_by: session.user.id,
+      result_json: state,
     })
     .select("check_id")
     .single();
 
   if (insertError || !inserted?.check_id) {
+    releaseProfessionalBudget(idem);
     console.error("[professional-audit] insert_failed", { code: insertError?.code });
     return NextResponse.json({ ok: false, code: "persist_failed" }, { status: 500 });
   }
 
-  let report;
-  try {
-    report = await runProfessionalAudit(validated.input, {
-      checkId: inserted.check_id,
-      approvedToExecute: true,
-    });
-  } catch (e) {
-    await supabase
-      .from("agency_check_runs")
-      .update({ status: "failed", completed_at: new Date().toISOString() })
-      .eq("check_id", inserted.check_id);
-    const code = e instanceof Error ? e.message : "run_failed";
-    return NextResponse.json({ ok: false, code }, { status: 500 });
-  }
-
-  const dbStatus =
-    report.overallStatus === "completed"
-      ? "completed"
-      : report.overallStatus === "partial"
-        ? "completed"
-        : "failed";
-
-  await supabase
-    .from("agency_check_runs")
-    .update({
-      status: dbStatus,
-      result_json: report,
-      completed_at: new Date().toISOString(),
-      cost_micros: Math.round((report.costEstimateUsd ?? 0) * 1_000_000),
-    })
-    .eq("check_id", inserted.check_id);
-
   return NextResponse.json({
     ok: true,
     checkId: inserted.check_id,
-    report,
+    dataLane,
+    budgetLane: "professional",
     estimate,
+    runState: state,
   });
 }
