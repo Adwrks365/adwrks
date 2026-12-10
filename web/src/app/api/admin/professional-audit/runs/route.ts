@@ -8,6 +8,10 @@ import { buildProfessionalAuditEstimate } from "@/lib/professional-audit/cost-es
 import { validateProfessionalAuditInput } from "@/lib/professional-audit/orchestrator";
 import { randomUUID } from "node:crypto";
 import { releaseProfessionalBudget, reserveProfessionalBudget } from "@/lib/professional-audit/professional-budget";
+import {
+  lookupProfessionalAuditIdempotency,
+  registerProfessionalAuditIdempotency,
+} from "@/lib/professional-audit/run-advance-atomic";
 import { initialRunState, type ProfessionalRunState } from "@/lib/professional-audit/run-state";
 import type { ProfessionalAuditInput } from "@/lib/professional-audit/types";
 
@@ -37,8 +41,18 @@ export async function POST(request: Request) {
     if (!onlyFree) return NextResponse.json({ ok: false, code: "paid_provider_blocked" }, { status: 403 });
   }
 
-  const checkId = randomUUID();
   const idem = body.idempotencyKey?.trim() || idempotencyKeyFor(session.user.id, validated.input);
+  const dataLane = getAgencyDataLane();
+  const existing = await lookupProfessionalAuditIdempotency(idem, dataLane);
+  if (existing.duplicate && existing.checkId) {
+    return NextResponse.json({
+      ok: true,
+      checkId: existing.checkId,
+      dataLane,
+      duplicate: true,
+    });
+  }
+  const checkId = randomUUID();
   const reserve = await reserveProfessionalBudget(checkId, estimate.totalUsdTypical);
   if (!reserve.ok) return NextResponse.json({ ok: false, code: reserve.code }, { status: 403 });
 
@@ -49,7 +63,6 @@ export async function POST(request: Request) {
     actualUsd: 0,
   };
   const supabase = await createAdminServerClient();
-  const dataLane = getAgencyDataLane();
   const { data: inserted, error: insertError } = await supabase
     .from("agency_check_runs")
     .insert({
@@ -73,6 +86,11 @@ export async function POST(request: Request) {
     await releaseProfessionalBudget(checkId);
     console.error("[professional-audit] insert_failed", { code: insertError?.code });
     return NextResponse.json({ ok: false, code: "persist_failed" }, { status: 500 });
+  }
+
+  const idemReg = await registerProfessionalAuditIdempotency(idem, dataLane, checkId);
+  if (!idemReg.ok) {
+    console.warn("[professional-audit] idempotency_register_failed", idemReg.code);
   }
 
   return NextResponse.json({

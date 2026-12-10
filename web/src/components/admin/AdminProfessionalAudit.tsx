@@ -146,12 +146,17 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
       return;
     }
     setRunning(true);
+    const runIdempotencyKey =
+      sessionStorage.getItem("adwrks-professional-audit-idem") ||
+      (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    sessionStorage.setItem("adwrks-professional-audit-idem", runIdempotencyKey);
     try {
       const res = await fetch("/api/admin/professional-audit/runs/", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
         body: JSON.stringify({
+          idempotencyKey: runIdempotencyKey,
           websiteUrl,
           businessName: businessName || undefined,
           locationLabel: locationLabel || undefined,
@@ -176,6 +181,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
       await advanceLoop(checkId);
       setLastCheckId(checkId);
       sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem("adwrks-professional-audit-idem");
       setProgressLabel(null);
       pushToast("הבדיקה הסתיימה.", "success");
     } finally {

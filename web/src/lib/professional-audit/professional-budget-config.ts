@@ -16,7 +16,7 @@ export function professionalBudgetStore(): "memory" | "supabase" | "off" {
   const url = process.env.SUPABASE_URL?.trim();
   const key = (process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY)?.trim();
   if (url && key) return "supabase";
-  return "memory";
+  return "off";
 }
 
 export function professionalBudgetRequired(): boolean {

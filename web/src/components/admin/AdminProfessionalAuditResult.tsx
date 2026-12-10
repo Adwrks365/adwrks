@@ -109,13 +109,27 @@ export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
       <AdminPageHeader title="תוצאות בדיקה מקצועית" subtitle={run.website_url} />
       <ProfessionalAuditResultPanels model={toViewModel(run)} />
       {run.status === "pending" || run.status === "running" ? (
-        <p style={{ marginTop: "1rem" }}>
+        <p style={{ marginTop: "1rem", display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
           <button type="button" className="admin-btn admin-btn--secondary" disabled={continuing} onClick={() => void continueRun()}>
             {continuing ? "ממשיך הרצה…" : "המשך הרצה (מודולים שנותרו)"}
           </button>
-          <span className="admin-muted" style={{ marginInlineStart: "0.75rem" }}>
-            ההרצה תלויה בדפדפן — אין job ברקע עצמאי.
-          </span>
+          <button
+            type="button"
+            className="admin-btn admin-btn--ghost"
+            disabled={continuing}
+            onClick={async () => {
+              await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/cancel/`, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
+                body: "{}",
+              });
+              await reload();
+            }}
+          >
+            ביטול מודולים שנותרו
+          </button>
+          <span className="admin-muted">ההרצה תלויה בדפדפן — אין job ברקע. אם עצרתם באמצע, מצב «מושהית».</span>
         </p>
       ) : null}
       <p style={{ marginTop: "1.25rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
