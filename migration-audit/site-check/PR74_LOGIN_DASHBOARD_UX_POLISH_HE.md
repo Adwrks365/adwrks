@@ -61,16 +61,18 @@
 | `recovery-eligibility-rpc-pg.integration` | PASS |
 | Production build (Docker Node 22) | **PASS** (`PRODUCTION_BUILD_DOCKER_OK`) |
 
-## בדיקות דפדפן — לא בוצעו בסוכן
+## Owner UAT נוסף (10.12.2025)
 
 | בדיקה | סטטוס |
 |--------|--------|
-| זכירת אימייל אחרי Logout | **NOT RUN** (נדרש Preview ידני) |
-| מחיקת אימייל כשלא מסומן | **NOT RUN** |
-| Chrome Password Manager / מילוי אחרי Logout | **NOT RUN** |
-| Remember me אחרי סגירת דפדפן (session) | **NOT RUN** |
-| Login / Logout session | **NOT RUN** |
-| Password Recovery regression חי | **OWNER PASS** (למעלה) |
+| Login / Logout | **OWNER UAT PASS** |
+| זכירת אימייל אחרי Logout | **OWNER UAT PASS** |
+| זכירת סימון «זכור אותי» | **OWNER UAT PASS** |
+| Chrome Password Manager | **OWNER UAT PASS** |
+| CRM (חיפוש, modal, סטטוס, הערות, רענון) | **OWNER UAT PASS** |
+| Password Recovery | **OWNER UAT PASS** (ראו גם closeout) |
+| Remember me אחרי סגירת דפדפן (session) | **NOT RUN** — לא אומת בנפרד |
+| מחיקת אימייל כשלא מסומן | **NOT RUN** (לא דווח) |
 | גרף 7d/30d / Mobile | **NOT RUN** |
 
 ---
