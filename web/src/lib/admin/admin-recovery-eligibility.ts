@@ -79,12 +79,14 @@ export async function adminPasswordRecoveryEligible(email: string): Promise<bool
         return false;
       }
 
-      if (!isAgencyAdminRecoveryRole(profile?.role) || profile.is_active === false) {
+      if (
+        !profile ||
+        !isAgencyAdminRecoveryRole(profile.role) ||
+        profile.is_active === false
+      ) {
         return false;
       }
-      return adminProfileMatchesDeploymentLane(
-        (profile as { env_lane?: string | null }).env_lane,
-      );
+      return adminProfileMatchesDeploymentLane(profile.env_lane);
     }
 
     if (data.users.length < perPage) return false;
