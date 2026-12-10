@@ -2,7 +2,7 @@
  * Desktop + mobile visual smoke for SEO weekly PR #78.
  * Usage: QA_BASE=https://adwrks-git-feat-seo-weekly-2026-12-10-adwrks.vercel.app node scripts/qa-seo-weekly-2026-12-10-playwright.mjs
  */
-import { chromium } from "playwright";
+const { chromium } = await import(new URL("../web/node_modules/playwright/index.mjs", import.meta.url));
 import fs from "node:fs";
 import path from "node:path";
 
@@ -15,7 +15,12 @@ const PAGES = [
   { id: "dm-guide", path: "/שיווק-דיגיטלי-לעסקים/", snippet: "רוצים ליישם את המדריך" },
   { id: "gads", path: "/google-ads/", titleIncludes: "פרסום בגוגל לעסקים" },
   { id: "hub", path: "/שירותי-שיווק-דיגיטלי/" },
-  { id: "speed", path: "/בדיקת-מהירות-אתר/", hasPageSpeed: true },
+  {
+    id: "speed",
+    path: "/בדיקת-מהירות-אתר/",
+    hasPageSpeed: true,
+    toolCopyPath: "/כלי-בדיקה/בדיקת-מהירות-אתר/",
+  },
 ];
 
 const VIEWPORTS = [
@@ -45,7 +50,7 @@ for (const spec of PAGES) {
     const issues = [];
     let status = 0;
     try {
-      const res = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+      const res = await page.goto(url, { waitUntil: "networkidle", timeout: 90000 });
       status = res?.status() ?? 0;
       if (status !== 200) issues.push(`status ${status}`);
       await dismissCookies(page);
@@ -60,16 +65,33 @@ for (const spec of PAGES) {
         if (!title.includes(spec.titleIncludes)) issues.push(`title: ${title}`);
       }
       if (spec.hasCalculator) {
-        const n = await page.locator("[data-adwrks-pricing-calculator]").count();
-        if (n < 1) issues.push("pricing calculator embed missing");
+        try {
+          await page
+            .locator(".pricing-calculator-root, [data-adwrks-pricing-calculator]")
+            .first()
+            .waitFor({ timeout: 20000 });
+        } catch {
+          issues.push("pricing calculator embed missing");
+        }
       }
       if (spec.hasPageSpeed) {
         const tool = await page.locator("[data-adwrks-pagespeed-insights], .pagespeed-insights-root").count();
         if (tool < 1) issues.push("pagespeed tool missing");
-        const faq = await page.getByText("מה עושים אם הציון נמוך?").count();
-        if (faq < 1) issues.push("low-score FAQ missing");
+      }
+      if (spec.toolCopyPath) {
+        const toolUrl = `${BASE}${spec.toolCopyPath}`;
+        const toolRes = await page.goto(toolUrl, { waitUntil: "networkidle", timeout: 90000 });
+        if ((toolRes?.status() ?? 0) !== 200) issues.push(`tool hub status ${toolRes?.status()}`);
+        try {
+          await page.getByText("מה עושים אם הציון נמוך?", { exact: true }).waitFor({ timeout: 15000 });
+        } catch {
+          issues.push("low-score FAQ missing on tool hub");
+        }
+        const text = await page.locator("body").innerText();
+        if (!text.includes("ציון נמוך לא אומר")) issues.push("score guidance copy missing on tool hub");
         const cta = await page.getByRole("link", { name: /שירותי בניית אתרים|בניית אתרים/ }).count();
-        if (cta < 1) issues.push("CTA link missing");
+        if (cta < 1) issues.push("CTA link missing on tool hub");
+        if (!(await checkOverflow(page))) issues.push("horizontal overflow on tool hub");
       }
       const h1 = await page.locator("h1").count();
       if (h1 < 1) issues.push(`h1 count ${h1}`);

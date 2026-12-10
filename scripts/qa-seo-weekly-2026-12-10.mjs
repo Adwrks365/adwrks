@@ -38,11 +38,9 @@ const PAGES = [
   },
   {
     path: "/בדיקת-מהירות-אתר/",
-    expectBodyIncludes: [
-      "אם קיבלתם ציון נמוך",
-      "שיפור-מהירות-אתר-2026-pagespeed",
-      "מה עושים אם הציון נמוך",
-    ],
+    expectBodyIncludes: ["data-adwrks-pagespeed-insights", "שיפור-מהירות-אתר-2026-pagespeed"],
+    alsoFetchToolPath: "/כלי-בדיקה/בדיקת-מהירות-אתר/",
+    toolExpectBodyIncludes: ["מה עושים אם הציון נמוך", "ציון נמוך לא אומר"],
   },
 ];
 
@@ -89,7 +87,21 @@ async function check(page) {
   if (!html.includes('rel="alternate"') && page.path.startsWith("/")) {
     issues.push("missing hreflang alternates");
   }
-  if (page.path === "/בדיקת-מהירות-אתר/" && html.includes("tool behavior here is unchanged")) {
+  if (page.alsoFetchToolPath) {
+    const toolRes = await fetch(`${BASE}${page.alsoFetchToolPath}`, {
+      headers: { "User-Agent": "AdwrksSeoWeekly20261210QA/1.0" },
+      redirect: "follow",
+    });
+    const toolHtml = await toolRes.text();
+    if (toolRes.status !== 200) issues.push(`tool hub status ${toolRes.status}`);
+    for (const s of page.toolExpectBodyIncludes ?? []) {
+      if (!toolHtml.includes(s)) issues.push(`missing tool hub body: ${s}`);
+    }
+    if (toolHtml.includes("tool behavior here is unchanged") || toolHtml.includes("the tool itself is unchanged")) {
+      issues.push("dev copy leaked in tool hub HTML");
+    }
+  }
+  if (html.includes("tool behavior here is unchanged") || html.includes("the tool itself is unchanged")) {
     issues.push("dev copy leaked in HTML");
   }
 

@@ -197,6 +197,19 @@
 | canonical / hreflang דף בית + EN agency + מדריך | **PASS** |
 | QA סקריפט לאחר פריסה | `node scripts/qa-seo-weekly-2026-12-10.mjs` (Preview/Prod) |
 
+### 17.1 סקירה סופית PR #78 (ניסוח + QA מקומי)
+
+| בדיקה | תוצאה |
+|-------|--------|
+| תיקוני ניסוח (`74b1141`) | מחירון וורדפרס, מדריך DM, PageSpeed copy — ללא ז'רגון פיתוח/SEO פנימי |
+| `npx next build` אחרי ניסוח | **PASS** |
+| Vercel Preview (ישיר) | **לא נבדק** — Deployment Protection (SSO Vercel) |
+| `QA_BASE=http://localhost:3847 node scripts/qa-seo-weekly-2026-12-10.mjs` | **6/6** |
+| `QA_BASE=http://localhost:3847 node scripts/qa-seo-weekly-2026-12-10-playwright.mjs` | **12/12** (desktop 1440 + mobile 390) |
+| `main` מול הענף | **ללא התקדמות** מעבר ל־`5a21b2f` (אין קונפליקט מיזוג צפוי) |
+
+**PageSpeed:** `/בדיקת-מהירות-אתר/` = מאמר GSC עם וידג'ט מוטמע; העתק `pagespeed-tool-copy` (FAQ, הנחיית ציון נמוך) על `/כלי-בדיקה/בדיקת-מהירות-אתר/`. הסקריפט בודק את שניהם בשורת QA אחת ל־speed.
+
 ---
 
 ## 18. Baseline למדידה (לאחר פריסה)
