@@ -6,6 +6,10 @@ export async function adminPasswordRecoveryEligible(email: string): Promise<bool
   const normalized = email.trim().toLowerCase();
   if (!normalized.includes("@")) return false;
 
+  if (process.env.ADWRKS_E2E_MOCK_ADMIN_RPC === "allow") {
+    return false;
+  }
+
   const service = createAdminServiceClient();
   let page = 1;
   const perPage = 200;

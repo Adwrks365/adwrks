@@ -26,6 +26,9 @@ export type LoginRateLimitServiceState =
 export async function checkAdminLoginRateLimit(
   bucketKey: string,
 ): Promise<LoginRateLimitResult & LoginRateLimitServiceState> {
+  if (process.env.ADWRKS_E2E_MOCK_ADMIN_RPC === "allow") {
+    return { ok: true, status: "ok" };
+  }
   try {
     const supabase = createAdminServiceClient();
     const { data, error } = await supabase.rpc("agency_admin_login_check", {

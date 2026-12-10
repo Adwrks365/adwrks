@@ -40,6 +40,11 @@ export async function sendReportEmails(
   snapshot: ReportEmailSnapshot,
   requester: ReportEmailRequester,
 ): Promise<ReportEmailSendResult> {
+  const e2eMock = process.env.REPORT_EMAIL_E2E_MOCK?.trim();
+  if (e2eMock === "fail") {
+    return { ok: false, reason: "provider-error" };
+  }
+
   const user = buildReportEmail(snapshot, "user", requester);
   const team = buildReportEmail(snapshot, "team", requester);
 

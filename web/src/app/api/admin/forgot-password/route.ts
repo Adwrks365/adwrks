@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   }
 
   const eligible = await adminPasswordRecoveryEligible(email);
-  if (eligible) {
+  if (eligible && process.env.ADWRKS_E2E_MOCK_ADMIN_RPC !== "allow") {
     try {
       const supabase = await createAdminServerClient();
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });

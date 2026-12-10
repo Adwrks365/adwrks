@@ -148,7 +148,11 @@ export async function POST(request: Request) {
       pageUrl: clamp(body.pageUrl, FIELD_LIMITS.pageUrl) || undefined,
     });
 
-    after(() => persistAgencyLeadIfEnabled(leadPayload));
+    if (process.env.AGENCY_LEADS_E2E_CAPTURE === "1") {
+      await persistAgencyLeadIfEnabled(leadPayload);
+    } else {
+      after(() => persistAgencyLeadIfEnabled(leadPayload));
+    }
 
     return NextResponse.json({
       ok: true,
