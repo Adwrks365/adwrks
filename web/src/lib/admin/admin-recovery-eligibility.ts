@@ -1,5 +1,8 @@
 import { getAgencyDataLane } from "./agency-lane";
-import { adminProfileMatchesDeploymentLane } from "./profile-env-lane";
+import {
+  adminProfileMatchesDeploymentLane,
+  isAgencyAdminRecoveryRole,
+} from "./profile-env-lane";
 import { createAdminServiceClient } from "./supabase-server";
 
 function rpcUnavailable(error: { code?: string; message?: string }): boolean {
@@ -76,7 +79,9 @@ export async function adminPasswordRecoveryEligible(email: string): Promise<bool
         return false;
       }
 
-      if (!profile?.role || profile.is_active === false) return false;
+      if (!isAgencyAdminRecoveryRole(profile?.role) || profile.is_active === false) {
+        return false;
+      }
       return adminProfileMatchesDeploymentLane(
         (profile as { env_lane?: string | null }).env_lane,
       );

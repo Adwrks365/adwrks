@@ -8,7 +8,7 @@ create or replace function public.agency_admin_recovery_eligible_by_email(
 returns boolean
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 declare
   v_uid uuid;
@@ -16,14 +16,18 @@ declare
   v_active boolean;
   v_lane text;
   v_profile_lane text;
+  v_deploy_lane text;
 begin
-  if p_email is null or length(trim(p_email)) = 0 or position('@' in p_email) = 0 then
+  if p_email is null
+    or pg_catalog.length(pg_catalog.btrim(p_email)) = 0
+    or pg_catalog.strpos(p_email, '@') = 0
+  then
     return false;
   end if;
 
   select u.id into v_uid
   from auth.users u
-  where lower(trim(u.email)) = lower(trim(p_email))
+  where pg_catalog.lower(pg_catalog.btrim(u.email)) = pg_catalog.lower(pg_catalog.btrim(p_email))
   limit 1;
 
   if v_uid is null then
@@ -35,22 +39,38 @@ begin
   from public.agency_admin_profiles p
   where p.user_id = v_uid;
 
-  if v_role is null or v_active is distinct from true then
+  if v_role is null
+    or v_role not in ('admin', 'manager')
+    or v_active is distinct from true
+  then
     return false;
   end if;
 
-  v_profile_lane := case when v_lane = 'preview' then 'preview' else 'prod' end;
-
-  if coalesce(lower(trim(p_deployment_lane)), 'prod') in ('preview', 'qa') then
-    return v_profile_lane = 'preview';
+  if v_lane = 'preview' then
+    v_profile_lane := 'preview';
+  elsif v_lane = 'prod' then
+    v_profile_lane := 'prod';
+  else
+    return false;
   end if;
 
-  return v_profile_lane = 'prod';
+  v_deploy_lane := pg_catalog.lower(pg_catalog.btrim(p_deployment_lane));
+  if v_deploy_lane is null or v_deploy_lane = '' then
+    v_deploy_lane := 'prod';
+  end if;
+
+  if v_deploy_lane in ('preview', 'qa') then
+    return v_profile_lane = 'preview';
+  elsif v_deploy_lane = 'prod' then
+    return v_profile_lane = 'prod';
+  end if;
+
+  return false;
 end;
 $$;
 
 comment on function public.agency_admin_recovery_eligible_by_email(text, text) is
-  'Password-recovery gate: returns true only when auth email maps to active agency_admin_profiles row on matching deployment lane. No PII returned.';
+  'Password-recovery gate: active admin/manager profile on matching prod/preview lane only. Boolean result, no PII.';
 
 revoke all on function public.agency_admin_recovery_eligible_by_email(text, text) from public;
 revoke all on function public.agency_admin_recovery_eligible_by_email(text, text) from anon;

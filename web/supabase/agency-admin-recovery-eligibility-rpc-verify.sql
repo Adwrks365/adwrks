@@ -5,7 +5,10 @@ select
   p.proname as function_name,
   pg_get_function_identity_arguments(p.oid) as args,
   p.prosecdef as security_definer,
-  p.proconfig as config
+  p.proconfig as config,
+  (p.proconfig is not null and exists (
+    select 1 from unnest(p.proconfig) c where c like 'search_path=%'
+  )) as has_search_path_config
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
