@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { NextResponse } from "next/server";
 import { resolveFormId } from "@/lib/email/contact-form-ids";
 import {
@@ -6,6 +7,8 @@ import {
 } from "@/lib/email/send-contact-form-email";
 import { isAllowedPopupContext } from "@/lib/popups/context-labels";
 import { verifyVisibilityLeadContext } from "@/lib/business-visibility/lead-context-token";
+import { agencyLeadFromContactForm } from "@/lib/admin/lead-from-contact";
+import { persistAgencyLeadIfEnabled } from "@/lib/admin/leads-server";
 
 const FIELD_LIMITS = {
   name: 200,
@@ -133,6 +136,22 @@ export async function POST(request: Request) {
         { ok: false, message: "לא ניתן לשלוח את הטופס כרגע. נסו שוב מאוחר יותר." },
         { status: 502 },
       );
+    }
+
+    const leadPayload = agencyLeadFromContactForm({
+      formId,
+      name,
+      phone,
+      email: email || undefined,
+      message: message || undefined,
+      pagePath: clamp(body.pagePath, FIELD_LIMITS.pagePath) || undefined,
+      pageUrl: clamp(body.pageUrl, FIELD_LIMITS.pageUrl) || undefined,
+    });
+
+    if (process.env.AGENCY_LEADS_E2E_CAPTURE === "1") {
+      await persistAgencyLeadIfEnabled(leadPayload);
+    } else {
+      after(() => persistAgencyLeadIfEnabled(leadPayload));
     }
 
     return NextResponse.json({

@@ -27,6 +27,14 @@
     "apply:public-scan-sql": "node scripts/apply-public-scan-quota-sql.mjs",
     "verify:public-scan-sql": "node scripts/verify-public-scan-supabase-postapply.mjs",
     "audit:visibility-sql": "node scripts/audit-visibility-budget-sql.mjs",
+    "audit:agency-admin-sql": "node scripts/audit-agency-admin-sql.mjs",
+    "test:agency-admin-pg": "node scripts/agency-admin-pg.integration.mjs",
+    "verify:agency-admin-sql": "node scripts/verify-agency-admin-sql-readonly.mjs",
+    "build:docker": "node scripts/production-build-node20-docker.mjs",
+    "qa:agency-stack": "node scripts/agency-admin-qa-stack.mjs",
+    "qa:agency-gateway": "node scripts/agency-admin-qa-gateway.mjs",
+    "qa:pr74-admin-e2e": "node scripts/qa-pr74-admin-e2e.mjs",
+    "qa:pr74-admin-visual": "node scripts/qa-pr74-admin-visual.mjs",
     "audit:supabase-visibility-preapply": "node scripts/audit-supabase-visibility-preapply.mjs",
     "apply:visibility-sql": "node scripts/apply-visibility-budget-sql.mjs",
     "verify:visibility-supabase": "node scripts/verify-visibility-supabase-postapply.mjs",
@@ -34,6 +42,8 @@
     "qa:preview-visibility-budget": "node scripts/preview-visibility-budget-qa.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.3.7",
     "next-intl": "^4.14.9",
     "react": "19.2.8",

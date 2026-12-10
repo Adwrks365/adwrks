@@ -37,6 +37,15 @@ export function isContactFormEmailConfigured(): boolean {
 export async function sendContactFormEmail(
   payload: ContactFormPayload,
 ): Promise<{ ok: true } | { ok: false; reason: "missing-config" | "provider-error" }> {
+  /** E2E only — scripts/contact-api-leads.e2e.mjs (never set in Production). */
+  const e2eMock = process.env.CONTACT_FORM_E2E_MOCK?.trim();
+  if (e2eMock === "1" || e2eMock === "ok") {
+    return { ok: true };
+  }
+  if (e2eMock === "fail") {
+    return { ok: false, reason: "provider-error" };
+  }
+
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.CONTACT_FORM_FROM?.trim();
 

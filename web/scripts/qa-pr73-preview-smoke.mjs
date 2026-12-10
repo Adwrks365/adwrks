@@ -1,12 +1,15 @@
 /**
- * PR #73 full preview smoke — HTTP status only, no paid APIs.
- * QA_BASE_URL required (local prod server or authenticated preview fetch not supported here — use local).
+ * PR #73 HTTP smoke — status codes + sitemap locs. Requires local prod server.
+ * QA_BASE_URL=http://127.0.0.1:3458 (Vercel Deployment Protection breaks unauthenticated fetch).
  */
+import { assertQaBaseReachable } from "./qa-fetch-guard.mjs";
+
 const BASE = process.env.QA_BASE_URL;
 if (!BASE) {
   console.error("QA_BASE_URL required");
   process.exit(2);
 }
+await assertQaBaseReachable(BASE);
 
 const PATHS = [
   { name: "home-he", path: "/" },
@@ -18,7 +21,7 @@ const PATHS = [
   { name: "contact-he", path: "/contact-us/" },
   { name: "site-check-he", path: "/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/" },
   { name: "site-check-seo", path: "/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%90%D7%AA%D7%A8/?focus=seo" },
-  { name: "tools-hub-he", path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/" },
+  { name: "tools-hub-he", path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/" }, // /כלי-בדיקה/
   { name: "tools-hub-en", path: "/en/tools/" },
   { name: "speed-he", path: "/%D7%9B%D7%9C%D7%99-%D7%91%D7%94%D7%99%D7%A7%D7%94/%D7%91%D7%93%D7%99%D7%A7%D7%AA-%D7%9E%D7%94%D7%99%D7%A8%D7%95%D7%AA-%D7%90%D7%AA%D7%A8/".replace("/בהיקה/", "/בדיקה/") },
   { name: "sitemap", path: "/sitemap.xml" },
@@ -53,13 +56,18 @@ for (const p of [...PATHS, ...ARTICLE]) {
 // sitemap contains tool paths
 const sm = await fetch(`${BASE}/sitemap-he.xml`);
 const smText = await sm.text();
-const needs = ["/%D7%9B%D7%9C%D7%99-%D7%91%D7%93%D7%99%D7%A7%D7%94/", "/en/tools/"];
-for (const frag of needs) {
-  if (!smText.includes(frag) && !smText.includes(decodeURIComponent(frag))) {
-    console.error("FAIL sitemap-missing", frag);
-    allOk = false;
-  } else {
-    console.log("OK sitemap contains", frag);
+if (!smText.includes("<?xml") || !smText.includes("<urlset")) {
+  console.error("FAIL sitemap-not-xml", sm.status);
+  allOk = false;
+} else {
+  const needs = ["כלי-בדיקה", "/en/tools/"];
+  for (const frag of needs) {
+    if (!smText.includes(frag)) {
+      console.error("FAIL sitemap-missing", frag);
+      allOk = false;
+    } else {
+      console.log("OK sitemap contains", frag);
+    }
   }
 }
 

@@ -1,0 +1,266 @@
+# PR #74 — Phase B1 Production Closeout (מסירה סופית)
+
+**ענף:** `feat/phase-b1-admin-foundation`  
+**PR:** https://github.com/Adwrks365/adwrks/pull/74  
+**Baseline:** `a0da734` · **Production (אתר):** https://adwrks.co.il  
+**Supabase:** `zdtdypwndphsytdsckto` · **Vercel:** `adwrks/adwrks` · `prj_Dire1pDrvlntJZUJ2mSko54FxnYY`
+
+---
+
+## 0. פעולות בעלים — הושלמו (לפני פרסום)
+
+| פעולה | סטטוס |
+|--------|--------|
+| אימות 20 לידי QA → Cleanup → `deleted_lane_check=0` | **OWNER DONE** |
+| `qa_idempotency_keys_remaining=0` | **OWNER DONE** |
+| Admin Production (Auth + `agency_admin_profiles`) | **OWNER DONE** |
+| חשבון Preview נשאר `env_lane=preview` | **OWNER DONE** |
+| ללא משתמשים/Manager נוספים | **OWNER DONE** |
+
+**Production Admin (מזהים ציבוריים בלבד):**
+
+- Email: `info@adwrks.co.il`
+- User ID: `d6edcfde-b9bd-470b-b876-7ab1cfad8987`
+- `role=admin` · `is_active=true` · `env_lane=prod` · display: ADWRKS 365
+
+---
+
+## 1. Commit SHA סופי
+
+**`b6953416b76a2ba87807990d02a9d49f70dcabaa`** (pre-release audits + Vercel prod env scripts + עדכון closeout)
+
+---
+
+## 2. Preview Ready & GitHub Checks
+
+| בדיקה | סטטוס |
+|--------|--------|
+| `mergeable` מול `main` | **PASS** (`CLEAN`) |
+| `gh pr checks 74` (Vercel adwrks + Preview Comments) | **PASS** (לאחר push `e23defc`) |
+| Conflicts מול main | **אין** |
+
+---
+
+## 3. Owner UAT (Preview) — מעודכן
+
+**מקור:** אישור בעל האתר (10.12.2025).
+
+| בדיקה | סטטוס |
+|--------|--------|
+| התחברות | **OWNER UAT PASS** |
+| התנתקות | **OWNER UAT PASS** |
+| זכירת אימייל (אחרי Logout) | **OWNER UAT PASS** |
+| זכירת מצב «זכור אותי» | **OWNER UAT PASS** |
+| שמירת סיסמה ב-Chrome Password Manager | **OWNER UAT PASS** (לאחר הגדרות Chrome) |
+| שחזור סיסמה (מייל Resend, איפוס, התחברות) | **OWNER UAT PASS** |
+| חיפוש / סינון פניות | **OWNER UAT PASS** |
+| פתיחת modal פרטי פנייה | **OWNER UAT PASS** |
+| שינוי סטטוס + הערות + שמירה אחרי רענון | **OWNER UAT PASS** |
+| Session אחרי **סגירת דפדפן** (ללא Logout) | **NOT RUN** — לא אומת בנפרד; לא מסומן PASS |
+
+**לא בוצעו תיקונים נוספים** לזכירת סיסמה / Chrome.
+
+---
+
+## 4. החלטת בעלים — Manager
+
+| נושא | החלטה |
+|------|--------|
+| משתמשי Manager בפרודקשן | **לא מופעלים** בשלב זה — רק בעלים כ־**Admin** |
+| תשתית `role=manager` | **נשמרת** (RLS, API, UI read-only) — **ללא מחיקה** |
+| יצירת Manager ב-DB חי | **לא בוצע** (חסום במפורש) |
+
+### אימות הרשאות (ללא Manager אמיתי ב-Supabase)
+
+| בדיקה | סטטוס |
+|--------|--------|
+| PostgreSQL מבודד (`agency-admin-pg.integration.mjs`) — admin read/write, manager read-only, lane isolation, אין שינוי role/lane עצמי | **PASS** |
+| API: `PATCH` לידים דורש `session.role === 'admin'` + CSRF | **PASS** (קוד) |
+| E2E עם משתמש Manager אמיתי | **NOT RUN** |
+
+---
+
+## 5. אימות Supabase — Recovery RPC (read-only)
+
+**גרסת RPC בפרויקט:** לפי בעלים — מותקן מ־`ea0a985` (עובד ב-Preview).
+
+| בדיקה | תוצאה |
+|--------|--------|
+| פונקציה קיימת | **PASS** (`agency_admin_recovery_eligible_by_email`) |
+| `SECURITY DEFINER` | **PASS** (`prosecdef: true`) |
+| `search_path` | **PASS** (`search_path=""`) |
+| `EXECUTE` ל־`service_role` | **PASS** |
+| `EXECUTE` ל־`anon` / `authenticated` | **PASS** (שניהם `false`) |
+| RPC probe (אימייל מזויף) | **PASS** (`audit-recovery-preview-readonly.mjs`) |
+| פרופיל Preview פעיל (`env_lane=preview`, active) | **PASS** (`preview_active_profiles: 1`) |
+| `service_role` SELECT על `agency_admin_profiles` | **42501** (צפוי) — recovery דרך RPC בלבד |
+| 20 לידי QA נותרו | **PASS** (`qa_keys: 0` — לאחר cleanup בעלים) |
+| Admin פעיל prod + preview (אחד כל lane) | **PASS** (`pre-release audit`) |
+| התאמת UUID prod ל-Auth | **PASS** (`ok: 1`) |
+| `auth_site_url` | **PASS** (`https://adwrks.co.il`) |
+| SMTP / מייל חיצוני | **PASS** (`external_email_enabled: true`) |
+| Redirect URLs (4) | **PASS** (כולל `adwrks.co.il` + branch preview) |
+| שינוי RLS / SQL | **לא בוצע** |
+
+סקריפט: `web/scripts/audit-pre-release-readonly-remote.mjs` → `PRE_RELEASE_READONLY_AUDIT_OK`
+
+---
+
+## 6. ניקוי לידי QA
+
+| בדיקה | סטטוס |
+|--------|--------|
+| Cleanup לפי 20 `lead_id` + `data_lane=preview` | **OWNER DONE** |
+| אימות read-only אחרי ניקוי | **PASS** (`qa_keys: 0`) |
+
+קישורי GitHub (HEAD סופי):
+
+1. **Verify לפני ניקוי:** `web/supabase/agency-admin-qa-preview-leads-verify-before-cleanup.sql`  
+2. **Cleanup:** `web/supabase/agency-admin-qa-preview-leads-cleanup.sql`  
+3. **Verify אחרי ניקוי:** `web/supabase/agency-admin-qa-preview-leads-verify-after-cleanup.sql`
+
+---
+
+## 7. Admin Production — הושלם
+
+| בדיקה | סטטוס |
+|--------|--------|
+| Auth user `info@adwrks.co.il` + UUID `d6edcfde-…` | **OWNER DONE** |
+| פרופיל `prod` / admin / active | **PASS** (read-only audit) |
+| Preview admin נשאר | **PASS** (1 per lane) |
+| Manager | **לא נוצר** |
+
+---
+
+## 8. משתני Production ב-Vercel — הוגדרו
+
+**Project ID:** `prj_Dire1pDrvlntJZUJ2mSko54FxnYY` · סקריפט: `apply-pr74-production-env.mjs`
+
+| Variable | Production |
+|----------|------------|
+| `AGENCY_DATA_LANE` | מוגדר |
+| `AGENCY_LEADS_STORE` | מוגדר |
+| `AGENCY_ADMIN_PASSWORD_RECOVERY` | מוגדר |
+| `AGENCY_ADMIN_PASSWORD_RECOVERY_PROD` | מוגדר |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | מוגדר |
+| `SUPABASE_URL` / `SUPABASE_SECRET_KEY` | קיימים (לא שונו) |
+| Mock/E2E flags | לא מוגדרים — **PASS** |
+
+Preview env — **ללא שינוי**. ערכים **לא** מתועדים בדוח.
+
+---
+
+## 9. שחזור סיסמה בפרודקשן — מוכנות
+
+| רכיב | סטטוס |
+|------|--------|
+| Supabase (Site URL, Redirects, SMTP, תבנית) | **OWNER** |
+| Recovery RPC | **PASS** |
+| Preview UAT | **OWNER UAT PASS** |
+| Vercel `AGENCY_ADMIN_PASSWORD_RECOVERY*` + `_PROD` | **מוגדר** — יחול ב-deploy הבא |
+| UAT prod אחרי deploy | **בעלים** — איפוס מבוקר אחד |
+
+---
+
+## 10. אבטחה — נושאים שלא אומתו ב-UAT
+
+| נושא | סטטוס |
+|------|--------|
+| CSRF (unit + מדיניות origins) | **PASS** (12 tests) |
+| Cookie policy session / remember 30d | **PASS** (unit) |
+| Session refresh (middleware + `admin-session-middleware`) | **PASS** (קוד; לא רגרסיה ידנית בסבב זה) |
+| Logout + `Cache-Control: no-store` | **PASS** (קוד) |
+| גישה ל־API ללא סשן | **PASS** (קוד — redirect/401) |
+| Rate limit login | **PASS** (`login-rate-limit-pg.integration.mjs`) |
+| Lane isolation | **PASS** (PG + unit) |
+| אין secrets בלקוח (רק anon key) | **PASS** (קוד) |
+| BFCache / כפתור Back אחרי Logout | **NOT RUN** (ידני) |
+| Session אחרי סגירת דפדפן | **NOT RUN** |
+
+**לא שונה** מנגנון התחברות / Auth / RPC.
+
+---
+
+## 11. Build ורגרסיה (קומיט סופי)
+
+| בדיקה | סטטוס |
+|--------|--------|
+| `npm run typecheck` | **PASS** |
+| Admin PG + Recovery RPC PG | **PASS** |
+| Unit admin security (12) + login-remember + chart labels | **PASS** |
+| `contact-api-leads.e2e` + visibility lead (מוקים) | **PASS** (Node 22 Docker) |
+| `contact-leads-persist.integration` | **PASS** (Docker) |
+| `login-rate-limit-pg.integration` | **PASS** |
+| `qa-pr68-site-check-smoke` | **PASS** |
+| Production build Docker Node 22 | **PASS** (`PRODUCTION_BUILD_DOCKER_OK`, pre-merge) |
+| Contact + visibility CRM E2E (mocks, Docker 22) | **PASS** |
+| PR68 site-check smoke | **PASS** |
+| `audit-pre-release-readonly-remote.mjs` | **PASS** |
+
+שינויים מאז רגרסיה 12/12: בעיקר admin login UX, תוויות דשבורד, תיעוד — **ללא** שינוי API ציבורי מכוון.
+
+---
+
+## 12. תוכנית Merge ופרסום (בעלים)
+
+1. סיום UAT אופציונלי: Session אחרי סגירת דפדפן (אותה כתובת Preview).  
+2. **Verify** → **Cleanup** → **Verify after** ל־20 לידי QA (ידני).  
+3. יצירת **Admin prod** נפרד (אימייל חדש + פרופיל `env_lane=prod`).  
+4. אימות read-only לפרופיל prod.  
+5. הגדרת משתני **Production** ב-Vercel (`AGENCY_*`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).  
+6. **Merge PR #74** לאחר אישור מפורש.  
+7. אימות Vercel Production deployment **Ready**.  
+8. `https://adwrks.co.il/admin/` — login Admin prod.  
+9. שחזור סיסמה prod רק אחרי `AGENCY_ADMIN_PASSWORD_RECOVERY_PROD=1` + UAT.  
+10. פנייה מבוקרת מטופס (אחרי אישור + מודעות למדידה).  
+11. בדיקת טפסים / מייל / מדידה לא נפגעו.
+
+---
+
+## 13. Rollback
+
+| תרחיש | פעולה |
+|--------|--------|
+| CRM לא זמין אחרי deploy | טפסי אתר ממשיכים לשלוח **מייל** (`/api/contact/` לפני CRM); לא לכבות Resend |
+| Admin שבור | Revert commit ב-Vercel / redeploy קודם מ־`main` |
+| שחזור סיסמה שולח מיילים לא רצויים | כבות `AGENCY_ADMIN_PASSWORD_RECOVERY_PROD` (או `_RECOVERY`) ב-Vercel; RPC נשאר |
+| נתונים שגויים בלידים | שחזור מגיבוי Supabase point-in-time (מחוץ לסקופ PR) |
+| RPC בעייתי | `agency-admin-recovery-eligibility-rpc-rollback.sql` (בעלים בלבד) |
+
+---
+
+## 14. חסמים שנותרו
+
+| חסם | סטטוס |
+|-----|--------|
+| QA cleanup + Admin prod + Vercel Production env | **סגור** (בעלים + סוכן) |
+| **Merge PR #74** | **ממתין לאישור מפורש** — לא בוצע |
+| Deploy Production + `/admin/` עם קוד חדש | אחרי merge |
+| UAT prod: login `info@adwrks.co.il` | **בעלים** אחרי deploy |
+| UAT prod: שחזור סיסמה | **בעלים** אחרי deploy |
+| פנייה אמיתית / המרה GA4 | **אישור נפרד** — לא בסבב זה |
+| Session אחרי סגירת דפדפן | **NOT RUN** |
+
+---
+
+## 15. החלטה GO / NO-GO (לפני Merge)
+
+| | |
+|--|--|
+| **Supabase readiness** | **GO** |
+| **Vercel Production env readiness** | **GO** (יחול ב-deploy הבא) |
+| **קוד + בדיקות + Preview** | **GO** |
+| **Merge ל-main** | **GO מותנה** — ממתין **לאישור מפורש** מבעלים (**לא בוצע merge**) |
+| **פרסום Production מלא (CRM חי)** | **GO מותנה** — אחרי merge, deploy, login בעלים, ובדיקת שחזור/פנייה לפי §6–7 במסמך זה |
+
+### אחרי אישור Merge (תוכנית קצרה)
+
+1. Merge PR #74 → `main`.  
+2. אימות Vercel Production **Ready** ו-`adwrks.co.il` על הגרסה החדשה.  
+3. `/admin/login/` · `/admin/` · API ללא סשן → 401; `noindex` / `no-store`.  
+4. בעלים: התחברות `info@adwrks.co.il`.  
+5. שחזור סיסמה prod (מבוקר).  
+6. אתר ציבורי + טפסים + מייל — smoke; פנייה אמיתית רק באישור נפרד.  
+7. Rollback: revert deploy ב-Vercel; CRM כשל לא חוסם מייל טפסים.
+
+**Phase B2 / Wave 3:** לא התחיל.

@@ -1,6 +1,7 @@
-# Professional audit plan (Phase A — planning only)
+# Professional audit plan
 
-**Scope:** Manager-only professional audit behind a secure admin surface. **No implementation in Phase A.** **No auto-run on lead submit.**
+**Scope:** Manager-only professional audit behind a secure admin surface. **No auto-run on lead submit.**  
+**Phase B1:** Admin shell + leads archive schema only — **no professional paid runs.**
 
 ## Principles
 
@@ -10,13 +11,16 @@
 - Reports stored, branded **ADWRKS 365**, export **PDF Hebrew + English**.
 - Reuse Phase A budget SQL (lanes: `prod`, `qa`, **`professional`**) with higher caps by env.
 
-## 1. Secure admin interface (future)
+## 1. Secure admin interface
 
-| Area | Plan |
-|---|---|
-| Auth | Supabase Auth or existing agency SSO; `service_role` never in browser. |
-| Routes | `/admin/visibility/*` (or separate Vercel project); middleware role check. |
-| Audit log | Who ran which check, cost settled, lead id. |
+| Area | B1 status | Plan |
+|---|---|---|
+| Auth | **Implemented (shell)** | Supabase Auth; profile row `agency_admin_profiles`; no public signup |
+| Routes | **Implemented** | `/admin/`, `/admin/login/`; `noindex, no-store` middleware |
+| API guard | **Implemented** | `/api/admin/login|logout|leads` — session + role on server |
+| service_role | **Server only** | Lead persist from contact route via service client when enabled |
+| Professional run | **B2** | `/admin/pro-audit/` placeholder |
+| Audit log | **B2+** | `agency_check_runs` table proposed in B1 SQL |
 
 ## 2. Permissions
 
@@ -77,12 +81,18 @@ Display **min / typical / max** micros; block run if `visibility_assert_full_che
 
 | Phase | Deliverable |
 |---|---|
-| B1 | Admin auth shell, lead list, link free `check_run_id` |
-| B2 | Manual URL professional run with component picker + cost gate |
-| B3 | Backlinks + email-grade sections on screen (reuse `domain-authority`) |
-| B4 | PDF export HE/EN |
-| B5 | Competitor + volume APIs (vendor selection, budget split) |
-| B6 | Maps / local pack module |
+| **B1** | Admin shell, leads list (Supabase optional), `agency_check_runs` schema SQL **not applied**; reuse public engines only in planning |
+| **B2** | Manual URL professional run, component picker, `professional` lane budget enforcement before paid calls |
+| **B3** | Backlinks + tag/pixel detector (public); distinguish security link scan vs SEO toxic links |
+| **B4** | Keyword volume, competitors, Maps depth |
+| **B5** | Branded PDF export HE/EN |
+| **C1–C2** | Additional public tools + hub SEO (see `FREE_BUSINESS_TOOLS_ROADMAP.md`) |
+
+### B1 lead ↔ check separation
+
+- `agency_leads`: CRM-light fields + `idempotency_key` (day + phone + path + tool)
+- `agency_check_runs`: archive JSON, `lane` ≠ visibility cache; **do not** use `visibility_*` cache as report archive
+- Lead submit does **not** trigger professional or extra visibility runs
 
 ## 10. Explicit non-goals (Phase A/B start)
 

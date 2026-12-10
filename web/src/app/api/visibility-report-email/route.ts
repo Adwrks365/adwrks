@@ -1,5 +1,8 @@
+import { after } from "next/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { agencyLeadFromVisibilityReport } from "@/lib/admin/lead-from-visibility-report";
+import { persistAgencyLeadIfEnabled } from "@/lib/admin/leads-server";
 import {
   verifyReportEmail,
   type ReportEmailSnapshot,
@@ -64,8 +67,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "invalid_report" }, { status: 400 });
   }
 
-  const jar = await cookies();
-  const sentIds = (jar.get(SENT_COOKIE)?.value ?? "").split(",").filter(Boolean);
+  const e2eCapture = process.env.AGENCY_LEADS_E2E_CAPTURE === "1";
+  let sentIds: string[] = [];
+  if (!e2eCapture) {
+    const jar = await cookies();
+    sentIds = (jar.get(SENT_COOKIE)?.value ?? "").split(",").filter(Boolean);
+  }
   if (sentIds.includes(snapshot.checkId) || rememberedRecently(snapshot.checkId)) {
     return NextResponse.json({ ok: true, alreadySent: true });
   }
@@ -81,13 +88,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const response = NextResponse.json({ ok: true, alreadySent: false });
-  response.cookies.set(SENT_COOKIE, [...sentIds, snapshot.checkId].slice(-20).join(","), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: Boolean(process.env.VERCEL),
-    path: "/api/visibility-report-email",
-    maxAge: 60 * 60 * 24 * 7,
+  const referer = request.headers.get("referer")?.trim();
+  const leadPayload = agencyLeadFromVisibilityReport({
+    email,
+    name,
+    checkId: snapshot.checkId,
+    pageUrl: referer || undefined,
+    pagePath: referer ? (() => {
+      try {
+        return new URL(referer).pathname;
+      } catch {
+        return undefined;
+      }
+    })() : undefined,
   });
+  if (process.env.AGENCY_LEADS_E2E_CAPTURE === "1") {
+    await persistAgencyLeadIfEnabled(leadPayload);
+  } else {
+    after(() => persistAgencyLeadIfEnabled(leadPayload));
+  }
+
+  const response = NextResponse.json({ ok: true, alreadySent: false });
+  if (!e2eCapture) {
+    response.cookies.set(SENT_COOKIE, [...sentIds, snapshot.checkId].slice(-20).join(","), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: Boolean(process.env.VERCEL),
+      path: "/api/visibility-report-email",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  }
   return response;
 }
