@@ -27,7 +27,7 @@
 
 ## 1. Commit SHA סופי
 
-_(מתעדכן ב-HEAD לאחר קומיט מסירת pre-release — קוד פיצ'ר ב-`fd111ac` / `a0da734`+)_
+**`b6953416b76a2ba87807990d02a9d49f70dcabaa`** (pre-release audits + Vercel prod env scripts + עדכון closeout)
 
 ---
 
