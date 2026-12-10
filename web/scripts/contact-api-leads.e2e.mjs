@@ -248,9 +248,11 @@ async function main() {
   assert.equal(captures().length, 0);
 
   const { checkAdminLoginRateLimit } = await import("../src/lib/admin/login-rate-limit.ts");
-  process.env.SUPABASE_URL = "http://127.0.0.1:1";
-  process.env.SUPABASE_SERVICE_ROLE_KEY = "invalid";
-  const rate = await checkAdminLoginRateLimit("login:unreachable");
+  delete process.env.ADWRKS_E2E_MOCK_ADMIN_RPC;
+  delete process.env.SUPABASE_SECRET_KEY;
+  process.env.SUPABASE_URL = "https://zdtdypwndphsytdsckto.supabase.co";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "invalid-e2e-service-role-key";
+  const rate = await checkAdminLoginRateLimit("login:unreachable-e2e");
   assert.equal(rate.ok, false);
   assert.equal(rate.status, "unavailable");
 

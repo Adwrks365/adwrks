@@ -6,7 +6,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const sqlPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "supabase", "agency-admin-phase-b1.sql");
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const sqlPath = path.join(scriptDir, "..", "supabase", "agency-admin-phase-b1.sql");
+const grantSqlPath = path.join(
+  scriptDir,
+  "..",
+  "supabase",
+  "agency-admin-phase-b1-service-role-leads-grant.sql",
+);
 
 async function loadPg() {
   try {
@@ -95,6 +102,7 @@ async function freshDb(Client, url) {
   for (const role of ["anon", "authenticated", "service_role"]) {
     await admin.query(`do $$ begin create role ${role} nologin; exception when duplicate_object then null; end $$`);
   }
+  await admin.query("alter role service_role bypassrls");
   await admin.query("create schema if not exists auth");
   await admin.query("create table if not exists auth.users (id uuid primary key)");
   await ensureSupabaseAuthStubs(admin);
@@ -109,6 +117,7 @@ async function freshDb(Client, url) {
     throw e;
   }
   await admin.query("grant usage on schema public to anon, authenticated, service_role");
+  await admin.query(readFileSync(grantSqlPath, "utf8"));
 
   await admin.query(
     `insert into agency_admin_profiles (user_id, role, display_name, is_active, env_lane) values
@@ -238,6 +247,21 @@ try {
     `select public.agency_admin_login_check('test-bucket', 3) -> 'allowed' as allowed`,
   );
   assert(rpc.rows[0]?.allowed === true, "service_role_login_check");
+
+  const svcPriv = await client.query(`
+    select
+      has_table_privilege('service_role', 'public.agency_leads', 'insert') as ins,
+      has_table_privilege('service_role', 'public.agency_leads', 'delete') as del
+  `);
+  assert(svcPriv.rows[0]?.ins === true, "service_role_can_insert_leads_with_hotfix");
+  assert(svcPriv.rows[0]?.del !== true, "service_role_no_delete_grant");
+
+  const ins = await client.query(
+    `insert into agency_leads (full_name, phone, source_label, form_id, data_lane, status, locale)
+     values ('Svc Upsert', '0503333444', 'contact-page', 'contact-page', 'prod', 'new', 'he')
+     returning lead_id`,
+  );
+  assert(ins.rowCount === 1, "service_role_lead_insert_ok");
 
   await client.end();
   console.log("AGENCY_ADMIN_PG_INTEGRATION_OK");

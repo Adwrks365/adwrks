@@ -316,4 +316,156 @@ Preview env — **ללא שינוי**. ערכים **לא** מתועדים בדו
 
 ### Phase B1
 
-**סטטוס:** מערכת הניהול **פורסמה** ב-`https://adwrks.co.il/admin/`. CRM מוכן טכנית (`AGENCY_LEADS_STORE=supabase`, `AGENCY_DATA_LANE=prod`). אימות תפעולי מלא — לאחר התחברות בעלים ובדיקות מבוקרות לעיל.
+**סטטוס:** מערכת הניהול **פורסמה** ב-`https://adwrks.co.il/admin/`. CRM בפרודקשן — ראה §17 (חסם הרשאות `service_role` על `agency_leads`).
+
+---
+
+## 17. אימות סופי Phase B1 — Production (10.12.2025, אחרי UAT בעלים)
+
+### Owner UAT Production (מדווח בעלים)
+
+| בדיקה | סטטוס |
+|--------|--------|
+| התחברות בפרודקשן | **OWNER UAT PASS** |
+| דשבורד נקי מנתוני QA | **OWNER UAT PASS** |
+| זכור אותי אחרי סגירת דפדפן | **OWNER UAT PASS** |
+| חסימת גישה אחרי התנתקות | **OWNER UAT PASS** |
+| שחזור סיסמה בפרודקשן | **OWNER UAT PASS** |
+
+### 17.1 Contact Production E2E — **FAIL** (CRM)
+
+**שיטה:** `POST https://adwrks.co.il/api/contact/` בלבד (ללא דפדפן → **לא** `lead_submit` / המרות GA4). סקריפט: `web/scripts/qa-pr74-prod-contact-live.mjs`.
+
+| רכיב | סטטוס | פרטים |
+|------|--------|--------|
+| Contact API | **PASS** | `200` · `ok: true` |
+| Resend (מסלול מייל) | **PASS** (מסלול) | תשובת API רק אחרי `sendContactFormEmail` מוצלח — **לא** נבדק inbox ידנית בסבב זה |
+| `after()` ב-Vercel | **PASS** | לוג Production: `persist_supabase_error` (לא נקטע לפני ניסיון CRM) |
+| שמירה ב-`agency_leads` | **FAIL** | `42501` · `permission denied for table agency_leads` |
+| `data_lane=prod` / סטטוס `new` / מקור | **NOT CREATED** | אין שורה ב-DB |
+| כפילויות | **N/A** | `total agency_leads = 0` |
+| הצגה ב-CRM | **FAIL** | ללא `lead_id` |
+| המרות GA4 / Google Ads | **לא נשלחו** | אין דפדפן / אין `en=conversion` |
+
+**פניות בדיקה שנשלחו (מייל ליעד קיים בלבד):**
+
+| # | שעה (UTC) | טלפון | אימייל | idempotency (12 תווים) |
+|---|-----------|--------|--------|-------------------------|
+| 1 | `2026-12-10T13:27:03Z` | `0509223027` | `qa-phase-b1-20261210132703@adwrks.test` | `4eb432b94be6` |
+| 2 | `2026-12-10T13:29:14Z` | `0509354220` | `qa-phase-b1-20261210132914@adwrks.test` | `109f8bf32561` |
+
+**שם הודעה:** `[QA] בדיקת מערכת ניהול ADWRKS` (בשני המקרים).
+
+**מזהה ליד לניקוי:** **אין** — ה-upsert נכשל; **לא** למחוק שורות שלא נוצרו.
+
+**שורש תקלה (מוכח):**
+
+- Vercel log: `[agency-leads] persist_supabase_error { code: '42501', message: 'permission denied for table agency_leads', lane: 'prod' }`.
+- Read-only Postgres: `has_table_privilege('service_role', 'public.agency_leads', insert) = false` (גם select/update).
+- הסכימה ב-`agency-admin-phase-b1.sql` מעניקה `GRANT` ל-`authenticated` בלבד; נתיב שמירת לידים משתמש ב-`createAdminServiceClient()` (**service role**).
+
+**תיקון מוצע (מחוץ לסקופ סבב זה — דורש אישור בעלים ל-SQL):** `GRANT SELECT, INSERT, UPDATE ON public.agency_leads TO service_role` (+ בדיקת `agency_check_runs` אם רלוונטי), לאחר מכן **פניית בדיקה אחת** חוזרת ואימות CRM.
+
+### 17.2 Google Ads & GA4 (דפדפן חי)
+
+**שיטה:** `web/scripts/qa-pr74-prod-google-tags-live.mjs` — חסימת `g/collect` ו-`pagead` ב-Playwright (204), ללא שליחת טופס.
+
+| בדיקה | סטטוס |
+|--------|--------|
+| GA4 `G-T4TE22LLC1` ב-`google_tag_manager` | **PASS** (`/`, `/seo/`, `/בדיקת-אתר/?focus=seo`) |
+| Google Ads `AW-11221673873` | **PASS** |
+| `gtag` + `dataLayer` | **PASS** (`typeof gtag === 'function'`, `dataLayerLen: 6`) |
+| תג יחיד `data-google-tags="gtag-js"` | **PASS** (1 לדף) |
+| `ads_pageview` / Ads ב-layer | **PASS** |
+| הסכמה / טעינה מדורגת | **PASS** (תגים אחרי scroll/wait — כצפוי ל-`GoogleTags`) |
+| שגיאות Console למדידה | **PASS** (אין) |
+| `/admin/login/` — ללא תגי פרסום ציבוריים | **PASS** (`publicGtag: 0`, אין `gtag`) |
+| המרות / `lead_submit` בבקשות שנחסמו | **PASS** (`conversion: 0`) |
+
+### 17.3 המלצה לסגירת Phase B1
+
+| | |
+|--|--|
+| מערכת ניהול + Auth + UAT בעלים | **מוכן** |
+| מייל טפסים (Resend) | **עובד** |
+| CRM לידים מטופס באתר החי | **חסום** — הרשאות `service_role` על `agency_leads` |
+| מדידה ציבורית (GA4/Ads) | **אומת** — ללא המרות בבדיקה |
+
+**החלטה (היסטורי — לפני §18):** **NO-GO** עד hotfix הרשאות — **סגור ב-§18**.
+
+---
+
+## 18. Phase B1 — סגירה סופית (10.12.2025, אחרי PR #79 + GRANT)
+
+### PR #79 — CRM `service_role` GRANT
+
+| פריט | ערך |
+|------|-----|
+| PR | https://github.com/Adwrks365/adwrks/pull/79 |
+| תיקון | `GRANT SELECT, INSERT, UPDATE ON public.agency_leads TO service_role` (ידני בפרוד) |
+| קבצים | `agency-admin-phase-b1-service-role-leads-grant.sql` (+ verify / rollback / audit) |
+| RLS / Auth / Recovery RPC | **ללא שינוי** |
+| Redeploy יזום | **לא נדרש** ל-GRANT |
+
+### אימות הרשאות בפרודקשן (read-only, אחרי GRANT)
+
+| בדיקה | סטטוס |
+|--------|--------|
+| `service_role` select/insert/update על `agency_leads` | **PASS** |
+| `service_role` delete על `agency_leads` | **PASS** (false) |
+| `service_role` truncate על `agency_leads` | **true** (מצב Supabase ברירת מחדל לבעלות טבלה — **אין שימוש בקוד**; אופציונלי `REVOKE TRUNCATE` בעתיד באישור נפרד) |
+| `anon` על `agency_leads` | **PASS** (כל הפעולות false) |
+| `authenticated` | **ללא שינוי** (select/insert/update, לא delete) |
+| RLS על `agency_leads` | **PASS** (פעיל) |
+| Login RPC + Recovery RPC ל-`service_role` | **PASS** (execute) |
+
+### Contact Production E2E — **PASS**
+
+**שיטה:** `POST /api/contact/` בלבד · טלפון QA קבוע `0500000199` · ללא המרות.
+
+| רכיב | סטטוס |
+|------|--------|
+| Contact API | **PASS** (`200`) |
+| Resend (מסלול) | **PASS** (API אחרי `sendContactFormEmail`) |
+| `after()` / CRM | **PASS** (שורה ב-`agency_leads`, ללא `42501`) |
+| `data_lane` | **prod** |
+| `status` | **new** |
+| מקור | `source_label=contact-page`, `form_id=contact-page` |
+| Idempotency | `7ed9d76c888afd3e497e28626d09f0085f176431` · `dup_count=1` |
+| **`lead_id`** | **`04ee4648-cd8c-470d-a6ba-a7f1b10948d3`** |
+| אימייל בדיקה | `qa-phase-b1-crm-grant-20261210140039@adwrks.test` (stamp מקומי הרצה) |
+| זמן CRM (UTC) | `2026-12-10T14:00:41Z` |
+
+**אין למחוק ליד** `04ee4648-cd8c-470d-a6ba-a7f1b10948d3` ללא אישור בעלים.
+
+### כשלי CRM 42501 (היסטוריה)
+
+| מדד | ערך |
+|-----|-----|
+| סה״כ אירועים לפני GRANT | **3** |
+| טווח UTC | `2026-12-10T12:22:12Z` — `2026-12-10T13:29:14Z` |
+| `formId` | `homepage-contact` ×1, `contact-page` ×2 |
+| אחרי GRANT עד אימות מוצלח | **0** כשלים חדשים בלוגים שנסקרו |
+
+### Owner UAT Production
+
+התחברות, דשבורד נקי, זכור אותי, logout, שחזור סיסמה — **OWNER UAT PASS** (מדווח בעלים).
+
+### GA4 / Google Ads (סבב קודם §17.2)
+
+**PASS** — ללא המרות בבדיקה.
+
+### בדיקות אוטומטיות (מקומיות, אחרי תיקון E2E)
+
+| בדיקה | סטטוס |
+|--------|--------|
+| `contact-api-leads.e2e.mjs` (Contact + Visibility email) | **PASS** |
+| `contact-leads-persist.integration.mjs` | **PASS** |
+| `agency-admin-service-role-grant-pg.integration.mjs` | **PASS** |
+
+### החלטת סגירה Phase B1
+
+| | |
+|--|--|
+| **GO לסגירה רשמית של Phase B1** | **כן** — CRM חי, UAT בעלים, מדידה אומתה, hotfix תועד ב-PR #79 |
+| **Phase B2 / Wave 3** | **לא התחיל** — ממתין לאישור מפורש |
