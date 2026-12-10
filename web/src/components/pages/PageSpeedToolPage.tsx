@@ -42,6 +42,8 @@ export function PageSpeedToolPage({ view }: { view: PageSpeedToolView }) {
 
         <ToolCalloutSection title={copy.resultsTitle} body={copy.resultsBody} tone="sky" />
 
+        <ToolCalloutSection title={copy.scoreGuidanceTitle} body={copy.scoreGuidanceBody} tone="muted" />
+
         <Section tone="muted" title={copy.limitsTitle} narrow align="center" className="site-check-marketing-section">
           <ul className="tools-limits-list">
             {copy.limits.map((line) => (

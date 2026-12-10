@@ -28,6 +28,8 @@ export type PageSpeedToolCopy = {
   ctaBody: string;
   ctaButton: string;
   ctaHref: string;
+  scoreGuidanceTitle: string;
+  scoreGuidanceBody: string;
 };
 
 const HE: PageSpeedToolCopy = {
@@ -64,7 +66,7 @@ const HE: PageSpeedToolCopy = {
   resultsBody:
     "ציון ביצועים גבוה מצביע על טעינה מהירה יותר — גורם לחוויית משתמש ול-Core Web Vitals. הוא לא מבטיח דירוג SEO לבד.",
   articleLinkLabel: "מדריך מקצועי: בדיקת מהירות ושיפור PageSpeed",
-  articleHref: "/בדיקת-מהירות-אתר/",
+  articleHref: "/שיפור-מהירות-אתר-2026-pagespeed/",
   visibilityLinkLabel: "בדיקת נראות בגוגל וב-AI",
   visibilityHref: "/בדיקת-אתר/",
   faqTitle: "שאלות נפוצות",
@@ -77,11 +79,20 @@ const HE: PageSpeedToolCopy = {
       question: "האם זה אותו דבר כמו דירוג בגוגל?",
       answer: "לא. PageSpeed מודד מהירות טעינה; דירוג אורגני תלוי בעשרות גורמים נוספים.",
     },
+    {
+      question: "מה עושים אם הציון נמוך?",
+      answer:
+        "משווים נייד מול מחשב ומנסים לזהות מה מאט: תמונות כבדות, קוד, אחסון, תוספים או הגדרות אחרות. המשך אפשרי במדריך שיפור מהירות, בבדיקת נראות מקיפה או בייעוץ — הקישורים למטה בעמוד.",
+    },
   ],
   ctaTitle: "צריכים אופטימיזציה מקצועית?",
-  ctaBody: "צוות ADWRKS 365 מטפל באחסון, בניית אתרים ושיפור ביצועים.",
+  ctaBody:
+    "ציון נמוך לעיתים נובע מתמונות כבדות, קוד, אחסון, תוספים או שילוב של גורמים — וצריך אבחון כדי לדעת מה לתקן. ADWRKS 365 מלווה בשדרוג אתר, אחסון ותחזוקה.",
   ctaButton: "שירותי בניית אתרים ואחסון",
   ctaHref: "/website-building/",
+  scoreGuidanceTitle: "אם קיבלתם ציון נמוך (מתחת ל-50)",
+  scoreGuidanceBody:
+    "ציון נמוך לא אומר בהכרח שהאתר לא עובד, אבל לגולשים זה חוויה איטית יותר. כדאי לשמור את הכתובת שנבדקה, להשוות ציון בנייד ובמחשב, ולבדוק מה מאט — תמונות, קוד, אחסון או תוספים. אפשר להמשיך במדריך שיפור PageSpeed (קישור למטה), בבדיקת נראות, או לפנות לייעוץ דרך «צור קשר» / «בדיקת התאמה» בתחתית העמוד.",
 };
 
 const EN: PageSpeedToolCopy = {
@@ -118,7 +129,7 @@ const EN: PageSpeedToolCopy = {
   resultsBody:
     "A higher performance score usually means faster loads — relevant to UX and Core Web Vitals. It does not alone guarantee SEO rankings.",
   articleLinkLabel: "Expert guide: speed testing and PageSpeed improvements",
-  articleHref: "/en/website-speed-test/",
+  articleHref: "/en/website-speed-optimization-2026-pagespeed/",
   visibilityLinkLabel: "Visibility check on Google and AI",
   visibilityHref: "/en/website-check/",
   faqTitle: "FAQ",
@@ -131,11 +142,20 @@ const EN: PageSpeedToolCopy = {
       question: "Is this the same as Google ranking?",
       answer: "No. PageSpeed measures load time; organic rankings depend on many other factors.",
     },
+    {
+      question: "What if the score is low?",
+      answer:
+        "Compare mobile vs desktop and look for what slows the page — heavy images, scripts, hosting, plugins, or other settings. Follow the speed guide or visibility check links below, or contact us for a review.",
+    },
   ],
   ctaTitle: "Need professional optimization?",
-  ctaBody: "ADWRKS 365 helps with hosting, websites, and performance work.",
+  ctaBody:
+    "A low score can come from heavy images, code, hosting, plugins, or a mix of factors — you need a proper check to see what to fix. ADWRKS 365 helps with upgrades, hosting, and maintenance.",
   ctaButton: "Website building & hosting",
   ctaHref: "/en/website-building/",
+  scoreGuidanceTitle: "If your score is below 50",
+  scoreGuidanceBody:
+    "A low score does not always mean the site is broken, but visitors may wait longer to load. Save the URL you tested, compare mobile and desktop, and check likely causes — images, code, hosting, or plugins. Next: speed optimization guide and visibility check (links below), or contact / fit check at the bottom of the page.",
 };
 
 export function getPageSpeedToolCopy(locale: Locale): PageSpeedToolCopy {
