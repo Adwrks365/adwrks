@@ -10,7 +10,7 @@
 
 ## 1. Commit SHA סופי
 
-עדכן ל-**HEAD** של `feat/phase-b1-admin-foundation` בעת המסירה (לאחר `ea0a985` — Recovery RPC; סבב Login/Dashboard UX נפרד).
+**`fd111ac62fccae2e032c5106269850063b67e794`** (Login email UX + dashboard polish; לאחר `ea0a985` Recovery RPC).
 
 **Owner UAT — שחזור סיסמה Preview:** **PASS** (מייל Resend, עברית, איפוס, התחברות, דשבורד, logout) — 2025-12-10. פירוט: `PR74_LOGIN_DASHBOARD_UX_POLISH_HE.md`.
 

@@ -1,7 +1,7 @@
 # PR #74 — Login UX, Dashboard polish & Owner Recovery UAT
 
 **Branch:** `feat/phase-b1-admin-foundation`  
-**Baseline:** `ea0a985`  
+**Baseline:** `ea0a985` · **קומיט מסירה:** `fd111ac`  
 **PR:** [#74](https://github.com/Adwrks365/adwrks/pull/74)
 
 ---
