@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  persistAdminLoginRememberPrefs,
+  readAdminLoginRememberPrefs,
+} from "@/lib/admin/admin-login-remember";
 import { AdminPasswordField } from "./AdminPasswordField";
 
 const LOGIN_ERRORS: Record<number, string> = {
@@ -19,6 +23,13 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const prefs = readAdminLoginRememberPrefs();
+    if (!prefs) return;
+    if (prefs.email) setEmail(prefs.email);
+    setRememberMe(prefs.rememberMe);
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,6 +51,7 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
         submitting.current = false;
         return;
       }
+      persistAdminLoginRememberPrefs({ email, rememberMe });
       window.location.assign("/admin/");
       return;
     } catch {
@@ -57,6 +69,7 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
       onSubmit={onSubmit}
       noValidate
       autoComplete="on"
+      id="admin-login-form"
     >
       <div className="admin-field">
         <label className="admin-label" htmlFor="admin-login-email">
@@ -91,6 +104,7 @@ export function AdminLoginForm({ passwordRecoveryEnabled }: { passwordRecoveryEn
         <label className="admin-check">
           <input
             type="checkbox"
+            name="rememberMe"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
             disabled={loading}

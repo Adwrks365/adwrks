@@ -10,9 +10,11 @@
 
 ## 1. Commit SHA סופי
 
-**`d7030fcb0406ef01a9d4435f8cab3417fe90790f`** (על גבי `5342251` — Remember me / CSRF / middleware)
+עדכן ל-**HEAD** של `feat/phase-b1-admin-foundation` בעת המסירה (לאחר `ea0a985` — Recovery RPC; סבב Login/Dashboard UX נפרד).
 
-סבב זה מוסיף: שחזור סיסמה מוקשח (eligibility, prod gate, trusted origins), מיפוי/תיעוד, verify SQL לניקוי QA, דוחות מסירה.
+**Owner UAT — שחזור סיסמה Preview:** **PASS** (מייל Resend, עברית, איפוס, התחברות, דשבורד, logout) — 2025-12-10. פירוט: `PR74_LOGIN_DASHBOARD_UX_POLISH_HE.md`.
+
+סבבים קודמים: שחזור סיסמה מוקשח (eligibility RPC), Remember session/CSRF, CRM.
 
 ---
 
@@ -31,8 +33,9 @@
 | אזור | סטטוס |
 |------|--------|
 | CRM ליבה (לידים, modal, דשבורד, חיפוש) | **PASS** (קוד + UAT קודם; ראה ידני) |
-| Auth / CSRF / cookies (`5342251`) | **PASS** (יחידות); Remember me | **NOT RUN** (ממתין לבעלים) |
-| שחזור סיסמה | **PASS** (קוד); מייל/Auth גלובלי | **BLOCKED** (אישור בעלים) |
+| Auth / CSRF / cookies | **PASS** (יחידות); Remember **session** | UAT ידני מומלץ |
+| שחזור סיסמה Preview | **OWNER UAT PASS** (Resend + איפוס מלא) |
+| זכירת אימייל ב-Login (localStorage) | **PASS** (קוד + יחידות); דפדפן | **NOT RUN** |
 | קליטת לידים מטפסים | **PASS** (מסלול `/api/contact/`); מיפוי בנספח |
 | היסטוריית בדיקות | **PASS** (מודול קיים, ללא סריקות חדשות) |
 | Production release | **מוכן בתיעוד** — **לא בוצע** |

@@ -77,5 +77,5 @@ export function formatIsraelYmdRangeLabel(fromYmd: string, toYmd: string): strin
   });
   const fromLabel = fmt.format(jerusalemDayStartUtc(fromYmd));
   const toLabel = fmt.format(jerusalemDayStartUtc(toYmd));
-  return `${fromLabel} – ${toLabel} (שעון ישראל)`;
+  return `${fromLabel} – ${toLabel}`;
 }

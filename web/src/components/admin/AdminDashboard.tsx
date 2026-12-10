@@ -111,7 +111,7 @@ export function AdminDashboard({ storeEnabled }: { storeEnabled: boolean }) {
     <div className="admin-page">
       <AdminPageHeader
         title="סקירה כללית"
-        subtitle="מבט מהיר על פניות, סטטוסים ומקורות לפי טווח התאריכים שנבחר (שעון ישראל)."
+        subtitle="מבט מהיר על פניות, סטטוסים ומקורות לפי טווח התאריכים שנבחר."
       />
 
       {!storeEnabled ? (

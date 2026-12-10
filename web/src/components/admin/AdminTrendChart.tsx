@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { formatAdminDate } from "@/lib/admin/format-admin-datetime";
+import { pickTrendChartXLabelIndices } from "@/lib/admin/admin-trend-chart-labels";
 import { IconTrend } from "./AdminIcons";
 
 type Point = { date: string; value: number };
@@ -32,14 +33,13 @@ export function AdminTrendChart({ loading, trend, rangeLabel }: Props) {
     const innerW = Math.max(240, n * 28);
     const plotH = CHART_H - PAD.top - PAD.bottom;
     const barSlot = innerW / n;
-    const labelEvery = trend.length <= 10 ? 1 : Math.max(1, Math.ceil(trend.length / 8));
+    const xLabelFlags = pickTrendChartXLabelIndices(trend.length, barSlot);
     const bars = trend.map((point, i) => {
       const h = point.value === 0 ? 0 : Math.max(4, Math.round((point.value / maxY) * plotH));
       const x = i * barSlot + barSlot * 0.2;
       const w = barSlot * 0.6;
       const y = PAD.top + (plotH - h);
-      const showLabel = i === 0 || i === trend.length - 1 || i % labelEvery === 0;
-      return { ...point, x, y, w, h, cx: x + w / 2, showLabel };
+      return { ...point, x, y, w, h, cx: x + w / 2, showLabel: xLabelFlags[i] ?? false };
     });
     return { maxY, ticks, bars, innerW };
   }, [trend]);
