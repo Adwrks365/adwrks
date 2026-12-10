@@ -11,18 +11,21 @@ const PAGES = [
   {
     path: "/כמה-עולה-לבנות-אתר-אינטרנט-בוורדפרס/",
     expectMarker: "adwrks-seo-weekly-2026-12-10",
-    expectSnippet: "איזה עמוד מתאים",
+    sprintId: "wb-price-map-he",
+    expectSnippet: "רוצים לחשב מחיר",
     expectTitleUnchanged: "כמה עולה לבנות אתר אינטרנט ולתחזק אותו | מחירון 2026",
   },
   {
     path: "/כמה-עולה-לבנות-אתר-מחירון-מחשבון/",
-    expectMarker: "wb-calc-map-he",
+    expectMarker: "adwrks-seo-weekly-2026-12-10",
+    sprintId: "wb-calc-map-he",
     expectSnippet: "מחשבון מול מחירון",
   },
   {
     path: "/שיווק-דיגיטלי-לעסקים/",
-    expectMarker: "dm-guide-map-he",
-    expectSnippet: "מחפשים סוכנות",
+    expectMarker: "adwrks-seo-weekly-2026-12-10",
+    sprintId: "dm-guide-map-he",
+    expectSnippet: "רוצים ליישם את המדריך",
   },
   {
     path: "/google-ads/",
@@ -78,6 +81,16 @@ async function check(page) {
   }
   if (page.expectSnippet && !html.includes(page.expectSnippet)) {
     issues.push(`missing snippet ${page.expectSnippet}`);
+  }
+  if (page.sprintId) {
+    const sprintCount = (html.match(new RegExp(`data-adwrks-sprint="${page.sprintId}"`, "g")) || []).length;
+    if (sprintCount !== 1) issues.push(`sprint block count ${sprintCount} (expected 1)`);
+  }
+  if (!html.includes('rel="alternate"') && page.path.startsWith("/")) {
+    issues.push("missing hreflang alternates");
+  }
+  if (page.path === "/בדיקת-מהירות-אתר/" && html.includes("tool behavior here is unchanged")) {
+    issues.push("dev copy leaked in HTML");
   }
 
   return {

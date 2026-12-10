@@ -82,17 +82,17 @@ const HE: PageSpeedToolCopy = {
     {
       question: "מה עושים אם הציון נמוך?",
       answer:
-        "בודקים LCP, INP ו-CLS, משווים נייד מול מחשב, ובודקים אחסון, תמונות וקוד. אפשר להמשיך במדריך שיפור מהירות, בבדיקת נראות מקיפה או בייעוץ — מקישורים בסעיף מתחת לתוצאה.",
+        "משווים נייד מול מחשב ומנסים לזהות מה מאט: תמונות כבדות, קוד, אחסון, תוספים או הגדרות אחרות. המשך אפשרי במדריך שיפור מהירות, בבדיקת נראות מקיפה או בייעוץ — הקישורים למטה בעמוד.",
     },
   ],
   ctaTitle: "צריכים אופטימיזציה מקצועית?",
   ctaBody:
-    "ציון נמוך לרוב מצביע על בעיית תשתית, תוספים או מדיה — לא רק «כפתור אחד». ADWRKS 365 מלווה בשדרוג אתר, אחסון ותחזוקה.",
+    "ציון נמוך לעיתים נובע מתמונות כבדות, קוד, אחסון, תוספים או שילוב של גורמים — וצריך אבחון כדי לדעת מה לתקן. ADWRKS 365 מלווה בשדרוג אתר, אחסון ותחזוקה.",
   ctaButton: "שירותי בניית אתרים ואחסון",
   ctaHref: "/website-building/",
   scoreGuidanceTitle: "אם קיבלתם ציון נמוך (מתחת ל-50)",
   scoreGuidanceBody:
-    "זה לא אומר שהאתר «שבור», אבל לגולשים ולקמפיינים זה עלות אמיתית. תעדו את ה-URL, את הציון בנייד ובמחשב, והשוו לפני תיקון. המשך מומלץ: מדריך שיפור PageSpeed (קישור למטה), בדיקת נראות, או ייעוץ דרך «צור קשר» / «בדיקת התאמה» בתחתית העמוד.",
+    "ציון נמוך לא אומר בהכרח שהאתר לא עובד, אבל לגולשים זה חוויה איטית יותר. כדאי לשמור את הכתובת שנבדקה, להשוות ציון בנייד ובמחשב, ולבדוק מה מאט — תמונות, קוד, אחסון או תוספים. אפשר להמשיך במדריך שיפור PageSpeed (קישור למטה), בבדיקת נראות, או לפנות לייעוץ דרך «צור קשר» / «בדיקת התאמה» בתחתית העמוד.",
 };
 
 const EN: PageSpeedToolCopy = {
@@ -145,17 +145,17 @@ const EN: PageSpeedToolCopy = {
     {
       question: "What if the score is low?",
       answer:
-        "Review Core Web Vitals, compare mobile vs desktop, and check hosting, images, and scripts. Use the speed guide and visibility check links below, or contact us — the tool itself is unchanged.",
+        "Compare mobile vs desktop and look for what slows the page — heavy images, scripts, hosting, plugins, or other settings. Follow the speed guide or visibility check links below, or contact us for a review.",
     },
   ],
   ctaTitle: "Need professional optimization?",
   ctaBody:
-    "A low score often points to hosting, assets, or plugins — not a single toggle. ADWRKS 365 helps with upgrades, hosting, and maintenance.",
+    "A low score can come from heavy images, code, hosting, plugins, or a mix of factors — you need a proper check to see what to fix. ADWRKS 365 helps with upgrades, hosting, and maintenance.",
   ctaButton: "Website building & hosting",
   ctaHref: "/en/website-building/",
   scoreGuidanceTitle: "If your score is below 50",
   scoreGuidanceBody:
-    "Capture the URL and scores on mobile and desktop. If the issue repeats, suspect hosting or a heavy template. Next: speed optimization guide and visibility check (links below), or contact / fit check at the bottom — tool behavior here is unchanged.",
+    "A low score does not always mean the site is broken, but visitors may wait longer to load. Save the URL you tested, compare mobile and desktop, and check likely causes — images, code, hosting, or plugins. Next: speed optimization guide and visibility check (links below), or contact / fit check at the bottom of the page.",
 };
 
 export function getPageSpeedToolCopy(locale: Locale): PageSpeedToolCopy {
