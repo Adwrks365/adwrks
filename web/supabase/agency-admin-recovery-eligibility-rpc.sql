@@ -1,6 +1,5 @@
--- Recovery eligibility lookup by email (SECURITY DEFINER).
--- Apply only with owner approval. Does not change RLS policies on agency_admin_profiles.
--- Grants execute to service_role so Preview API can check lane without authenticated session.
+-- Recovery eligibility lookup by email (SECURITY DEFINER, boolean only, no data mutation).
+-- Apply only with owner approval. Does NOT change RLS or GRANTs on agency_admin_profiles.
 
 create or replace function public.agency_admin_recovery_eligible_by_email(
   p_email text,
@@ -18,7 +17,7 @@ declare
   v_lane text;
   v_profile_lane text;
 begin
-  if p_email is null or position('@' in p_email) = 0 then
+  if p_email is null or length(trim(p_email)) = 0 or position('@' in p_email) = 0 then
     return false;
   end if;
 
@@ -50,5 +49,10 @@ begin
 end;
 $$;
 
+comment on function public.agency_admin_recovery_eligible_by_email(text, text) is
+  'Password-recovery gate: returns true only when auth email maps to active agency_admin_profiles row on matching deployment lane. No PII returned.';
+
 revoke all on function public.agency_admin_recovery_eligible_by_email(text, text) from public;
+revoke all on function public.agency_admin_recovery_eligible_by_email(text, text) from anon;
+revoke all on function public.agency_admin_recovery_eligible_by_email(text, text) from authenticated;
 grant execute on function public.agency_admin_recovery_eligible_by_email(text, text) to service_role;
