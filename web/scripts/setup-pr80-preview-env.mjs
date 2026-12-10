@@ -95,7 +95,22 @@ function readLocalEnvKey(name) {
   return m?.[1]?.trim().replace(/^["']|["']$/g, "") || "";
 }
 
-const psiKey = readLocalEnvKey("PAGESPEED_API_KEY");
+function readPsiKey() {
+  const fromEnv = process.env.ADWRKS_PAGESPEED_FOR_PREVIEW_SETUP?.trim();
+  if (fromEnv && fromEnv.length > 10) return fromEnv;
+  const local = readLocalEnvKey("PAGESPEED_API_KEY");
+  if (local) return local;
+  const sibling = path.join(webDir, "..", "..", "adwrks-wordpress-migration", "web", ".env.local");
+  if (existsSync(sibling)) {
+    const re = /^PAGESPEED_API_KEY=(.+)$/m;
+    const m = readFileSync(sibling, "utf8").match(re);
+    const v = m?.[1]?.trim().replace(/^["']|["']$/g, "") || "";
+    if (v) return v;
+  }
+  return "";
+}
+
+const psiKey = readPsiKey();
 if (psiKey) {
   const r = vercelAdd("PAGESPEED_API_KEY", psiKey, { sensitive: true });
   console.log("VERCEL_ENV_OK", "PAGESPEED_API_KEY", r.status === 0);

@@ -88,7 +88,19 @@ async function main() {
   await ensureRoles(admin);
   await admin.query(readFileSync(fixtureSql, "utf8"));
   await admin.query(readFileSync(visibilitySql, "utf8"));
+  const visSig = await admin.query(
+    `select pg_get_function_identity_arguments(p.oid) as args
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'visibility_reserve_full_check'`,
+  );
+  assert(visSig.rows[0]?.args, "visibility_reserve_full_check exists before monthly");
   await admin.query(readFileSync(monthlySql, "utf8"));
+  const visSig2 = await admin.query(
+    `select pg_get_function_identity_arguments(p.oid) as args
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'visibility_reserve_full_check'`,
+  );
+  assert(visSig.rows[0].args === visSig2.rows[0].args, "public visibility RPC signature unchanged after monthly");
   await admin.query(readFileSync(atomicSql, "utf8"));
 
   const checkId = "11111111-1111-1111-1111-111111111111";
@@ -308,10 +320,33 @@ async function main() {
   );
   assert(budgetParallel.every((r) => r.ok === true), "concurrent professional budget reserves");
 
-  const anonClaim = await admin.query(
-    `select has_function_privilege('anon', 'public.professional_audit_claim_module(uuid,text,integer)', 'execute') as allowed`,
+  const rpcSigs = [
+    "professional_audit_lookup_idempotency(text,text)",
+    "professional_audit_register_run(text,text,uuid)",
+    "professional_audit_claim_module(uuid,text,integer)",
+    "professional_audit_complete_module(uuid,text,uuid,jsonb)",
+    "professional_audit_heartbeat(uuid,text,uuid,integer)",
+    "professional_audit_cancel_remaining(uuid,text)",
+    "professional_audit_assert_monthly_cap(text,text,bigint,bigint)",
+  ];
+  for (const role of ["anon", "authenticated"]) {
+    for (const sig of rpcSigs) {
+      const priv = await admin.query(`select has_function_privilege($1, $2, 'execute') as ok`, [`${role}`, `public.${sig}`]);
+      assert(priv.rows[0]?.ok === false, `${role} cannot execute ${sig}`);
+    }
+  }
+  const spCfg = await admin.query(
+    `select p.proname, p.proconfig
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname like 'professional_audit_%'`,
   );
-  assert(anonClaim.rows[0]?.allowed === false, "anon cannot claim");
+  for (const row of spCfg.rows) {
+    const cfg = row.proconfig || [];
+    assert(
+      cfg.some((c) => typeof c === "string" && c.startsWith("search_path=")),
+      `search_path hardened: ${row.proname}`,
+    );
+  }
 
   await rpc(admin, "professional_audit_cancel_remaining", {
     p_check_id: checkId,

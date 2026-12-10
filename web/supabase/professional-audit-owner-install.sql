@@ -4,7 +4,9 @@
 -- 3) professional-audit-b2.3-verify.sql (read-only checks)
 --
 -- Preflight: professional-audit-owner-preflight.sql
--- Rollback: professional-audit-b2.3-rollback.sql then professional-audit-budget-monthly-rollback.sql
+-- Rollback (safe order; does not delete agency_check_runs / visibility_daily_ledger / CRM):
+--   1) professional-audit-b2.3-rollback.sql
+--   2) professional-audit-budget-monthly-rollback.sql (optional if monthly was applied)
 --
 -- begin;
 --   -- paste monthly.sql body

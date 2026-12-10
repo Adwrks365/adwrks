@@ -23,23 +23,23 @@ create or replace function public.professional_audit_lookup_idempotency(
 ) returns jsonb
 language sql
 security definer
-set search_path = public
+set search_path = ''
 stable
 as $$
   select case
     when exists (
       select 1 from public.professional_audit_idempotency i
       where i.idempotency_key = p_idempotency_key and i.data_lane = p_data_lane
-    ) then jsonb_build_object(
+    ) then pg_catalog.jsonb_build_object(
       'ok', true,
       'duplicate', true,
       'check_id', (
-        select check_id from public.professional_audit_idempotency i
+        select i.check_id from public.professional_audit_idempotency i
         where i.idempotency_key = p_idempotency_key and i.data_lane = p_data_lane
         limit 1
       )
     )
-    else jsonb_build_object('ok', true, 'duplicate', false)
+    else pg_catalog.jsonb_build_object('ok', true, 'duplicate', false)
   end;
 $$;
 
@@ -50,32 +50,32 @@ create or replace function public.professional_audit_register_run(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   existing uuid;
 begin
-  if p_idempotency_key is null or length(p_idempotency_key) < 8 then
-    return jsonb_build_object('ok', false, 'reason', 'invalid_idempotency');
+  if p_idempotency_key is null or pg_catalog.length(p_idempotency_key) < 8 then
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'invalid_idempotency');
   end if;
   if p_data_lane not in ('prod', 'preview') then
-    return jsonb_build_object('ok', false, 'reason', 'invalid_lane');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'invalid_lane');
   end if;
   select check_id into existing
   from public.professional_audit_idempotency
   where idempotency_key = p_idempotency_key and data_lane = p_data_lane;
   if found then
-    return jsonb_build_object('ok', true, 'duplicate', true, 'check_id', existing);
+    return pg_catalog.jsonb_build_object('ok', true, 'duplicate', true, 'check_id', existing);
   end if;
   insert into public.professional_audit_idempotency (idempotency_key, data_lane, check_id)
   values (p_idempotency_key, p_data_lane, p_check_id);
-  return jsonb_build_object('ok', true, 'duplicate', false, 'check_id', p_check_id);
+  return pg_catalog.jsonb_build_object('ok', true, 'duplicate', false, 'check_id', p_check_id);
 exception
   when unique_violation then
-    select check_id into existing
-    from public.professional_audit_idempotency
-    where idempotency_key = p_idempotency_key and data_lane = p_data_lane;
-    return jsonb_build_object('ok', true, 'duplicate', true, 'check_id', existing);
+    select i.check_id into existing
+    from public.professional_audit_idempotency i
+    where i.idempotency_key = p_idempotency_key and i.data_lane = p_data_lane;
+    return pg_catalog.jsonb_build_object('ok', true, 'duplicate', true, 'check_id', existing);
 end;
 $$;
 
@@ -86,7 +86,7 @@ create or replace function public.professional_audit_claim_module(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   row_rec public.agency_check_runs%rowtype;
@@ -116,7 +116,7 @@ begin
   for update;
 
   if not found then
-    return jsonb_build_object('ok', false, 'reason', 'not_found');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
 
   state := coalesce(row_rec.result_json, '{}'::jsonb);
@@ -129,11 +129,11 @@ begin
   exec_id := (prog->>'executionId')::uuid;
 
   if state->>'orchestrationCancelled' = 'true' then
-    return jsonb_build_object('ok', false, 'reason', 'cancelled');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'cancelled');
   end if;
 
-  if running is not null and lease_until is not null and lease_until > now() then
-    return jsonb_build_object(
+  if running is not null and lease_until is not null and lease_until > pg_catalog.now() then
+    return pg_catalog.jsonb_build_object(
       'ok', false,
       'reason', 'in_progress',
       'module_id', running,
@@ -142,15 +142,15 @@ begin
   end if;
 
   next_mod := null;
-  for i in 0 .. greatest(jsonb_array_length(queue) - 1, -1) loop
+  for i in 0 .. greatest(pg_catalog.jsonb_array_length(queue) - 1, -1) loop
     elem := queue->>i;
-    if completed @> jsonb_build_array(elem) then
+    if completed @> pg_catalog.jsonb_build_array(elem) then
       continue;
     end if;
     if exists (
-      select 1 from jsonb_array_elements(modules) m where m->>'moduleId' = elem
+      select 1 from pg_catalog.jsonb_array_elements(modules) m where m->>'moduleId' = elem
     ) then
-      completed := completed || jsonb_build_array(elem);
+      completed := completed || pg_catalog.jsonb_build_array(elem);
       continue;
     end if;
     next_mod := elem;
@@ -158,18 +158,20 @@ begin
   end loop;
 
   if next_mod is null then
-    prog := prog || jsonb_build_object('completed', completed, 'running', null, 'executionId', null, 'leaseUntil', null);
-    state := state || jsonb_build_object('progress', prog);
+    prog := prog || pg_catalog.jsonb_build_object('completed', completed, 'running', null, 'executionId', null, 'leaseUntil', null);
+    state := state || pg_catalog.jsonb_build_object('progress', prog);
     update public.agency_check_runs
     set result_json = state,
         status = case when row_rec.status = 'completed' then row_rec.status else 'running' end
-    where check_id = p_check_id;
-    return jsonb_build_object('ok', true, 'done', true, 'state', state);
+    where check_id = p_check_id
+      and data_lane = p_data_lane
+      and tool_id = 'professional_audit';
+    return pg_catalog.jsonb_build_object('ok', true, 'done', true, 'state', state);
   end if;
 
-  exec_id := gen_random_uuid();
-  lease_until := now() + make_interval(secs => p_lease_seconds);
-  prog := jsonb_build_object(
+  exec_id := pg_catalog.gen_random_uuid();
+  lease_until := pg_catalog.now() + pg_catalog.make_interval(secs => p_lease_seconds);
+  prog := pg_catalog.jsonb_build_object(
     'queue', queue,
     'completed', completed,
     'running', next_mod,
@@ -177,8 +179,8 @@ begin
     'leaseUntil', to_jsonb(lease_until)
   );
   state := state
-    || jsonb_build_object('progress', prog)
-    || jsonb_build_object(
+    || pg_catalog.jsonb_build_object('progress', prog)
+    || pg_catalog.jsonb_build_object(
       'stateRevision',
       coalesce((state->>'stateRevision')::int, 0) + 1
     );
@@ -186,9 +188,11 @@ begin
   update public.agency_check_runs
   set result_json = state,
       status = 'running'
-  where check_id = p_check_id;
+  where check_id = p_check_id
+    and data_lane = p_data_lane
+    and tool_id = 'professional_audit';
 
-  return jsonb_build_object(
+  return pg_catalog.jsonb_build_object(
     'ok', true,
     'done', false,
     'module_id', next_mod,
@@ -206,7 +210,7 @@ create or replace function public.professional_audit_complete_module(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   row_rec public.agency_check_runs%rowtype;
@@ -228,7 +232,7 @@ begin
   for update;
 
   if not found then
-    return jsonb_build_object('ok', false, 'reason', 'not_found');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
 
   state := coalesce(row_rec.result_json, '{}'::jsonb);
@@ -239,24 +243,24 @@ begin
   mod_id := p_module_result->>'moduleId';
 
   if exec_id is distinct from p_execution_id then
-    return jsonb_build_object('ok', false, 'reason', 'stale_execution');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'stale_execution');
   end if;
 
   if running is distinct from mod_id then
-    return jsonb_build_object('ok', false, 'reason', 'module_mismatch');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'module_mismatch');
   end if;
 
   if not exists (
-    select 1 from jsonb_array_elements(modules) m where m->>'moduleId' = mod_id
+    select 1 from pg_catalog.jsonb_array_elements(modules) m where m->>'moduleId' = mod_id
   ) then
-    modules := modules || jsonb_build_array(p_module_result);
+    modules := modules || pg_catalog.jsonb_build_array(p_module_result);
   end if;
 
-  if not coalesce(prog->'completed', '[]'::jsonb) @> jsonb_build_array(mod_id) then
-    prog := jsonb_set(
+  if not coalesce(prog->'completed', '[]'::jsonb) @> pg_catalog.jsonb_build_array(mod_id) then
+    prog := pg_catalog.jsonb_set(
       prog,
       '{completed}',
-      coalesce(prog->'completed', '[]'::jsonb) || jsonb_build_array(mod_id)
+      coalesce(prog->'completed', '[]'::jsonb) || pg_catalog.jsonb_build_array(mod_id)
     );
   end if;
 
@@ -264,11 +268,11 @@ begin
     - 'running'
     - 'executionId'
     - 'leaseUntil';
-  prog := prog || jsonb_build_object('running', null, 'executionId', null, 'leaseUntil', null);
+  prog := prog || pg_catalog.jsonb_build_object('running', null, 'executionId', null, 'leaseUntil', null);
 
   state := state
-    || jsonb_build_object('progress', prog, 'modules', modules)
-    || jsonb_build_object(
+    || pg_catalog.jsonb_build_object('progress', prog, 'modules', modules)
+    || pg_catalog.jsonb_build_object(
       'stateRevision',
       coalesce((state->>'stateRevision')::int, 0) + 1
     );
@@ -278,23 +282,25 @@ begin
   completed := coalesce(state->'progress'->'completed', '[]'::jsonb);
   if not exists (
     select 1
-    from jsonb_array_elements_text(queue) elem
-    where not completed @> jsonb_build_array(elem)
+    from pg_catalog.jsonb_array_elements_text(queue) elem
+    where not completed @> pg_catalog.jsonb_build_array(elem)
       and not exists (
-        select 1 from jsonb_array_elements(modules) m where m->>'moduleId' = elem
+        select 1 from pg_catalog.jsonb_array_elements(modules) m where m->>'moduleId' = elem
       )
   ) then
     status_out := 'completed';
-    state := state || jsonb_build_object('finishedAt', to_jsonb(now()));
+    state := state || pg_catalog.jsonb_build_object('finishedAt', pg_catalog.to_jsonb(pg_catalog.now()));
   end if;
 
   update public.agency_check_runs
   set result_json = state,
       status = status_out,
-      completed_at = case when status_out = 'completed' then now() else completed_at end
-  where check_id = p_check_id;
+      completed_at = case when status_out = 'completed' then pg_catalog.now() else completed_at end
+  where check_id = p_check_id
+    and data_lane = p_data_lane
+    and tool_id = 'professional_audit';
 
-  return jsonb_build_object('ok', true, 'status', status_out, 'state', state);
+  return pg_catalog.jsonb_build_object('ok', true, 'status', status_out, 'state', state);
 end;
 $$;
 
@@ -306,7 +312,7 @@ create or replace function public.professional_audit_heartbeat(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   state jsonb;
@@ -317,16 +323,20 @@ begin
   where check_id = p_check_id and data_lane = p_data_lane and tool_id = 'professional_audit'
   for update;
   if state is null then
-    return jsonb_build_object('ok', false, 'reason', 'not_found');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
   prog := state->'progress';
   if (prog->>'executionId')::uuid is distinct from p_execution_id then
-    return jsonb_build_object('ok', false, 'reason', 'stale_execution');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'stale_execution');
   end if;
-  prog := prog || jsonb_build_object('leaseUntil', to_jsonb(now() + make_interval(secs => p_extend_seconds)));
-  state := state || jsonb_build_object('progress', prog);
-  update public.agency_check_runs set result_json = state where check_id = p_check_id;
-  return jsonb_build_object('ok', true);
+  prog := prog || pg_catalog.jsonb_build_object('leaseUntil', pg_catalog.to_jsonb(pg_catalog.now() + pg_catalog.make_interval(secs => p_extend_seconds)));
+  state := state || pg_catalog.jsonb_build_object('progress', prog);
+  update public.agency_check_runs
+  set result_json = state
+  where check_id = p_check_id
+    and data_lane = p_data_lane
+    and tool_id = 'professional_audit';
+  return pg_catalog.jsonb_build_object('ok', true);
 end;
 $$;
 
@@ -336,7 +346,7 @@ create or replace function public.professional_audit_cancel_remaining(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   state jsonb;
@@ -346,26 +356,43 @@ begin
   where check_id = p_check_id and data_lane = p_data_lane and tool_id = 'professional_audit'
   for update;
   if state is null then
-    return jsonb_build_object('ok', false, 'reason', 'not_found');
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
   state := state
-    || jsonb_build_object('orchestrationCancelled', true)
+    || pg_catalog.jsonb_build_object('orchestrationCancelled', true)
   ;
   update public.agency_check_runs
   set result_json = state,
       status = case when status = 'pending' then 'cancelled' else status end
-  where check_id = p_check_id;
-  return jsonb_build_object('ok', true, 'state', state);
+  where check_id = p_check_id
+    and data_lane = p_data_lane
+    and tool_id = 'professional_audit';
+  return pg_catalog.jsonb_build_object('ok', true, 'state', state);
 end;
 $$;
 
-revoke all on table public.professional_audit_idempotency from public, anon, authenticated;
-revoke all on function public.professional_audit_lookup_idempotency(text, text) from public, anon, authenticated;
-revoke all on function public.professional_audit_register_run(text, text, uuid) from public, anon, authenticated;
-revoke all on function public.professional_audit_claim_module(uuid, text, integer) from public, anon, authenticated;
-revoke all on function public.professional_audit_complete_module(uuid, text, uuid, jsonb) from public, anon, authenticated;
-revoke all on function public.professional_audit_heartbeat(uuid, text, uuid, integer) from public, anon, authenticated;
-revoke all on function public.professional_audit_cancel_remaining(uuid, text) from public, anon, authenticated;
+revoke all on table public.professional_audit_idempotency from public;
+revoke all on table public.professional_audit_idempotency from anon;
+revoke all on table public.professional_audit_idempotency from authenticated;
+
+revoke all on function public.professional_audit_lookup_idempotency(text, text) from public;
+revoke all on function public.professional_audit_lookup_idempotency(text, text) from anon;
+revoke all on function public.professional_audit_lookup_idempotency(text, text) from authenticated;
+revoke all on function public.professional_audit_register_run(text, text, uuid) from public;
+revoke all on function public.professional_audit_register_run(text, text, uuid) from anon;
+revoke all on function public.professional_audit_register_run(text, text, uuid) from authenticated;
+revoke all on function public.professional_audit_claim_module(uuid, text, integer) from public;
+revoke all on function public.professional_audit_claim_module(uuid, text, integer) from anon;
+revoke all on function public.professional_audit_claim_module(uuid, text, integer) from authenticated;
+revoke all on function public.professional_audit_complete_module(uuid, text, uuid, jsonb) from public;
+revoke all on function public.professional_audit_complete_module(uuid, text, uuid, jsonb) from anon;
+revoke all on function public.professional_audit_complete_module(uuid, text, uuid, jsonb) from authenticated;
+revoke all on function public.professional_audit_heartbeat(uuid, text, uuid, integer) from public;
+revoke all on function public.professional_audit_heartbeat(uuid, text, uuid, integer) from anon;
+revoke all on function public.professional_audit_heartbeat(uuid, text, uuid, integer) from authenticated;
+revoke all on function public.professional_audit_cancel_remaining(uuid, text) from public;
+revoke all on function public.professional_audit_cancel_remaining(uuid, text) from anon;
+revoke all on function public.professional_audit_cancel_remaining(uuid, text) from authenticated;
 
 grant select, update on table public.agency_check_runs to service_role;
 grant select, insert on table public.professional_audit_idempotency to service_role;

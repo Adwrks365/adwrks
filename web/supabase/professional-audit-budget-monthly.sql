@@ -18,22 +18,25 @@ create or replace function public.professional_audit_assert_monthly_cap(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   used bigint;
 begin
   if p_lane <> 'professional' or p_monthly_cap_micros <= 0 then
-    return jsonb_build_object('ok', true);
+    return pg_catalog.jsonb_build_object('ok', true);
   end if;
   insert into public.visibility_monthly_ledger (month, lane, micros_used)
   values (p_month, p_lane, 0)
   on conflict (month, lane) do nothing;
-  select micros_used into used from public.visibility_monthly_ledger where month = p_month and lane = p_lane for update;
+  select v.micros_used into used
+  from public.visibility_monthly_ledger v
+  where v.month = p_month and v.lane = p_lane
+  for update;
   if coalesce(used, 0) + p_add_micros > p_monthly_cap_micros then
-    return jsonb_build_object('ok', false, 'reason', 'monthly_cap', 'micros_used', used, 'cap', p_monthly_cap_micros);
+    return pg_catalog.jsonb_build_object('ok', false, 'reason', 'monthly_cap', 'micros_used', used, 'cap', p_monthly_cap_micros);
   end if;
-  return jsonb_build_object('ok', true, 'micros_used', used, 'cap', p_monthly_cap_micros);
+  return pg_catalog.jsonb_build_object('ok', true, 'micros_used', used, 'cap', p_monthly_cap_micros);
 end;
 $$;
 
@@ -44,7 +47,7 @@ create or replace function public.professional_audit_record_monthly_spend(
 ) returns void
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   if p_micros <= 0 or p_lane <> 'professional' then
@@ -52,7 +55,8 @@ begin
   end if;
   insert into public.visibility_monthly_ledger (month, lane, micros_used)
   values (p_month, p_lane, p_micros)
-  on conflict (month, lane) do update set micros_used = visibility_monthly_ledger.micros_used + excluded.micros_used;
+  on conflict (month, lane) do update
+  set micros_used = public.visibility_monthly_ledger.micros_used + excluded.micros_used;
 end;
 $$;
 
@@ -65,21 +69,28 @@ create or replace function public.professional_audit_budget_snapshot(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   day_used bigint;
   month_used bigint;
 begin
-  select coalesce(micros_used, 0) into day_used from public.visibility_daily_ledger where day = p_day and lane = p_lane;
-  select coalesce(micros_used, 0) into month_used from public.visibility_monthly_ledger where month = p_month and lane = p_lane;
-  return jsonb_build_object(
+  select coalesce(d.micros_used, 0) into day_used
+  from public.visibility_daily_ledger d
+  where d.day = p_day and d.lane = p_lane;
+  select coalesce(m.micros_used, 0) into month_used
+  from public.visibility_monthly_ledger m
+  where m.month = p_month and m.lane = p_lane;
+  return pg_catalog.jsonb_build_object(
     'ok', true,
     'daily_remaining_micros', greatest(0, p_daily_cap_micros - coalesce(day_used, 0)),
     'monthly_remaining_micros', greatest(0, p_monthly_cap_micros - coalesce(month_used, 0))
   );
 end;
 $$;
+
+revoke all on table public.visibility_monthly_ledger from public, anon, authenticated;
+grant select, insert, update on table public.visibility_monthly_ledger to service_role;
 
 revoke all on function public.professional_audit_assert_monthly_cap(text, text, bigint, bigint) from public, anon, authenticated;
 revoke all on function public.professional_audit_record_monthly_spend(text, text, bigint) from public, anon, authenticated;
