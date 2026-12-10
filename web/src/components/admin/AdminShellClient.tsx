@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { AgencyRole } from "@/lib/admin/auth";
 import { AdminLogo } from "./AdminLogo";
-import { IconDashboard, IconHistory, IconLeads, IconLogout } from "./AdminIcons";
+import { IconDashboard, IconHistory, IconLeads, IconLogout, IconProfessionalAudit } from "./AdminIcons";
 import { AdminUserMenu } from "./AdminUserMenu";
 import { AdminWorkspaceProvider } from "./AdminWorkspaceProvider";
 
-const NAV: { href: string; label: string; Icon: typeof IconDashboard }[] = [
+const NAV: { href: string; label: string; Icon: typeof IconDashboard; adminOnly?: boolean }[] = [
   { href: "/admin/", label: "סקירה כללית", Icon: IconDashboard },
   { href: "/admin/leads/", label: "ניהול פניות", Icon: IconLeads },
+  { href: "/admin/professional-audit/", label: "בדיקה מקצועית", Icon: IconProfessionalAudit, adminOnly: true },
   { href: "/admin/history/", label: "היסטוריית בדיקות", Icon: IconHistory },
 ];
 
@@ -61,7 +62,7 @@ export function AdminShellClient({ role, canEdit, displayName, email, showPrevie
         <aside className="admin-sidebar" aria-label="תפריט ניהול">
           <p className="admin-sidebar-label">ניווט</p>
           <nav className="admin-nav">
-            {NAV.map((item) => {
+            {NAV.filter((item) => !item.adminOnly || role === "admin").map((item) => {
               const active =
                 item.href === "/admin/"
                   ? pathname === "/admin/" || pathname === "/admin"

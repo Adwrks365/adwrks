@@ -1752,3 +1752,95 @@
   font-size: 1.1rem;
   line-height: 1;
 }
+
+/* Phase B2 — professional audit */
+.admin-form-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .admin-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-field span {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.admin-module-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .admin-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-module-card {
+  background: #fff;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  cursor: pointer;
+  padding: 1rem;
+  text-align: right;
+  width: 100%;
+}
+
+.admin-module-card.is-selected {
+  border-color: var(--admin-brand);
+  box-shadow: 0 0 0 1px var(--admin-brand);
+}
+
+.admin-module-card.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.admin-module-meta {
+  font-size: 0.8rem;
+  margin: 0.5rem 0 0;
+}
+
+.admin-kpi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.admin-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.admin-checkbox {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+}
+
+.admin-card--padded {
+  margin-top: 1rem;
+}
