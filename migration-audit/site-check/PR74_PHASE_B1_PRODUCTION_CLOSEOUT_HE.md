@@ -10,7 +10,7 @@
 
 ## 1. Commit SHA סופי
 
-_(מתעדכן ב־HEAD לאחר קומיט מסירה זה — ראה סעיף 13 בתשובת הסוכן.)_
+**`e23defc5e70deb7d6f32e142b6a4bd4647bd8cd1`** (תיעוד closeout + verify-after-cleanup; קוד UX ב־`fd111ac`)
 
 ---
 
@@ -19,7 +19,7 @@ _(מתעדכן ב־HEAD לאחר קומיט מסירה זה — ראה סעיף 
 | בדיקה | סטטוס |
 |--------|--------|
 | `mergeable` מול `main` | **PASS** (`CLEAN`) |
-| `gh pr checks 74` (Vercel adwrks + Preview Comments) | **PASS** (על `8d090fa`; יתעדכן אחרי push) |
+| `gh pr checks 74` (Vercel adwrks + Preview Comments) | **PASS** (לאחר push `e23defc`) |
 | Conflicts מול main | **אין** |
 
 ---
