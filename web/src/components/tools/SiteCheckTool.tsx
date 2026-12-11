@@ -1,7 +1,6 @@
 "use client";
 
-import { FormEvent, Suspense, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import { PrivacyConsent } from "@/components/forms/PrivacyConsent";
 import { pushLeadSubmitEvent } from "@/components/GoogleTags";
 import { pushGa4Event } from "@/lib/google-tag-queue";
@@ -22,24 +21,12 @@ import { mergeStep2ProfilePatch } from "@/lib/site-check/visibility-step2-profil
 import { plainHealthLines } from "@/lib/site-check/plain-health-lines";
 import { SiteCheckIconArrowSubmit } from "@/components/tools/SiteCheckIcons";
 
-export function SiteCheckTitle({
-  defaultTitle,
-  seoTitle,
-}: {
-  defaultTitle: string;
-  seoTitle: string;
-}) {
-  const focus = useSearchParams().get("focus");
-  return <h1 className="site-check-title">{focus === "seo" ? seoTitle : defaultTitle}</h1>;
-}
-
 type SiteCheckToolProps = {
   locale: Locale;
   copy: SiteCheckCopy;
   phoneTel: string;
   phoneDisplay: string;
-  defaultTitle: string;
-  seoTitle: string;
+  heroTitle: string;
 };
 
 type ToolStatus = "idle" | "running" | "ready" | "error";
@@ -132,8 +119,7 @@ export function SiteCheckTool({
   copy,
   phoneTel,
   phoneDisplay,
-  defaultTitle,
-  seoTitle,
+  heroTitle,
 }: SiteCheckToolProps) {
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<ToolStatus>("idle");
@@ -591,9 +577,7 @@ export function SiteCheckTool({
   return (
     <div className="site-check-workspace">
       <header className="site-check-hero-copy">
-        <Suspense fallback={<h1 className="site-check-title">{defaultTitle}</h1>}>
-          <SiteCheckTitle defaultTitle={defaultTitle} seoTitle={seoTitle} />
-        </Suspense>
+        <h1 className="site-check-title">{heroTitle}</h1>
         <p className="site-check-lead">{copy.lead}</p>
       </header>
 

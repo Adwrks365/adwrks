@@ -120,7 +120,7 @@ const HE: Omit<ToolsHubPageContent, "liveToolsBadge" | "ctaPrimaryHref" | "ctaSe
     {
       question: "האם כלי הבדיקה חינמיים?",
       answer:
-        "כן. שלושת הכלים הפעילים במרכז — בדיקת נראות, בדיקת מהירות ומחשבון ROI — זמינים ללא תשלום. חלק מהכלים כפופים למכסות יומיות או למגבלות תשתית המפורטות בכל עמוד.",
+        "כן. תשעת הכלים הפעילים במרכז (נראות, מהירות, מחשבונים ובדיקות אתר) זמינים ללא תשלום. חלק מהכלים כפופים למכסות יומיות או למגבלות תשתית המפורטות בכל עמוד.",
     },
     {
       question: "האם נדרשת הרשמה?",
@@ -129,7 +129,7 @@ const HE: Omit<ToolsHubPageContent, "liveToolsBadge" | "ctaPrimaryHref" | "ctaSe
     {
       question: "אילו נתונים אפשר לקבל?",
       answer:
-        "בדיקת נראות: אותות אתר, גוגל ו-AI לפי מה שהמערכת מחזירה בריצה. מהירות: ציון PageSpeed וקטגוריות כשזמינות. ROI: הערכת לידים, רווח, ROI ו-ROAS לפי הקלט שלכם.",
+        "בדיקת נראות: אותות אתר, גוגל ו-AI. מהירות: ציון PageSpeed. מחשבונים: ROI, ROAS, CPL, תקציב ועלות אתר — לפי הקלט שלכם. בדיקות אתר: תגי מדידה ומוכנות לפניות (סריקה סטטית, לא דוח מקצועי).",
     },
     {
       question: "האם התוצאות מבטיחות דירוג גבוה בגוגל?",
@@ -239,7 +239,7 @@ const EN: Omit<ToolsHubPageContent, "liveToolsBadge" | "ctaPrimaryHref" | "ctaSe
     {
       question: "Are the tools free?",
       answer:
-        "Yes. The three live hub tools — visibility check, speed test, and ROI calculator — are free. Some tools have daily quotas or infrastructure limits described on each page.",
+        "Yes. All nine live hub tools (visibility, speed, calculators, and site checks) are free. Some tools have daily quotas or infrastructure limits described on each page.",
     },
     {
       question: "Do I need to register?",
@@ -248,7 +248,7 @@ const EN: Omit<ToolsHubPageContent, "liveToolsBadge" | "ctaPrimaryHref" | "ctaSe
     {
       question: "What data can I get?",
       answer:
-        "Visibility: site, Google, and AI signals returned in that run. Speed: PageSpeed score and categories when available. ROI: estimated leads, profit, ROI, and ROAS from your inputs.",
+        "Visibility: site, Google, and AI signals. Speed: PageSpeed score when available. Calculators: ROI, ROAS, CPL, budget, and website cost from your inputs. Site checks: tracking tags and lead readiness (static scan, not a professional audit).",
     },
     {
       question: "Do results guarantee Google rankings?",

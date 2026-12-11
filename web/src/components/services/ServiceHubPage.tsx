@@ -69,6 +69,10 @@ export function ServiceHubPage({ locale = "he" }: LocaleProps) {
           <Link href={c.HUB_FREE_TOOLS.speed.href} className="sp-text-link">
             {c.HUB_FREE_TOOLS.speed.label}
           </Link>
+          {" · "}
+          <Link href={c.HUB_FREE_TOOLS.hub.href} className="sp-text-link">
+            {c.HUB_FREE_TOOLS.hub.label}
+          </Link>
         </p>
       </Section>
 

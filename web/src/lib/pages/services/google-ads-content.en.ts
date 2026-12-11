@@ -183,6 +183,16 @@ export const GOOGLE_ADS_DISCOVERABILITY = {
   pricingLabel: "Digital marketing pricing",
 } as const;
 
+export const GOOGLE_ADS_PLANNING_TOOLS = {
+  lead: "Before you launch — free planning tools (not a forecast or guarantee):",
+  items: [
+    { href: "/en/tools/roi-calculator/", label: "ROI calculator" },
+    { href: "/en/tools/advertising-budget-calculator/", label: "Ad budget calculator" },
+    { href: "/en/tools/roas-calculator/", label: "ROAS calculator" },
+    { href: "/en/tools/cpl-calculator/", label: "CPL calculator" },
+  ],
+} as const;
+
 export const GOOGLE_ADS_MID_CTA = {
   eyebrow: "Before you start",
   title: "Want to know if Google Ads fits your business?",

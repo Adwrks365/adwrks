@@ -194,7 +194,9 @@ export const PRICING_WHY_INVEST = {
   roiNote:
     "הצלחה בשיווק דיגיטלי תלויה באסטרטגיה, מדידה שוטפת ותקציב מתאים — התוצאות משתנות לפי תחום, תחרות ויעדים. המחשבון שלנו מסייע להעריך תקציב ויעדים; הוא אינו מהווה הבטחה ל-ROI.",
   roiCalculatorHref: "/מחשבון-roi-מעודכן-2026/",
-  roiCalculatorLabel: "חשבו את ה-ROI הצפוי שלכם עם מחשבון ה-ROI שלנו",
+  roiCalculatorLabel: "מאמר ומחשבון ROI מקצועי",
+  roiStandaloneToolHref: "/כלי-בדיקה/מחשבון-roi/",
+  roiStandaloneToolLabel: "מחשבון ROI עצמאי להרצה מהירה",
 } as const;
 
 export const PRICING_CHANNELS = {

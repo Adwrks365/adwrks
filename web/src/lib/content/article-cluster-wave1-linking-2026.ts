@@ -80,7 +80,7 @@ const PATCHES: Record<string, Wave1Patch> = {
     postMarker: "elementor-22310",
     skipIfHrefPresent: "/בדיקת-אתר/",
     sentence: {
-      he: "מהירות היא חלק מהתמונה — לנראות בחיפוש וב-AI אפשר להשתמש ב<a href=\"/בדיקת-אתר/\">בדיקת נראות העסק</a> לצד <a href=\"/בדיקת-מהירות-אתר/\">בדיקת המהירות</a>.",
+      he: "מהירות היא חלק מהתמונה — לנראות בחיפוש וב-AI אפשר להשתמש ב<a href=\"/בדיקת-אתר/\">בדיקת נראות העסק</a> לצד <a href=\"/כלי-בדיקה/בדיקת-מהירות-אתר/\">כלי בדיקת המהירות</a> (המאמר נשאר למדריך מעמיק).",
       en: "",
     },
   },
@@ -162,7 +162,7 @@ const PATCHES: Record<string, Wave1Patch> = {
     skipIfHrefPresent: "/en/website-check/",
     sentence: {
       he: "",
-      en: "Speed is one piece of the puzzle — pair <a href=\"/en/website-speed-test/\">PageSpeed testing</a> with the <a href=\"/en/website-check/\">visibility check</a> for Google and AI answers.",
+      en: "Speed is one piece of the puzzle — pair the <a href=\"/en/tools/website-speed-test/\">speed test tool</a> (this article stays the in-depth guide) with the <a href=\"/en/website-check/\">visibility check</a> for Google and AI answers.",
     },
   },
 };

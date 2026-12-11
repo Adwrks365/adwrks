@@ -406,9 +406,9 @@ const HE: SiteCheckCopy = {
 
 const EN: SiteCheckCopy = {
   path: SITE_CHECK_EN_PATH,
-  seoTitle: "Free website check – SEO, Google rankings & AI visibility | ADWRKS",
+  seoTitle: "Free site check — Google, SEO & AI visibility | ADWRKS",
   seoDescription:
-    "Check for free how your business appears on Google, in AI Overviews, and in OpenAI answers. Get rankings sample, site health, links, and improvement tips. No commitment.",
+    "See how your business appears on Google and in AI answers. Free rankings sample, site health, links, and improvement tips. No commitment.",
   badge: "Free website check · no commitment",
   title: "Free business visibility check on Google and AI",
   seoFocusTitle: "Free SEO check — Google rankings and AI visibility",

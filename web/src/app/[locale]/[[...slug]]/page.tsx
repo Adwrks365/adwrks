@@ -10,7 +10,6 @@ import { LocationLandingPage } from "@/components/locations/LocationLandingPage"
 import { LocationPilotLandingPage } from "@/components/locations/pilot/LocationPilotLandingPage";
 import { TelAvivPilotLandingPage } from "@/components/locations/pilot/TelAvivPilotLandingPage";
 import { LocationsHubPage } from "@/components/locations/LocationsHubPage";
-import { SiteCheckPage } from "@/components/pages/SiteCheckPage";
 import { pathKeyFromLocaleSegments } from "@/i18n/locale";
 import { routing, type Locale } from "@/i18n/routing";
 import { extractJsonLdFromHtml } from "@/lib/content/html";
@@ -37,8 +36,7 @@ import { buildHubJsonLd, buildLocationJsonLd } from "@/lib/pages/locations/schem
 import { isLocationPilotPage, isTelAvivPilotPage } from "@/lib/pages/locations/pilot/location-pilot-gate";
 import { getLocationPilotPageContent, getLocationPilotSeo } from "@/lib/pages/locations/pilot/location-pilot-registry";
 import { buildLocationPilotJsonLd } from "@/lib/pages/locations/pilot/location-pilot-schema";
-import { getSiteCheckView, siteCheckStaticParams } from "@/lib/pages/site-check/registry";
-import { buildSiteCheckJsonLd } from "@/lib/pages/site-check/schema";
+import { isSiteCheckRoutablePath } from "@/lib/pages/site-check/paths";
 import { ToolsHubPage } from "@/components/pages/ToolsHubPage";
 import { PageSpeedToolPage } from "@/components/pages/PageSpeedToolPage";
 import { RoiCalculatorToolPage } from "@/components/pages/RoiCalculatorToolPage";
@@ -75,10 +73,17 @@ function enSchemaContext(
 /** ISR: revalidate content shell hourly without full SSR on every request */
 export const revalidate = 3600;
 
+function isSiteCheckStaticParam(locale: string, slug?: string[]) {
+  const pathKey = pathKeyFromLocaleSegments(locale as Locale, slug);
+  return isSiteCheckRoutablePath(pathKey);
+}
+
 export function generateStaticParams() {
-  const base = getAllLocaleStaticParams();
+  const base = getAllLocaleStaticParams().filter(
+    (entry) => !isSiteCheckStaticParam(entry.locale, entry.slug),
+  );
   const seen = new Set(base.map((entry) => `${entry.locale}:${(entry.slug ?? []).join("/")}`));
-  const extra = [...locationStaticParams(), ...siteCheckStaticParams(), ...toolsStaticParams()].filter(
+  const extra = [...locationStaticParams(), ...toolsStaticParams()].filter(
     (entry) => !seen.has(`${entry.locale}:${entry.slug.join("/")}`),
   );
   return [...base, ...extra];
@@ -116,16 +121,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const hubView = getHubView(pathKey, validLocale);
   if (hubView) {
     return buildAreaMetadata(hubView.path, hubView.copy.seoTitle, hubView.copy.seoDescription, validLocale);
-  }
-
-  const siteCheck = getSiteCheckView(pathKey, validLocale);
-  if (siteCheck) {
-    return buildAreaMetadata(
-      siteCheck.path,
-      siteCheck.copy.seoTitle,
-      siteCheck.copy.seoDescription,
-      validLocale,
-    );
   }
 
   const toolPage = getToolPageView(pathKey, validLocale);
@@ -229,16 +224,6 @@ export default async function CatchAllPage({ params }: PageProps) {
       <>
         <JsonLd data={buildHubJsonLd(hubView, validLocale)} />
         <LocationsHubPage view={hubView} locale={validLocale} />
-      </>
-    );
-  }
-
-  const siteCheck = getSiteCheckView(pathKey, validLocale);
-  if (siteCheck) {
-    return (
-      <>
-        <JsonLd data={buildSiteCheckJsonLd(validLocale, siteCheck.copy)} />
-        <SiteCheckPage view={siteCheck} />
       </>
     );
   }

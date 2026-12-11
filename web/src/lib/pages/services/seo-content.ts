@@ -205,6 +205,8 @@ export const SEO_MID_CTA = {
   body: "נבחן את מצב האתר, נראות בגוגל וב-AI — ונציע הצעת היקף ומחיר מותאמים. רוצים להתחיל לבד? השתמשו בבדיקה החינמית.",
   checkHref: "/בדיקת-אתר/",
   checkLabel: "לבדיקה ראשונית של האתר",
+  toolsHubHref: "/כלי-בדיקה/",
+  toolsHubLabel: "מרכז כלי הבדיקה והמחשבונים",
 };
 
 export const SEO_FINAL_CTA = {

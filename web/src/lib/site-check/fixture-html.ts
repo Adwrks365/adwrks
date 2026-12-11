@@ -31,6 +31,6 @@ export function siteCheckFixtureHtml(slug: "index" | "services" | "contact" | "p
 <meta charset="utf-8" />
 <title>${title}</title>
 <meta name="description" content="${FIXTURE_META_DESCRIPTION}" />
-<meta name="robots" content="index, follow" />
+<meta name="robots" content="noindex, nofollow" />
 </head><body>${NAV}<main>${main}</main></body></html>`;
 }
