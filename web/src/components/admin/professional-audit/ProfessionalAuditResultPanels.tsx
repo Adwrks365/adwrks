@@ -596,6 +596,56 @@ function LeadPanel({ m }: { m: ProfessionalModuleResult }) {
   );
 }
 
+function GoogleVisibilityPanel({ m }: { m: ProfessionalModuleResult }) {
+  const rows = (m.payload.rows as {
+    query: string;
+    device: string;
+    organicPosition: number | null;
+    organicUrl: string | null;
+    notFoundInRange?: boolean;
+    aiStatus?: string;
+    locationReportLabel?: string;
+  }[]) ?? [];
+  const locationLabel = String(m.payload.locationReportLabel ?? "");
+  if (!rows.length) return <p className="admin-muted">{presentationSummaryForModule(m)}</p>;
+  return (
+    <div className="admin-audit-table-wrap">
+      <p className="admin-muted">
+        מיקום: {locationLabel || "—"} · שפה {String(m.payload.searchLanguageCode ?? "")} · עומק{" "}
+        {String((m.payload.settings as { depth?: number } | undefined)?.depth ?? "")}
+      </p>
+      <table className="admin-audit-table">
+        <thead>
+          <tr>
+            <th>ביטוי</th>
+            <th>מכשיר</th>
+            <th>מיקום אורגני</th>
+            <th>עמוד מדורג</th>
+            <th>AI Overview</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={`${r.query}-${r.device}`}>
+              <td>{r.query}</td>
+              <td><BdiLtr>{r.device}</BdiLtr></td>
+              <td>
+                {r.organicPosition != null
+                  ? r.organicPosition
+                  : r.notFoundInRange
+                    ? "לא נמצא בטווח שנבדק"
+                    : "—"}
+              </td>
+              <td><BdiLtr>{r.organicUrl ?? "—"}</BdiLtr></td>
+              <td>{r.aiStatus ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function ModuleBody({
   m,
   clientReport,
@@ -609,6 +659,7 @@ function ModuleBody({
   if (m.moduleId === "pagespeed") return <PageSpeedPanel m={m} />;
   if (m.moduleId === "tracking_tags") return <TrackingPanel m={m} />;
   if (m.moduleId === "lead_readiness") return <LeadPanel m={m} />;
+  if (m.moduleId === "google_visibility") return <GoogleVisibilityPanel m={m} />;
   return <p className="admin-muted">{presentationSummaryForModule(m)}</p>;
 }
 

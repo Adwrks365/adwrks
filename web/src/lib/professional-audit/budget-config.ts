@@ -17,10 +17,22 @@ export function professionalAuditPaidProvidersAllowed(): boolean {
   return v === "1" || v === "true";
 }
 
+/** Never enable mock/fixture paths on live Vercel Production — avoids demo data as real. */
+export function professionalAuditNonProductionDevToolsAllowed(): boolean {
+  return !(process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production");
+}
+
 /** When true, entire audit uses fixtures (dev only). */
 export function professionalAuditMockMode(): boolean {
+  if (!professionalAuditNonProductionDevToolsAllowed()) return false;
   const v = process.env.PROFESSIONAL_AUDIT_MOCK?.trim().toLowerCase();
   return v === "1" || v === "true";
+}
+
+/** Local/CI Google Visibility fixtures — never on Vercel Production. */
+export function professionalAuditGoogleVisibilityFixtureAllowed(): boolean {
+  if (!professionalAuditNonProductionDevToolsAllowed()) return false;
+  return process.env.PROFESSIONAL_AUDIT_GOOGLE_VISIBILITY_FIXTURE?.trim() === "1";
 }
 
 /** Live free engines (site-check, wave2, PSI). Default on in Preview unless MOCK=1. */

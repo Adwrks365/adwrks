@@ -1,4 +1,5 @@
 import type { ProfessionalModuleResult } from "./types";
+import { summarizeGoogleVisibilityKpis, type GoogleVisibilityPhraseRow } from "./google-visibility-serp";
 import type { DetectionStatus } from "@/lib/tracking-tags/types";
 import { labelLeadChannel, labelModuleRunStatus, labelProfessionalModule } from "./display-labels";
 import { leadFindingsFromPayload } from "./format-display";
@@ -113,6 +114,20 @@ export function kpiForModule(m: ProfessionalModuleResult): ModuleKpi {
     };
   }
 
+  if (m.moduleId === "google_visibility") {
+    const rows = (p.rows as GoogleVisibilityPhraseRow[] | undefined) ?? [];
+    const kpis =
+      (p.kpis as ReturnType<typeof summarizeGoogleVisibilityKpis> | undefined) ??
+      (rows.length ? summarizeGoogleVisibilityKpis(rows) : { tested: 0, found: 0, top10: 0, notInRange: 0 });
+    return {
+      moduleId: m.moduleId,
+      titleHe,
+      headline: `${kpis.found}/${kpis.tested}`,
+      sublineHe: `נמצאו · בעשירייה ${kpis.top10} · לא בטווח ${kpis.notInRange}`,
+      statusHe,
+    };
+  }
+
   return {
     moduleId: m.moduleId,
     titleHe,
@@ -140,6 +155,13 @@ export function presentationSummaryForModule(m: ProfessionalModuleResult): strin
   }
   if (m.moduleId === "lead_readiness") {
     return `ציון מוכנות ${p.readinessScore ?? "לא זמין"} (מדגם — לא אימות המרות)`;
+  }
+  if (m.moduleId === "google_visibility") {
+    const rows = (p.rows as GoogleVisibilityPhraseRow[] | undefined) ?? [];
+    const kpis = rows.length ? summarizeGoogleVisibilityKpis(rows) : null;
+    return kpis
+      ? `נראות בגוגל · ${kpis.found} מתוך ${kpis.tested} ביטויים עם מיקום אורגני`
+      : m.summary;
   }
   const raw = m.summary?.trim();
   if (raw && !/^זוהו \d+ מערכות מדידה$/i.test(raw)) return raw;

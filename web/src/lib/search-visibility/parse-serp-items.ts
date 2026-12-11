@@ -69,16 +69,16 @@ function organicRank(row: SerpItem): number | null {
   return null;
 }
 
-export function countOrganicResultsChecked(items: SerpItem[]): number {
+export function countOrganicResultsChecked(items: SerpItem[], maxOrganicDepth: number = ORGANIC_DEPTH): number {
   const organic = items.filter((i) => i.type === "organic" && organicRank(i) != null);
-  const withinDepth = organic.filter((row) => (organicRank(row) ?? 99) <= ORGANIC_DEPTH);
+  const withinDepth = organic.filter((row) => (organicRank(row) ?? 99) <= maxOrganicDepth);
   if (withinDepth.length === 0) return 0;
-  return Math.min(withinDepth.length, ORGANIC_DEPTH);
+  return Math.min(withinDepth.length, maxOrganicDepth);
 }
 
 /** Depth to store on a visibility row — never substitute requested depth when nothing was returned. */
-export function organicDepthCheckedFromItems(items: SerpItem[]): number {
-  return countOrganicResultsChecked(items);
+export function organicDepthCheckedFromItems(items: SerpItem[], maxOrganicDepth: number = ORGANIC_DEPTH): number {
+  return countOrganicResultsChecked(items, maxOrganicDepth);
 }
 
 export function serpItemRestoredFromWeb(item: SerpItem): boolean {
@@ -127,9 +127,10 @@ export function parseSerpItems(
   domain: string,
   homeUrl: string,
   serviceUrl?: string | null,
+  maxOrganicDepth: number = ORGANIC_DEPTH,
 ): ParsedSerp {
   const organic = items.filter((i) => i.type === "organic" && organicRank(i) != null);
-  const organicCount = countOrganicResultsChecked(items);
+  const organicCount = countOrganicResultsChecked(items, maxOrganicDepth);
 
   let position: number | null = null;
   let organicPageNumber: number | null = null;
@@ -139,7 +140,7 @@ export function parseSerpItems(
 
   for (const row of organic) {
     const rank = organicRank(row);
-    if (rank == null || rank > ORGANIC_DEPTH) continue;
+    if (rank == null || rank > maxOrganicDepth) continue;
     const host = serpResultHost(row);
     if (host == null) {
       unresolvedOrganic += 1;

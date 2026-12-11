@@ -3,6 +3,7 @@ import { moduleAvailability } from "./module-registry";
 import { runMockModule } from "./mock-runners";
 import { normalizeProfessionalAuditUrl, assertProfessionalAuditUrlPublic } from "./url-guard";
 import { professionalAuditMockMode } from "./budget-config";
+import { normalizeGoogleVisibilitySettings, GOOGLE_VISIBILITY_MAX_PHRASES } from "./google-visibility-config";
 import type {
   ProfessionalAuditInput,
   ProfessionalAuditReport,
@@ -36,6 +37,30 @@ export async function validateProfessionalAuditInput(
   if (moduleIds.length === 0) return { ok: false, code: "no_modules" };
 
   const market = raw.market ?? { countryCode: "IL", language: "he" as const };
+  const marketNorm = {
+    countryCode: market.countryCode?.trim().slice(0, 2).toUpperCase() || "IL",
+    language: market.language === "en" ? "en" : "he",
+  } as const;
+
+  const googleVisibility =
+    moduleIds.includes("google_visibility")
+      ? normalizeGoogleVisibilitySettings({
+          ...(raw.googleVisibility ?? {}),
+          approvedKeywords: raw.googleVisibility?.approvedKeywords ?? [],
+          market: marketNorm,
+          locationLabelFromForm: raw.locationLabel?.trim(),
+        })
+      : undefined;
+
+  if (moduleIds.includes("google_visibility")) {
+    if (!googleVisibility?.approvedKeywords.length) {
+      return { ok: false, code: "google_visibility_keywords_required" };
+    }
+    if (googleVisibility.approvedKeywords.length > GOOGLE_VISIBILITY_MAX_PHRASES) {
+      return { ok: false, code: "google_visibility_too_many_keywords" };
+    }
+  }
+
   return {
     ok: true,
     input: {
@@ -43,12 +68,10 @@ export async function validateProfessionalAuditInput(
       businessName: raw.businessName?.trim() || undefined,
       vertical: raw.vertical?.trim() || undefined,
       locationLabel: raw.locationLabel?.trim() || undefined,
-      market: {
-        countryCode: market.countryCode?.trim().slice(0, 2).toUpperCase() || "IL",
-        language: market.language === "en" ? "en" : "he",
-      },
+      market: marketNorm,
       leadId: raw.leadId?.trim() || undefined,
       moduleIds: [...new Set(moduleIds)],
+      googleVisibility,
     },
   };
 }

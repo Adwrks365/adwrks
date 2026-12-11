@@ -97,6 +97,24 @@ export function buildExecutiveSummaryBlocks(
       }
     }
 
+    if (m.moduleId === "google_visibility" && (m.status === "completed" || m.status === "partial")) {
+      const rows = (m.payload.rows as { organicPosition?: number | null; notFoundInRange?: boolean }[]) ?? [];
+      const found = rows.filter((r) => r.organicPosition != null).length;
+      const top10 = rows.filter((r) => r.organicPosition != null && r.organicPosition <= 10).length;
+      const missing = rows.filter((r) => r.notFoundInRange).length;
+      if (found > 0) {
+        ok.push(`נראות בגוגל: נמצא מיקום אורגני ב-${found} מתוך ${rows.length} ביטויים שנבדקו (${top10} בעשירייה הראשונה).`);
+      }
+      if (missing > 0) {
+        needsReview.push(
+          `${missing} ביטויים ללא מיקום בטווח שנבדק — זה לא אומר שהאתר לא מאונדקס, רק שלא הופיע בשרטוט האורגני שנסרק.`,
+        );
+      }
+      if (found === 0 && rows.length > 0) {
+        needsAction.push("לא נמצא מיקום אורגני בביטויים שנבדקו — לבחון תוכן, קישורים ותחרות.");
+      }
+    }
+
     if (m.moduleId === "pagespeed" && (m.status === "completed" || m.status === "partial")) {
       const runs = (m.payload.runs as { strategy?: string; scores?: { performance?: number | null } }[]) ?? [];
       const mobile = runs.find((r) => r.strategy === "mobile");

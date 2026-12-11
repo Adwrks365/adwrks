@@ -1,3 +1,4 @@
+import { buildGoogleVisibilityFixtureModule } from "./google-visibility-fixtures";
 import type { ProfessionalAuditInput, ProfessionalModuleResult, ProfessionalAuditModuleId } from "./types";
 import { getModuleDefinition } from "./module-registry";
 
@@ -42,13 +43,7 @@ export async function runMockModule(
         payload: { strategy: "mobile", performanceScore: null, note: "mock_no_score" },
       };
     case "google_visibility":
-      return {
-        ...b,
-        status: "blocked_by_budget",
-        summary: "DataForSEO אינו זמין — חשבון לא נטען.",
-        limitations: ["אין קריאת SERP בתשלום"],
-        payload: { blocked: true, reason: "provider_not_funded" },
-      };
+      return buildGoogleVisibilityFixtureModule(input, "top10");
     case "ai_visibility":
       return {
         ...b,

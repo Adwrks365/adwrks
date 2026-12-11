@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { adminGet } from "./admin-fetch";
@@ -13,6 +13,11 @@ import {
   labelModuleAvailability,
   labelProfessionalModule,
 } from "@/lib/professional-audit/display-labels";
+import {
+  GOOGLE_VISIBILITY_DEFAULT_DEPTH,
+  GOOGLE_VISIBILITY_MAX_PHRASES,
+} from "@/lib/professional-audit/google-visibility-config";
+import { suggestGoogleKeywords } from "@/lib/professional-audit/suggest-google-keywords";
 
 type ModuleCard = {
   moduleId: string;
@@ -65,6 +70,10 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
   const [lastCheckId, setLastCheckId] = useState<string | null>(null);
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const [redirecting, setRedirecting] = useState(false);
+  const [googleKeywordsText, setGoogleKeywordsText] = useState("");
+  const [googleDepth, setGoogleDepth] = useState(GOOGLE_VISIBILITY_DEFAULT_DEPTH);
+  const [googleDevice, setGoogleDevice] = useState<"mobile" | "desktop">("mobile");
+  const [suggestedKeywords, setSuggestedKeywords] = useState<string[]>([]);
   const router = useRouter();
   const searchParams = useSearchParams();
   const STORAGE_KEY = "adwrks-professional-audit-active";
@@ -170,6 +179,14 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
     setApproved(false);
   };
 
+  const approvedGoogleKeywords = useMemo(() => {
+    return googleKeywordsText
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, GOOGLE_VISIBILITY_MAX_PHRASES);
+  }, [googleKeywordsText]);
+
   const refreshEstimate = useCallback(async () => {
     if (selected.size === 0) {
       setEstimate(null);
@@ -181,7 +198,18 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ moduleIds: [...selected] }),
+        body: JSON.stringify({
+          moduleIds: [...selected],
+          locationLabel,
+          market: { countryCode: "IL", language },
+          googleVisibility: selected.has("google_visibility")
+            ? {
+                approvedKeywords: approvedGoogleKeywords,
+                depth: googleDepth,
+                devices: [googleDevice],
+              }
+            : undefined,
+        }),
       });
       const json = (await estRes.json()) as { ok?: boolean; estimate?: Estimate };
       if (!estRes.ok || !json.ok) {
@@ -193,7 +221,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
     } finally {
       setEstimating(false);
     }
-  }, [selected, pushToast]);
+  }, [selected, pushToast, approvedGoogleKeywords, googleDepth, googleDevice, locationLabel, language]);
 
   useEffect(() => {
     void refreshEstimate();
@@ -229,6 +257,15 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
           market: { countryCode: "IL", language },
           moduleIds: [...selected],
           approved: true,
+          googleVisibility: selected.has("google_visibility")
+            ? {
+                approvedKeywords: approvedGoogleKeywords,
+                depth: googleDepth,
+                devices: [googleDevice],
+                searchLanguageCode: language === "en" ? "en" : "he",
+                countryCode: "IL",
+              }
+            : undefined,
         }),
       });
       const json = (await res.json()) as { ok?: boolean; checkId?: string; code?: string };
@@ -333,6 +370,86 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         </div>
       </section>
 
+      {selected.has("google_visibility") ? (
+        <section className="admin-card admin-card--padded">
+          <h2 className="admin-card-title">נראות בגוגל (DataForSEO)</h2>
+          <p className="admin-muted">
+            הזינו ביטויי חיפוש מאושרים (עד {GOOGLE_VISIBILITY_MAX_PHRASES}, שורה לכל ביטוי). אין הרצה לביטויים שלא אושרו
+            כאן. המודול חסום בפרודקשן עד אישור ספק בתשלום. עיר/אזור בשדה למעלה — מזוהה אוטומטית לערי ישראל הנתמכות
+            ב-DataForSEO כשיש התאמה; אחרת חיפוש ברמת מדינה.
+          </p>
+          <div className="admin-actions-row">
+            <button
+              type="button"
+              className="admin-btn admin-btn--ghost"
+              onClick={() => {
+                const s = suggestGoogleKeywords({
+                  businessName,
+                  vertical,
+                  locationLabel,
+                  websiteUrl,
+                });
+                setSuggestedKeywords(s);
+              }}
+            >
+              הצעת ביטויים (מקומי)
+            </button>
+          </div>
+          {suggestedKeywords.length > 0 ? (
+            <ul className="admin-muted">
+              {suggestedKeywords.map((k) => (
+                <li key={k}>
+                  {k}{" "}
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--ghost"
+                    onClick={() =>
+                      setGoogleKeywordsText((prev) => (prev.trim() ? `${prev.trim()}\n${k}` : k))
+                    }
+                  >
+                    הוסף
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <label className="admin-field">
+            <span>ביטויים מאושרים</span>
+            <textarea
+              className="admin-input"
+              rows={5}
+              value={googleKeywordsText}
+              onChange={(e) => setGoogleKeywordsText(e.target.value)}
+              placeholder="ביטוי אחד בכל שורה"
+            />
+          </label>
+          <div className="admin-form-grid">
+            <label className="admin-field">
+              <span>עומק תוצאות (10–100)</span>
+              <input
+                className="admin-input"
+                type="number"
+                min={10}
+                max={100}
+                value={googleDepth}
+                onChange={(e) => setGoogleDepth(Number(e.target.value) || GOOGLE_VISIBILITY_DEFAULT_DEPTH)}
+              />
+            </label>
+            <label className="admin-field">
+              <span>מכשיר</span>
+              <select
+                className="admin-input"
+                value={googleDevice}
+                onChange={(e) => setGoogleDevice(e.target.value as "mobile" | "desktop")}
+              >
+                <option value="mobile">Mobile</option>
+                <option value="desktop">Desktop</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      ) : null}
+
       <section className="admin-card admin-card--padded">
         <div className="admin-card-title-row">
           <h2 className="admin-card-title">מודולים</h2>
@@ -426,7 +543,15 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         <button
           type="button"
           className="admin-btn admin-btn--primary"
-          disabled={!canRun || running || redirecting || selected.size === 0 || !websiteUrl.trim() || !approved}
+          disabled={
+            !canRun ||
+            running ||
+            redirecting ||
+            selected.size === 0 ||
+            !websiteUrl.trim() ||
+            !approved ||
+            (selected.has("google_visibility") && approvedGoogleKeywords.length === 0)
+          }
           onClick={() => void runAudit()}
         >
           {running ? "מריץ בדיקה…" : redirecting ? "מעביר לתוצאות…" : "ביצוע בדיקה"}
