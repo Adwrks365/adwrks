@@ -77,6 +77,10 @@ export async function POST(request: Request, ctx: Ctx) {
   });
 
   if (!sent.ok) {
+    const liveOff = process.env.PROFESSIONAL_AUDIT_EMAIL_LIVE?.trim() !== "1";
+    if (sent.reason === "missing-config" && liveOff) {
+      return NextResponse.json({ ok: false, code: "live_send_disabled" }, { status: 403 });
+    }
     const status = sent.reason === "missing-config" ? 503 : 502;
     return NextResponse.json({ ok: false, code: sent.reason }, { status });
   }

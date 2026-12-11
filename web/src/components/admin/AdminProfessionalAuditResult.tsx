@@ -8,12 +8,12 @@ import {
   ProfessionalAuditResultPanels,
   type ResultViewModel,
 } from "./professional-audit/ProfessionalAuditResultPanels";
-import { ProfessionalAuditDeliveryPanel } from "./professional-audit/ProfessionalAuditDeliveryPanel";
 import type { ProfessionalModuleResult } from "@/lib/professional-audit/types";
 
 type RunRow = {
   check_id: string;
   website_url: string;
+  lead_id?: string | null;
   status: string;
   data_lane?: string;
   created_at: string;
@@ -60,6 +60,8 @@ function toViewModel(run: RunRow): ResultViewModel {
 
 export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
   const [run, setRun] = useState<RunRow | null>(null);
+  const [leadEmail, setLeadEmail] = useState<string | undefined>();
+  const [leadPhone, setLeadPhone] = useState<string | undefined>();
   const [loading, setLoading] = useState(true);
   const [continuing, setContinuing] = useState(false);
 
@@ -76,6 +78,24 @@ export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
       setLoading(false);
     })();
   }, [checkId]);
+
+  useEffect(() => {
+    const leadId = run?.lead_id?.trim();
+    if (!leadId) {
+      setLeadEmail(undefined);
+      setLeadPhone(undefined);
+      return;
+    }
+    (async () => {
+      const res = await adminGet<{ lead: { email?: string | null; phone?: string | null } }>(
+        `/api/admin/leads/${encodeURIComponent(leadId)}/`,
+      );
+      if (res.ok) {
+        setLeadEmail(res.data.lead.email?.trim() || undefined);
+        setLeadPhone(res.data.lead.phone?.trim() || undefined);
+      }
+    })();
+  }, [run?.lead_id]);
 
   const continueRun = async () => {
     setContinuing(true);
@@ -108,12 +128,14 @@ export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
   return (
     <div>
       <AdminPageHeader title="תוצאות בדיקה מקצועית" subtitle={run.website_url} />
-      <ProfessionalAuditResultPanels model={{ ...toViewModel(run), checkId: run.check_id }} />
-      <ProfessionalAuditDeliveryPanel
-        checkId={run.check_id}
-        websiteUrl={run.website_url}
-        businessName={run.result_json?.input?.businessName}
-        status={run.status}
+      <ProfessionalAuditResultPanels
+        model={{
+          ...toViewModel(run),
+          checkId: run.check_id,
+          leadEmail,
+          leadPhone,
+          presentedAt: new Date().toISOString(),
+        }}
       />
       {run.status === "pending" || run.status === "running" ? (
         <p style={{ marginTop: "1rem", display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>

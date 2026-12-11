@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  checkPublicReportRateLimit,
+  checkPublicReportRateLimitAsync,
   publicReportRateLimitKey,
 } from "@/lib/professional-audit/public-report-rate-limit";
 import { loadClientReportByCheckId } from "@/lib/professional-audit/load-client-report";
@@ -11,11 +11,12 @@ type Ctx = { params: Promise<{ token: string }> };
 const NO_STORE = {
   "Cache-Control": "no-store",
   "X-Robots-Tag": "noindex, nofollow",
+  "Referrer-Policy": "no-referrer",
 };
 
 export async function GET(request: Request, ctx: Ctx) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-  const rl = checkPublicReportRateLimit(publicReportRateLimitKey(ip));
+  const rl = await checkPublicReportRateLimitAsync(publicReportRateLimitKey(ip));
   if (!rl.allowed) {
     return NextResponse.json(
       { ok: false, code: "rate_limited" },

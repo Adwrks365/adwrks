@@ -71,6 +71,10 @@ export async function sendProfessionalAuditEmail(
     return { ok: true, mock: true };
   }
 
+  if (process.env.PROFESSIONAL_AUDIT_EMAIL_LIVE?.trim() !== "1") {
+    return { ok: false, reason: "missing-config" };
+  }
+
   const from = process.env.CONTACT_FORM_FROM?.trim();
   const key = process.env.RESEND_API_KEY?.trim();
   if (!from || !key) return { ok: false, reason: "missing-config" };

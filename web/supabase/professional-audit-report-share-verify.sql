@@ -9,4 +9,10 @@ select has_table_privilege('anon', 'public.professional_audit_report_share', 'se
 select proname, prosecdef, proconfig
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public' and p.proname in ('professional_audit_resolve_share', 'professional_audit_touch_share');
+where n.nspname = 'public' and p.proname in (
+  'professional_audit_resolve_share',
+  'professional_audit_touch_share',
+  'professional_audit_public_share_rate'
+);
+
+select has_table_privilege('anon', 'public.professional_audit_public_share_rate', 'select') as anon_rate_select;

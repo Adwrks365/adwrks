@@ -1988,9 +1988,129 @@
   padding: 0.85rem;
 }
 
+.admin-audit-kpi-card__head {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-audit-kpi-card__head h3 {
+  font-size: 0.95rem;
+  margin: 0;
+}
+
 .admin-audit-kpi-card__value {
-  font-size: 0.9rem;
+  font-size: 1.75rem;
+  font-weight: 700;
   margin: 0.35rem 0;
+  line-height: 1.1;
+}
+
+.admin-audit-report-header {
+  margin-bottom: 1rem;
+}
+
+.admin-audit-report-header__title {
+  font-size: 1.35rem;
+  margin: 0 0 0.35rem;
+}
+
+.admin-audit-report-header__status {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.admin-audit-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-audit-accordion__item {
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  overflow: hidden;
+}
+
+.admin-audit-accordion__heading {
+  margin: 0;
+}
+
+.admin-audit-accordion__trigger {
+  align-items: center;
+  background: var(--admin-surface);
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  text-align: right;
+  width: 100%;
+}
+
+.admin-audit-accordion__trigger--section {
+  font: inherit;
+  justify-content: space-between;
+}
+
+.admin-audit-accordion__icon {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.admin-audit-accordion__titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.admin-audit-accordion__title {
+  font-weight: 600;
+}
+
+.admin-audit-accordion__subtitle {
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-audit-accordion__meta {
+  flex: 0 0 auto;
+}
+
+.admin-audit-accordion__chevron {
+  flex: 0 0 auto;
+  opacity: 0.6;
+}
+
+.admin-audit-accordion__panel {
+  border-top: 1px solid var(--admin-border);
+  padding: 0.85rem 1rem 1rem;
+}
+
+.admin-audit-accordion__panel[hidden] {
+  display: none;
+}
+
+.admin-audit-accordion--pdf .admin-audit-accordion__panel,
+.admin-audit-accordion--pdf .admin-audit-accordion__panel[hidden] {
+  display: block !important;
+}
+
+.admin-audit-accordion--pdf .admin-audit-actions,
+.admin-audit-accordion--pdf .no-print,
+.admin-client-report-mode .admin-audit-internal-only {
+  display: none !important;
+}
+
+.admin-audit-actions__bar {
+  flex-wrap: wrap;
 }
 
 .admin-audit-channel-grid {

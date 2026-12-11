@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatAdminDateTime } from "@/lib/admin/format-admin-datetime";
 import {
@@ -21,7 +20,16 @@ import {
   type ExecutiveSummaryBlocks,
 } from "@/lib/professional-audit/executive-summary";
 import { formatLeadFindingRow, leadFindingsFromPayload } from "@/lib/professional-audit/format-display";
+import {
+  collectAllLimitations,
+  keyFindingsFromModules,
+  kpiForModule,
+  presentationSummaryForModule,
+  deriveTrackingCounts,
+} from "@/lib/professional-audit/module-presenters";
 import type { ProfessionalModuleResult } from "@/lib/professional-audit/types";
+import { ModuleIcon } from "./ModuleIcons";
+import { ProfessionalAuditReportActions } from "./ProfessionalAuditReportActions";
 import type { SiteCheckSeoPageRow } from "@/lib/site-check/types";
 import { BdiLtr, MoneyUsd } from "./RtlText";
 
@@ -83,29 +91,9 @@ function ExecutiveSummarySection({ blocks }: { blocks: ExecutiveSummaryBlocks })
       ) : null}
       {blocks.needsReview.length > 0 ? (
         <div>
-          <h3>מה דורש בדיקה נוספת</h3>
+          <h3>מה דורש אימות נוסף</h3>
           <ul>
             {blocks.needsReview.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {blocks.limitations.length > 0 ? (
-        <div>
-          <h3>מגבלות הבדיקה</h3>
-          <ul>
-            {blocks.limitations.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {blocks.recommendations.length > 0 ? (
-        <div>
-          <h3>המלצות לפעולה</h3>
-          <ul>
-            {blocks.recommendations.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
@@ -115,19 +103,118 @@ function ExecutiveSummarySection({ blocks }: { blocks: ExecutiveSummaryBlocks })
   );
 }
 
-function ModuleSummaryCards({ modules }: { modules: ProfessionalModuleResult[] }) {
+function ModuleKpiCards({
+  modules,
+  clientReport,
+}: {
+  modules: ProfessionalModuleResult[];
+  clientReport?: boolean;
+}) {
   return (
     <div className="admin-audit-kpi-grid">
-      {modules.map((m) => (
-        <article key={m.moduleId} className="admin-audit-kpi-card">
-          <h3>{labelProfessionalModule(m.moduleId)}</h3>
-          <p className="admin-audit-kpi-card__value">{m.summary}</p>
-          <p className="admin-muted">
-            {labelModuleRunStatus(m.status)} · {labelDataSource(m.dataSourceLabel)}
-          </p>
-        </article>
-      ))}
+      {modules.map((m) => {
+        const kpi = kpiForModule(m);
+        return (
+          <article key={m.moduleId} className="admin-audit-kpi-card">
+            <div className="admin-audit-kpi-card__head">
+              <ModuleIcon moduleId={m.moduleId} />
+              <h3>{kpi.titleHe}</h3>
+            </div>
+            <p className="admin-audit-kpi-card__value">{kpi.headline}</p>
+            <p className="admin-muted">{kpi.sublineHe}</p>
+            <p className="admin-muted">
+              {kpi.statusHe}
+              {!clientReport ? <> · {labelDataSource(m.dataSourceLabel)}</> : null}
+            </p>
+          </article>
+        );
+      })}
     </div>
+  );
+}
+
+function ModuleAccordion({ modules }: { modules: ProfessionalModuleResult[] }) {
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+
+  const toggle = (id: string) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  return (
+    <div className="admin-audit-accordion">
+      {modules.map((m) => {
+        const expanded = open.has(m.moduleId);
+        const summary = presentationSummaryForModule(m);
+        const panelId = `audit-module-${m.moduleId}`;
+        return (
+          <article key={m.moduleId} className="admin-audit-accordion__item">
+            <h3 className="admin-audit-accordion__heading">
+              <button
+                type="button"
+                className="admin-audit-accordion__trigger"
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                onClick={() => toggle(m.moduleId)}
+              >
+                <span className="admin-audit-accordion__icon">
+                  <ModuleIcon moduleId={m.moduleId} />
+                </span>
+                <span className="admin-audit-accordion__titles">
+                  <span className="admin-audit-accordion__title">{labelProfessionalModule(m.moduleId)}</span>
+                  <span className="admin-muted admin-audit-accordion__subtitle">{summary}</span>
+                </span>
+                <span className="admin-audit-accordion__meta">
+                  {badge(labelModuleRunStatus(m.status), m.status === "completed" ? "ok" : m.status === "failed" ? "error" : "warn")}
+                </span>
+                <span className="admin-audit-accordion__chevron" aria-hidden>
+                  {expanded ? "▴" : "▾"}
+                </span>
+              </button>
+            </h3>
+            <div id={panelId} className="admin-audit-accordion__panel" hidden={!expanded}>
+              <p className="admin-muted">
+                {badge(labelDataSource(m.dataSourceLabel), dataSourceTone(m.dataSourceLabel))}
+              </p>
+              <ModuleBody m={m} />
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function LimitationsAccordion({ lines }: { lines: string[] }) {
+  const [open, setOpen] = useState(false);
+  if (!lines.length) return null;
+  return (
+    <section className="admin-card admin-card--padded">
+      <h2 className="admin-card-title">
+        <button
+          type="button"
+          className="admin-audit-accordion__trigger admin-audit-accordion__trigger--section"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          מגבלות ושיטת הבדיקה
+          <span className="admin-audit-accordion__chevron" aria-hidden>
+            {open ? "▴" : "▾"}
+          </span>
+        </button>
+      </h2>
+      <div className="admin-audit-accordion__panel" hidden={!open}>
+        <ul>
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -286,13 +373,7 @@ function TrackingPanel({ m }: { m: ProfessionalModuleResult }) {
       meaningHe: string;
       tipHe?: string;
     }[]) ?? [];
-  const counts = {
-    checked: Number(p.summaryChecked ?? systems.length),
-    detected: Number(p.summaryDetected ?? systems.filter((s) => s.status === "detected").length),
-    partial: Number(p.summaryPartial ?? systems.filter((s) => s.status === "partial").length),
-    notInScan: Number(p.summaryNotInScan ?? systems.filter((s) => s.status === "not_found").length),
-    unverified: Number(p.summaryUnverified ?? systems.filter((s) => s.status === "unverified").length),
-  };
+  const counts = deriveTrackingCounts(p);
 
   return (
     <div>
@@ -438,7 +519,7 @@ function ModuleBody({ m }: { m: ProfessionalModuleResult }) {
   if (m.moduleId === "pagespeed") return <PageSpeedPanel m={m} />;
   if (m.moduleId === "tracking_tags") return <TrackingPanel m={m} />;
   if (m.moduleId === "lead_readiness") return <LeadPanel m={m} />;
-  return <p className="admin-muted">{m.summary}</p>;
+  return <p className="admin-muted">{presentationSummaryForModule(m)}</p>;
 }
 
 export type ResultViewModel = {
@@ -447,6 +528,7 @@ export type ResultViewModel = {
   businessName?: string;
   createdAt: string;
   finishedAt?: string;
+  presentedAt?: string;
   status: string;
   dataLane?: string;
   modules: ProfessionalModuleResult[];
@@ -456,12 +538,14 @@ export type ResultViewModel = {
   costActualUsd?: number;
   isMockData?: boolean;
   clientReport?: boolean;
+  leadEmail?: string;
+  leadPhone?: string;
 };
 
 export function ProfessionalAuditResultPanels({ model }: { model: ResultViewModel }) {
-  const tabs = useMemo(() => model.modules.map((m) => m.moduleId), [model.modules]);
-  const [tab, setTab] = useState<string>("summary");
   const execBlocks = useMemo(() => buildExecutiveSummaryBlocks(model.modules), [model.modules]);
+  const limitationLines = useMemo(() => collectAllLimitations(model.modules), [model.modules]);
+  const keyFindings = useMemo(() => keyFindingsFromModules(model.modules), [model.modules]);
 
   const durationMin =
     model.finishedAt && model.createdAt
@@ -469,63 +553,59 @@ export function ProfessionalAuditResultPanels({ model }: { model: ResultViewMode
       : null;
 
   const completedModules = model.modules.filter((m) => m.status === "completed" || m.status === "partial").length;
-  const active = model.modules.find((m) => m.moduleId === tab);
   const hideInternalCost = model.clientReport === true;
+  const rootId = "admin-audit-report-root";
 
   return (
-    <div className="admin-professional-audit-result" dir="rtl">
-      <section className="admin-card admin-card--padded">
-        <h2 className="admin-card-title">כותרת הדוח</h2>
-        <dl className="admin-detail-grid">
-          <div className="admin-detail-row">
-            <dt>עסק</dt>
-            <dd>{model.businessName?.trim() || "—"}</dd>
-          </div>
-          <div className="admin-detail-row">
-            <dt>אתר</dt>
-            <dd>
-              <BdiLtr>{model.websiteUrl}</BdiLtr>
-            </dd>
-          </div>
-          <div className="admin-detail-row">
-            <dt>תאריך ושעה</dt>
-            <dd>{formatAdminDateTime(model.createdAt)}</dd>
-          </div>
-          <div className="admin-detail-row">
-            <dt>משך</dt>
-            <dd>{durationMin != null ? `כ-${durationMin} דקות` : model.status === "running" ? "בהרצה…" : "לא זמין"}</dd>
-          </div>
-          <div className="admin-detail-row">
-            <dt>מודולים שהושלמו</dt>
-            <dd>
-              {completedModules} / {model.modules.length}
-            </dd>
-          </div>
-          <div className="admin-detail-row">
-            <dt>סטטוס</dt>
-            <dd>{labelRunStatus(model.status)}</dd>
-          </div>
+    <div id={rootId} className="admin-professional-audit-result" dir="rtl">
+      <header className="admin-audit-report-header">
+        <h1 className="admin-audit-report-header__title">{model.businessName?.trim() || "דוח בדיקה מקצועית"}</h1>
+        <p className="admin-muted">
+          <BdiLtr>{model.websiteUrl}</BdiLtr>
+        </p>
+        <p className="admin-muted">
+          תאריך בדיקה: {formatAdminDateTime(model.createdAt)}
+          {model.presentedAt ? (
+            <> · תצוגת דוח: {formatAdminDateTime(model.presentedAt)}</>
+          ) : null}
+        </p>
+        <div className="admin-audit-report-header__status">
+          {badge(labelRunStatus(model.status), model.status === "completed" ? "ok" : "warn")}
+          <span className="admin-muted">
+            משך: {durationMin != null ? `כ-${durationMin} דקות` : model.status === "running" ? "בהרצה…" : "—"} · מודולים{" "}
+            {completedModules}/{model.modules.length}
+          </span>
           {!hideInternalCost ? (
-            <div className="admin-detail-row">
-              <dt>סביבת נתונים</dt>
-              <dd>{labelDataLane(model.dataLane)}</dd>
-            </div>
+            <>
+              {model.isMockData ? badge("נתוני הדגמה", "warn") : badge("נתונים אמיתיים", "ok")}
+              <span className="admin-muted"> · {labelDataLane(model.dataLane)}</span>
+            </>
           ) : null}
-          {!hideInternalCost && (model.costActualUsd != null || model.costEstimateUsd != null) ? (
-            <div className="admin-detail-row">
-              <dt>עלות API (פנימי)</dt>
-              <dd>
-                <MoneyUsd amount={model.costEstimateUsd ?? 0} /> משוער ·{" "}
-                {model.costActualUsd != null ? <MoneyUsd amount={model.costActualUsd} /> : "לא זמין"} בפועל
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-        {!model.clientReport ? (
-          <p style={{ marginTop: "0.75rem" }}>
-            {model.isMockData ? badge("נתוני הדגמה", "warn") : badge("נתונים אמיתיים", "ok")}
+        </div>
+        {!hideInternalCost && (model.costActualUsd != null || model.costEstimateUsd != null) ? (
+          <p className="admin-muted admin-audit-internal-only">
+            עלות API (פנימי): <MoneyUsd amount={model.costEstimateUsd ?? 0} /> משוער ·{" "}
+            {model.costActualUsd != null ? <MoneyUsd amount={model.costActualUsd} /> : "לא זמין"} בפועל
           </p>
         ) : null}
+      </header>
+
+      {!model.clientReport && model.checkId ? (
+        <ProfessionalAuditReportActions
+          checkId={model.checkId}
+          websiteUrl={model.websiteUrl}
+          businessName={model.businessName}
+          status={model.status}
+          leadEmail={model.leadEmail}
+          leadPhone={model.leadPhone}
+          pdfTargetId={rootId}
+          compact
+        />
+      ) : null}
+
+      <section className="admin-card admin-card--padded">
+        <h2 className="admin-card-title">מדדים מרכזיים</h2>
+        <ModuleKpiCards modules={model.modules} clientReport={model.clientReport} />
       </section>
 
       <section className="admin-card admin-card--padded">
@@ -533,64 +613,23 @@ export function ProfessionalAuditResultPanels({ model }: { model: ResultViewMode
         <ExecutiveSummarySection blocks={execBlocks} />
       </section>
 
-      <section className="admin-card admin-card--padded">
-        <h2 className="admin-card-title">כרטיסי מודולים</h2>
-        <ModuleSummaryCards modules={model.modules} />
-      </section>
-
-      <section className="admin-card admin-card--padded">
-        <h2 className="admin-card-title">פירוט לפי מודול</h2>
-        <div className="admin-audit-tabs">
-          <button
-            type="button"
-            className={tab === "summary" ? "admin-btn admin-btn--secondary" : "admin-btn admin-btn--ghost"}
-            onClick={() => setTab("summary")}
-          >
-            תמצית
-          </button>
-          {tabs.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={tab === id ? "admin-btn admin-btn--secondary" : "admin-btn admin-btn--ghost"}
-              onClick={() => setTab(id)}
-            >
-              {labelProfessionalModule(id)}
-            </button>
-          ))}
-        </div>
-        {tab === "summary" ? (
+      {keyFindings.length > 0 ? (
+        <section className="admin-card admin-card--padded">
+          <h2 className="admin-card-title">ממצאים והמלצות מרכזיות</h2>
           <ul>
-            {model.modules.map((m) => (
-              <li key={m.moduleId} style={{ marginBottom: "0.5rem" }}>
-                <strong>{labelProfessionalModule(m.moduleId)}</strong> — {labelModuleRunStatus(m.status)}: {m.summary}
-              </li>
+            {keyFindings.map((line) => (
+              <li key={line}>{line}</li>
             ))}
           </ul>
-        ) : active ? (
-          <div style={{ marginTop: "0.75rem" }}>
-            <p>
-              <strong>{labelProfessionalModule(active.moduleId)}</strong>{" "}
-              {badge(labelDataSource(active.dataSourceLabel), dataSourceTone(active.dataSourceLabel))}
-            </p>
-            <p className="admin-muted">{active.summary}</p>
-            {active.limitations?.length ? (
-              <p className="admin-muted">מגבלות: {active.limitations.join(" · ")}</p>
-            ) : null}
-            <ModuleBody m={active} />
-          </div>
-        ) : (
-          <p className="admin-muted">לא זמין</p>
-        )}
+        </section>
+      ) : null}
+
+      <section className="admin-card admin-card--padded">
+        <h2 className="admin-card-title">פירוט מודולים</h2>
+        <ModuleAccordion modules={model.modules} />
       </section>
 
-      {!model.clientReport && model.checkId ? (
-        <p className="admin-actions-row">
-          <Link className="admin-btn admin-btn--secondary" href={`/admin/professional-audit/${model.checkId}/report/`}>
-            דוח ללקוח / הדפסה
-          </Link>
-        </p>
-      ) : null}
+      <LimitationsAccordion lines={limitationLines} />
     </div>
   );
 }

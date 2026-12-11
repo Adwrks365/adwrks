@@ -1,6 +1,6 @@
 import type { ProfessionalModuleResult } from "./types";
 import { labelProfessionalModule, labelModuleRunStatus } from "./display-labels";
-import type { DetectionStatus } from "@/lib/tracking-tags/types";
+import { deriveTrackingCounts } from "./module-presenters";
 
 export type ExecutiveSummaryBlocks = {
   ok: string[];
@@ -9,27 +9,6 @@ export type ExecutiveSummaryBlocks = {
   limitations: string[];
   recommendations: string[];
 };
-
-function trackingCounts(payload: Record<string, unknown>) {
-  const systems =
-    (payload.systems as { status: DetectionStatus }[] | undefined) ?? [];
-  const checked = systems.length;
-  const detected = systems.filter((s) => s.status === "detected").length;
-  const partial = systems.filter((s) => s.status === "partial").length;
-  const notFound = systems.filter((s) => s.status === "not_found").length;
-  const unverified = systems.filter((s) => s.status === "unverified").length;
-  const fromSummary =
-    typeof payload.summaryChecked === "number"
-      ? {
-          checked: payload.summaryChecked as number,
-          detected: payload.summaryDetected as number,
-          partial: payload.summaryPartial as number,
-          notFound: payload.summaryNotInScan as number,
-          unverified: payload.summaryUnverified as number,
-        }
-      : null;
-  return fromSummary ?? { checked, detected, partial, notFound, unverified };
-}
 
 export function buildExecutiveSummaryBlocks(modules: ProfessionalModuleResult[]): ExecutiveSummaryBlocks {
   const ok: string[] = [];
@@ -68,16 +47,21 @@ export function buildExecutiveSummaryBlocks(modules: ProfessionalModuleResult[])
     }
 
     if (m.moduleId === "tracking_tags" && m.status === "completed") {
-      const c = trackingCounts(m.payload);
+      const c = deriveTrackingCounts(m.payload);
       needsReview.push(
-        `מערכות מדידה: נבדקו ${c.checked} מערכות · זוהו במלואן ${c.detected} · חלקית ${c.partial} · לא בסריקה ${c.notFound} · לא ניתן לאמת ${c.unverified}.`,
+        `מערכות מדידה: נבדקו ${c.checked} · זוהו במלואן ${c.detected} · חלקית ${c.partial} · לא בסריקה ${c.notInScan}.`,
       );
-      if (c.detected + c.partial === 0) {
+      if (c.partial > 0) {
         needsReview.push(
-          "לא זוהו תגים ב-HTML שנסרק — ייתכן טעינה דרך GTM, לאחר הסכמה או ב-JavaScript שלא נכלל במדגם.",
+          "זיהוי חלקי (למשל מזהה בקוד JavaScript) אינו מאמת שמדידה או המרות פועלים — נדרש אימות ידני בדפדפן.",
         );
-      } else if (c.partial > 0 || c.notFound > 0) {
-        needsAction.push("יש מערכות שלא זוהו במלואן — מומלץ אימות ידני בדפדפן (תג Assistant / Network).");
+      }
+      if (c.identified === 0 && c.checked > 0) {
+        needsReview.push(
+          "מערכת שלא זוהתה בסריקה אינה בהכרח תקלה — ייתכן טעינה דרך GTM, לאחר הסכמה או מחוץ למדגם.",
+        );
+      } else if (c.partial > 0 || c.notInScan > 0) {
+        needsAction.push("מומלץ לאמת ידנית מערכות שלא זוהו במלואן לפני שינוי חשבונות מודעות.");
       }
       if (c.detected > 0) {
         ok.push(`זוהו במלואן ${c.detected} מערכות מדידה בקוד שנסרק.`);
@@ -108,14 +92,11 @@ export function buildExecutiveSummaryBlocks(modules: ProfessionalModuleResult[])
       needsAction.push(`${name}: ${statusHe} — ${m.summary}`);
     }
 
-    for (const lim of m.limitations ?? []) {
-      if (lim.trim()) limitations.push(lim.trim());
-    }
   }
 
   const uniqueLimits = [...new Set(limitations)].slice(0, 12);
   if (!ok.length && modules.some((m) => m.status === "completed")) {
-    ok.push("המודולים שנבחרו הושלמו — עברו לפירוט בטאבים.");
+    ok.push("המודולים שנבחרו הושלמו — פרטים בכרטיסי המודולים למטה.");
   }
 
   if (needsAction.length === 0 && needsReview.length === 0 && ok.length > 0) {

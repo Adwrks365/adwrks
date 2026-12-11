@@ -78,3 +78,52 @@ $$;
 
 revoke all on function public.professional_audit_touch_share(text) from public, anon, authenticated;
 grant execute on function public.professional_audit_touch_share(text) to service_role;
+
+-- Durable public report rate limit (per bucket / minute window).
+create table if not exists public.professional_audit_public_share_rate (
+  bucket_key text not null,
+  window_start timestamptz not null,
+  hit_count integer not null default 0,
+  primary key (bucket_key, window_start)
+);
+
+create index if not exists professional_audit_public_share_rate_window_idx
+  on public.professional_audit_public_share_rate (window_start);
+
+alter table public.professional_audit_public_share_rate enable row level security;
+revoke all on table public.professional_audit_public_share_rate from anon, authenticated;
+grant select, insert, update, delete on table public.professional_audit_public_share_rate to service_role;
+
+create or replace function public.professional_audit_public_share_rate(
+  p_bucket text,
+  p_max integer default 30,
+  p_window_sec integer default 60
+) returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_now timestamptz := pg_catalog.now();
+  v_window timestamptz := pg_catalog.date_trunc('minute', v_now);
+  v_count integer;
+begin
+  if p_bucket is null or pg_catalog.length(p_bucket) < 1 then
+    return pg_catalog.jsonb_build_object('allowed', false, 'retry_after_sec', 60);
+  end if;
+  insert into public.professional_audit_public_share_rate as r (bucket_key, window_start, hit_count)
+  values (left(p_bucket, 128), v_window, 1)
+  on conflict (bucket_key, window_start)
+  do update set hit_count = r.hit_count + 1
+  returning hit_count into v_count;
+  delete from public.professional_audit_public_share_rate
+  where window_start < v_window - make_interval(secs => greatest(p_window_sec * 2, 120));
+  if v_count > greatest(p_max, 1) then
+    return pg_catalog.jsonb_build_object('allowed', false, 'retry_after_sec', 60);
+  end if;
+  return pg_catalog.jsonb_build_object('allowed', true);
+end;
+$$;
+
+revoke all on function public.professional_audit_public_share_rate(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.professional_audit_public_share_rate(text, integer, integer) to service_role;

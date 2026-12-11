@@ -6,6 +6,7 @@ export type ClientSafeReport = {
   websiteUrl: string;
   checkedAt: string;
   finishedAt?: string;
+  presentedAt: string;
   modules: ProfessionalModuleResult[];
   executiveBlocks: ReturnType<typeof buildExecutiveSummaryBlocks>;
 };
@@ -27,6 +28,7 @@ export function buildClientSafeReport(input: {
     websiteUrl: input.websiteUrl,
     checkedAt: input.createdAt,
     finishedAt: input.finishedAt,
+    presentedAt: new Date().toISOString(),
     modules,
     executiveBlocks: buildExecutiveSummaryBlocks(modules),
   };
