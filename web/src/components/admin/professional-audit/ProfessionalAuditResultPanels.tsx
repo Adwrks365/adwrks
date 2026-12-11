@@ -629,6 +629,7 @@ export type ResultViewModel = {
   isMockData?: boolean;
   clientReport?: boolean;
   pdfMode?: boolean;
+  reportLanguage?: "he" | "en";
   leadEmail?: string;
   leadPhone?: string;
 };
@@ -697,6 +698,7 @@ export function ProfessionalAuditResultPanels({ model }: { model: ResultViewMode
           status={model.status}
           leadEmail={model.leadEmail}
           leadPhone={model.leadPhone}
+          reportLanguage={model.reportLanguage}
           compact
         />
       ) : null}

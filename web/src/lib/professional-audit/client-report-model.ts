@@ -7,6 +7,7 @@ export type ClientSafeReport = {
   checkedAt: string;
   finishedAt?: string;
   presentedAt: string;
+  reportLanguage: "he" | "en";
   modules: ProfessionalModuleResult[];
   executiveBlocks: ReturnType<typeof buildExecutiveSummaryBlocks>;
 };
@@ -16,6 +17,7 @@ export function buildClientSafeReport(input: {
   websiteUrl: string;
   createdAt: string;
   finishedAt?: string;
+  reportLanguage?: "he" | "en";
   modules: ProfessionalModuleResult[];
 }): ClientSafeReport {
   const modules = input.modules.map((m) => ({
@@ -29,6 +31,7 @@ export function buildClientSafeReport(input: {
     checkedAt: input.createdAt,
     finishedAt: input.finishedAt,
     presentedAt: new Date().toISOString(),
+    reportLanguage: input.reportLanguage === "en" ? "en" : "he",
     modules,
     executiveBlocks: buildExecutiveSummaryBlocks(modules, { clientFacing: true }),
   };
