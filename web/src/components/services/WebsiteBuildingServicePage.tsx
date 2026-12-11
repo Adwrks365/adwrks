@@ -41,6 +41,17 @@ export function WebsiteBuildingServicePage({ locale = "he" }: LocaleProps) {
           <div className="wb-outcomes-copy">
             <p className="wb-body-lead">{c.WEBSITE_BUILDING_OUTCOMES.intro}</p>
             <p className="wb-body-text">{c.WEBSITE_BUILDING_OUTCOMES.closing}</p>
+            <p className="wb-body-text">
+              {c.WEBSITE_BUILDING_FREE_TOOLS.lead}{" "}
+              {c.WEBSITE_BUILDING_FREE_TOOLS.items.map((item, index) => (
+                <span key={item.href}>
+                  {index > 0 ? " · " : null}
+                  <Link href={item.href} className="sp-text-link">
+                    {item.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
           </div>
           <aside className="wb-outcomes-panel">
             <h3 className="wb-panel-title wb-panel-title--compact">

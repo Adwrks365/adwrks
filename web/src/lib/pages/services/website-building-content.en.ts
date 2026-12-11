@@ -187,6 +187,15 @@ export const WEBSITE_BUILDING_FAQ = [
   },
 ] as const;
 
+export const WEBSITE_BUILDING_FREE_TOOLS = {
+  lead: "While you plan and before launch — free checks (no commitment):",
+  items: [
+    { href: "/en/tools/website-cost-calculator/", label: "Website cost estimate" },
+    { href: "/en/tools/website-speed-test/", label: "Website speed test" },
+    { href: "/en/tools/lead-readiness-checker/", label: "Lead readiness check" },
+  ],
+} as const;
+
 export const WEBSITE_BUILDING_GUIDE_PATHS = [
   "/en/website-building-pricing/",
   "/en/wordpress-website-cost/",

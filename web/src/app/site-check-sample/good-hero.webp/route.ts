@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteCheckFixtureAssetHeaders } from "@/lib/site-check/fixture-response";
 
 const TINY_WEBP = Buffer.from(
   "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAgA0JaQAA3AA/vuUAAA=",
@@ -8,9 +9,6 @@ const TINY_WEBP = Buffer.from(
 export function GET() {
   return new NextResponse(TINY_WEBP, {
     status: 200,
-    headers: {
-      "Content-Type": "image/webp",
-      "Cache-Control": "no-store",
-    },
+    headers: siteCheckFixtureAssetHeaders("image/webp"),
   });
 }

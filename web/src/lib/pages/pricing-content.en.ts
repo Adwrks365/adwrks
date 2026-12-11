@@ -179,7 +179,9 @@ export const PRICING_WHY_INVEST = {
   roiNote:
     "Success in digital marketing depends on strategy, ongoing measurement, and a realistic budget — results vary by industry, competition, and goals. Our calculator helps you estimate budget and targets; it is not a guarantee of ROI.",
   roiCalculatorHref: "/en/roi-calculator-2026/",
-  roiCalculatorLabel: "Calculate your expected ROI with our ROI calculator",
+  roiCalculatorLabel: "ROI guide with embedded calculator",
+  roiStandaloneToolHref: "/en/tools/roi-calculator/",
+  roiStandaloneToolLabel: "Standalone ROI calculator",
 } as const;
 
 export const PRICING_CHANNELS = {

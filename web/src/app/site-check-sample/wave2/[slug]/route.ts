@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { isWave2FixtureSlug, wave2FixtureHtml } from "@/lib/public-scan/wave2-fixture-html";
+import {
+  SITE_CHECK_FIXTURE_ROBOTS,
+  siteCheckFixtureHtmlHeaders,
+} from "@/lib/site-check/fixture-response";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -18,7 +22,7 @@ export async function GET(_request: Request, context: Params) {
   if (slug === "scan-blocked") {
     return new NextResponse("Blocked", {
       status: 403,
-      headers: { "x-robots-tag": "noindex, nofollow" },
+      headers: { "X-Robots-Tag": SITE_CHECK_FIXTURE_ROBOTS },
     });
   }
 
@@ -30,6 +34,6 @@ export async function GET(_request: Request, context: Params) {
   if (!html) return new NextResponse("Not found", { status: 404 });
 
   return new NextResponse(html, {
-    headers: { "Content-Type": "text/html; charset=utf-8" },
+    headers: siteCheckFixtureHtmlHeaders(),
   });
 }
