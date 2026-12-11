@@ -20,6 +20,7 @@ export type ShareRecord = {
 
 type MockRow = ShareRecord & { tokenHashHex: string };
 
+import { isQaPublicReportFixtureToken } from "./qa-fixture-report";
 import { professionalAuditShareStoreMode } from "./share-store-mode";
 
 export { professionalAuditShareStoreMode } from "./share-store-mode";
@@ -169,6 +170,10 @@ export async function revokeProfessionalAuditShare(shareId: string, checkId: str
 export async function resolveProfessionalAuditShareToken(
   token: string,
 ): Promise<{ checkId: string; dataLane: "prod" | "preview" } | null> {
+  if (isQaPublicReportFixtureToken(token)) {
+    return { checkId: "qa-visual-fixture-check", dataLane: "preview" };
+  }
+
   const mode = professionalAuditShareStoreMode();
   const hex = hashHex(token);
   const now = Date.now();

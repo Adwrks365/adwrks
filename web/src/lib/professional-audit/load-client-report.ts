@@ -1,11 +1,16 @@
 import { createAdminServiceClient } from "@/lib/admin/supabase-server";
 import type { ProfessionalModuleResult } from "./types";
 import { buildClientSafeReport, type ClientSafeReport } from "./client-report-model";
+import { buildQaPublicReportFixture, isQaPublicReportFixtureEnabled } from "./qa-fixture-report";
 
 export async function loadClientReportByCheckId(
   checkId: string,
   dataLane: "prod" | "preview",
 ): Promise<ClientSafeReport | null> {
+  if (isQaPublicReportFixtureEnabled() && checkId === "qa-visual-fixture-check") {
+    return buildQaPublicReportFixture();
+  }
+
   const supabase = createAdminServiceClient();
   const { data, error } = await supabase
     .from("agency_check_runs")
