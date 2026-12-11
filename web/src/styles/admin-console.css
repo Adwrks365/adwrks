@@ -2144,6 +2144,15 @@
   margin-bottom: 0.75rem;
 }
 
+.admin-client-report-page {
+  min-height: 100vh;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.admin-client-report-page .admin-client-report {
+  max-width: min(960px, 100%);
+}
+
 .admin-client-report {
   max-width: 960px;
   margin: 0 auto;
