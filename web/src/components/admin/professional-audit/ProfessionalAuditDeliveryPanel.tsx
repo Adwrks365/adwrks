@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { professionalAuditShareStoreMode } from "@/lib/professional-audit/share-store-mode";
+import { useEffect, useState } from "react";
+import {
+  isShareActionsDisabled,
+  parseShareStoreModeFromApi,
+  shareCapabilityLabelHe,
+  shareCreateErrorMessageHe,
+  type ShareStoreModeState,
+} from "@/lib/professional-audit/share-capability-ui";
 
 type Props = {
   checkId: string;
@@ -18,7 +24,7 @@ export function ProfessionalAuditDeliveryPanel({
   leadEmail,
   status,
 }: Props) {
-  const shareMode = professionalAuditShareStoreMode();
+  const [shareMode, setShareMode] = useState<ShareStoreModeState>("loading");
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [emailTo, setEmailTo] = useState(leadEmail ?? "");
@@ -26,6 +32,18 @@ export function ProfessionalAuditDeliveryPanel({
   const [message, setMessage] = useState<string | null>(null);
 
   const canDeliver = status === "completed" || status === "partial";
+
+  useEffect(() => {
+    if (!canDeliver) return;
+    void (async () => {
+      const res = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/share/`, {
+        credentials: "same-origin",
+      });
+      const json = (await res.json()) as { ok?: boolean; mode?: string };
+      if (res.ok && json.ok) setShareMode(parseShareStoreModeFromApi(json.mode));
+      else setShareMode("unknown");
+    })();
+  }, [canDeliver, checkId]);
 
   const createShare = async () => {
     setBusy(true);
@@ -39,7 +57,7 @@ export function ProfessionalAuditDeliveryPanel({
       });
       const json = (await res.json()) as { ok?: boolean; shareUrl?: string; code?: string; message?: string };
       if (!res.ok || !json.ok) {
-        setMessage(json.message ?? "לא ניתן ליצור קישור שיתוף (תשתית SQL / mock).");
+        setMessage(shareCreateErrorMessageHe(json.code, json.message));
         return;
       }
       setShareUrl(json.shareUrl ?? null);
@@ -109,19 +127,17 @@ export function ProfessionalAuditDeliveryPanel({
       <p className="admin-muted">
         פתיחת דוח, PDF או שיתוף אינם מריצים סריקה מחדש ואינם צורכים תקציב ספקים.
       </p>
-      <p className="admin-muted">
-        מצב שיתוף:{" "}
-        {shareMode === "sql"
-          ? "מחובר למסד (לאחר התקנת SQL)"
-          : shareMode === "file-mock"
-            ? "QA mock (קובץ מקומי)"
-            : "מוכן להתקנה — נדרש אישור SQL או MOCK_DIR"}
-      </p>
+      <p className="admin-muted">מצב שיתוף: {shareCapabilityLabelHe(shareMode)}</p>
       <div className="admin-actions-row">
         <a className="admin-btn admin-btn--secondary" href={`/admin/professional-audit/${checkId}/report/`}>
           תצוגת דוח ללקוח
         </a>
-        <button type="button" className="admin-btn admin-btn--ghost" disabled={busy || shareMode === "disabled"} onClick={() => void createShare()}>
+        <button
+          type="button"
+          className="admin-btn admin-btn--ghost"
+          disabled={isShareActionsDisabled(shareMode, busy)}
+          onClick={() => void createShare()}
+        >
           יצירת קישור שיתוף מאובטח
         </button>
       </div>

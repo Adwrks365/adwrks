@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { formatAdminDateTime } from "@/lib/admin/format-admin-datetime";
-import { professionalAuditShareStoreMode } from "@/lib/professional-audit/share-store-mode";
+import {
+  isShareActionsDisabled,
+  parseShareStoreModeFromApi,
+  shareCapabilityLabelHe,
+  shareCreateErrorMessageHe,
+  type ShareStoreModeState,
+} from "@/lib/professional-audit/share-capability-ui";
 import type { DeliveryEvent } from "@/lib/professional-audit/delivery-log";
 import type { ShareRecord } from "@/lib/professional-audit/share-store";
 import {
@@ -56,7 +62,7 @@ export function ProfessionalAuditReportActions({
   reportLanguage = "he",
   compact,
 }: Props) {
-  const shareMode = professionalAuditShareStoreMode();
+  const [shareMode, setShareMode] = useState<ShareStoreModeState>("loading");
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [ttlDays, setTtlDays] = useState(30);
   const [shares, setShares] = useState<ShareRecord[]>([]);
@@ -75,20 +81,23 @@ export function ProfessionalAuditReportActions({
   const canDeliver = status === "completed" || status === "partial";
 
   const reloadMeta = useCallback(async () => {
-    if (shareMode === "disabled") return;
     const res = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/share/`, {
       credentials: "same-origin",
     });
     const json = (await res.json()) as {
       ok?: boolean;
+      mode?: string;
       shares?: ShareRecord[];
       deliveries?: DeliveryEvent[];
     };
     if (res.ok && json.ok) {
+      setShareMode(parseShareStoreModeFromApi(json.mode));
       setShares(json.shares ?? []);
       setDeliveries(json.deliveries ?? []);
+    } else {
+      setShareMode("unknown");
     }
-  }, [checkId, shareMode]);
+  }, [checkId]);
 
   useEffect(() => {
     if (leadEmail) setEmailTo(leadEmail);
@@ -112,7 +121,7 @@ export function ProfessionalAuditReportActions({
 
   if (!canDeliver) return null;
 
-  const shareDisabled = shareMode === "disabled";
+  const shareDisabled = isShareActionsDisabled(shareMode, busy);
   const liveShareUrl = shareUrl;
 
   const createShare = async () => {
@@ -125,9 +134,9 @@ export function ProfessionalAuditReportActions({
         headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
         body: JSON.stringify({ ttlDays }),
       });
-      const json = (await res.json()) as { ok?: boolean; shareUrl?: string; message?: string };
+      const json = (await res.json()) as { ok?: boolean; shareUrl?: string; message?: string; code?: string };
       if (!res.ok || !json.ok) {
-        setMessage(json.message ?? "יצירת קישור שיתוף אינה זמינה — נדרשת התקנת SQL או mock ל-QA.");
+        setMessage(shareCreateErrorMessageHe(json.code, json.message));
         return;
       }
       const url = json.shareUrl ?? null;
@@ -284,14 +293,7 @@ export function ProfessionalAuditReportActions({
   return (
     <section className={`admin-card admin-card--padded admin-audit-actions${compact ? " admin-audit-actions--compact" : ""}`}>
       <h2 className="admin-card-title">פעולות דוח</h2>
-      <p className="admin-muted">
-        שיתוף:{" "}
-        {shareMode === "sql"
-          ? "מוכן (SQL — לא הותקן עדיין במסד החי)"
-          : shareMode === "file-mock"
-            ? "QA mock"
-            : "לא פעיל — ממתין להתקנת SQL"}
-      </p>
+      <p className="admin-muted">שיתוף: {shareCapabilityLabelHe(shareMode)}</p>
       <div className="admin-actions-row admin-audit-actions__bar">
         <Link className="admin-btn admin-btn--secondary" href={`/admin/professional-audit/${checkId}/report/`}>
           צפייה בדוח ללקוח
