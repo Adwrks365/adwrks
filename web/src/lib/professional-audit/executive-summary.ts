@@ -10,7 +10,13 @@ export type ExecutiveSummaryBlocks = {
   recommendations: string[];
 };
 
-export function buildExecutiveSummaryBlocks(modules: ProfessionalModuleResult[]): ExecutiveSummaryBlocks {
+export type ExecutiveSummaryOptions = { clientFacing?: boolean };
+
+export function buildExecutiveSummaryBlocks(
+  modules: ProfessionalModuleResult[],
+  options?: ExecutiveSummaryOptions,
+): ExecutiveSummaryBlocks {
+  const clientFacing = options?.clientFacing === true;
   const ok: string[] = [];
   const needsAction: string[] = [];
   const needsReview: string[] = [];
@@ -60,8 +66,15 @@ export function buildExecutiveSummaryBlocks(modules: ProfessionalModuleResult[])
         needsReview.push(
           "מערכת שלא זוהתה בסריקה אינה בהכרח תקלה — ייתכן טעינה דרך GTM, לאחר הסכמה או מחוץ למדגם.",
         );
-      } else if (c.partial > 0 || c.notInScan > 0) {
-        needsAction.push("מומלץ לאמת ידנית מערכות שלא זוהו במלואן לפני שינוי חשבונות מודעות.");
+      } else if (c.partial > 0) {
+        const line =
+          "מומלץ לאמת ידנית מערכות עם זיהוי חלקי לפני שינוי חשבונות מודעות.";
+        if (clientFacing) needsReview.push(line);
+        else needsAction.push(line);
+      } else if (c.notInScan > 0 && !clientFacing) {
+        needsReview.push(
+          "חלק מהמערכות לא הופיעו בסריקה — ייתכן שהן לא רלוונטיות לעסק או נטענות בנתיב אחר (GTM, הסכמה).",
+        );
       }
       if (c.detected > 0) {
         ok.push(`זוהו במלואן ${c.detected} מערכות מדידה בקוד שנסרק.`);
@@ -85,7 +98,16 @@ export function buildExecutiveSummaryBlocks(modules: ProfessionalModuleResult[])
     }
 
     if (m.moduleId === "pagespeed" && (m.status === "completed" || m.status === "partial")) {
-      ok.push("ביצועים: ציוני PageSpeed נאספו מהספק (מדידת מעבדה / CrUX לפי זמינות).");
+      const runs = (m.payload.runs as { strategy?: string; scores?: { performance?: number | null } }[]) ?? [];
+      const mobile = runs.find((r) => r.strategy === "mobile");
+      const desktop = runs.find((r) => r.strategy === "desktop");
+      const mPerf = mobile?.scores?.performance;
+      const dPerf = desktop?.scores?.performance;
+      const partialMsg =
+        runs.length > 0 && (mPerf == null || dPerf == null) && (mPerf != null || dPerf != null)
+          ? " התקבלו נתוני ביצועים חלקיים."
+          : "";
+      ok.push(`ביצועים (PageSpeed): נאספו ציוני מעבדה לפי זמינות הספק.${partialMsg}`);
     }
 
     if (m.status === "failed" || m.status === "blocked_by_budget") {

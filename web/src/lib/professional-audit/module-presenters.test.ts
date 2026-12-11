@@ -4,6 +4,7 @@ import {
   deriveTrackingCounts,
   presentationSummaryForModule,
   trackingCountsLineHe,
+  trackingKpiHeadline,
 } from "./module-presenters";
 import type { ProfessionalModuleResult } from "./types";
 
@@ -26,6 +27,7 @@ test("tracking counts from systems not legacy summary text", () => {
   assert.match(trackingCountsLineHe(c), /נבדקו 11/);
   assert.match(trackingCountsLineHe(c), /זוהו במלואן 2/);
   assert.doesNotMatch(trackingCountsLineHe(c), /זוהו 11/);
+  assert.equal(trackingKpiHeadline(c), "2 מלא · 2 חלקי");
 });
 
 test("presentationSummaryForModule ignores wrong stored tracking summary", () => {

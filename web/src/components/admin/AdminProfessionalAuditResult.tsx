@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { adminGet } from "./admin-fetch";
 import { AdminPageHeader } from "./AdminPageHeader";
 import {
@@ -59,6 +60,7 @@ function toViewModel(run: RunRow): ResultViewModel {
 }
 
 export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
+  const router = useRouter();
   const [run, setRun] = useState<RunRow | null>(null);
   const [leadEmail, setLeadEmail] = useState<string | undefined>();
   const [leadPhone, setLeadPhone] = useState<string | undefined>();
@@ -162,9 +164,21 @@ export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
         </p>
       ) : null}
       <p style={{ marginTop: "1.25rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-        <Link href="/admin/professional-audit/" className="admin-btn admin-btn--ghost">
+        <button
+          type="button"
+          className="admin-btn admin-btn--ghost"
+          onClick={() => {
+            if (
+              window.confirm(
+                "לפתוח טופס בדיקה חדשה? הרצה נוספת תדרוש אישור מחודש ואין להריץ שוב את אותה בדיקה.",
+              )
+            ) {
+              router.push("/admin/professional-audit/?new=1");
+            }
+          }}
+        >
           בדיקה חדשה
-        </Link>
+        </button>
         <Link href="/admin/history/" className="admin-btn admin-btn--ghost">
           היסטוריה
         </Link>

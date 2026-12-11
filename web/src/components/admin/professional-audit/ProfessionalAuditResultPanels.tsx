@@ -26,7 +26,10 @@ import {
   kpiForModule,
   presentationSummaryForModule,
   deriveTrackingCounts,
+  type ModuleKpi,
 } from "@/lib/professional-audit/module-presenters";
+import { clientFacingLine } from "@/lib/professional-audit/client-report-copy";
+import { pageSpeedKpiForClient, pageSpeedRunsFromPayload } from "@/lib/professional-audit/pagespeed-presenter";
 import type { ProfessionalModuleResult } from "@/lib/professional-audit/types";
 import { ModuleIcon } from "./ModuleIcons";
 import { ProfessionalAuditReportActions } from "./ProfessionalAuditReportActions";
@@ -72,7 +75,7 @@ function ExecutiveSummarySection({ blocks }: { blocks: ExecutiveSummaryBlocks })
       {blocks.ok.length > 0 ? (
         <div>
           <h3>מה נמצא תקין</h3>
-          <ul>
+          <ul className="admin-audit-rtl-list">
             {blocks.ok.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -82,7 +85,7 @@ function ExecutiveSummarySection({ blocks }: { blocks: ExecutiveSummaryBlocks })
       {blocks.needsAction.length > 0 ? (
         <div>
           <h3>מה דורש טיפול</h3>
-          <ul>
+          <ul className="admin-audit-rtl-list">
             {blocks.needsAction.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -92,7 +95,7 @@ function ExecutiveSummarySection({ blocks }: { blocks: ExecutiveSummaryBlocks })
       {blocks.needsReview.length > 0 ? (
         <div>
           <h3>מה דורש אימות נוסף</h3>
-          <ul>
+          <ul className="admin-audit-rtl-list">
             {blocks.needsReview.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -103,6 +106,40 @@ function ExecutiveSummarySection({ blocks }: { blocks: ExecutiveSummaryBlocks })
   );
 }
 
+function expandModuleKpis(modules: ProfessionalModuleResult[]): { key: string; kpi: ModuleKpi; m: ProfessionalModuleResult }[] {
+  const out: { key: string; kpi: ModuleKpi; m: ProfessionalModuleResult }[] = [];
+  for (const m of modules) {
+    if (m.moduleId === "pagespeed") {
+      const runs = pageSpeedRunsFromPayload(m.payload);
+      const statusHe = labelModuleRunStatus(m.status);
+      const { partial } = pageSpeedKpiForClient(runs);
+      for (const strategy of ["desktop", "mobile"] as const) {
+        const run = runs.find((r) => r.strategy === strategy);
+        const stratHe = strategy === "mobile" ? "נייד" : "מחשב";
+        const perf = run?.scores?.performance;
+        const headline = perf != null ? String(perf) : "לא זמין";
+        let sublineHe = perf != null ? "ביצועים (מעבדה)" : run?.error ? `לא זמין — ${String(run.error)}` : "לא זמין";
+        if (partial && strategy === "mobile") sublineHe += " · התקבלו נתוני ביצועים חלקיים";
+        out.push({
+          key: `pagespeed-${strategy}`,
+          m,
+          kpi: {
+            moduleId: m.moduleId,
+            titleHe: `PageSpeed · ${stratHe}`,
+            headline,
+            sublineHe,
+            statusHe,
+          },
+        });
+      }
+      if (runs.length === 0) out.push({ key: m.moduleId, m, kpi: kpiForModule(m) });
+      continue;
+    }
+    out.push({ key: m.moduleId, m, kpi: kpiForModule(m) });
+  }
+  return out;
+}
+
 function ModuleKpiCards({
   modules,
   clientReport,
@@ -110,12 +147,12 @@ function ModuleKpiCards({
   modules: ProfessionalModuleResult[];
   clientReport?: boolean;
 }) {
+  const entries = expandModuleKpis(modules);
   return (
     <div className="admin-audit-kpi-grid">
-      {modules.map((m) => {
-        const kpi = kpiForModule(m);
+      {entries.map(({ key, kpi, m }) => {
         return (
-          <article key={m.moduleId} className="admin-audit-kpi-card">
+          <article key={key} className="admin-audit-kpi-card">
             <div className="admin-audit-kpi-card__head">
               <ModuleIcon moduleId={m.moduleId} />
               <h3>{kpi.titleHe}</h3>
@@ -133,7 +170,15 @@ function ModuleKpiCards({
   );
 }
 
-function ModuleAccordion({ modules }: { modules: ProfessionalModuleResult[] }) {
+function ModuleAccordion({
+  modules,
+  clientReport,
+  pdfMode,
+}: {
+  modules: ProfessionalModuleResult[];
+  clientReport?: boolean;
+  pdfMode?: boolean;
+}) {
   const [open, setOpen] = useState<Set<string>>(() => new Set());
 
   const toggle = (id: string) => {
@@ -148,7 +193,7 @@ function ModuleAccordion({ modules }: { modules: ProfessionalModuleResult[] }) {
   return (
     <div className="admin-audit-accordion">
       {modules.map((m) => {
-        const expanded = open.has(m.moduleId);
+        const expanded = pdfMode ? true : open.has(m.moduleId);
         const summary = presentationSummaryForModule(m);
         const panelId = `audit-module-${m.moduleId}`;
         return (
@@ -177,10 +222,12 @@ function ModuleAccordion({ modules }: { modules: ProfessionalModuleResult[] }) {
               </button>
             </h3>
             <div id={panelId} className="admin-audit-accordion__panel" hidden={!expanded}>
-              <p className="admin-muted">
-                {badge(labelDataSource(m.dataSourceLabel), dataSourceTone(m.dataSourceLabel))}
-              </p>
-              <ModuleBody m={m} />
+              {!clientReport ? (
+                <p className="admin-muted">
+                  {badge(labelDataSource(m.dataSourceLabel), dataSourceTone(m.dataSourceLabel))}
+                </p>
+              ) : null}
+              <ModuleBody m={m} clientReport={clientReport} pdfMode={pdfMode} />
             </div>
           </article>
         );
@@ -189,8 +236,9 @@ function ModuleAccordion({ modules }: { modules: ProfessionalModuleResult[] }) {
   );
 }
 
-function LimitationsAccordion({ lines }: { lines: string[] }) {
+function LimitationsAccordion({ lines, pdfMode }: { lines: string[]; pdfMode?: boolean }) {
   const [open, setOpen] = useState(false);
+  const expanded = pdfMode ? true : open;
   if (!lines.length) return null;
   return (
     <section className="admin-card admin-card--padded">
@@ -198,19 +246,19 @@ function LimitationsAccordion({ lines }: { lines: string[] }) {
         <button
           type="button"
           className="admin-audit-accordion__trigger admin-audit-accordion__trigger--section"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
+          aria-expanded={expanded}
+          onClick={() => !pdfMode && setOpen((v) => !v)}
         >
           מגבלות ושיטת הבדיקה
           <span className="admin-audit-accordion__chevron" aria-hidden>
-            {open ? "▴" : "▾"}
+            {expanded ? "▴" : "▾"}
           </span>
         </button>
       </h2>
-      <div className="admin-audit-accordion__panel" hidden={!open}>
-        <ul>
+      <div className="admin-audit-accordion__panel" hidden={!expanded}>
+        <ul className="admin-audit-rtl-list">
           {lines.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line}>{clientFacingLine(line)}</li>
           ))}
         </ul>
       </div>
@@ -218,7 +266,40 @@ function LimitationsAccordion({ lines }: { lines: string[] }) {
   );
 }
 
-function TechnicalSeoPanel({ m }: { m: ProfessionalModuleResult }) {
+function SeoPageTable({ rows }: { rows: SiteCheckSeoPageRow[] }) {
+  return (
+    <div className="admin-table-wrap admin-audit-pdf-avoid-break">
+      <table className="admin-table admin-audit-seo-table">
+        <thead>
+          <tr>
+            <th>עמוד</th>
+            <th>סטטוס</th>
+            <th>כותרת</th>
+            <th>תיאור מטא</th>
+            <th>H1</th>
+            <th>אינדוקס (robots)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((pg) => (
+            <tr key={pg.url}>
+              <td>
+                <BdiLtr>{pg.url}</BdiLtr>
+              </td>
+              <td>{labelPageScanStatus(pg.scanStatus)}</td>
+              <td>{cellOrDash(pg.title)}</td>
+              <td>{cellOrDash(pg.metaDescription)}</td>
+              <td>{cellOrDash(pg.h1)}</td>
+              <td>{cellOrDash(pg.robots) || "לא נבדק"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TechnicalSeoPanel({ m, clientReport }: { m: ProfessionalModuleResult; clientReport?: boolean }) {
   const p = m.payload;
   const rows = (p.seoPageRows as SiteCheckSeoPageRow[] | undefined) ?? [];
   const findings = (p.findings as { pageUrl: string; observation: string; recommendedStep: string }[]) ?? [];
@@ -241,34 +322,14 @@ function TechnicalSeoPanel({ m }: { m: ProfessionalModuleResult }) {
         {metrics?.brokenLinksVerified != null ? <li>קישורים שבורים שאומתו: {metrics.brokenLinksVerified}</li> : null}
       </ul>
       {rows.length > 0 ? (
-        <div className="admin-table-wrap">
-          <table className="admin-table admin-audit-seo-table">
-            <thead>
-              <tr>
-                <th>עמוד</th>
-                <th>סטטוס</th>
-                <th>כותרת</th>
-                <th>תיאור מטא</th>
-                <th>H1</th>
-                <th>אינדוקס (robots)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((pg) => (
-                <tr key={pg.url}>
-                  <td>
-                    <BdiLtr>{pg.url}</BdiLtr>
-                  </td>
-                  <td>{labelPageScanStatus(pg.scanStatus)}</td>
-                  <td>{cellOrDash(pg.title)}</td>
-                  <td>{cellOrDash(pg.metaDescription)}</td>
-                  <td>{cellOrDash(pg.h1)}</td>
-                  <td>{cellOrDash(pg.robots) || "לא נבדק"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        clientReport ? (
+          <section className="admin-audit-appendix admin-audit-pdf-avoid-break">
+            <h3 className="admin-card-title admin-subtitle">נספח — פירוט עמודים שנסרקו ({rows.length})</h3>
+            <SeoPageTable rows={rows} />
+          </section>
+        ) : (
+          <SeoPageTable rows={rows} />
+        )
       ) : null}
       {topics.length > 0 ? (
         <>
@@ -311,9 +372,13 @@ function TechnicalSeoPanel({ m }: { m: ProfessionalModuleResult }) {
 }
 
 function PageSpeedPanel({ m }: { m: ProfessionalModuleResult }) {
-  const runs = (m.payload.runs as Record<string, unknown>[]) ?? [];
+  const runs = pageSpeedRunsFromPayload(m.payload);
+  const { partial } = pageSpeedKpiForClient(runs);
   return (
     <div>
+      {partial ? (
+        <p className="admin-callout admin-callout--warn admin-audit-pdf-avoid-break">התקבלו נתוני ביצועים חלקיים.</p>
+      ) : null}
       {runs.length === 0 ? <p>לא זמין</p> : null}
       {runs.map((r) => {
         const strategy = String(r.strategy ?? "—");
@@ -362,6 +427,23 @@ function PageSpeedPanel({ m }: { m: ProfessionalModuleResult }) {
   );
 }
 
+function trackingEvidenceCell(s: {
+  id: string;
+  status: string;
+  publicId: string | null;
+  evidence: { kind: string; summary: string }[];
+  meaningHe: string;
+  tipHe?: string;
+}): string {
+  const raw = s.evidence[0]?.summary ?? s.meaningHe;
+  let text = clientFacingLine(raw);
+  if (s.id === "gtm" && s.status === "partial" && !s.publicId?.trim()) {
+    text =
+      "זיהוי חלקי — לא אומת מזהה GTM במקור. ייתכן שמדובר ב-gtag/Google Analytics ולא ב-Google Tag Manager; מומלץ לבדוק במקור.";
+  }
+  return text;
+}
+
 function TrackingPanel({ m }: { m: ProfessionalModuleResult }) {
   const p = m.payload;
   const systems =
@@ -398,7 +480,7 @@ function TrackingPanel({ m }: { m: ProfessionalModuleResult }) {
                 <td>{labelTrackingSystem(s.id)}</td>
                 <td>{labelTrackingStatus(s.status)}</td>
                 <td>{s.publicId?.trim() ? <BdiLtr>{s.publicId}</BdiLtr> : "—"}</td>
-                <td>{s.evidence[0]?.summary ?? s.meaningHe}</td>
+                <td>{trackingEvidenceCell(s)}</td>
               </tr>
             ))}
           </tbody>
@@ -514,8 +596,16 @@ function LeadPanel({ m }: { m: ProfessionalModuleResult }) {
   );
 }
 
-function ModuleBody({ m }: { m: ProfessionalModuleResult }) {
-  if (m.moduleId === "technical_seo") return <TechnicalSeoPanel m={m} />;
+function ModuleBody({
+  m,
+  clientReport,
+  pdfMode: _pdfMode,
+}: {
+  m: ProfessionalModuleResult;
+  clientReport?: boolean;
+  pdfMode?: boolean;
+}) {
+  if (m.moduleId === "technical_seo") return <TechnicalSeoPanel m={m} clientReport={clientReport} />;
   if (m.moduleId === "pagespeed") return <PageSpeedPanel m={m} />;
   if (m.moduleId === "tracking_tags") return <TrackingPanel m={m} />;
   if (m.moduleId === "lead_readiness") return <LeadPanel m={m} />;
@@ -538,12 +628,16 @@ export type ResultViewModel = {
   costActualUsd?: number;
   isMockData?: boolean;
   clientReport?: boolean;
+  pdfMode?: boolean;
   leadEmail?: string;
   leadPhone?: string;
 };
 
 export function ProfessionalAuditResultPanels({ model }: { model: ResultViewModel }) {
-  const execBlocks = useMemo(() => buildExecutiveSummaryBlocks(model.modules), [model.modules]);
+  const execBlocks = useMemo(
+    () => buildExecutiveSummaryBlocks(model.modules, { clientFacing: model.clientReport }),
+    [model.modules, model.clientReport],
+  );
   const limitationLines = useMemo(() => collectAllLimitations(model.modules), [model.modules]);
   const keyFindings = useMemo(() => keyFindingsFromModules(model.modules), [model.modules]);
 
@@ -554,10 +648,15 @@ export function ProfessionalAuditResultPanels({ model }: { model: ResultViewMode
 
   const completedModules = model.modules.filter((m) => m.status === "completed" || m.status === "partial").length;
   const hideInternalCost = model.clientReport === true;
-  const rootId = "admin-audit-report-root";
+  const rootId = model.clientReport ? "client-audit-report-body" : "admin-audit-report-root";
+  const pdfMode = model.pdfMode === true;
 
   return (
-    <div id={rootId} className="admin-professional-audit-result" dir="rtl">
+    <div
+      id={rootId}
+      className={`admin-professional-audit-result${pdfMode ? " admin-professional-audit-result--pdf" : ""}`}
+      dir="rtl"
+    >
       <header className="admin-audit-report-header">
         <h1 className="admin-audit-report-header__title">{model.businessName?.trim() || "דוח בדיקה מקצועית"}</h1>
         <p className="admin-muted">
@@ -598,7 +697,6 @@ export function ProfessionalAuditResultPanels({ model }: { model: ResultViewMode
           status={model.status}
           leadEmail={model.leadEmail}
           leadPhone={model.leadPhone}
-          pdfTargetId={rootId}
           compact
         />
       ) : null}
@@ -626,10 +724,10 @@ export function ProfessionalAuditResultPanels({ model }: { model: ResultViewMode
 
       <section className="admin-card admin-card--padded">
         <h2 className="admin-card-title">פירוט מודולים</h2>
-        <ModuleAccordion modules={model.modules} />
+        <ModuleAccordion modules={model.modules} clientReport={model.clientReport} pdfMode={pdfMode} />
       </section>
 
-      <LimitationsAccordion lines={limitationLines} />
+      <LimitationsAccordion lines={limitationLines} pdfMode={pdfMode} />
     </div>
   );
 }
