@@ -45,6 +45,26 @@ type Estimate = {
   modules: ModuleCard["estimate"][];
 };
 
+type OpsStatus = {
+  globalPaidAllowed: boolean;
+  serpCacheTtlHours: number;
+  firstRunGuardEnabled: boolean;
+  moduleActivation: {
+    google_visibility: { enabled: boolean; envKey: string | null };
+    ai_visibility: { enabled: boolean; envKey: string | null };
+  };
+  providerPreflight:
+    | {
+        ok: true;
+        balanceUsd: number;
+        lowBalanceWarning: boolean;
+        reserveUsd: number;
+        balanceAfterRunUsd: number;
+      }
+    | { ok: false; messageHe: string }
+    | null;
+};
+
 type ProgressState = {
   total: number;
   completedCount: number;
@@ -73,6 +93,8 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
   const [googleKeywordsText, setGoogleKeywordsText] = useState("");
   const [googleDepth, setGoogleDepth] = useState(GOOGLE_VISIBILITY_DEFAULT_DEPTH);
   const [googleDevice, setGoogleDevice] = useState<"mobile" | "desktop">("mobile");
+  const [googleForceRefresh, setGoogleForceRefresh] = useState(false);
+  const [opsStatus, setOpsStatus] = useState<OpsStatus | null>(null);
   const [suggestedKeywords, setSuggestedKeywords] = useState<string[]>([]);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -207,21 +229,32 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
                 approvedKeywords: approvedGoogleKeywords,
                 depth: googleDepth,
                 devices: [googleDevice],
+                forceRefresh: googleForceRefresh,
               }
             : undefined,
         }),
       });
-      const json = (await estRes.json()) as { ok?: boolean; estimate?: Estimate };
+      const json = (await estRes.json()) as { ok?: boolean; estimate?: Estimate; ops?: OpsStatus };
       if (!estRes.ok || !json.ok) {
         pushToast("לא ניתן לחשב אומדן.", "error");
         setEstimate(null);
         return;
       }
       setEstimate(json.estimate ?? null);
+      setOpsStatus(json.ops ?? null);
     } finally {
       setEstimating(false);
     }
-  }, [selected, pushToast, approvedGoogleKeywords, googleDepth, googleDevice, locationLabel, language]);
+  }, [
+    selected,
+    pushToast,
+    approvedGoogleKeywords,
+    googleDepth,
+    googleDevice,
+    googleForceRefresh,
+    locationLabel,
+    language,
+  ]);
 
   useEffect(() => {
     void refreshEstimate();
@@ -264,6 +297,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
                 devices: [googleDevice],
                 searchLanguageCode: language === "en" ? "en" : "he",
                 countryCode: "IL",
+                forceRefresh: googleForceRefresh,
               }
             : undefined,
         }),
@@ -447,6 +481,14 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
               </select>
             </label>
           </div>
+          <label className="admin-checkbox">
+            <input
+              type="checkbox"
+              checked={googleForceRefresh}
+              onChange={(e) => setGoogleForceRefresh(e.target.checked)}
+            />
+            <span>רענון SERP — דלג על מטמון מקצועי (עלות ספק מחדש, בכפוף לתקציב)</span>
+          </label>
         </section>
       ) : null}
 
@@ -520,11 +562,34 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
           <h2 className="admin-card-title">אומדן עלות (הצעה בלבד)</h2>
           <ul className="admin-kpi-row">
             <li>מודולים שנבחרו: {estimate.selectedModuleCount ?? selected.size}</li>
-            <li>עלות משוערת: ${estimate.totalUsdTypical.toFixed(2)}</li>
-            {estimate.totalUsdMax > estimate.totalUsdTypical ? (
-              <li>עלות מרבית: ${estimate.totalUsdMax.toFixed(2)}</li>
-            ) : null}
+            <li>עלות משוערת: ${estimate.totalUsdTypical.toFixed(4)}</li>
+            <li>עלות מרבית (ריזרב): ${estimate.totalUsdMax.toFixed(4)}</li>
+            <li>תקציב יומי (מוצע): ${estimate.dailyBudgetUsdRemaining.toFixed(2)} נותר</li>
+            <li>תקציב חודשי (מוצע): ${estimate.monthlyBudgetUsdRemaining.toFixed(2)} נותר</li>
+            <li>תקרה לבדיקה (מוצע): ${estimate.perRunCapUsd.toFixed(2)}</li>
           </ul>
+          {opsStatus ? (
+            <ul className="admin-muted admin-kpi-row">
+              <li>
+                הפעלת ספק גלובלית: {opsStatus.globalPaidAllowed ? "מאושרת" : "חסומה"}
+              </li>
+              <li>
+                Google Visibility בתשלום:{" "}
+                {opsStatus.moduleActivation.google_visibility.enabled ? "מאושר" : "חסום בשרת"}
+              </li>
+              <li>מטמון SERP מקצועי: TTL {opsStatus.serpCacheTtlHours} שעות</li>
+              {opsStatus.firstRunGuardEnabled ? <li>מגבלת בדיקה ראשונה: פעילה (1 ביטוי, עומק 20)</li> : null}
+              {opsStatus.providerPreflight?.ok === true ? (
+                <li>
+                  יתרת DataForSEO: ${opsStatus.providerPreflight.balanceUsd.toFixed(2)}
+                  {opsStatus.providerPreflight.lowBalanceWarning ? " · התראה: יתרה נמוכה" : ""}
+                  {" · "}אחרי בדיקה (אומדן): ~${opsStatus.providerPreflight.balanceAfterRunUsd.toFixed(2)}
+                </li>
+              ) : opsStatus.providerPreflight?.ok === false ? (
+                <li>יתרת ספק: {opsStatus.providerPreflight.messageHe}</li>
+              ) : null}
+            </ul>
+          ) : null}
           {estimate.allModulesFreeOfApiCost ? (
             <p className="admin-callout admin-callout--ok">הבדיקה אינה כרוכה בעלות API.</p>
           ) : (

@@ -54,6 +54,8 @@ export function labelModuleRunStatus(status: string): string {
 
 export const DATA_SOURCE_LABEL_HE: Record<string, string> = {
   live: "נתונים אמיתיים",
+  cached: "מטמון מקצועי",
+  mixed: "חלק ממטמון",
   mock: "נתוני הדגמה",
   unavailable: "לא זמין",
   blocked_by_budget: "חסום בתקציב",

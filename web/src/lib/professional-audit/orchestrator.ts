@@ -3,6 +3,7 @@ import { moduleAvailability } from "./module-registry";
 import { runMockModule } from "./mock-runners";
 import { normalizeProfessionalAuditUrl, assertProfessionalAuditUrlPublic } from "./url-guard";
 import { professionalAuditMockMode } from "./budget-config";
+import { violationsForGoogleVisibilityActivation } from "./google-visibility-activation-guard";
 import { normalizeGoogleVisibilitySettings, GOOGLE_VISIBILITY_MAX_PHRASES } from "./google-visibility-config";
 import type {
   ProfessionalAuditInput,
@@ -58,6 +59,10 @@ export async function validateProfessionalAuditInput(
     }
     if (googleVisibility.approvedKeywords.length > GOOGLE_VISIBILITY_MAX_PHRASES) {
       return { ok: false, code: "google_visibility_too_many_keywords" };
+    }
+    const activationViolations = violationsForGoogleVisibilityActivation(googleVisibility);
+    if (activationViolations.length > 0) {
+      return { ok: false, code: "google_visibility_activation_limits" };
     }
   }
 

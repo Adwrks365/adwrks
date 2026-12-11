@@ -35,16 +35,10 @@ export async function runProfessionalModuleLive(
     const gate = await assertPaidProviderInvocationAllowed({
       checkId: ctx.checkId ?? "00000000-0000-0000-0000-000000000000",
       estimatedUsd: 0.25,
+      moduleId: "ai_visibility",
     });
     if (!gate.ok) {
-      const msg =
-        gate.reason === "mock_mode"
-          ? "מצב Mock — אין קריאות ספק"
-          : gate.reason === "paid_not_allowed"
-            ? "ספק בתשלום לא מאושר (PROFESSIONAL_AUDIT_ALLOW_PAID)"
-            : gate.reason === "budget_store_invalid"
-              ? "תקציב מקצועי לא מחובר ל-Supabase"
-              : "תקציב מקצועי חסום או לא זמין";
+      const msg = gate.messageHe;
       return {
         ...unavailablePaidModule(moduleId, msg),
         status: "blocked_by_budget",
@@ -71,16 +65,11 @@ export async function runProfessionalModuleLive(
     const gate = await assertPaidProviderInvocationAllowed({
       checkId,
       estimatedUsd: cost.totalUsdMax,
+      moduleId: "google_visibility",
+      auditInput: input,
     });
     if (!gate.ok) {
-      const msg =
-        gate.reason === "mock_mode"
-          ? "מצב Mock — אין קריאות ספק"
-          : gate.reason === "paid_not_allowed"
-            ? "ספק בתשלום לא מאושר (PROFESSIONAL_AUDIT_ALLOW_PAID)"
-            : gate.reason === "budget_store_invalid"
-              ? "תקציב מקצועי לא מחובר ל-Supabase"
-              : "תקציב מקצועי חסום או לא זמין";
+      const msg = gate.messageHe;
       return {
         ...unavailablePaidModule(moduleId, msg),
         status: "blocked_by_budget",

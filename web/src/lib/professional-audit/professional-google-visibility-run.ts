@@ -1,6 +1,14 @@
+import { getAgencyDataLane } from "@/lib/admin/agency-lane";
 import { fetchDataForSeoOrganicLiveTaskUnchecked } from "@/lib/search-visibility/dataforseo-live-task";
 import { resolveProviderSearchLocation } from "@/lib/search-visibility/provider-search-location";
 import { dataforSeoResolvePoisonedResults } from "@/lib/search-visibility/dataforseo-request-options";
+import { fullCheckBudgetContext } from "@/lib/search-visibility/visibility-check-context";
+import { estimateGoogleVisibilityReserveMicros } from "./google-visibility-estimate";
+import {
+  fetchProfessionalGoogleVisibilitySerp,
+  professionalGoogleVisibilitySerpCacheKey,
+  PROFESSIONAL_SERP_CACHE_TTL_HOURS,
+} from "./professional-google-visibility-cache";
 import {
   type GoogleVisibilityPhraseRow,
   extractSerpLeaders,
@@ -79,26 +87,78 @@ export async function runGoogleVisibilityLive(
   const rows: GoogleVisibilityPhraseRow[] = [];
   let totalCostUsd = 0;
   let partial = false;
+  let cacheHits = 0;
+  let liveFetches = 0;
+  const poisoned = dataforSeoResolvePoisonedResults();
+  const dataLane = getAgencyDataLane();
+  const reserveMicros = estimateGoogleVisibilityReserveMicros(settings);
 
-  for (const device of settings.devices) {
-    for (const query of settings.approvedKeywords) {
-      const checkedAt = new Date().toISOString();
-      try {
-        const result = await fetchDataForSeoOrganicLiveTaskUnchecked({
-          query,
-          locationCode: providerLocation.locationCode,
-          language: settings.searchLanguageCode,
-          device,
-          domain,
-          homeUrl: input.websiteUrl,
-          depth: settings.depth,
-          options: {
+  const runTasks = async () => {
+    for (const device of settings.devices) {
+      for (const query of settings.approvedKeywords) {
+        const checkedAt = new Date().toISOString();
+        try {
+          const cacheKey = professionalGoogleVisibilitySerpCacheKey({
+            phrase: query,
+            locationCode: providerLocation.locationCode,
+            language: settings.searchLanguageCode,
+            device,
+            depth: settings.depth,
             loadAsyncAiOverview: settings.loadAsyncAiOverview,
-            resolvePoisonedResults: dataforSeoResolvePoisonedResults(),
-          },
-        });
+            resolvePoisonedResults: poisoned,
+            dataLane,
+          });
 
-        if (result.costUsd != null) totalCostUsd += result.costUsd;
+          const fetched = await fetchProfessionalGoogleVisibilitySerp({
+            checkId,
+            cacheKey,
+            bypassCache: settings.forceRefresh === true,
+            executeLive: () =>
+              fetchDataForSeoOrganicLiveTaskUnchecked({
+                query,
+                locationCode: providerLocation.locationCode,
+                language: settings.searchLanguageCode,
+                device,
+                domain,
+                homeUrl: input.websiteUrl,
+                depth: settings.depth,
+                options: {
+                  loadAsyncAiOverview: settings.loadAsyncAiOverview,
+                  resolvePoisonedResults: poisoned,
+                },
+              }),
+          });
+
+          if (!fetched.ok) {
+            partial = true;
+            rows.push({
+              query,
+              device,
+              organicPosition: null,
+              organicUrl: null,
+              organicPageNumber: null,
+              organicDepthChecked: 0,
+              organicDepthRequested: settings.depth,
+              notFoundInRange: true,
+              aiStatus: "unverified",
+              aiCitationUrl: null,
+              partialError: fetched.reason,
+              topCompetitors: [],
+              paidResultsSeen: 0,
+              mapsResultsSeen: 0,
+              checkedAt,
+              dataCollectedAt: checkedAt,
+              fromCache: false,
+            });
+            continue;
+          }
+
+          const result = fetched.result;
+          if (fetched.fromCache) cacheHits += 1;
+          else {
+            liveFetches += 1;
+            if (result.costUsd != null) totalCostUsd += result.costUsd;
+          }
         const r = result.row;
         const serpItems = result.serpItems ?? [];
         const topCompetitors = extractSerpLeaders(serpItems, settings.depth, domain, 5);
@@ -121,38 +181,55 @@ export async function runGoogleVisibilityLive(
           paidResultsSeen: result.serpTypeCounts?.paid ?? 0,
           mapsResultsSeen: result.serpTypeCounts?.maps ?? 0,
           checkedAt,
+          dataCollectedAt: fetched.collectedAt,
+          fromCache: fetched.fromCache,
         });
-      } catch {
-        partial = true;
-        rows.push({
-          query,
-          device,
-          organicPosition: null,
-          organicUrl: null,
-          organicPageNumber: null,
-          organicDepthChecked: 0,
-          organicDepthRequested: settings.depth,
-          notFoundInRange: true,
-          aiStatus: "unverified",
-          aiCitationUrl: null,
-          partialError: "provider_error",
-          topCompetitors: [],
-          paidResultsSeen: 0,
-          mapsResultsSeen: 0,
-          checkedAt,
-        });
+        } catch {
+          partial = true;
+          rows.push({
+            query,
+            device,
+            organicPosition: null,
+            organicUrl: null,
+            organicPageNumber: null,
+            organicDepthChecked: 0,
+            organicDepthRequested: settings.depth,
+            notFoundInRange: true,
+            aiStatus: "unverified",
+            aiCitationUrl: null,
+            partialError: "provider_error",
+            topCompetitors: [],
+            paidResultsSeen: 0,
+            mapsResultsSeen: 0,
+            checkedAt,
+            dataCollectedAt: checkedAt,
+            fromCache: false,
+          });
+        }
       }
     }
-  }
+  };
+
+  await fullCheckBudgetContext.run(
+    {
+      runId: checkId,
+      reservedMicros: reserveMicros,
+      confirmedMicros: 0,
+      uncertainMicros: 0,
+    },
+    runTasks,
+  );
 
   const kpis = summarizeGoogleVisibilityKpis(rows);
   const costBreakdown = estimateGoogleVisibilityCost(settings);
+  const dataSourceLabel =
+    cacheHits > 0 && liveFetches === 0 ? "cached" : liveFetches > 0 ? "live" : cacheHits > 0 ? "mixed" : "live";
 
   return {
     moduleId: "google_visibility",
     status: partial ? "partial" : "completed",
     provider: "DataForSEO",
-    dataSourceLabel: "live",
+    dataSourceLabel,
     checkedAt: new Date().toISOString(),
     summary: `נבדקו ${kpis.tested} ביטויים · נמצאו ${kpis.found} · בעשירייה ${kpis.top10}`,
     limitations: [
@@ -162,6 +239,9 @@ export async function runGoogleVisibilityLive(
       settings.loadAsyncAiOverview
         ? "AI Overview — דגימה מ-SERP בלבד, לא מיקום רשמי בגוגל."
         : "AI Overview לא נטען בבקשה זו.",
+      cacheHits > 0
+        ? `${cacheHits} משימות מהמטמון המקצועי (TTL ${PROFESSIONAL_SERP_CACHE_TTL_HOURS}ש׳) — לא נגבה ספק מחדש עבורן.`
+        : "אין שימוש במטמון — כל המשימות נאספו חי.",
     ],
     payload: {
       checkId,
@@ -175,6 +255,9 @@ export async function runGoogleVisibilityLive(
       domain,
       costEstimateUsd: costBreakdown.totalUsdTypical,
       costEstimateMaxUsd: costBreakdown.totalUsdMax,
+      cacheHits,
+      liveFetches,
+      serpCacheTtlHours: PROFESSIONAL_SERP_CACHE_TTL_HOURS,
     },
     costUsdActual: Number(totalCostUsd.toFixed(6)),
   };

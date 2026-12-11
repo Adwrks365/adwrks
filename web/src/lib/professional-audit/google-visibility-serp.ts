@@ -63,6 +63,8 @@ export type GoogleVisibilityPhraseRow = {
   paidResultsSeen: number;
   mapsResultsSeen: number;
   checkedAt: string;
+  dataCollectedAt?: string;
+  fromCache?: boolean;
 };
 
 export function summarizeGoogleVisibilityKpis(rows: GoogleVisibilityPhraseRow[]) {
