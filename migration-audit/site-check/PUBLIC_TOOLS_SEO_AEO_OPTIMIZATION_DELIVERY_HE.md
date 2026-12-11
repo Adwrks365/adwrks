@@ -1,8 +1,8 @@
 # מסירה — יישום SEO ו-AEO לכלים הציבוריים (P0–P1)
 
 **ענף:** `feat/public-tools-seo-aeo-optimization`  
-**Commit SHA:** _יושלם לאחר commit_  
-**Pull Request:** _יושלם לאחר `gh pr create`_  
+**Commit SHA:** `3ec9e94`  
+**Pull Request:** https://github.com/Adwrks365/adwrks/pull/81  
 **Preview:** יופעל ב-Vercel לאחר push לענף (ללא merge ל-production).  
 **תאריך מסירה:** 11.12.2026
 
