@@ -30,7 +30,7 @@ export function buildClientSafeReport(input: {
     finishedAt: input.finishedAt,
     presentedAt: new Date().toISOString(),
     modules,
-    executiveBlocks: buildExecutiveSummaryBlocks(modules),
+    executiveBlocks: buildExecutiveSummaryBlocks(modules, { clientFacing: true }),
   };
 }
 

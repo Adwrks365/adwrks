@@ -19,7 +19,6 @@ type Props = {
   status: string;
   leadEmail?: string;
   leadPhone?: string;
-  pdfTargetId?: string;
   compact?: boolean;
 };
 
@@ -53,7 +52,6 @@ export function ProfessionalAuditReportActions({
   status,
   leadEmail,
   leadPhone,
-  pdfTargetId = "admin-audit-report-root",
   compact,
 }: Props) {
   const shareMode = professionalAuditShareStoreMode();
@@ -170,19 +168,19 @@ export function ProfessionalAuditReportActions({
   };
 
   const downloadPdf = async () => {
-    const el = document.getElementById(pdfTargetId);
-    if (!el) {
-      setMessage("לא נמצא אזור הדוח ל-PDF.");
-      return;
-    }
     setBusy(true);
     try {
-      const { downloadPdfFromElement } = await import("@/lib/professional-audit/download-audit-pdf");
-      const name = `adwrks-audit-${(businessName || websiteUrl).slice(0, 28).replace(/\s+/g, "-")}.pdf`;
-      await downloadPdfFromElement(el, name);
-      setMessage(
-        "קובץ PDF הורד (רינדור לתמונה). לטקסט ניתן לחיפוש — השתמשו ב״הדפסה״ מהדפדפן ושמרו כ-PDF.",
-      );
+      const res = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/client-report/`, {
+        credentials: "same-origin",
+      });
+      const json = (await res.json()) as { ok?: boolean; report?: import("@/lib/professional-audit/client-report-model").ClientSafeReport };
+      if (!res.ok || !json.ok || !json.report) {
+        setMessage("לא ניתן לטעון דוח ללקוח ל-PDF.");
+        return;
+      }
+      const { downloadClientAuditPdf } = await import("@/lib/professional-audit/download-client-audit-pdf");
+      await downloadClientAuditPdf(json.report);
+      setMessage("קובץ PDF ללקוח הורד (תבנית מאובטחת, ללא נתונים פנימיים).");
     } finally {
       setBusy(false);
     }

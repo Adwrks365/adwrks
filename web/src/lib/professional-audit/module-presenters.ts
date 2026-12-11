@@ -2,6 +2,7 @@ import type { ProfessionalModuleResult } from "./types";
 import type { DetectionStatus } from "@/lib/tracking-tags/types";
 import { labelLeadChannel, labelModuleRunStatus, labelProfessionalModule } from "./display-labels";
 import { leadFindingsFromPayload } from "./format-display";
+import { pageSpeedKpiForClient, pageSpeedRunsFromPayload } from "./pagespeed-presenter";
 
 export type TrackingCountSnapshot = {
   checked: number;
@@ -35,7 +36,8 @@ export function trackingCountsLineHe(c: TrackingCountSnapshot): string {
 }
 
 export function trackingKpiHeadline(c: TrackingCountSnapshot): string {
-  return `${c.identified}`;
+  if (c.detected > 0 || c.partial > 0) return `${c.detected} מלא · ${c.partial} חלקי`;
+  return "0";
 }
 
 export function trackingKpiSublineHe(c: TrackingCountSnapshot): string {
@@ -100,13 +102,13 @@ export function kpiForModule(m: ProfessionalModuleResult): ModuleKpi {
   }
 
   if (m.moduleId === "pagespeed") {
-    const runs = (p.runs as { scores?: { performance?: number | null } }[]) ?? [];
-    const perf = runs[0]?.scores?.performance;
+    const runs = pageSpeedRunsFromPayload(p);
+    const kpi = pageSpeedKpiForClient(runs);
     return {
       moduleId: m.moduleId,
       titleHe,
-      headline: perf != null ? String(perf) : "—",
-      sublineHe: runs.length ? "ביצועים (מעבדה)" : "לא זמין",
+      headline: kpi.headline,
+      sublineHe: kpi.sublineHe,
       statusHe,
     };
   }

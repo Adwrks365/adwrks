@@ -6,7 +6,6 @@ import type { ClientSafeReport } from "@/lib/professional-audit/client-report-mo
 import { SITE } from "@/lib/site";
 import { ProfessionalAuditResultPanels, type ResultViewModel } from "./ProfessionalAuditResultPanels";
 import { BdiLtr } from "./RtlText";
-import { downloadPdfFromElement } from "@/lib/professional-audit/download-audit-pdf";
 
 function toResultViewModel(report: ClientSafeReport): ResultViewModel {
   return {
@@ -62,14 +61,10 @@ export function ProfessionalAuditClientReportView({ report, showActions = true }
             className="admin-btn admin-btn--primary"
             disabled={pdfBusy}
             onClick={async () => {
-              const el = document.getElementById("admin-audit-report-root");
-              if (!el) return;
               setPdfBusy(true);
               try {
-                await downloadPdfFromElement(
-                  el,
-                  `adwrks-audit-${report.businessName.slice(0, 24).replace(/\s+/g, "-")}.pdf`,
-                );
+                const { downloadClientAuditPdf } = await import("@/lib/professional-audit/download-client-audit-pdf");
+                await downloadClientAuditPdf(report);
               } finally {
                 setPdfBusy(false);
               }

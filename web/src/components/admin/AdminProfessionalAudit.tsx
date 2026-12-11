@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { adminGet } from "./admin-fetch";
 import { AdminPageHeader } from "./AdminPageHeader";
@@ -64,6 +64,8 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
   const [approved, setApproved] = useState(false);
   const [lastCheckId, setLastCheckId] = useState<string | null>(null);
   const [progress, setProgress] = useState<ProgressState | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const STORAGE_KEY = "adwrks-professional-audit-active";
 
@@ -72,10 +74,14 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
     if (stored && !lastCheckId) setLastCheckId(stored);
   }, [lastCheckId]);
 
-  const advanceLoop = async (checkId: string, moduleOrder: string[]) => {
+  const advanceLoop = async (
+    checkId: string,
+    moduleOrder: string[],
+  ): Promise<{ ok: boolean; finishedAll: boolean }> => {
     const started = Date.now();
     let done = false;
-  let completed = 0;
+    let completed = 0;
+    let failed = false;
     while (!done) {
       const pendingId = moduleOrder[completed];
       const runningLabel = pendingId ? labelProfessionalModule(pendingId) : "מודול";
@@ -103,6 +109,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
       };
       if (!adv.ok || !advJson.ok) {
         pushToast("מודול נכשל או נעצר — ניתן לפתוח מההיסטוריה ולהמשיך.", "error");
+        failed = true;
         break;
       }
       completed = advJson.progress?.completedCount ?? completed + 1;
@@ -126,7 +133,16 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
           }
         : null,
     );
+    return { ok: !failed, finishedAll: done && !failed };
   };
+
+  useEffect(() => {
+    if (searchParams.get("new") === "1") {
+      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem("adwrks-professional-audit-idem");
+      setLastCheckId(null);
+    }
+  }, [searchParams, STORAGE_KEY]);
 
   useEffect(() => {
     const qLead = searchParams.get("leadId");
@@ -192,6 +208,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
       pushToast("יש לאשר עלות משוערת לפני הרצה.", "error");
       return;
     }
+    if (running || redirecting) return;
     setRunning(true);
     const runIdempotencyKey =
       sessionStorage.getItem("adwrks-professional-audit-idem") ||
@@ -225,12 +242,36 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         return;
       }
       sessionStorage.setItem(STORAGE_KEY, checkId);
-      await advanceLoop(checkId, [...selected]);
-      setLastCheckId(checkId);
+      const loop = await advanceLoop(checkId, [...selected]);
       sessionStorage.removeItem(STORAGE_KEY);
       sessionStorage.removeItem("adwrks-professional-audit-idem");
       setProgress(null);
-      pushToast("הבדיקה הסתיימה.", "success");
+
+      const runRes = await adminGet<{
+        run: {
+          status: string;
+          result_json?: { report?: { modules?: { moduleId: string; status: string }[] } };
+        };
+      }>(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/`);
+
+      const runStatus = runRes.ok ? runRes.data.run.status : "completed";
+      const mods = runRes.ok ? (runRes.data.run.result_json?.report?.modules ?? []) : [];
+      const incomplete = mods.filter((m) => m.status === "failed" || m.status === "blocked_by_budget");
+      const isPartial = runStatus === "partial" || !loop.finishedAll || incomplete.length > 0;
+
+      if (isPartial) {
+        const detail =
+          incomplete.length > 0
+            ? `לא הושלם: ${incomplete.map((m) => labelProfessionalModule(m.moduleId)).join(", ")}`
+            : "חלק מהמודולים לא הושלמו";
+        pushToast(`הבדיקה הושלמה חלקית — ${detail}. התוצאות נשמרו בהיסטוריה.`, "error");
+      } else {
+        pushToast("הבדיקה הושלמה בהצלחה. התוצאות נשמרו בהיסטוריה.", "success");
+      }
+
+      setRedirecting(true);
+      router.push(`/admin/professional-audit/${checkId}/`);
+      return;
     } finally {
       setRunning(false);
     }
@@ -385,14 +426,14 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         <button
           type="button"
           className="admin-btn admin-btn--primary"
-          disabled={!canRun || running || selected.size === 0 || !websiteUrl.trim()}
+          disabled={!canRun || running || redirecting || selected.size === 0 || !websiteUrl.trim() || !approved}
           onClick={() => void runAudit()}
         >
-          {running ? "מריץ…" : "ביצוע בדיקה"}
+          {running ? "מריץ בדיקה…" : redirecting ? "מעביר לתוצאות…" : "ביצוע בדיקה"}
         </button>
-        {lastCheckId ? (
+        {lastCheckId && !running && !redirecting ? (
           <Link className="admin-btn admin-btn--secondary" href={`/admin/professional-audit/${lastCheckId}/`}>
-            צפייה בתוצאות
+            צפייה בתוצאות אחרונות
           </Link>
         ) : null}
         <Link className="admin-btn admin-btn--ghost" href="/admin/history/">
