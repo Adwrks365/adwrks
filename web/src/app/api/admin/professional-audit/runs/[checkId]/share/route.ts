@@ -52,7 +52,8 @@ export async function POST(request: Request, ctx: Ctx) {
       {
         ok: false,
         code: "share_store_disabled",
-        message: "תשתית שיתוף מוכנה להתקנה — נדרש אישור SQL או MOCK_DIR ל-QA.",
+        message:
+          "שיתוף כבוי בשרת. הגדירו PROFESSIONAL_AUDIT_REPORT_SHARE_SQL=1 ב-Vercel Production (או MOCK_DIR מקומי) ופרסמו מחדש — לא נדרש SQL נוסף אם הטבלאות כבר קיימות.",
       },
       { status: 503 },
     );
