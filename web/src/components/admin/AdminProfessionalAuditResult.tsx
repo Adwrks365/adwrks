@@ -21,7 +21,7 @@ type RunRow = {
   completed_at: string | null;
   cost_micros?: number;
   result_json: {
-    input?: { businessName?: string; websiteUrl?: string };
+    input?: { businessName?: string; websiteUrl?: string; market?: { language?: string } };
     startedAt?: string;
     finishedAt?: string;
     report?: {
@@ -56,6 +56,7 @@ function toViewModel(run: RunRow): ResultViewModel {
       report?.costActualUsd ??
       (run.cost_micros != null ? run.cost_micros / 1_000_000 : undefined),
     isMockData: report?.isMockData ?? (!liveAny && modules.length > 0),
+    reportLanguage: raw?.input?.market?.language === "en" ? "en" : "he",
   };
 }
 

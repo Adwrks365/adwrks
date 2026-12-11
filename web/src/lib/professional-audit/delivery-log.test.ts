@@ -31,6 +31,7 @@ test("delivery log and email idempotency in mock mode", async () => {
     businessName: "בדיקה",
     websiteUrl: "https://example.test",
     shareUrl: "https://example.test/report/audit/token/",
+    checkedAt: "2026-01-01T00:00:00.000Z",
     subjectOverride: "נושא מותאם",
     bodyTextOverride: "טקסט מותאם",
   });

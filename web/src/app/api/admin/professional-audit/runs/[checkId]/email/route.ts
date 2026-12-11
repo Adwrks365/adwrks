@@ -7,6 +7,7 @@ import { loadClientReportByCheckId } from "@/lib/professional-audit/load-client-
 import { appendDeliveryEvent, emailIdempotencySeen } from "@/lib/professional-audit/delivery-log";
 import {
   buildProfessionalAuditEmail,
+  isProfessionalAuditEmailAddress,
   sendProfessionalAuditEmail,
 } from "@/lib/professional-audit/send-professional-audit-email";
 
@@ -45,12 +46,17 @@ export async function POST(request: Request, ctx: Ctx) {
 
   const to = body.to?.trim() ?? "";
   const shareUrl = body.shareUrl?.trim() ?? "";
-  if (!to) return NextResponse.json({ ok: false, code: "missing_to" }, { status: 400 });
+  if (!to) return NextResponse.json({ ok: false, code: "missing_to", messageHe: "יש להזין כתובת מייל." }, { status: 400 });
+  if (!isProfessionalAuditEmailAddress(to)) {
+    return NextResponse.json({ ok: false, code: "invalid_to", messageHe: "כתובת המייל אינה תקינה." }, { status: 400 });
+  }
 
   const built = buildProfessionalAuditEmail({
     businessName: report.businessName,
     websiteUrl: report.websiteUrl,
     shareUrl: shareUrl || report.websiteUrl,
+    checkedAt: report.checkedAt,
+    reportLanguage: report.reportLanguage,
     recipientName: undefined,
     subjectOverride: body.subject,
     bodyTextOverride: body.bodyText,
@@ -97,22 +103,41 @@ export async function POST(request: Request, ctx: Ctx) {
   if (!sent.ok) {
     const liveOff = process.env.PROFESSIONAL_AUDIT_EMAIL_LIVE?.trim() !== "1";
     if (sent.reason === "missing-config" && liveOff) {
-      return NextResponse.json({ ok: false, code: "live_send_disabled" }, { status: 403 });
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "live_send_disabled",
+          messageHe: "שליחה חיה כבויה — הגדירו PROFESSIONAL_AUDIT_EMAIL_LIVE=1 ב-Vercel Production לאחר אישור.",
+        },
+        { status: 403 },
+      );
     }
     const status = sent.reason === "missing-config" ? 503 : 502;
-    return NextResponse.json({ ok: false, code: sent.reason }, { status });
+    const messageHe =
+      sent.reason === "provider-error"
+        ? "ספק המייל (Resend) דחה את הבקשה — בדקו הגדרות וכתובת שולח."
+        : "שליחת המייל אינה זמינה — חסרה הגדרה בשרת.";
+    return NextResponse.json({ ok: false, code: sent.reason, providerStatus: sent.providerStatus, messageHe }, { status });
   }
 
   await appendDeliveryEvent({
     checkId,
     dataLane: lane,
     kind: sent.mock ? "email_mock" : "email_sent",
-    meta: { to, idempotencyKey: idem ?? null, subject: built.subject },
+    meta: {
+      to,
+      idempotencyKey: idem ?? null,
+      subject: built.subject,
+      providerMessageId: sent.providerMessageId ?? null,
+    },
   });
 
   return NextResponse.json({
     ok: true,
     mock: sent.mock,
-    messageHe: sent.mock ? "המייל נשמר ב-mock (לא נשלח בפועל)." : "המייל נשלח.",
+    providerMessageId: sent.providerMessageId ?? null,
+    messageHe: sent.mock
+      ? "תצוגת המייל נשמרה ב-mock — לא נשלח לספק."
+      : "בקשת השליחה נקלטה ב-Resend. זה אינו אישור שהנמען קיבל את ההודעה.",
   });
 }

@@ -19,6 +19,7 @@ type Props = {
   status: string;
   leadEmail?: string;
   leadPhone?: string;
+  reportLanguage?: "he" | "en";
   compact?: boolean;
 };
 
@@ -52,6 +53,7 @@ export function ProfessionalAuditReportActions({
   status,
   leadEmail,
   leadPhone,
+  reportLanguage = "he",
   compact,
 }: Props) {
   const shareMode = professionalAuditShareStoreMode();
@@ -101,10 +103,12 @@ export function ProfessionalAuditReportActions({
   }, [reloadMeta]);
 
   useEffect(() => {
-    if (!emailSubject && businessName) {
-      setEmailSubject(`דוח בדיקה מקצועית — ${businessName}`);
+    if (!emailSubject) {
+      setEmailSubject(
+        reportLanguage === "en" ? "Your website audit report | ADWRKS 365" : "דוח בדיקת האתר שלכם | ADWRKS 365",
+      );
     }
-  }, [businessName, emailSubject]);
+  }, [reportLanguage, emailSubject]);
 
   if (!canDeliver) return null;
 
@@ -215,7 +219,12 @@ export function ProfessionalAuditReportActions({
   };
 
   const sendEmail = async () => {
-    if (!window.confirm("לשלוח מייל ללקוח? שליחה חיה מותרת רק עם opt-in בשרת.")) return;
+    if (
+      !window.confirm(
+        "לאשר שליחת מייל ללקוח? נשלח קישור מאובטח לדוח (לא קובץ PDF מצורף). שליחה חיה דורשת PROFESSIONAL_AUDIT_EMAIL_LIVE=1 בשרת.",
+      )
+    )
+      return;
     setBusy(true);
     setMessage(null);
     try {
@@ -232,17 +241,25 @@ export function ProfessionalAuditReportActions({
           bodyText: emailBody || undefined,
         }),
       });
-      const json = (await res.json()) as { ok?: boolean; messageHe?: string; code?: string };
+      const json = (await res.json()) as {
+        ok?: boolean;
+        messageHe?: string;
+        code?: string;
+        providerMessageId?: string;
+      };
       if (!res.ok || !json.ok) {
         const code = json.code;
-        if (code === "live_send_disabled")
-          setMessage("שליחה חיה כבויה בשרת. ב-QA נשמר mock בלבד.");
+        if (json.messageHe) setMessage(json.messageHe);
+        else if (code === "live_send_disabled")
+          setMessage("שליחה חיה כבויה בשרת (PROFESSIONAL_AUDIT_EMAIL_LIVE). אפשר תצוגה מקדימה או mock מקומי בלבד.");
         else if (code === "share_url_required") setMessage("צרו קישור שיתוף לפני שליחה.");
         else if (code === "duplicate") setMessage("מייל זה כבר נרשם כנשלח (מניעת כפילות).");
+        else if (code === "invalid_to") setMessage("כתובת המייל אינה תקינה.");
         else setMessage("שליחה נכשלה.");
         return;
       }
-      setMessage(json.messageHe ?? "בוצע.");
+      const idPart = json.providerMessageId ? ` מזהה Resend: ${json.providerMessageId}` : "";
+      setMessage(`${json.messageHe ?? "בוצע."}${idPart}`);
       await reloadMeta();
     } finally {
       setBusy(false);
@@ -361,6 +378,9 @@ export function ProfessionalAuditReportActions({
       ) : null}
       {showEmail ? (
         <div className="admin-audit-actions__panel">
+          <p className="admin-muted" style={{ fontSize: "0.9rem" }}>
+            המייל כולל קישור מאובטח לדוח ללקוח — לא מצורף PDF. יש ליצור קישור שיתוף לפני שליחה.
+          </p>
           <label className="admin-field">
             <span>מייל לקוח</span>
             <input className="admin-input" dir="ltr" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} />

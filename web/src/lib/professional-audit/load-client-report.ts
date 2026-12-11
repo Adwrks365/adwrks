@@ -18,7 +18,7 @@ export async function loadClientReportByCheckId(
   if (error || !data) return null;
 
   const raw = data.result_json as {
-    input?: { businessName?: string };
+    input?: { businessName?: string; market?: { language?: string } };
     startedAt?: string;
     finishedAt?: string;
     report?: { modules?: ProfessionalModuleResult[] };
@@ -28,11 +28,14 @@ export async function loadClientReportByCheckId(
   const modules = raw?.report?.modules ?? raw?.modules ?? [];
   if (!modules.length) return null;
 
+  const reportLanguage = raw?.input?.market?.language === "en" ? "en" : "he";
+
   return buildClientSafeReport({
     businessName: raw?.input?.businessName,
     websiteUrl: data.website_url,
     createdAt: raw?.startedAt ?? data.created_at,
     finishedAt: raw?.finishedAt ?? data.completed_at ?? undefined,
+    reportLanguage,
     modules,
   });
 }
