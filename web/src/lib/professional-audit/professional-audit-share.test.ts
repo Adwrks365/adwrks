@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   createProfessionalAuditShare,
+  listProfessionalAuditShares,
   resolveProfessionalAuditShareToken,
   revokeProfessionalAuditShare,
 } from "./share-store";
@@ -32,6 +33,10 @@ test("file-mock share create resolve revoke", async () => {
 
   const after = await resolveProfessionalAuditShareToken(created.token);
   assert.equal(after, null);
+
+  const listed = await listProfessionalAuditShares("00000000-0000-4000-8000-000000000001", "preview");
+  assert.equal(listed.length, 1);
+  assert.ok(listed[0].revokedAt);
 
   await rm(dir, { recursive: true, force: true });
   delete process.env.PROFESSIONAL_AUDIT_SHARE_MOCK_DIR;

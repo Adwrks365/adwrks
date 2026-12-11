@@ -26,10 +26,15 @@ export function buildProfessionalAuditEmail(input: {
   websiteUrl: string;
   shareUrl: string;
   recipientName?: string;
+  subjectOverride?: string;
+  bodyTextOverride?: string;
+  bodyHtmlOverride?: string;
 }): Omit<ProfessionalAuditEmailPayload, "checkId" | "to"> {
   const greeting = input.recipientName?.trim() ? `שלום ${input.recipientName.trim()},` : "שלום,";
-  const subject = `דוח בדיקה מקצועית — ${input.businessName}`;
-  const text = `${greeting}
+  const subject = input.subjectOverride?.trim() || `דוח בדיקה מקצועית — ${input.businessName}`;
+  const text =
+    input.bodyTextOverride?.trim() ||
+    `${greeting}
 
 מצורף קישור לדוח בדיקה מקצועית עבור ${input.businessName} (${input.websiteUrl}).
 
@@ -38,7 +43,9 @@ ${input.shareUrl}
 בברכה,
 ${SITE.name}
 ${SITE.domain}`;
-  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.6">
+  const html =
+    input.bodyHtmlOverride?.trim() ||
+    `<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.6">
 <p>${greeting}</p>
 <p>מצורף קישור לדוח בדיקה מקצועית עבור <strong>${escapeHtml(input.businessName)}</strong> (<span dir="ltr">${escapeHtml(input.websiteUrl)}</span>).</p>
 <p><a href="${escapeHtml(input.shareUrl)}">צפייה בדוח</a></p>

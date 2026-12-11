@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { formatAdminDateTime } from "@/lib/admin/format-admin-datetime";
 import { professionalAuditShareStoreMode } from "@/lib/professional-audit/share-store-mode";
+import type { DeliveryEvent } from "@/lib/professional-audit/delivery-log";
+import type { ShareRecord } from "@/lib/professional-audit/share-store";
 import {
   buildWaMeUrl,
   defaultAuditWhatsAppMessage,
@@ -20,6 +23,29 @@ type Props = {
   compact?: boolean;
 };
 
+function shareStatusLabel(s: ShareRecord): string {
+  if (s.revokedAt) return "בוטל";
+  if (Date.parse(s.expiresAt) <= Date.now()) return "פג תוקף";
+  return "פעיל";
+}
+
+function deliveryKindHe(kind: DeliveryEvent["kind"]): string {
+  switch (kind) {
+    case "share_created":
+      return "נוצר קישור שיתוף";
+    case "share_revoked":
+      return "בוטל שיתוף";
+    case "email_preview":
+      return "תצוגה מקדימה למייל";
+    case "email_mock":
+      return "מייל (mock)";
+    case "email_sent":
+      return "מייל נשלח";
+    default:
+      return kind;
+  }
+}
+
 export function ProfessionalAuditReportActions({
   checkId,
   websiteUrl,
@@ -32,8 +58,13 @@ export function ProfessionalAuditReportActions({
 }: Props) {
   const shareMode = professionalAuditShareStoreMode();
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [ttlDays, setTtlDays] = useState(30);
+  const [shares, setShares] = useState<ShareRecord[]>([]);
+  const [deliveries, setDeliveries] = useState<DeliveryEvent[]>([]);
   const [busy, setBusy] = useState(false);
   const [emailTo, setEmailTo] = useState(leadEmail ?? "");
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailBody, setEmailBody] = useState("");
   const [waPhone, setWaPhone] = useState(leadPhone ?? "");
   const [waMessage, setWaMessage] = useState("");
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
@@ -42,6 +73,41 @@ export function ProfessionalAuditReportActions({
   const [showWa, setShowWa] = useState(false);
 
   const canDeliver = status === "completed" || status === "partial";
+
+  const reloadMeta = useCallback(async () => {
+    if (shareMode === "disabled") return;
+    const res = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/share/`, {
+      credentials: "same-origin",
+    });
+    const json = (await res.json()) as {
+      ok?: boolean;
+      shares?: ShareRecord[];
+      deliveries?: DeliveryEvent[];
+    };
+    if (res.ok && json.ok) {
+      setShares(json.shares ?? []);
+      setDeliveries(json.deliveries ?? []);
+    }
+  }, [checkId, shareMode]);
+
+  useEffect(() => {
+    if (leadEmail) setEmailTo(leadEmail);
+  }, [leadEmail]);
+
+  useEffect(() => {
+    if (leadPhone) setWaPhone(leadPhone);
+  }, [leadPhone]);
+
+  useEffect(() => {
+    void reloadMeta();
+  }, [reloadMeta]);
+
+  useEffect(() => {
+    if (!emailSubject && businessName) {
+      setEmailSubject(`דוח בדיקה מקצועית — ${businessName}`);
+    }
+  }, [businessName, emailSubject]);
+
   if (!canDeliver) return null;
 
   const shareDisabled = shareMode === "disabled";
@@ -55,7 +121,7 @@ export function ProfessionalAuditReportActions({
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
-        body: JSON.stringify({ ttlDays: 14 }),
+        body: JSON.stringify({ ttlDays }),
       });
       const json = (await res.json()) as { ok?: boolean; shareUrl?: string; message?: string };
       if (!res.ok || !json.ok) {
@@ -65,7 +131,26 @@ export function ProfessionalAuditReportActions({
       const url = json.shareUrl ?? null;
       setShareUrl(url);
       if (url) setWaMessage(defaultAuditWhatsAppMessage(url));
-      setMessage("קישור מאובטח נוצר — העתקו עכשיו (לא נשמר בממשק לאחר רענון).");
+      setMessage("קישור מאובטח נוצר — העתיקו עכשיו (לא נשמר בממשק לאחר רענון).");
+      await reloadMeta();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revokeShare = async (shareId: string) => {
+    if (!window.confirm("לבטל את קישור השיתוף? לא ניתן לשחזר את אותו token.")) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/share/`, {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
+        body: JSON.stringify({ shareId }),
+      });
+      const json = (await res.json()) as { ok?: boolean };
+      setMessage(json.ok ? "השיתוף בוטל." : "לא ניתן לבטל את השיתוף.");
+      await reloadMeta();
     } finally {
       setBusy(false);
     }
@@ -95,7 +180,9 @@ export function ProfessionalAuditReportActions({
       const { downloadPdfFromElement } = await import("@/lib/professional-audit/download-audit-pdf");
       const name = `adwrks-audit-${(businessName || websiteUrl).slice(0, 28).replace(/\s+/g, "-")}.pdf`;
       await downloadPdfFromElement(el, name);
-      setMessage("קובץ PDF הורד (תמונה בדף — טקסט אינו ניתן לחיפוש).");
+      setMessage(
+        "קובץ PDF הורד (רינדור לתמונה). לטקסט ניתן לחיפוש — השתמשו ב״הדפסה״ מהדפדפן ושמרו כ-PDF.",
+      );
     } finally {
       setBusy(false);
     }
@@ -109,7 +196,13 @@ export function ProfessionalAuditReportActions({
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "x-adwrks-admin-action": "1" },
-        body: JSON.stringify({ to: emailTo, shareUrl: liveShareUrl ?? "", previewOnly: true }),
+        body: JSON.stringify({
+          to: emailTo,
+          shareUrl: liveShareUrl ?? "",
+          previewOnly: true,
+          subject: emailSubject,
+          bodyText: emailBody || undefined,
+        }),
       });
       const json = (await res.json()) as { ok?: boolean; html?: string };
       if (!res.ok || !json.ok) {
@@ -117,6 +210,7 @@ export function ProfessionalAuditReportActions({
         return;
       }
       setPreviewHtml(json.html ?? null);
+      await reloadMeta();
     } finally {
       setBusy(false);
     }
@@ -136,18 +230,22 @@ export function ProfessionalAuditReportActions({
           shareUrl: liveShareUrl ?? "",
           confirmSend: true,
           idempotencyKey: `${checkId}-${emailTo}`,
+          subject: emailSubject,
+          bodyText: emailBody || undefined,
         }),
       });
       const json = (await res.json()) as { ok?: boolean; messageHe?: string; code?: string };
       if (!res.ok || !json.ok) {
         const code = json.code;
         if (code === "live_send_disabled")
-          setMessage("שליחה חיה כבויה בשרת (ברירת מחדל). Mock / תצוגה מקדימה בלבד.");
+          setMessage("שליחה חיה כבויה בשרת. ב-QA נשמר mock בלבד.");
         else if (code === "share_url_required") setMessage("צרו קישור שיתוף לפני שליחה.");
+        else if (code === "duplicate") setMessage("מייל זה כבר נרשם כנשלח (מניעת כפילות).");
         else setMessage("שליחה נכשלה.");
         return;
       }
       setMessage(json.messageHe ?? "בוצע.");
+      await reloadMeta();
     } finally {
       setBusy(false);
     }
@@ -174,7 +272,7 @@ export function ProfessionalAuditReportActions({
       <p className="admin-muted">
         שיתוף:{" "}
         {shareMode === "sql"
-          ? "מוכן (SQL)"
+          ? "מוכן (SQL — לא הותקן עדיין במסד החי)"
           : shareMode === "file-mock"
             ? "QA mock"
             : "לא פעיל — ממתין להתקנת SQL"}
@@ -199,19 +297,83 @@ export function ProfessionalAuditReportActions({
           וואטסאפ (wa.me)
         </button>
         <button type="button" className="admin-btn admin-btn--ghost" onClick={() => window.print()}>
-          הדפסה
+          הדפסה (טקסט ניתן לחיפוש)
         </button>
+      </div>
+      <div className="admin-form-grid admin-audit-actions__ttl">
+        <label className="admin-field">
+          <span>תוקף קישור (ימים)</span>
+          <select className="admin-input" value={ttlDays} onChange={(e) => setTtlDays(Number(e.target.value))}>
+            <option value={7}>7</option>
+            <option value={14}>14</option>
+            <option value={30}>30 (מומלץ)</option>
+            <option value={60}>60</option>
+            <option value={90}>90</option>
+          </select>
+        </label>
       </div>
       {liveShareUrl ? (
         <p className="admin-callout admin-callout--ok">
-          קישור ללקוח: <span dir="ltr">{liveShareUrl}</span>
+          קישור ללקוח (מוצג פעם אחת): <span dir="ltr">{liveShareUrl}</span>
         </p>
+      ) : null}
+      {shares.length > 0 ? (
+        <div className="admin-audit-share-list">
+          <h3 className="admin-subtitle">קישורי שיתוף לבדיקה זו</h3>
+          <ul>
+            {shares.map((s) => (
+              <li key={s.shareId}>
+                <span>{shareStatusLabel(s)}</span>
+                {" · "}
+                נוצר {formatAdminDateTime(s.createdAt)}
+                {" · "}
+                בתוקף עד {formatAdminDateTime(s.expiresAt)}
+                {s.revokedAt ? null : (
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--ghost admin-btn--xs"
+                    disabled={busy}
+                    onClick={() => void revokeShare(s.shareId)}
+                  >
+                    ביטול
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {deliveries.length > 0 ? (
+        <div className="admin-audit-share-list">
+          <h3 className="admin-subtitle">היסטוריית מסירה</h3>
+          <ul>
+            {deliveries.slice(0, 12).map((d) => (
+              <li key={d.deliveryId}>
+                {deliveryKindHe(d.kind)} · {formatAdminDateTime(d.createdAt)}
+                {d.meta.to ? (
+                  <>
+                    {" "}
+                    · <span dir="ltr">{String(d.meta.to)}</span>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {showEmail ? (
         <div className="admin-audit-actions__panel">
           <label className="admin-field">
             <span>מייל לקוח</span>
             <input className="admin-input" dir="ltr" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} />
+          </label>
+          <label className="admin-field">
+            <span>נושא</span>
+            <input className="admin-input" value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} />
+          </label>
+          <label className="admin-field">
+            <span>תוכן (טקסט — אופציונלי, ברירת מחדל אוטומטית)</span>
+            <textarea className="admin-input" rows={5} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} />
           </label>
           <div className="admin-actions-row">
             <button type="button" className="admin-btn admin-btn--ghost" disabled={busy || !emailTo.trim()} onClick={() => void previewEmail()}>
@@ -249,7 +411,7 @@ export function ProfessionalAuditReportActions({
             פתיחת וואטסאפ
           </button>
           <p className="admin-muted" style={{ fontSize: "0.85rem" }}>
-            פתיחת וואטסאפ אינה שליחה בפועל. אין צירוף PDF אוטומטי — ניתן להוריד PDF ולצרף ידנית.
+            פתיחת וואטסאפ אינה שליחה בפועל ואינה מופיעה כ״נמסר ללקוח״.
           </p>
         </div>
       ) : null}

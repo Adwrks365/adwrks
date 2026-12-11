@@ -127,3 +127,22 @@ $$;
 
 revoke all on function public.professional_audit_public_share_rate(text, integer, integer) from public, anon, authenticated;
 grant execute on function public.professional_audit_public_share_rate(text, integer, integer) to service_role;
+
+-- Admin-visible delivery audit (share + email mock/sent); no raw tokens.
+create table if not exists public.professional_audit_report_delivery (
+  delivery_id uuid primary key default gen_random_uuid(),
+  check_id uuid not null references public.agency_check_runs (check_id) on delete cascade,
+  data_lane text not null check (data_lane in ('prod', 'preview')),
+  kind text not null check (
+    kind in ('share_created', 'share_revoked', 'email_preview', 'email_mock', 'email_sent')
+  ),
+  meta jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists professional_audit_report_delivery_check_lane_idx
+  on public.professional_audit_report_delivery (check_id, data_lane, created_at desc);
+
+alter table public.professional_audit_report_delivery enable row level security;
+revoke all on table public.professional_audit_report_delivery from anon, authenticated;
+grant select, insert on table public.professional_audit_report_delivery to service_role;

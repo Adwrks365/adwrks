@@ -54,7 +54,7 @@ export async function createProfessionalAuditShare(input: {
 }): Promise<{ ok: true; token: string; share: ShareRecord } | { ok: false; code: string }> {
   const mode = professionalAuditShareStoreMode();
   const token = generateReportShareToken();
-  const ttl = Math.min(90, Math.max(1, input.ttlDays ?? 14));
+  const ttl = Math.min(90, Math.max(1, input.ttlDays ?? 30));
   const expiresAt = new Date(Date.now() + ttl * 86_400_000).toISOString();
   const shareId = randomUUID();
   const record: ShareRecord = {
@@ -95,6 +95,42 @@ export async function createProfessionalAuditShare(input: {
   }
 
   return { ok: false, code: "share_store_disabled" };
+}
+
+export async function listProfessionalAuditShares(
+  checkId: string,
+  dataLane: "prod" | "preview",
+): Promise<ShareRecord[]> {
+  const mode = professionalAuditShareStoreMode();
+
+  if (mode === "file-mock") {
+    const rows = await readMockDb();
+    return rows
+      .filter((r) => r.checkId === checkId && r.dataLane === dataLane)
+      .map(({ tokenHashHex: _t, ...rest }) => rest)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  if (mode === "sql") {
+    const supabase = createAdminServiceClient();
+    const { data } = await supabase
+      .from("professional_audit_report_share")
+      .select("share_id, check_id, data_lane, created_at, expires_at, revoked_at")
+      .eq("check_id", checkId)
+      .eq("data_lane", dataLane)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    return (data ?? []).map((r) => ({
+      shareId: String(r.share_id),
+      checkId: String(r.check_id),
+      dataLane: r.data_lane as "prod" | "preview",
+      createdAt: String(r.created_at),
+      expiresAt: String(r.expires_at),
+      revokedAt: r.revoked_at ? String(r.revoked_at) : null,
+    }));
+  }
+
+  return [];
 }
 
 export async function revokeProfessionalAuditShare(shareId: string, checkId: string): Promise<boolean> {

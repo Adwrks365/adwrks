@@ -4,6 +4,7 @@ import { getAgencyDataLane } from "@/lib/admin/agency-lane";
 import { getAgencySession } from "@/lib/admin/auth";
 import { createAdminServerClient } from "@/lib/admin/supabase-server";
 import { loadClientReportByCheckId } from "@/lib/professional-audit/load-client-report";
+import { appendDeliveryEvent, emailIdempotencySeen } from "@/lib/professional-audit/delivery-log";
 import {
   buildProfessionalAuditEmail,
   sendProfessionalAuditEmail,
@@ -24,6 +25,9 @@ export async function POST(request: Request, ctx: Ctx) {
     previewOnly?: boolean;
     confirmSend?: boolean;
     idempotencyKey?: string;
+    subject?: string;
+    bodyText?: string;
+    bodyHtml?: string;
   };
 
   const supabase = await createAdminServerClient();
@@ -48,9 +52,18 @@ export async function POST(request: Request, ctx: Ctx) {
     websiteUrl: report.websiteUrl,
     shareUrl: shareUrl || report.websiteUrl,
     recipientName: undefined,
+    subjectOverride: body.subject,
+    bodyTextOverride: body.bodyText,
+    bodyHtmlOverride: body.bodyHtml,
   });
 
   if (body.previewOnly) {
+    await appendDeliveryEvent({
+      checkId,
+      dataLane: lane,
+      kind: "email_preview",
+      meta: { to },
+    });
     return NextResponse.json({
       ok: true,
       preview: true,
@@ -65,6 +78,11 @@ export async function POST(request: Request, ctx: Ctx) {
   }
   if (!shareUrl) {
     return NextResponse.json({ ok: false, code: "share_url_required" }, { status: 400 });
+  }
+
+  const idem = body.idempotencyKey?.trim();
+  if (idem && (await emailIdempotencySeen(idem))) {
+    return NextResponse.json({ ok: false, code: "duplicate", messageHe: "מייל זה כבר נשלח בעבר (idempotency)." }, { status: 409 });
   }
 
   const sent = await sendProfessionalAuditEmail({
@@ -84,6 +102,13 @@ export async function POST(request: Request, ctx: Ctx) {
     const status = sent.reason === "missing-config" ? 503 : 502;
     return NextResponse.json({ ok: false, code: sent.reason }, { status });
   }
+
+  await appendDeliveryEvent({
+    checkId,
+    dataLane: lane,
+    kind: sent.mock ? "email_mock" : "email_sent",
+    meta: { to, idempotencyKey: idem ?? null, subject: built.subject },
+  });
 
   return NextResponse.json({
     ok: true,
