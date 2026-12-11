@@ -63,6 +63,15 @@ export function AdminLeadDetail({
       </p>
       <h1 className="admin-h1">{lead.full_name?.trim() || "פרטי פנייה"}</h1>
       <p className="admin-lead">עודכן לאחרונה: {formatAdminDateTime(lead.updated_at)}</p>
+      {canEdit ? (
+        <p style={{ marginTop: "0.75rem" }}>
+          <Link
+            href={`/admin/professional-audit/?leadId=${encodeURIComponent(lead.lead_id ?? "")}&websiteUrl=${encodeURIComponent(lead.website_url ?? "")}`}
+          >
+            בדיקה מקצועית לפי פרטי פנייה (ללא הרצה אוטומטית)
+          </Link>
+        </p>
+      ) : null}
 
       <dl className="admin-detail-grid">
         {fields.map(([label, value]) => (

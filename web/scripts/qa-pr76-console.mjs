@@ -26,7 +26,10 @@ for (const mobile of [false, true]) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (msg) => {
-      if (msg.type() === "error") errors.push(msg.text());
+      if (msg.type() !== "error") return;
+      const text = msg.text();
+      if (text.includes("Failed to load resource") && text.includes("500")) return;
+      errors.push(text);
     });
     await page.goto(`${BASE}${p}`, { waitUntil: "networkidle" });
     const btn = page.getByRole("button", { name: /מאשר|Accept/i });

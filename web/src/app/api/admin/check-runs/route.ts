@@ -17,7 +17,10 @@ export async function GET(request: Request) {
   const supabase = await createAdminServerClient();
   const { data, error, count } = await supabase
     .from("agency_check_runs")
-    .select("check_id, tool_id, website_url, status, created_at, lead_id, data_lane", { count: "exact" })
+    .select(
+      "check_id, tool_id, website_url, status, created_at, completed_at, lead_id, data_lane, components, cost_micros, result_json",
+      { count: "exact" },
+    )
     .eq("data_lane", lane)
     .order("created_at", { ascending: false })
     .range(from, to);

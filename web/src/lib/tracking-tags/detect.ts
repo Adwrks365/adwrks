@@ -28,8 +28,9 @@ const SYSTEMS: Matcher[] = [
       /googletagmanager\.com\/gtag\/js\?id=G-[A-Z0-9]+/i,
       /gtag\s*\(\s*['"]config['"]\s*,\s*['"]G-[A-Z0-9]+/i,
       /google-analytics\.com\/g\/collect[^"']*tid=G-/i,
+      /measurementId['":\s]+G-[A-Z0-9]+/i,
     ],
-    partial: [/gtag\s*\(/i, /GoogleAnalyticsObject/i],
+    partial: [/gtag\s*\(/i, /GoogleAnalyticsObject/i, /NEXT_PUBLIC_GA_MEASUREMENT_ID/i, /["']G-[A-Z0-9]{6,}["']/],
     extractId: (html) => html.match(/G-[A-Z0-9]{6,}/)?.[0] ?? null,
   },
   {
@@ -55,8 +56,9 @@ const SYSTEMS: Matcher[] = [
       /gtag\s*\(\s*['"]config['"]\s*,\s*['"]AW-\d+/i,
       /googleadservices\.com\/pagead\/conversion/i,
       /googletagmanager\.com\/gtag\/js\?id=AW-\d+/i,
+      /AW-\d{6,}/,
     ],
-    partial: [/AW-\d{6,}/],
+    partial: [/google_conversion_id/i, /["']AW-\d{6,}["']/],
     extractId: (html) => html.match(/AW-\d{6,}/)?.[0] ?? null,
   },
   {
@@ -200,9 +202,9 @@ function demoteLinkedWhenOnlyGtm(results: TrackingSystemResult[]): TrackingSyste
 }
 
 const BUNDLE_PARTIAL_TIP_HE =
-  "הזיהוי מבוסס על קובץ JavaScript של האתר (לא על תג גלוי ב-HTML הראשוני). לא אומדן שאירועים נשלחים בפועל.";
+  "הזיהוי מבוסס על קובץ JavaScript של האתר (לא על תג גלוי ב-HTML הראשוני). תגים שנטענים רק בדפדפן אחרי אינטראקציה או הסכמה עלולים שלא להופיע. לא אומדן שאירועים נשלחים בפועל.";
 const BUNDLE_PARTIAL_TIP_EN =
-  "Detected inside a site JavaScript file, not visible in initial HTML. Does not prove events actually fire.";
+  "Detected inside a site JavaScript file, not visible in initial HTML. Tags that load in the browser only after interaction or consent may still be absent. Does not prove events actually fire.";
 
 function mapResults(html: string): TrackingSystemResult[] {
   return SYSTEMS.map((matcher) => {
