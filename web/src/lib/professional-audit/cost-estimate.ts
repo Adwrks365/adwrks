@@ -24,5 +24,7 @@ export function buildProfessionalAuditEstimate(
     perRunCapUsd: PROFESSIONAL_AUDIT_PROPOSED_PER_RUN_USD,
     requiresExplicitApproval: true,
     paidProvidersReady: professionalAuditPaidProvidersAllowed() && hasPaid,
+    allModulesFreeOfApiCost: !hasPaid && totalUsdMax <= 0,
+    selectedModuleCount: modules.length,
   };
 }

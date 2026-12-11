@@ -118,7 +118,7 @@ export function moduleAvailability(moduleId: ProfessionalAuditModuleId): Profess
     case "tracking_tags":
       return professionalAuditLiveFreeModulesEnabled() ? "available" : "mock_only";
     case "pagespeed":
-      if (!process.env.PAGESPEED_API_KEY?.trim()) return "blocked_provider";
+      if (!process.env.PAGESPEED_API_KEY?.trim()) return "provider_config_missing";
       return professionalAuditLiveFreeModulesEnabled() ? "available" : "mock_only";
     case "google_visibility":
     case "ai_visibility":
@@ -154,10 +154,12 @@ export function estimateModule(moduleId: ProfessionalAuditModuleId): Professiona
     cacheEligible: moduleId !== "ai_visibility",
     availability,
     note:
-      availability === "blocked_provider"
-        ? "ספק בתשלום אינו מאושר / יתרה לא נטענה — Phase B2 משתמש ב-mock בלבד."
-        : availability === "mock_only"
-          ? "מצב פיתוח: תוצאות מסומנות כ-mock."
-          : def?.descriptionHe,
+      availability === "provider_config_missing"
+        ? "PageSpeed Insights — חינם בכפוף למכסה, אך נדרש מפתח API בסביבה."
+        : availability === "blocked_provider"
+          ? "ספק בתשלום אינו מאושר / יתרה לא נטענה — Phase B2 משתמש ב-mock בלבד."
+          : availability === "mock_only"
+            ? "מצב פיתוח: תוצאות מסומנות כ-mock."
+            : def?.descriptionHe,
   };
 }

@@ -53,6 +53,7 @@ export async function runTechnicalSeoLive(input: ProfessionalAuditInput): Promis
       pagesScanned: pages.length,
       pageUrls: pages.map((p) => p.url),
       scannedPages: pages,
+      seoPageRows: report.seoPageRows ?? [],
       pageStatuses: pages.map((p) => ({ url: p.url, status: p.status })),
       findings: findings.map((f) => ({
         pageUrl: f.pageUrl,
@@ -154,12 +155,17 @@ export async function runTrackingTagsLive(input: ProfessionalAuditInput): Promis
     ...b,
     status: "completed",
     dataSourceLabel: "live",
-    summary: `זוהו ${scan.systems.length} מערכות מדידה`,
+    summary: `נבדקו ${scan.systems.length} מערכות · זוהו ${scan.summaryDetected} · חלקי ${scan.summaryPartial} · לא בסריקה ${scan.summaryNotInScan}`,
     limitations: locale === "he" ? scan.limitationsHe : scan.limitationsEn,
     payload: {
       systems: scan.systems,
       normalizedUrl: scan.normalizedUrl,
       finalUrl: scan.finalUrl,
+      summaryChecked: scan.systems.length,
+      summaryDetected: scan.summaryDetected,
+      summaryPartial: scan.summaryPartial,
+      summaryUnverified: scan.summaryUnverified,
+      summaryNotInScan: scan.summaryNotInScan,
     },
   };
 }

@@ -7,6 +7,12 @@ import { adminGet } from "./admin-fetch";
 import { AdminPageHeader } from "./AdminPageHeader";
 import { AdminEmptyState } from "./AdminEmptyState";
 import { useAdminWorkspace } from "./AdminWorkspaceProvider";
+import { AdminLeadPicker } from "./professional-audit/AdminLeadPicker";
+import { ModuleIcon } from "./professional-audit/ModuleIcons";
+import {
+  labelModuleAvailability,
+  labelProfessionalModule,
+} from "@/lib/professional-audit/display-labels";
 
 type ModuleCard = {
   moduleId: string;
@@ -29,7 +35,16 @@ type Estimate = {
   perRunCapUsd: number;
   requiresExplicitApproval: boolean;
   paidProvidersReady: boolean;
+  allModulesFreeOfApiCost?: boolean;
+  selectedModuleCount?: number;
   modules: ModuleCard["estimate"][];
+};
+
+type ProgressState = {
+  total: number;
+  completedCount: number;
+  runningLabel: string | null;
+  elapsedSec: number;
 };
 
 export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
@@ -48,7 +63,7 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
   const [running, setRunning] = useState(false);
   const [approved, setApproved] = useState(false);
   const [lastCheckId, setLastCheckId] = useState<string | null>(null);
-  const [progressLabel, setProgressLabel] = useState<string | null>(null);
+  const [progress, setProgress] = useState<ProgressState | null>(null);
   const searchParams = useSearchParams();
   const STORAGE_KEY = "adwrks-professional-audit-active";
 
@@ -57,10 +72,19 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
     if (stored && !lastCheckId) setLastCheckId(stored);
   }, [lastCheckId]);
 
-  const advanceLoop = async (checkId: string) => {
+  const advanceLoop = async (checkId: string, moduleOrder: string[]) => {
+    const started = Date.now();
     let done = false;
+  let completed = 0;
     while (!done) {
-      setProgressLabel("מריץ מודול…");
+      const pendingId = moduleOrder[completed];
+      const runningLabel = pendingId ? labelProfessionalModule(pendingId) : "מודול";
+      setProgress({
+        total: moduleOrder.length,
+        completedCount: completed,
+        runningLabel,
+        elapsedSec: Math.round((Date.now() - started) / 1000),
+      });
       const adv = await fetch(`/api/admin/professional-audit/runs/${encodeURIComponent(checkId)}/advance/`, {
         method: "POST",
         credentials: "same-origin",
@@ -71,14 +95,37 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         await new Promise((r) => setTimeout(r, 1500));
         continue;
       }
-      const advJson = (await adv.json()) as { ok?: boolean; done?: boolean; module?: { moduleId: string } };
+      const advJson = (await adv.json()) as {
+        ok?: boolean;
+        done?: boolean;
+        module?: { moduleId: string };
+        progress?: { total: number; completedCount: number };
+      };
       if (!adv.ok || !advJson.ok) {
         pushToast("מודול נכשל או נעצר — ניתן לפתוח מההיסטוריה ולהמשיך.", "error");
         break;
       }
-      setProgressLabel(advJson.module ? `הושלם: ${advJson.module.moduleId}` : null);
+      completed = advJson.progress?.completedCount ?? completed + 1;
+      setProgress({
+        total: advJson.progress?.total ?? moduleOrder.length,
+        completedCount: completed,
+        runningLabel: advJson.module?.moduleId
+          ? labelProfessionalModule(advJson.module.moduleId)
+          : runningLabel,
+        elapsedSec: Math.round((Date.now() - started) / 1000),
+      });
       done = Boolean(advJson.done);
     }
+    setProgress((p) =>
+      p
+        ? {
+            ...p,
+            completedCount: p.total,
+            runningLabel: null,
+            elapsedSec: Math.round((Date.now() - started) / 1000),
+          }
+        : null,
+    );
   };
 
   useEffect(() => {
@@ -178,11 +225,11 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         return;
       }
       sessionStorage.setItem(STORAGE_KEY, checkId);
-      await advanceLoop(checkId);
+      await advanceLoop(checkId, [...selected]);
       setLastCheckId(checkId);
       sessionStorage.removeItem(STORAGE_KEY);
       sessionStorage.removeItem("adwrks-professional-audit-idem");
-      setProgressLabel(null);
+      setProgress(null);
       pushToast("הבדיקה הסתיימה.", "success");
     } finally {
       setRunning(false);
@@ -241,21 +288,28 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
               <option value="en">English</option>
             </select>
           </label>
-          <label className="admin-field">
-            <span>שיוך לליד (UUID, אופציונלי)</span>
-            <input
-              className="admin-input"
-              value={leadId}
-              onChange={(e) => setLeadId(e.target.value)}
-              dir="ltr"
-              placeholder="04ee4648-…"
-            />
-          </label>
+          <AdminLeadPicker value={leadId} onChange={setLeadId} disabled={running} />
         </div>
       </section>
 
       <section className="admin-card admin-card--padded">
-        <h2 className="admin-card-title">מודולים</h2>
+        <div className="admin-card-title-row">
+          <h2 className="admin-card-title">מודולים</h2>
+          <button
+            type="button"
+            className="admin-btn admin-btn--ghost"
+            onClick={() => {
+              const free = modules.filter(
+                (m) => m.estimate.availability === "available" || m.estimate.availability === "mock_only",
+              );
+              setSelected(new Set(free.map((m) => m.moduleId)));
+              setEstimate(null);
+              setApproved(false);
+            }}
+          >
+            בחר כל החינמיים הזמינים
+          </button>
+        </div>
         {modules.length === 0 ? (
           <AdminEmptyState title="אין מודולים" description="לא נטענו הגדרות מודול." />
         ) : (
@@ -263,7 +317,14 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
             {modules.map((m) => {
               const on = selected.has(m.moduleId);
               const avail = m.estimate.availability;
-              const disabled = avail === "coming_soon";
+              const disabled =
+                avail === "coming_soon" ||
+                avail === "provider_config_missing" ||
+                (avail === "blocked_provider" && m.estimate.costUsdMax > 0);
+              const isPaid = m.estimate.costUsdMax > 0;
+              const priceTag = isPaid
+                ? `עלות API משוערת ~$${m.estimate.costUsdTypical.toFixed(2)}`
+                : "ללא חיוב API";
               return (
                 <li key={m.moduleId}>
                   <button
@@ -272,11 +333,21 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
                     disabled={disabled}
                     onClick={() => !disabled && toggleModule(m.moduleId)}
                   >
-                    <strong>{m.displayNameHe}</strong>
-                    <p className="admin-muted">{m.descriptionHe}</p>
+                    <div className="admin-module-card__head">
+                      <span className="admin-module-card__icon">
+                        <ModuleIcon moduleId={m.moduleId} />
+                      </span>
+                      <strong>{m.displayNameHe}</strong>
+                      <span className={`admin-module-card__check${on ? " is-on" : ""}`} aria-hidden>
+                        {on ? "✓" : ""}
+                      </span>
+                    </div>
+                    <p className="admin-muted admin-module-card__blurb">{m.descriptionHe}</p>
                     <p className="admin-module-meta">
-                      {m.estimate.provider} · ~${m.estimate.costUsdTypical.toFixed(2)} ·{" "}
-                      {avail === "blocked_provider" ? "בתשלום — חסום" : avail === "available" ? "חינמי / live" : avail}
+                      <span className={isPaid ? "admin-tag admin-tag--warn" : "admin-tag admin-tag--ok"}>
+                        {priceTag}
+                      </span>{" "}
+                      · {labelModuleAvailability(avail, m.moduleId)}
                     </p>
                   </button>
                 </li>
@@ -288,13 +359,21 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
 
       {estimate ? (
         <section className="admin-card admin-card--padded">
-          <h2 className="admin-card-title">הערכת עלות (לא עלות בפועל)</h2>
+          <h2 className="admin-card-title">אומדן עלות (הצעה בלבד)</h2>
           <ul className="admin-kpi-row">
-            <li>משוער: ${estimate.totalUsdTypical.toFixed(2)}</li>
-            <li>מקסימום: ${estimate.totalUsdMax.toFixed(2)}</li>
-            <li>תקרת ריצה (הצעה): ${estimate.perRunCapUsd.toFixed(2)}</li>
-            <li>יומי נותר (הצעה): ${estimate.dailyBudgetUsdRemaining.toFixed(2)}</li>
+            <li>מודולים שנבחרו: {estimate.selectedModuleCount ?? selected.size}</li>
+            <li>עלות משוערת: ${estimate.totalUsdTypical.toFixed(2)}</li>
+            {estimate.totalUsdMax > estimate.totalUsdTypical ? (
+              <li>עלות מרבית: ${estimate.totalUsdMax.toFixed(2)}</li>
+            ) : null}
           </ul>
+          {estimate.allModulesFreeOfApiCost ? (
+            <p className="admin-callout admin-callout--ok">הבדיקה אינה כרוכה בעלות API.</p>
+          ) : (
+            <p className="admin-muted">
+              מודולים בתשלום דורשים אישור תקציב נפרד. תקרות תקציב במערכת הן הצעה ולא התחייבות.
+            </p>
+          )}
           <label className="admin-checkbox">
             <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
             <span>אני מאשר/ת הרצה לפי האומדן (Admin בלבד)</span>
@@ -321,7 +400,26 @@ export function AdminProfessionalAudit({ canRun }: { canRun: boolean }) {
         </Link>
       </div>
       {estimating ? <p className="admin-muted">מחשב אומדן…</p> : null}
-      {progressLabel ? <p className="admin-muted">{progressLabel}</p> : null}
+      {progress ? (
+        <section className="admin-card admin-card--padded admin-audit-progress">
+          <h2 className="admin-card-title">התקדמות בדיקה</h2>
+          <p>
+            {progress.runningLabel && progress.completedCount < progress.total
+              ? `בודק כעת: ${progress.runningLabel}`
+              : "מסיים…"}
+          </p>
+          <p className="admin-muted">
+            הושלמו {progress.completedCount} מתוך {progress.total} מודולים · זמן שחלף {progress.elapsedSec} שניות
+          </p>
+          <div className="admin-audit-progress__bar" aria-hidden>
+            <span
+              style={{
+                width: `${progress.total ? Math.round((progress.completedCount / progress.total) * 100) : 0}%`,
+              }}
+            />
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

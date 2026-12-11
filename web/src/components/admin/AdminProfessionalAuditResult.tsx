@@ -107,7 +107,7 @@ export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
   return (
     <div>
       <AdminPageHeader title="תוצאות בדיקה מקצועית" subtitle={run.website_url} />
-      <ProfessionalAuditResultPanels model={toViewModel(run)} />
+      <ProfessionalAuditResultPanels model={{ ...toViewModel(run), checkId: run.check_id }} />
       {run.status === "pending" || run.status === "running" ? (
         <p style={{ marginTop: "1rem", display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
           <button type="button" className="admin-btn admin-btn--secondary" disabled={continuing} onClick={() => void continueRun()}>

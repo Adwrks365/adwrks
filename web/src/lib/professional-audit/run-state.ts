@@ -1,4 +1,8 @@
 import { getAgencyDataLane } from "@/lib/admin/agency-lane";
+import {
+  buildExecutiveSummaryBlocks,
+  formatExecutiveSummaryParagraph,
+} from "./executive-summary";
 import type { ProfessionalAuditInput, ProfessionalAuditReport, ProfessionalModuleResult } from "./types";
 
 export type ProfessionalRunState = {
@@ -48,6 +52,18 @@ export function nextQueuedModule(state: ProfessionalRunState): string | null {
   return state.progress.queue.find((id) => !state.progress.completed.includes(id)) ?? null;
 }
 
+export function professionalRunProgress(state: ProfessionalRunState) {
+  const total = state.progress.queue.length;
+  const completedCount = state.progress.completed.length;
+  return {
+    total,
+    completedCount,
+    queue: state.progress.queue,
+    completedIds: state.progress.completed,
+    running: state.progress.running,
+  };
+}
+
 export function buildReportFromState(checkId: string, state: ProfessionalRunState): ProfessionalAuditReport {
   const statuses = state.modules.map((m) => m.status);
   let overallStatus: ProfessionalAuditReport["overallStatus"] = "partial";
@@ -56,17 +72,20 @@ export function buildReportFromState(checkId: string, state: ProfessionalRunStat
     overallStatus = "failed";
 
   const liveAny = state.modules.some((m) => m.dataSourceLabel === "live");
+  const summaryBlocks = buildExecutiveSummaryBlocks(state.modules);
+  const execText = formatExecutiveSummaryParagraph(summaryBlocks);
   return {
     schemaVersion: "b2.1",
     checkId,
     input: state.input,
     overallStatus,
     modules: state.modules,
-    executiveSummary: liveAny
-      ? "בדיקה מקצועית — מודולים חינמיים חיים + מודולים בתשלום חסומים."
-      : "בדיקה מקצועית — ללא נתוני live.",
-    findings: state.modules.filter((m) => m.status === "completed" || m.status === "partial").map((m) => `${m.moduleId}: ${m.summary}`),
-    recommendations: [],
+    executiveSummary: liveAny ? execText : `בדיקה מקצועית — ללא נתוני אמת.\n\n${execText}`,
+    findings: [
+      ...summaryBlocks.needsAction,
+      ...summaryBlocks.needsReview,
+    ].slice(0, 10),
+    recommendations: summaryBlocks.recommendations,
     costEstimateUsd: state.budget?.estimateUsd ?? 0,
     costActualUsd: state.budget?.actualUsd ?? 0,
     isMockData: !liveAny,

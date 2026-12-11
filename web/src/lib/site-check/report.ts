@@ -257,6 +257,17 @@ export function buildSiteCheckReport(input: {
     images: input.imageProbeStats,
     store: input.storeSnapshot,
   });
+  const statusByUrl = new Map(input.pages.map((p) => [p.url, p.status]));
+  const seoPageRows = input.analyzable.map((page) => ({
+    url: page.url,
+    label: page.label,
+    scanStatus: statusByUrl.get(page.url) ?? ("ok" as const),
+    title: page.parsed.title.trim(),
+    metaDescription: page.parsed.metaDescription.trim(),
+    h1: page.parsed.h1.filter(Boolean).join(" · ") || "",
+    robots: (page.parsed.robots || page.headerRobots || "").trim(),
+    readable: page.readable,
+  }));
   const inputLabel = displayUrlReadable(input.inputUrl);
   const reportBase = {
     ok: true as const,
@@ -280,6 +291,7 @@ export function buildSiteCheckReport(input: {
     pagesScanned: input.contentScanned,
     durationMs: input.durationMs,
     pages: input.pages,
+    seoPageRows,
     partialNote,
     findings,
     clearTitle,

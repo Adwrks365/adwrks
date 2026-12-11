@@ -124,6 +124,18 @@ export type SiteCheckAuditScore = {
   metrics: SiteCheckAuditMetric[];
 };
 
+/** Per-page SEO fields for professional audit display (no invented data). */
+export type SiteCheckSeoPageRow = {
+  url: string;
+  label: string;
+  scanStatus: ScanPageStatus;
+  title: string;
+  metaDescription: string;
+  h1: string;
+  robots: string;
+  readable: boolean;
+};
+
 export type SiteCheckReport = {
   ok: true;
   /** Inferred business context for visibility checks (same scan). */
@@ -150,6 +162,7 @@ export type SiteCheckReport = {
   pagesScanned: number;
   durationMs: number;
   pages: ScannedPage[];
+  seoPageRows?: SiteCheckSeoPageRow[];
   partialNote: string | null;
   findings: SiteCheckFinding[];
   /** Shown when no priority findings — headline for the clear state. */

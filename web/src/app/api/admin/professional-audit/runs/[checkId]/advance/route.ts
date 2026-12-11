@@ -19,7 +19,7 @@ import {
   loadProfessionalRun,
   persistAdvanceResult,
 } from "@/lib/professional-audit/run-advance";
-import { buildReportFromState, type ProfessionalRunState } from "@/lib/professional-audit/run-state";
+import { buildReportFromState, professionalRunProgress, type ProfessionalRunState } from "@/lib/professional-audit/run-state";
 import type { ProfessionalAuditModuleId } from "@/lib/professional-audit/types";
 
 type Ctx = { params: Promise<{ checkId: string }> };
@@ -80,7 +80,13 @@ export async function POST(request: Request, ctx: Ctx) {
         Math.round((claim.state.budget?.actualUsd ?? 0) * 1_000_000),
       );
       await settleProfessionalBudget(checkId, claim.state.budget?.actualUsd ?? 0);
-      return NextResponse.json({ ok: true, done: true, report, atomic: true });
+      return NextResponse.json({
+        ok: true,
+        done: true,
+        report,
+        atomic: true,
+        progress: professionalRunProgress(claim.state),
+      });
     } else if (claim.moduleId && claim.executionId) {
       const moduleId = claim.moduleId;
       const executionId = claim.executionId;
@@ -139,6 +145,7 @@ export async function POST(request: Request, ctx: Ctx) {
         report,
         atomic: true,
         suspended: !done && !claim.executionId,
+        progress: professionalRunProgress(state),
       });
     }
   }
@@ -170,7 +177,13 @@ export async function POST(request: Request, ctx: Ctx) {
       Math.round((state.budget?.actualUsd ?? 0) * 1_000_000),
     );
     await settleProfessionalBudget(checkId, state.budget?.actualUsd ?? 0);
-    return NextResponse.json({ ok: true, done: true, report, legacy: true });
+    return NextResponse.json({
+      ok: true,
+      done: true,
+      report,
+      legacy: true,
+      progress: professionalRunProgress(state),
+    });
   }
 
   const moduleId = claim.moduleId;
@@ -212,5 +225,6 @@ export async function POST(request: Request, ctx: Ctx) {
     report,
     legacy: true,
     note: "Legacy advance — set PROFESSIONAL_AUDIT_ATOMIC_RPC after applying B2.3 SQL",
+    progress: professionalRunProgress(state),
   });
 }

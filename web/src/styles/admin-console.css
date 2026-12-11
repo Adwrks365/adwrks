@@ -1844,3 +1844,225 @@
 .admin-card--padded {
   margin-top: 1rem;
 }
+
+.admin-card-title-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.admin-card-title-row .admin-card-title {
+  margin: 0;
+}
+
+.admin-module-card__head {
+  align-items: center;
+  display: flex;
+  gap: 0.65rem;
+  margin-bottom: 0.35rem;
+}
+
+.admin-module-card__icon {
+  color: var(--admin-brand);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.admin-module-card__check {
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  display: inline-flex;
+  font-size: 0.75rem;
+  height: 1.25rem;
+  margin-inline-start: auto;
+  place-content: center;
+  width: 1.25rem;
+}
+
+.admin-module-card__check.is-on {
+  background: var(--admin-brand);
+  border-color: var(--admin-brand);
+  color: #fff;
+}
+
+.admin-module-card__blurb {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0 0 0.35rem;
+}
+
+.admin-tag {
+  border-radius: 4px;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.35rem;
+}
+
+.admin-tag--ok {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.admin-tag--warn {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.admin-callout--ok {
+  background: #e8f5e9;
+  border-radius: var(--admin-radius-md);
+  color: #1b5e20;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.admin-lead-picker {
+  position: relative;
+}
+
+.admin-lead-picker__list {
+  background: #fff;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  box-shadow: var(--admin-shadow-sm, 0 4px 12px rgba(0, 0, 0, 0.08));
+  list-style: none;
+  margin: 0.25rem 0 0;
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.25rem;
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 20;
+}
+
+.admin-lead-picker__option {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+  text-align: right;
+  width: 100%;
+}
+
+.admin-lead-picker__option:hover {
+  background: var(--admin-surface-muted, #f5f5f5);
+}
+
+.admin-lead-picker__selected {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.admin-audit-progress__bar {
+  background: #eee;
+  border-radius: 999px;
+  height: 8px;
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+
+.admin-audit-progress__bar > span {
+  background: var(--admin-brand);
+  display: block;
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.admin-audit-kpi-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.admin-audit-kpi-card {
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  padding: 0.85rem;
+}
+
+.admin-audit-kpi-card__value {
+  font-size: 0.9rem;
+  margin: 0.35rem 0;
+}
+
+.admin-audit-channel-grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  margin-bottom: 1rem;
+}
+
+.admin-audit-channel-card {
+  border: 1px dashed var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  font-size: 0.85rem;
+  padding: 0.55rem;
+}
+
+.admin-audit-channel-card.is-found {
+  border-color: #81c784;
+  border-style: solid;
+}
+
+.admin-subtitle {
+  font-size: 0.95rem;
+  margin-top: 1rem;
+}
+
+.admin-audit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.admin-client-report {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.admin-client-report__header {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.admin-client-report__brand {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.admin-client-report__footer {
+  border-top: 1px solid #ddd;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  text-align: center;
+}
+
+.admin-client-report__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+@media print {
+  .admin-client-report-mode .admin-shell-sidebar,
+  .admin-client-report-mode .admin-topbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .admin-client-report {
+    padding: 0;
+  }
+}

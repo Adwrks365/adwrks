@@ -22,6 +22,7 @@ export type ProfessionalModuleAvailability =
   | "available"
   | "mock_only"
   | "blocked_provider"
+  | "provider_config_missing"
   | "blocked_budget"
   | "coming_soon";
 
@@ -61,6 +62,9 @@ export type ProfessionalAuditEstimate = {
   perRunCapUsd: number;
   requiresExplicitApproval: boolean;
   paidProvidersReady: boolean;
+  /** Selected modules incur no paid API charges (estimate). */
+  allModulesFreeOfApiCost: boolean;
+  selectedModuleCount: number;
 };
 
 export type ProfessionalModuleResult = {
