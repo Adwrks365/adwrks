@@ -1,6 +1,6 @@
 # PR #80 — Production Readiness (post-PR81 merge)
 
-**Commit:** `COMMIT_SHA`  
+**Commit:** `c56d241cf777d47db23ee8e43f26ea5846b5de10`  
 **Base main:** `0558c04745430d12fb48273217f74a32cc143ea9`  
 **PR:** https://github.com/Adwrks365/adwrks/pull/80  
 **Supabase:** `zdtdypwndphsytdsckto` (משותף Preview+Production)
