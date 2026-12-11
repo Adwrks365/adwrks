@@ -10,6 +10,7 @@ import { resolveLegacyRedirect } from "@/lib/routing/legacy-redirects";
 import { isGonePathname } from "@/lib/routing/gone-paths";
 import { normalizePath } from "@/lib/content/paths";
 import { SITE_CHECK_HE_PATH } from "@/lib/pages/site-check/paths";
+import { isProfessionalAuditPublicReportPath } from "@/lib/routing/middleware-public-paths";
 import { isRoutablePathname } from "@/lib/routing/routable-path-index";
 
 const intlMiddleware = createMiddleware(routing);
@@ -65,6 +66,14 @@ export async function middleware(request: NextRequest) {
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
+
+  if (isProfessionalAuditPublicReportPath(pathname)) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
     return response;
   }
 

@@ -28,5 +28,5 @@ export function PublicProfessionalAuditReportPage({ token }: { token: string }) 
     );
   }
   if (!report) return <p className="admin-muted" dir="rtl">טוען דוח…</p>;
-  return <ProfessionalAuditClientReportView report={report} showActions={false} />;
+  return <ProfessionalAuditClientReportView report={report} showActions />;
 }
