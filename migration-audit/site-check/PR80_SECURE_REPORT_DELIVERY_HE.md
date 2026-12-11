@@ -1,7 +1,7 @@
 # PR #80 — מסירת דוח מאובטחת ואינטגרציה סופית
 
 **Baseline:** `3064b9c`  
-**Commit מסירה:** `682c212` (אחרי `3064b9c`)  
+**Commit מסירה:** `a763719` (אחרי `3064b9c`)  
 **PR:** https://github.com/Adwrks365/adwrks/pull/80  
 **Supabase (משותף Preview+Prod):** `zdtdypwndphsytdsckto` — **SQL לא הורץ**
 
@@ -31,14 +31,14 @@
 
 **Rollback:** `professional-audit-report-share-rollback.sql`
 
-קישורי SQL (commit `682c212`):
+קישורי SQL (commit `a763719`):
 
-- [Preflight](https://github.com/Adwrks365/adwrks/blob/682c212/web/supabase/professional-audit-report-share-preflight.sql)
-- [Install](https://github.com/Adwrks365/adwrks/blob/682c212/web/supabase/professional-audit-report-share-install.sql)
-- [Verify](https://github.com/Adwrks365/adwrks/blob/682c212/web/supabase/professional-audit-report-share-verify.sql)
-- [Rollback](https://github.com/Adwrks365/adwrks/blob/682c212/web/supabase/professional-audit-report-share-rollback.sql)
+- [Preflight](https://github.com/Adwrks365/adwrks/blob/a763719/web/supabase/professional-audit-report-share-preflight.sql)
+- [Install](https://github.com/Adwrks365/adwrks/blob/a763719/web/supabase/professional-audit-report-share-install.sql)
+- [Verify](https://github.com/Adwrks365/adwrks/blob/a763719/web/supabase/professional-audit-report-share-verify.sql)
+- [Rollback](https://github.com/Adwrks365/adwrks/blob/a763719/web/supabase/professional-audit-report-share-rollback.sql)
 
-דוגמת PDF: [client-report-sample-direct.pdf](https://github.com/Adwrks365/adwrks/blob/682c212/migration-audit/site-check/pr80-qa/client-report-sample-direct.pdf)
+דוגמת PDF: [client-report-sample-direct.pdf](https://github.com/Adwrks365/adwrks/blob/a763719/migration-audit/site-check/pr80-qa/client-report-sample-direct.pdf)
 
 **אבטחה:** SECURITY DEFINER + `search_path ''`, RLS ללא מדיניות anon, GRANT ל-service_role בלבד, `token_hash` בלבד, `data_lane` לבידוד lane, rate limit ב-Postgres + fallback זיכרון, טבלת `professional_audit_report_delivery` לתיעוד מסירה (ללא token גולמי).
 
