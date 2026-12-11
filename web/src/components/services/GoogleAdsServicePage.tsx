@@ -102,6 +102,17 @@ export function GoogleAdsServicePage({ locale = "he" }: LocaleProps) {
         <Link href={c.GOOGLE_ADS_DISCOVERABILITY.pricingHref} className="sp-text-link">
           {linkWithArrow(locale, c.GOOGLE_ADS_DISCOVERABILITY.pricingLabel)}
         </Link>
+        <p className="sp-body-text sp-body-text--narrow">
+          {c.GOOGLE_ADS_PLANNING_TOOLS.lead}{" "}
+          {c.GOOGLE_ADS_PLANNING_TOOLS.items.map((item, index) => (
+            <span key={item.href}>
+              {index > 0 ? " · " : null}
+              <Link href={item.href} className="sp-text-link">
+                {item.label}
+              </Link>
+            </span>
+          ))}
+        </p>
       </Section>
 
       <Section tone="white" label={c.GOOGLE_ADS_MEASUREMENT.label} title={c.GOOGLE_ADS_MEASUREMENT.title} align="start">

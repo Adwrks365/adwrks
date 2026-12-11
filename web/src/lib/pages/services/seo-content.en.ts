@@ -202,6 +202,8 @@ export const SEO_MID_CTA = {
   body: "We'll review your site, Google and AI visibility, and competition — and propose tailored scope and pricing. Prefer to start yourself? Use the free check.",
   checkHref: "/en/website-check/",
   checkLabel: "Start with a first look at the site",
+  toolsHubHref: "/en/tools/",
+  toolsHubLabel: "Business tools & calculators hub",
 };
 
 export const SEO_FINAL_CTA = {

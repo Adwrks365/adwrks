@@ -8,9 +8,10 @@ import { SITE } from "@/lib/site";
 
 type SiteCheckPageProps = {
   view: SiteCheckView;
+  heroTitle: string;
 };
 
-export function SiteCheckPage({ view }: SiteCheckPageProps) {
+export function SiteCheckPage({ view, heroTitle }: SiteCheckPageProps) {
   const { copy, locale } = view;
 
   return (
@@ -23,8 +24,7 @@ export function SiteCheckPage({ view }: SiteCheckPageProps) {
             copy={copy}
             phoneTel={SITE.phoneTel}
             phoneDisplay={SITE.phoneDisplay}
-            defaultTitle={copy.title}
-            seoTitle={copy.seoFocusTitle}
+            heroTitle={heroTitle}
           />
         </Container>
       </section>

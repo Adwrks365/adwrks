@@ -173,6 +173,10 @@ export function SeoServicePage({ locale = "he" }: LocaleProps) {
           <Link href={c.SEO_MID_CTA.checkHref} className="sp-text-link">
             {linkWithArrow(locale, c.SEO_MID_CTA.checkLabel)}
           </Link>
+          {" · "}
+          <Link href={c.SEO_MID_CTA.toolsHubHref} className="sp-text-link">
+            {c.SEO_MID_CTA.toolsHubLabel}
+          </Link>
         </p>
       </CommercialMidCta>
 

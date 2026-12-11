@@ -268,7 +268,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
     lead: () =>
       buildArticleLeadBlock("he", [
         "עלות בניית אתר תלויה בסוג האתר, בהיקף העמודים, בפלטפורמה, בעיצוב ובפונקציונליות — ולכן הערכה אמינה דורשת הגדרת צרכים.",
-        "במאמר תמצאו את גורמי המחיר, סוגי האתרים והפלטפורמות, והמחשבון להערכה ראשונית. למידע על השירות: <a href=\"/website-building/\">בניית אתרים</a>.",
+        "במאמר תמצאו את גורמי המחיר, סוגי האתרים והפלטפורמות, והמחשבון המוטמע להערכה ראשונית. אומדן מהיר בכלי נפרד: <a href=\"/כלי-בדיקה/מחשבון-עלות-בניית-אתר/\">מחשבון עלות בניית אתר</a>. למידע על השירות: <a href=\"/website-building/\">בניית אתרים</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("he", [
@@ -294,7 +294,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
     lead: () =>
       buildArticleLeadBlock("en", [
         "What a website costs depends on its type, number of pages, platform, design, and features, so a reliable estimate starts with defining your needs.",
-        "This guide covers price factors, site types, and platforms, plus a calculator for a first estimate. For the service itself, see <a href=\"/en/website-building/\">website building</a>.",
+        "This guide covers price factors, site types, and platforms, plus an embedded calculator for a first estimate. Quick standalone estimate: <a href=\"/en/tools/website-cost-calculator/\">website cost calculator</a>. For the service, see <a href=\"/en/website-building/\">website building</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("en", [
@@ -508,7 +508,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
       buildArticleLeadBlock("he", [
         "בדיקת מהירות אתר מראה כמה מהר האתר נטען בנייד ובמחשב לפי מדדי Google (PageSpeed Insights ו-Core Web Vitals).",
         "בעמוד תמצאו כלי בדיקה, צ'קליסט והסבר על שדרוג האתר הקיים לעומת בניית אתר חדש. התוצאות תלויות במצב האתר ובתשתית, ואין הבטחה לציון מסוים.",
-        "אחרי הבדיקה: <a href=\"/שיפור-מהירות-אתר-2026-pagespeed/\">שיפור מהירות אתר</a> · <a href=\"/בדיקת-אתר/\">בדיקת נראות בגוגל וב-AI</a> · <a href=\"/seo/\">קידום אורגני</a>.",
+        "להרצת PageSpeed בדף ייעודי (בלי המדריך הארוך): <a href=\"/כלי-בדיקה/בדיקת-מהירות-אתר/\">כלי בדיקת מהירות</a>. אחרי הבדיקה: <a href=\"/שיפור-מהירות-אתר-2026-pagespeed/\">שיפור מהירות אתר</a> · <a href=\"/בדיקת-אתר/\">בדיקת נראות בגוגל וב-AI</a> · <a href=\"/seo/\">קידום אורגני</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("he", [
@@ -535,7 +535,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
       buildArticleLeadBlock("en", [
         "A website speed test shows how fast your site loads on mobile and desktop, using Google’s measurements (PageSpeed Insights and Core Web Vitals).",
         "This page includes a testing tool, a checklist, and guidance on upgrading your current site versus building a new one. Results depend on the site and its hosting; no specific score is guaranteed.",
-        "Next steps: <a href=\"/en/website-speed-optimization-2026-pagespeed/\">improve PageSpeed</a> · <a href=\"/en/website-check/\">visibility check on Google and AI</a> · <a href=\"/en/seo/\">organic SEO</a>.",
+        "For a quick PageSpeed run (separate from this guide): <a href=\"/en/tools/website-speed-test/\">website speed tool</a>. Next steps: <a href=\"/en/website-speed-optimization-2026-pagespeed/\">improve PageSpeed</a> · <a href=\"/en/website-check/\">visibility check on Google and AI</a> · <a href=\"/en/seo/\">organic SEO</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("en", [
@@ -597,7 +597,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
     postMarker: "adwrks-roi-calculator-embed",
     lead: () =>
       buildArticleLeadBlock("he", [
-        "ROI מראה כמה רווח נטו מניבה כל השקעה בפרסום. המחשבון כאן הוא כלי תכנון, לא תחזית או הבטחת תוצאה.",
+        "ROI מראה כמה רווח נטו מניבה כל השקעה בפרסום. המחשבון המוטמע כאן הוא כלי תכנון, לא תחזית או הבטחת תוצאה. להרצה מהירה בדף נפרד: <a href=\"/כלי-בדיקה/מחשבון-roi/\">מחשבון ROI עצמאי</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("he", [
@@ -619,7 +619,7 @@ const FINAL_ROLLOUT_BATCH16_20: Record<string, BatchConfig> = {
     postMarker: "adwrks-roi-calculator-embed",
     lead: () =>
       buildArticleLeadBlock("en", [
-        "ROI shows the net profit each advertising investment returns. The calculator here is a planning tool, not a forecast or a promise of results.",
+        "ROI shows the net profit each advertising investment returns. The embedded calculator here is for planning, not a forecast or promise. For a quick standalone run: <a href=\"/en/tools/roi-calculator/\">ROI calculator tool</a>.",
       ]),
     faq: () =>
       buildArticleFaqBlock("en", [

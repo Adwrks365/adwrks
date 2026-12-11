@@ -52,7 +52,8 @@ export const HUB_SERVICES = [
 export const HUB_FREE_TOOLS = {
   lead: "Before you scale budget, a free baseline check can help:",
   visibility: { href: "/en/website-check/", label: "Visibility on Google and AI" },
-  speed: { href: "/en/website-speed-test/", label: "Website speed test" },
+  speed: { href: "/en/tools/website-speed-test/", label: "Website speed test (tool)" },
+  hub: { href: "/en/tools/", label: "Business tools hub" },
 } as const;
 
 export const HUB_INTEGRATION = {

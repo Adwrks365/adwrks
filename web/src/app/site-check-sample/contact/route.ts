@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { siteCheckFixtureHtml } from "@/lib/site-check/fixture-html";
+import { siteCheckFixtureHtmlHeaders } from "@/lib/site-check/fixture-response";
 
 export function GET() {
   return new NextResponse(siteCheckFixtureHtml("contact"), {
-    headers: { "Content-Type": "text/html; charset=utf-8" },
+    headers: siteCheckFixtureHtmlHeaders(),
   });
 }

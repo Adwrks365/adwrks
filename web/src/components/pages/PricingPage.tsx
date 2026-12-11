@@ -127,6 +127,10 @@ export function PricingPage({ locale = "he" }: LocaleProps) {
           <Link href={c.PRICING_WHY_INVEST.roiCalculatorHref}>
             {linkWithArrow(locale, c.PRICING_WHY_INVEST.roiCalculatorLabel)}
           </Link>
+          {" · "}
+          <Link href={c.PRICING_WHY_INVEST.roiStandaloneToolHref}>
+            {linkWithArrow(locale, c.PRICING_WHY_INVEST.roiStandaloneToolLabel)}
+          </Link>
         </p>
       </Section>
 

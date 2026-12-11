@@ -185,6 +185,16 @@ export const GOOGLE_ADS_DISCOVERABILITY = {
   pricingLabel: "למחירון השירותים",
 } as const;
 
+export const GOOGLE_ADS_PLANNING_TOOLS = {
+  lead: "לפני הפעלת קמפיין — כלי תכנון חינמיים (לא תחזית ולא הבטחת תוצאה):",
+  items: [
+    { href: "/כלי-בדיקה/מחשבון-roi/", label: "מחשבון ROI" },
+    { href: "/כלי-בדיקה/מחשבון-תקציב-פרסום/", label: "מחשבון תקציב פרסום" },
+    { href: "/כלי-בדיקה/מחשבון-roas/", label: "מחשבון ROAS" },
+    { href: "/כלי-בדיקה/מחשבון-עלות-ליד/", label: "מחשבון עלות ליד" },
+  ],
+} as const;
+
 export const GOOGLE_ADS_MID_CTA = {
   eyebrow: "לפני שמתחילים",
   title: "רוצים לדעת אם Google Ads מתאים לעסק שלכם?",

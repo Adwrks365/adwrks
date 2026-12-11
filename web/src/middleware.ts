@@ -1,6 +1,5 @@
 import createMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import {
   isAdminSessionRefreshPath,
   refreshAdminAuthSession,
@@ -9,6 +8,8 @@ import { routing } from "@/i18n/routing";
 import { isPreviewOrNonProductionDeployment, isProductionHostname } from "@/lib/indexing";
 import { resolveLegacyRedirect } from "@/lib/routing/legacy-redirects";
 import { isGonePathname } from "@/lib/routing/gone-paths";
+import { normalizePath } from "@/lib/content/paths";
+import { SITE_CHECK_HE_PATH } from "@/lib/pages/site-check/paths";
 import { isRoutablePathname } from "@/lib/routing/routable-path-index";
 
 const intlMiddleware = createMiddleware(routing);
@@ -54,7 +55,10 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname === "/site-check-sample" || pathname.startsWith("/site-check-sample/")) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
   }
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
@@ -75,6 +79,12 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isRoutablePathname(pathname)) {
+    if (normalizePath(pathname) === SITE_CHECK_HE_PATH) {
+      const rewriteUrl = request.nextUrl.clone();
+      rewriteUrl.pathname = "/he/site-check-he/";
+      const response = NextResponse.rewrite(rewriteUrl);
+      return applyProductionRobots(request, response);
+    }
     const response = intlMiddleware(request);
     return applyProductionRobots(request, response);
   }
