@@ -2,6 +2,7 @@ import {
   PROFESSIONAL_AUDIT_PROPOSED_PER_RUN_USD,
   professionalAuditPaidProvidersAllowed,
 } from "./budget-config";
+import { professionalAuditModulePaidEnabled } from "./module-paid-activation";
 import { professionalBudgetSnapshot } from "./professional-budget";
 import { estimateModule } from "./module-registry";
 import type { ProfessionalAuditEstimate, ProfessionalAuditInput, ProfessionalAuditModuleId } from "./types";
@@ -14,7 +15,10 @@ export function buildProfessionalAuditEstimate(
   const modules = unique.map((id) => estimateModule(id, input));
   const totalUsdTypical = modules.reduce((s, m) => s + m.costUsdTypical, 0);
   const totalUsdMax = modules.reduce((s, m) => s + m.costUsdMax, 0);
-  const hasPaid = modules.some((m) => m.costUsdMax > 0);
+  const hasPaidEstimate = modules.some((m) => m.costUsdMax > 0);
+  const paidModulesExecutionReady = unique.some(
+    (id) => (id === "google_visibility" || id === "ai_visibility") && professionalAuditModulePaidEnabled(id),
+  );
   const snap = professionalBudgetSnapshot();
   return {
     modules,
@@ -24,8 +28,8 @@ export function buildProfessionalAuditEstimate(
     monthlyBudgetUsdRemaining: snap.monthlyRemainingUsd,
     perRunCapUsd: PROFESSIONAL_AUDIT_PROPOSED_PER_RUN_USD,
     requiresExplicitApproval: true,
-    paidProvidersReady: professionalAuditPaidProvidersAllowed() && hasPaid,
-    allModulesFreeOfApiCost: !hasPaid && totalUsdMax <= 0,
+    paidProvidersReady: professionalAuditPaidProvidersAllowed() && paidModulesExecutionReady,
+    allModulesFreeOfApiCost: !hasPaidEstimate && totalUsdMax <= 0,
     selectedModuleCount: modules.length,
   };
 }

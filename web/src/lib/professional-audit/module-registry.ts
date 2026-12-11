@@ -10,6 +10,7 @@ import {
   professionalAuditLiveFreeModulesEnabled,
   professionalAuditPaidProvidersAllowed,
 } from "./budget-config";
+import { professionalAuditModulePaidEnabled } from "./module-paid-activation";
 
 export type ModuleDefinition = {
   moduleId: ProfessionalAuditModuleId;
@@ -124,8 +125,11 @@ export function moduleAvailability(moduleId: ProfessionalAuditModuleId): Profess
       if (!process.env.PAGESPEED_API_KEY?.trim()) return "provider_config_missing";
       return professionalAuditLiveFreeModulesEnabled() ? "available" : "mock_only";
     case "google_visibility":
+      if (!professionalAuditPaidProvidersAllowed()) return "blocked_provider";
+      return professionalAuditModulePaidEnabled("google_visibility") ? "available" : "blocked_provider";
     case "ai_visibility":
-      return professionalAuditPaidProvidersAllowed() ? "available" : "blocked_provider";
+      if (!professionalAuditPaidProvidersAllowed()) return "blocked_provider";
+      return professionalAuditModulePaidEnabled("ai_visibility") ? "available" : "blocked_provider";
     default:
       return "coming_soon";
   }
@@ -182,7 +186,9 @@ export function estimateModule(
       availability === "provider_config_missing"
         ? "PageSpeed Insights — חינם בכפוף למכסה, אך נדרש מפתח API בסביבה."
         : availability === "blocked_provider"
-          ? "ספק בתשלום אינו מאושר — המודול מוכן בקוד (B3-1) אך חסום בשרת."
+          ? moduleId === "google_visibility" || moduleId === "ai_visibility"
+            ? "מודול בתשלום חסום — נדרשים ALLOW_PAID ואישור מודול בשרת (ברירת מחדל: כבוי)."
+            : "ספק בתשלום אינו מאושר."
           : availability === "mock_only"
             ? "מצב פיתוח: תוצאות מסומנות כ-mock."
             : def?.descriptionHe,

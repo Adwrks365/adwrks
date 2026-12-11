@@ -749,3 +749,16 @@ export function providerBalancePassesFloor(balanceUsd: number): boolean {
   }
   return true;
 }
+
+/** Balance must cover estimated max spend and still leave provider safety reserve ($1 default). */
+export function providerBalanceSupportsEstimatedSpend(balanceUsd: number, estimatedMaxUsd: number): boolean {
+  const balanceMicros = Math.round(balanceUsd * 1_000_000);
+  const reserve = visibilityProviderBalanceReserveMicros();
+  const needMicros = Math.max(0, Math.round(estimatedMaxUsd * 1_000_000));
+  return balanceMicros > reserve + needMicros;
+}
+
+export function providerBalanceLowBalanceWarning(balanceUsd: number): boolean {
+  const balanceMicros = Math.round(balanceUsd * 1_000_000);
+  return balanceMicros < visibilityProviderLowBalanceAlertMicros();
+}

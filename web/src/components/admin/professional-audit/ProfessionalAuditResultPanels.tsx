@@ -53,6 +53,7 @@ function badge(label: string, tone: "ok" | "warn" | "muted" | "error") {
 
 function dataSourceTone(label?: string): "ok" | "warn" | "muted" | "error" {
   if (label === "live") return "ok";
+  if (label === "cached" || label === "mixed") return "warn";
   if (label === "mock") return "warn";
   if (label === "unavailable" || label === "blocked_by_budget") return "error";
   return "muted";
@@ -596,7 +597,13 @@ function LeadPanel({ m }: { m: ProfessionalModuleResult }) {
   );
 }
 
-function GoogleVisibilityPanel({ m }: { m: ProfessionalModuleResult }) {
+function GoogleVisibilityPanel({
+  m,
+  clientReport,
+}: {
+  m: ProfessionalModuleResult;
+  clientReport?: boolean;
+}) {
   const rows = (m.payload.rows as {
     query: string;
     device: string;
@@ -604,7 +611,8 @@ function GoogleVisibilityPanel({ m }: { m: ProfessionalModuleResult }) {
     organicUrl: string | null;
     notFoundInRange?: boolean;
     aiStatus?: string;
-    locationReportLabel?: string;
+    dataCollectedAt?: string;
+    fromCache?: boolean;
   }[]) ?? [];
   const locationLabel = String(m.payload.locationReportLabel ?? "");
   if (!rows.length) return <p className="admin-muted">{presentationSummaryForModule(m)}</p>;
@@ -613,6 +621,8 @@ function GoogleVisibilityPanel({ m }: { m: ProfessionalModuleResult }) {
       <p className="admin-muted">
         מיקום: {locationLabel || "—"} · שפה {String(m.payload.searchLanguageCode ?? "")} · עומק{" "}
         {String((m.payload.settings as { depth?: number } | undefined)?.depth ?? "")}
+        {!clientReport && m.costUsdActual != null ? ` · עלות API בפועל: $${m.costUsdActual.toFixed(4)}` : ""}
+        {!clientReport ? ` · מקור: ${labelDataSource(m.dataSourceLabel)}` : ""}
       </p>
       <table className="admin-audit-table">
         <thead>
@@ -622,6 +632,7 @@ function GoogleVisibilityPanel({ m }: { m: ProfessionalModuleResult }) {
             <th>מיקום אורגני</th>
             <th>עמוד מדורג</th>
             <th>AI Overview</th>
+            {!clientReport ? <th>איסוף</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -638,6 +649,12 @@ function GoogleVisibilityPanel({ m }: { m: ProfessionalModuleResult }) {
               </td>
               <td><BdiLtr>{r.organicUrl ?? "—"}</BdiLtr></td>
               <td>{r.aiStatus ?? "—"}</td>
+              {!clientReport ? (
+                <td className="admin-muted">
+                  {r.dataCollectedAt ? new Date(r.dataCollectedAt).toLocaleString("he-IL") : "—"}
+                  {r.fromCache ? " (מטמון)" : ""}
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>
@@ -659,7 +676,7 @@ function ModuleBody({
   if (m.moduleId === "pagespeed") return <PageSpeedPanel m={m} />;
   if (m.moduleId === "tracking_tags") return <TrackingPanel m={m} />;
   if (m.moduleId === "lead_readiness") return <LeadPanel m={m} />;
-  if (m.moduleId === "google_visibility") return <GoogleVisibilityPanel m={m} />;
+  if (m.moduleId === "google_visibility") return <GoogleVisibilityPanel m={m} clientReport={clientReport} />;
   return <p className="admin-muted">{presentationSummaryForModule(m)}</p>;
 }
 

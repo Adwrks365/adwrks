@@ -22,6 +22,8 @@ export type GoogleVisibilitySettings = {
   devices: GoogleVisibilityDevice[];
   /** Organic live advanced — optional add-on per DataForSEO pricing. */
   loadAsyncAiOverview: boolean;
+  /** Skip SERP cache — charges provider when live (admin must approve). */
+  forceRefresh?: boolean;
 };
 
 export function normalizeGoogleVisibilitySettings(input: {
@@ -33,6 +35,7 @@ export function normalizeGoogleVisibilitySettings(input: {
   depth?: number;
   devices?: GoogleVisibilityDevice[];
   loadAsyncAiOverview?: boolean;
+  forceRefresh?: boolean;
   market?: ProfessionalAuditMarket;
   locationLabelFromForm?: string;
 }): GoogleVisibilitySettings {
@@ -78,6 +81,7 @@ export function normalizeGoogleVisibilitySettings(input: {
     depth,
     devices: devicesFinal,
     loadAsyncAiOverview: input.loadAsyncAiOverview !== false,
+    forceRefresh: input.forceRefresh === true,
   };
 }
 
