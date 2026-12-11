@@ -1,4 +1,7 @@
+import { estimateGoogleVisibilityCost } from "./google-visibility-estimate";
+import { normalizeGoogleVisibilitySettings } from "./google-visibility-config";
 import type {
+  ProfessionalAuditInput,
   ProfessionalAuditModuleId,
   ProfessionalModuleAvailability,
   ProfessionalModuleEstimate,
@@ -59,8 +62,8 @@ const DEFINITIONS: ModuleDefinition[] = [
     timeoutMs: 120_000,
     cachePolicy: "visibility_cache",
     permission: "admin",
-    phase: "b2",
-    reuseEngine: "search-visibility/run-visibility-check",
+    phase: "b3",
+    reuseEngine: "search-visibility/dataforseo-live-task (organic only)",
   },
   {
     moduleId: "ai_visibility",
@@ -140,24 +143,46 @@ const COST_HINTS: Record<
   ai_visibility: { min: 0.01, typical: 0.04, max: 0.12, ops: 4, provider: "OpenAI" },
 };
 
-export function estimateModule(moduleId: ProfessionalAuditModuleId): ProfessionalModuleEstimate {
+export function estimateModule(
+  moduleId: ProfessionalAuditModuleId,
+  input?: Pick<ProfessionalAuditInput, "googleVisibility" | "market" | "locationLabel">,
+): ProfessionalModuleEstimate {
   const def = getModuleDefinition(moduleId);
   const hint = COST_HINTS[moduleId];
   const availability = moduleAvailability(moduleId);
+
+  let costUsdMin = hint.min;
+  let costUsdTypical = hint.typical;
+  let costUsdMax = hint.max;
+  let operationsEstimate = hint.ops;
+
+  if (moduleId === "google_visibility" && input?.googleVisibility?.approvedKeywords?.length) {
+    const settings = normalizeGoogleVisibilitySettings({
+      ...input.googleVisibility,
+      market: input.market ?? { countryCode: "IL", language: "he" },
+      locationLabelFromForm: input.locationLabel,
+    });
+    const c = estimateGoogleVisibilityCost(settings);
+    costUsdTypical = c.totalUsdTypical;
+    costUsdMax = c.totalUsdMax;
+    costUsdMin = Number((c.perTaskUsdTypical * Math.max(1, c.tasks)).toFixed(6));
+    operationsEstimate = c.tasks;
+  }
+
   return {
     moduleId,
     provider: hint.provider,
-    operationsEstimate: hint.ops,
-    costUsdMin: hint.min,
-    costUsdTypical: hint.typical,
-    costUsdMax: hint.max,
+    operationsEstimate,
+    costUsdMin,
+    costUsdTypical,
+    costUsdMax,
     cacheEligible: moduleId !== "ai_visibility",
     availability,
     note:
       availability === "provider_config_missing"
         ? "PageSpeed Insights — חינם בכפוף למכסה, אך נדרש מפתח API בסביבה."
         : availability === "blocked_provider"
-          ? "ספק בתשלום אינו מאושר / יתרה לא נטענה — Phase B2 משתמש ב-mock בלבד."
+          ? "ספק בתשלום אינו מאושר — המודול מוכן בקוד (B3-1) אך חסום בשרת."
           : availability === "mock_only"
             ? "מצב פיתוח: תוצאות מסומנות כ-mock."
             : def?.descriptionHe,

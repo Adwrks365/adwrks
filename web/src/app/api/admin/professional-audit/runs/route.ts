@@ -4,7 +4,10 @@ import { assertAdminMutationRequest } from "@/lib/admin/admin-csrf";
 import { getAgencyDataLane } from "@/lib/admin/agency-lane";
 import { getAgencySession } from "@/lib/admin/auth";
 import { createAdminServerClient } from "@/lib/admin/supabase-server";
-import { buildProfessionalAuditEstimate } from "@/lib/professional-audit/cost-estimate";
+import {
+  buildProfessionalAuditEstimate,
+  professionalAuditReserveUsd,
+} from "@/lib/professional-audit/cost-estimate";
 import { validateProfessionalAuditInput } from "@/lib/professional-audit/orchestrator";
 import { randomUUID } from "node:crypto";
 import { releaseProfessionalBudget, reserveProfessionalBudget } from "@/lib/professional-audit/professional-budget";
@@ -35,7 +38,7 @@ export async function POST(request: Request) {
   const validated = await validateProfessionalAuditInput(body);
   if (!validated.ok) return NextResponse.json({ ok: false, code: validated.code }, { status: 400 });
 
-  const estimate = buildProfessionalAuditEstimate(validated.input.moduleIds);
+  const estimate = buildProfessionalAuditEstimate(validated.input.moduleIds, validated.input);
   if (estimate.totalUsdMax > 0 && !estimate.paidProvidersReady) {
     const onlyFree = estimate.modules.every((m) => m.costUsdMax === 0);
     if (!onlyFree) return NextResponse.json({ ok: false, code: "paid_provider_blocked" }, { status: 403 });
@@ -53,12 +56,13 @@ export async function POST(request: Request) {
     });
   }
   const checkId = randomUUID();
-  const reserve = await reserveProfessionalBudget(checkId, estimate.totalUsdTypical);
+  const reserveUsd = professionalAuditReserveUsd(estimate);
+  const reserve = await reserveProfessionalBudget(checkId, reserveUsd);
   if (!reserve.ok) return NextResponse.json({ ok: false, code: reserve.code }, { status: 403 });
 
   const state = initialRunState(validated.input, idem);
   state.budget = {
-    estimateUsd: estimate.totalUsdTypical,
+    estimateUsd: reserveUsd,
     reservedUsd: reserve.reservedUsd,
     actualUsd: 0,
   };

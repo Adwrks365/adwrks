@@ -31,6 +31,8 @@ export type ProfessionalAuditMarket = {
   language: "he" | "en";
 };
 
+import type { GoogleVisibilitySettings } from "./google-visibility-config";
+
 export type ProfessionalAuditInput = {
   websiteUrl: string;
   businessName?: string;
@@ -39,6 +41,7 @@ export type ProfessionalAuditInput = {
   market: ProfessionalAuditMarket;
   leadId?: string;
   moduleIds: ProfessionalAuditModuleId[];
+  googleVisibility?: Partial<GoogleVisibilitySettings> & { approvedKeywords?: string[] };
 };
 
 export type ProfessionalModuleEstimate = {

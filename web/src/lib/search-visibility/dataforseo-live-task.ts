@@ -32,17 +32,19 @@ function buildTaskPayload(
     locationCode: number;
     language: string;
     device: "mobile" | "desktop";
+    depth?: number;
   },
   options?: DataForSeoLiveTaskOptions,
 ): Record<string, unknown> {
   const resolvePoisoned =
     options?.resolvePoisonedResults ?? dataforSeoResolvePoisonedResults();
+  const depth = input.depth ?? ORGANIC_DEPTH;
   const base = dataforSeoOrganicTaskBase({
     keyword: input.query,
     location_code: input.locationCode,
     language_code: input.language,
     device: input.device,
-    depth: ORGANIC_DEPTH,
+    depth,
     load_async_ai_overview: options?.loadAsyncAiOverview ?? true,
   });
   const { resolve_poisoned_results: _drop, se_domain: _dropSe, ...rest } = base;
@@ -65,6 +67,8 @@ export type DataForSeoLiveTaskResult = {
   checkUrl: string | null;
   taskId: string | null;
   taskStatusCode: number | null;
+  serpTypeCounts?: { paid: number; maps: number };
+  serpItems?: SerpItem[];
 };
 
 function partialTaskResult(
@@ -91,7 +95,7 @@ function partialTaskResult(
   };
 }
 
-async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
+export async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
   query: string;
   locationCode: number;
   language: string;
@@ -99,8 +103,10 @@ async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
   domain: string;
   homeUrl: string;
   serviceUrl?: string | null;
+  depth?: number;
   options?: DataForSeoLiveTaskOptions;
 }): Promise<DataForSeoLiveTaskResult> {
+  const requestDepth = input.depth ?? ORGANIC_DEPTH;
   const login = process.env.DATAFORSEO_LOGIN?.trim();
   const password = process.env.DATAFORSEO_PASSWORD?.trim();
   if (!login || !password) {
@@ -128,6 +134,7 @@ async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
           locationCode: input.locationCode,
           language: input.language,
           device: input.device,
+          depth: requestDepth,
         },
         input.options,
       ),
@@ -218,7 +225,7 @@ async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
   const result = task.result?.[0];
   const items = result?.items ?? [];
   const poisonedCorrectedCount = countPoisonedCorrections(items);
-  const parsed = parseSerpItems(items, input.domain, input.homeUrl, input.serviceUrl);
+  const parsed = parseSerpItems(items, input.domain, input.homeUrl, input.serviceUrl, requestDepth);
   const providerTrace: ProviderTrace = {
     taskId: task.id ?? null,
     keyword: result?.keyword ?? input.query,
@@ -233,12 +240,25 @@ async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
     poisonedCorrectedCount,
   };
 
+  const serpTypeCounts = (() => {
+    let paid = 0;
+    let maps = 0;
+    for (const item of items) {
+      const t = (item.type ?? "").toLowerCase();
+      if (t === "paid" || t === "ads" || t === "ad") paid += 1;
+      if (t === "maps" || t === "map" || t === "local_pack") maps += 1;
+    }
+    return { paid, maps };
+  })();
+
   return {
     costUsd,
     checkUrl: result?.check_url ?? null,
     seDomainReturned: result?.se_domain ?? null,
     taskId: task.id ?? null,
     taskStatusCode: task.status_code,
+    serpTypeCounts,
+    serpItems: items,
     row: {
       query: input.query,
       organicPosition: parsed.position,
@@ -246,7 +266,7 @@ async function fetchDataForSeoOrganicLiveTaskUnchecked(input: {
       organicPageLabel: parsed.pageLabel,
       organicPageNumber: parsed.organicPageNumber,
       aiStatus: parsed.aiStatus,
-      organicDepthChecked: organicDepthCheckedFromItems(items),
+      organicDepthChecked: organicDepthCheckedFromItems(items, requestDepth),
       aiCitationUrl: parsed.aiCitationUrl,
       ...(parsed.position == null && parsed.unresolvedOrganic > 0
         ? { organicUnverified: true, unresolvedOrganic: parsed.unresolvedOrganic }
