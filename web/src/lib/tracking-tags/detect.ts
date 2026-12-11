@@ -202,9 +202,9 @@ function demoteLinkedWhenOnlyGtm(results: TrackingSystemResult[]): TrackingSyste
 }
 
 const BUNDLE_PARTIAL_TIP_HE =
-  "הזיהוי מבוסס על קובץ JavaScript של האתר (לא על תג גלוי ב-HTML הראשוני). לא אומדן שאירועים נשלחים בפועל.";
+  "הזיהוי מבוסס על קובץ JavaScript של האתר (לא על תג גלוי ב-HTML הראשוני). תגים שנטענים רק בדפדפן אחרי אינטראקציה או הסכמה עלולים שלא להופיע. לא אומדן שאירועים נשלחים בפועל.";
 const BUNDLE_PARTIAL_TIP_EN =
-  "Detected inside a site JavaScript file, not visible in initial HTML. Does not prove events actually fire.";
+  "Detected inside a site JavaScript file, not visible in initial HTML. Tags that load in the browser only after interaction or consent may still be absent. Does not prove events actually fire.";
 
 function mapResults(html: string): TrackingSystemResult[] {
   return SYSTEMS.map((matcher) => {

@@ -8,6 +8,7 @@ import {
   ProfessionalAuditResultPanels,
   type ResultViewModel,
 } from "./professional-audit/ProfessionalAuditResultPanels";
+import { ProfessionalAuditDeliveryPanel } from "./professional-audit/ProfessionalAuditDeliveryPanel";
 import type { ProfessionalModuleResult } from "@/lib/professional-audit/types";
 
 type RunRow = {
@@ -108,6 +109,12 @@ export function AdminProfessionalAuditResult({ checkId }: { checkId: string }) {
     <div>
       <AdminPageHeader title="תוצאות בדיקה מקצועית" subtitle={run.website_url} />
       <ProfessionalAuditResultPanels model={{ ...toViewModel(run), checkId: run.check_id }} />
+      <ProfessionalAuditDeliveryPanel
+        checkId={run.check_id}
+        websiteUrl={run.website_url}
+        businessName={run.result_json?.input?.businessName}
+        status={run.status}
+      />
       {run.status === "pending" || run.status === "running" ? (
         <p style={{ marginTop: "1rem", display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
           <button type="button" className="admin-btn admin-btn--secondary" disabled={continuing} onClick={() => void continueRun()}>

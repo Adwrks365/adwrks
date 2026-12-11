@@ -5,6 +5,7 @@ import { TAG_SCRIPT_SCAN } from "./scan-budget";
 
 function scriptFetchPriority(url: string, order: number): number {
   if (/googletagmanager|gtag|google-analytics|googleads|AW-|G-[A-Z0-9]/i.test(url)) return 250 + order;
+  if (/\/_next\/static\/.*\/chunks\//i.test(url)) return 180 - order;
   if (/turbopack|webpack-runtime|polyfills|framework/i.test(url)) return -20 + order;
   return 100 - order;
 }

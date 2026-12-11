@@ -1,5 +1,5 @@
 import type { ProfessionalModuleResult } from "./types";
-import { labelProfessionalModule, labelModuleRunStatus, labelTrackingStatus } from "./display-labels";
+import { labelProfessionalModule, labelModuleRunStatus } from "./display-labels";
 import type { DetectionStatus } from "@/lib/tracking-tags/types";
 
 export type ExecutiveSummaryBlocks = {
