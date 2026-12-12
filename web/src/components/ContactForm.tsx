@@ -8,6 +8,10 @@ import { measureOpenAiLeadCreated } from "@/lib/openai-pixel";
 import type { Locale } from "@/i18n/routing";
 import type { ContactFormId } from "@/lib/email/contact-form-ids";
 import { submitContactForm } from "@/lib/forms/submit-contact-form";
+import {
+  normalizeInsytixContactLeadFields,
+  trackInsytixContactFormLead,
+} from "@/lib/insytix/track-contact-form-lead";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
@@ -69,6 +73,10 @@ export function ContactForm({
       } catch {
         // A Google tag failure must not drop the OpenAI lead event.
       }
+      const insytixFields = normalizeInsytixContactLeadFields(data);
+      if (insytixFields) {
+        trackInsytixContactFormLead(insytixFields, formId);
+      }
       measureOpenAiLeadCreated();
       form.reset();
     } catch {
@@ -94,6 +102,7 @@ export function ContactForm({
       className={`contact-form ${compact ? "contact-form-compact" : "mx-auto max-w-xl space-y-4"}`}
       onSubmit={onSubmit}
       noValidate
+      data-insytix-no-lead="1"
     >
       <div className={`grid gap-4 sm:grid-cols-2 ${compact ? "contact-form-row" : ""}`}>
         <div>
