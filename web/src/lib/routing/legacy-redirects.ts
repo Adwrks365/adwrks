@@ -12,6 +12,9 @@ const EXPLICIT_REDIRECTS: Record<string, string> = {
   "/seo-2026-איך-להופיע-בתשובות-של-ה-ai/": "/seo-2026-ai-answers/",
   "/edri-ohanona-law-office/": "/website-building/",
   "/author/adwrks/": "/about-us/",
+  "/pricing-digital-marketing/": "/מחירון-שיווק-דיגיטלי/",
+  "/en/pricing-digital-marketing/": "/en/digital-marketing-pricing/",
+  "/שיווק-מקצויי-לקהל-דובר-רוסית/": "/שיווק-מקצועי-לקהל-דובר-רוסית/",
 };
 
 function enPathForRootSegment(path: string): string {

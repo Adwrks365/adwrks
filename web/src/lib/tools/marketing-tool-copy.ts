@@ -33,7 +33,7 @@ export function localizeHref(href: string, locale: Locale): string {
       "/google-ads/": "/en/google-ads/",
       "/website-building/": "/en/website-building/",
       "/contact-us/": "/en/contact-us/",
-      "/pricing-digital-marketing/": "/en/pricing-digital-marketing/",
+      "/מחירון-שיווק-דיגיטלי/": "/en/digital-marketing-pricing/",
     };
     return enMap[href] ?? href;
   }
