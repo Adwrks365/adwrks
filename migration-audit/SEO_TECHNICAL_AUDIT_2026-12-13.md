@@ -1,22 +1,25 @@
 # Technical SEO Audit — 13 December 2026
 
 **Production:** https://adwrks.co.il  
-**Branch:** `fix/seo-technical-audit-2026-12-13`  
+**Branch / PR:** `cursor/seo-technical-audit-2026-12-13-19e7` · [#90](https://github.com/Adwrks365/adwrks/pull/90)  
 **Sources:** Ubersuggest Site Audit PDF (13.12.2026), Ubersuggest CSV export (ZIP 13.12.2026), production HTTP/crawl (`post-migration-verify.mjs`), codebase review.
 
 ---
 
 ## 1. Executive summary
 
-| Metric (Ubersuggest) | Value |
-|----------------------|-------|
-| On-Page score | 99/100 |
-| Pages crawled | 300 (287 OK, 2 redirected, 3 broken, 8 blocked) |
-| Warnings | 16 URL format, 3 broken links, 3× 4XX, 2 short titles |
+| Ubersuggest (13.12.2026) | Count | Disposition |
+|--------------------------|------:|-------------|
+| Warnings reviewed (total) | **24** | All cross-checked |
+| Broken-link rows | 3 | **3 unique dead targets** — links fixed at source + 308 where needed |
+| HTTP 4XX rows | 3 | Same three targets (404) |
+| URL format warnings | 16 | **Unchanged** (valid HE URLs + `/google-ads/`) |
+| Short titles | 2 | **Unchanged** |
+| Blocked pages (aggregate) | 8 | **Not** itemized in export — classified by pattern only, not per-URL verified |
 
-**Verified root causes (code):** Phantom pricing URLs in public calculator copy; Hebrew slug typo (`מקצויי` vs `מקצועי`) in migrated post HTML; routable index listed **EN** `/en/digital-marketing/page/7/` while listing logic excludes hidden posts → **500** on production.
+**Beyond Ubersuggest export:** Production crawl found **500** on `/en/digital-marketing/page/7/` (phantom pagination page) — **fixed** by aligning routable index with `HIDDEN_FROM_LISTINGS` listing logic (298 paths; page 7 → **404**, not 500).
 
-**Shipped in PR:** Internal links corrected, legacy 308s for dead URLs, post HTML typo fixed, routable index regeneration aligned with `HIDDEN_FROM_LISTINGS` (298 paths). **No** URL/slug/canonical/hreflang/sitemap surgery beyond index accuracy. **No** title/meta changes on PR #22 / #78 service pages.
+**Shipped in PR #90:** Calculator pricing links → canonical HE/EN pricing pages; post 22841 typo `href` corrected; middleware legacy 308s for dead pricing URLs + typo slug; regression test `routable-path-index-listings.test.ts`. **No** title/meta changes on PR #22 / #78 service pages; **no** hreflang/canonical changes on live templates beyond correct self-canonical on existing pages.
 
 ---
 
@@ -107,18 +110,11 @@
 
 Internal links already use final URLs where checked (header/footer).
 
-### 8.2 Blocked (Ubersuggest ×8; not in CSV)
+### 8.2 Blocked (Ubersuggest ×8; **no URL list in export**)
 
-Classified from robots / `noindex` / non-production (representative; tool did not export URLs):
+The ZIP/PDF report only states **8 blocked** pages without per-URL rows. We **do not** claim individual URL verification for those eight.
 
-| Class | Example paths | Block type | Action |
-|-------|---------------|------------|--------|
-| Admin / API | `/admin/*`, `/api/*` | noindex + auth | None (correct) |
-| QA / mocks | `/site-check-sample/*`, `/visibility-mock-report/*` | noindex | None |
-| Report tokens | `/report/audit/[token]` | noindex | None |
-| Dev-only crawlers | Preview hosts | noindex | N/A on production hostname |
-
-**Certainty:** Medium (pattern-based). **Severity:** Low if intentional.
+**Pattern-based expectations** (admin/API, mock report routes, preview `noindex`) are documented for context only — not audited as a numbered checklist.
 
 ---
 
@@ -149,17 +145,20 @@ Classified from robots / `noindex` / non-production (representative; tool did no
 
 ---
 
-## 11. QA (post-fix, local production server)
+## 11. QA (post-fix; final pass on PR #90)
 
 | Test | Result |
 |------|--------|
 | `npm run build` | Pass |
-| `GET /pricing-digital-marketing/` | **308** → `/מחירון-שיווק-דיגיטלי/` |
-| `GET /en/pricing-digital-marketing/` | **308** → `/en/digital-marketing-pricing/` |
-| `GET /שיווק-מקצויי-לקהל-דובר-רוסית/` | **308** → correct article |
-| `GET /en/digital-marketing/page/7/` | **404** (no longer routable) |
-| Website cost calculator related link | `href="/מחירון-שיווק-דיגיטלי/"` |
-| `post-migration-verify` (298 paths, prod) | 0×5xx, 0×404 on index (pre-deploy prod still shows old 500/404 until merge) |
+| `npx tsx --test src/lib/routing/routable-path-index-listings.test.ts` | Pass — index pagination synced with `getPostsForCategory` |
+| `node scripts/seo-final-verify-pr90.mjs` | Pass — pagination, canonicals, redirects (local prod) |
+| `/en/digital-marketing/page/7/` | **404** (not 500); absent from routable index + `urls.json` sitemap (max page **6**) |
+| Page 6 EN archive | **200**; no `href` to page 7 |
+| HE `/digital-marketing/page/7/` | **200** (unchanged; 56 listed posts) |
+| Redirects (3) | Single **308** → **200**; canonical matches destination (encoding-normalized) |
+| Internal `href` to EN page 7 | None in `web/src` (post-index fix) |
+
+Production remains on pre-merge build until deploy; preview/local reflects PR behavior.
 
 ---
 
@@ -167,9 +166,12 @@ Classified from robots / `noindex` / non-production (representative; tool did no
 
 | Category | Count |
 |----------|------:|
-| Ubersuggest warnings verified | 24 |
-| True issues fixed in code | **6** (3 links + 3 dead URL classes incl. EN page 7) |
-| False positives / no change | **18** (16 URL format + 2 short titles) |
+| Ubersuggest warnings reviewed | **24** |
+| Unique 404 targets fixed (+ source links) | **3** |
+| Extra production issue fixed (500 pagination) | **1** |
+| URL format warnings (unchanged) | **16** |
+| Short titles (unchanged) | **2** |
+| Blocked URLs (export: count only, not verified individually) | **8** (aggregate) |
 | Needs user input | **0** |
 
 ---
