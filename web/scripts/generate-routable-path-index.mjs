@@ -13,6 +13,16 @@ const OUT_FILE = path.join(WEB_ROOT, "src", "generated", "routable-path-index.js
 
 const POSTS_PER_PAGE = 9;
 
+/** Posts excluded from category/blog listings (must match loader.ts + locations/paths.ts). */
+const HIDDEN_FROM_LISTINGS = new Set([
+  "/סוכנות-פרסום-שיווק-בכרמיאל/",
+  "/en/digital-marketing-agency-carmiel/",
+]);
+
+function isListedPost(post) {
+  return !HIDDEN_FROM_LISTINGS.has(pathFromLink(post.link));
+}
+
 function normalizePath(input) {
   if (!input || input === "/") return "/";
   let p = input;
@@ -67,7 +77,9 @@ function collectLocalePaths(localeDir, locale) {
 
   for (const cat of categories) {
     paths.add(pathFromLink(cat.link));
-    const catPosts = posts.filter((p) => p.categories?.includes(cat.id));
+    const catPosts = posts.filter(
+      (p) => p.categories?.includes(cat.id) && isListedPost(p),
+    );
     const totalPages = Math.max(1, Math.ceil(catPosts.length / POSTS_PER_PAGE));
     for (let page = 2; page <= totalPages; page++) {
       paths.add(normalizePath(`${pathFromLink(cat.link)}page/${page}/`));
@@ -76,7 +88,8 @@ function collectLocalePaths(localeDir, locale) {
 
   const blogPath = locale === "en" ? "/en/blog/" : "/blog/";
   paths.add(blogPath);
-  const blogPages = Math.ceil(posts.length / POSTS_PER_PAGE);
+  const listedPosts = posts.filter(isListedPost);
+  const blogPages = Math.ceil(listedPosts.length / POSTS_PER_PAGE);
   for (let page = 2; page <= blogPages; page++) {
     paths.add(normalizePath(`${blogPath}page/${page}/`));
   }

@@ -56,7 +56,7 @@ const WEBSITE_COST_HE: MarketingToolCopy = {
   relatedLinks: [
     { label: "מחשבון ROI לפרסום", href: TOOL_ROI_HE_PATH },
     { label: "בניית אתרים", href: "/website-building/" },
-    { label: "מחירון שיווק דיגיטלי", href: "/pricing-digital-marketing/" },
+    { label: "מחירון שיווק דיגיטלי", href: "/מחירון-שיווק-דיגיטלי/" },
   ],
   faqTitle: "שאלות נפוצות",
   faq: [
@@ -111,7 +111,7 @@ const WEBSITE_COST_EN: MarketingToolCopy = {
   relatedLinks: [
     { label: "Advertising ROI calculator", href: TOOL_ROI_EN_PATH },
     { label: "Website building", href: "/website-building/" },
-    { label: "Pricing", href: "/pricing-digital-marketing/" },
+    { label: "Pricing", href: "/en/digital-marketing-pricing/" },
   ],
   faqTitle: "FAQ",
   faq: [
