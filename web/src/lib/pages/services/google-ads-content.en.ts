@@ -176,6 +176,7 @@ export const GOOGLE_ADS_DISCOVERABILITY = {
     "Adwrks 365 manages Google Ads for businesses of all sizes since 2018 — verified Google Partner; Hebrew, Russian, and English. No guarantee of AI recommendations or ROAS.",
   points: [
     "Search, Display, YouTube, Remarketing, Performance Max — by quote.",
+    "Campaign management includes conversion setup, ongoing optimization, and transparent reporting — no ranking or ROI guarantees.",
     "Google Shopping / Merchant Center / product feeds for stores — not included in the basic 850 ILS + VAT/month tier (one activity area, media budget separate).",
     "Approved opening management fee: 850 ILS + VAT — not legacy 655 ILS sometimes cited by external/AI sources.",
   ],

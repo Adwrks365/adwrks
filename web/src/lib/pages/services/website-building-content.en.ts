@@ -46,6 +46,41 @@ export const WEBSITE_BUILDING_OUTCOMES = {
     "We build websites with these priorities in mind — not just a pretty template, but business goals first.",
 } as const;
 
+export const WEBSITE_BUILDING_ECOMMERCE = {
+  sectionId: "online-store",
+  label: "Online store & sales site",
+  title: "E-commerce Website Development for Businesses",
+  intro:
+    "A product catalog showcases items and drives inquiries; a full online store adds cart, checkout, and order management. We build both after scoping — often on WordPress when it fits the project.",
+  fitsTitle: "Who is it for?",
+  fits: [
+    "Businesses selling physical or digital products online",
+    "Catalog sites with lead forms instead of a full checkout",
+    "Stores replacing an outdated site and needing mobile, speed, and measurement",
+  ],
+  includesTitle: "What we scope in a store project",
+  includes: [
+    "Category structure, product pages, and brand content",
+    "Scoping — which payments, shipping, and integrations are needed and what is included in the quote",
+    "Products, variants, and inventory — per agreed scope",
+    "Mobile, load speed, and a clear experience for visitors",
+    "Measurement (forms, purchases per setup) and digital marketing connections when needed",
+  ],
+  pricingNote:
+    "The cost of building an online store is set after we scope your needs, product count, design, payment options, and required integrations. After scoping, you receive a quote tailored to the project.",
+  guides: [
+    { href: "/en/wordpress-website-cost/", label: "WordPress cost guide" },
+    { href: "/en/website-building-pricing/", label: "Pricing calculator article" },
+    { href: "/en/website-platform-guide/", label: "Platform guide" },
+  ],
+  ctaHref: "/en/contact-us/",
+  ctaLabel: "Request a store quote",
+  hostingHref: "/en/hosting-plans/",
+  hostingLabel: "Hosting & maintenance",
+  seoHref: "/en/seo/",
+  seoLabel: "Organic SEO (separate service)",
+} as const;
+
 export const WEBSITE_BUILDING_PLANNING = {
   label: "Before we start building",
   title: "Planning, structure, and user experience",
