@@ -4,7 +4,7 @@ import { CommercialMidCta } from "@/components/commercial/CommercialMidCta";
 import { ContextualPopupRegistrar } from "@/components/popups/ContextualPopupRegistrar";
 import { PortfolioShowcaseProgressive } from "@/components/portfolio/PortfolioShowcaseProgressive";
 import { Section } from "@/components/ui/Section";
-import { forwardArrow } from "@/i18n/ui-arrows";
+import { forwardArrow, linkWithArrow } from "@/i18n/ui-arrows";
 import { getAllPosts } from "@/lib/content/loader";
 import { getWebsiteBuildingPageContent } from "@/lib/pages/services/get-locale-content";
 import type { LocaleProps } from "@/lib/locale-props";
@@ -29,6 +29,60 @@ export function WebsiteBuildingServicePage({ locale = "he" }: LocaleProps) {
       <WebsiteBuildingHero locale={locale} />
 
       <ServiceStartingOffer offer={c.WEBSITE_BUILDING_STARTING_OFFER} />
+
+      <Section
+        id={c.WEBSITE_BUILDING_ECOMMERCE.sectionId}
+        tone="sky"
+        className="wb-section-ecommerce"
+        label={c.WEBSITE_BUILDING_ECOMMERCE.label}
+        title={c.WEBSITE_BUILDING_ECOMMERCE.title}
+        align="start"
+      >
+        <div className="wb-planning-grid">
+          <div className="wb-planning-main">
+            <p className="wb-body-lead">{c.WEBSITE_BUILDING_ECOMMERCE.intro}</p>
+            <p className="wb-body-text">{c.WEBSITE_BUILDING_ECOMMERCE.pricingNote}</p>
+            <h3 className="wb-panel-title wb-panel-title--compact">{c.WEBSITE_BUILDING_ECOMMERCE.includesTitle}</h3>
+            <ul className="wb-check-list">
+              {c.WEBSITE_BUILDING_ECOMMERCE.includes.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p className="wb-body-text">
+              {c.WEBSITE_BUILDING_ECOMMERCE.guides.map((g, index) => (
+                <span key={g.href}>
+                  {index > 0 ? " · " : null}
+                  <Link href={g.href} className="sp-text-link">
+                    {g.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
+            <p className="wb-body-text">
+              <Link href={c.WEBSITE_BUILDING_ECOMMERCE.hostingHref} className="sp-text-link">
+                {c.WEBSITE_BUILDING_ECOMMERCE.hostingLabel}
+              </Link>
+              {" · "}
+              <Link href={c.WEBSITE_BUILDING_ECOMMERCE.seoHref} className="sp-text-link">
+                {c.WEBSITE_BUILDING_ECOMMERCE.seoLabel}
+              </Link>
+            </p>
+            <p className="wb-body-text">
+              <Link href={c.WEBSITE_BUILDING_ECOMMERCE.ctaHref} className="sp-text-link">
+                {linkWithArrow(locale, c.WEBSITE_BUILDING_ECOMMERCE.ctaLabel)}
+              </Link>
+            </p>
+          </div>
+          <aside className="wb-audience-panel">
+            <h3 className="wb-panel-title">{c.WEBSITE_BUILDING_ECOMMERCE.fitsTitle}</h3>
+            <ul className="wb-audience-list">
+              {c.WEBSITE_BUILDING_ECOMMERCE.fits.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </Section>
 
       <Section
         tone="white"

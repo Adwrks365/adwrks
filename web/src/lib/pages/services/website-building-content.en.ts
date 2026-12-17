@@ -46,6 +46,42 @@ export const WEBSITE_BUILDING_OUTCOMES = {
     "We build websites with these priorities in mind — not just a pretty template, but business goals first.",
 } as const;
 
+export const WEBSITE_BUILDING_ECOMMERCE = {
+  sectionId: "online-store",
+  label: "Online store & sales site",
+  title: "E-commerce website building for businesses",
+  intro:
+    "Store-intent searches need a clear line between a product catalog that drives inquiries and a full shop with cart, payments, and order management. We scope both — typically WordPress/WooCommerce when it fits the project.",
+  fitsTitle: "Who is it for?",
+  fits: [
+    "Businesses selling physical or digital products online",
+    "Catalog sites with lead forms instead of a full checkout",
+    "Stores replacing an outdated site and needing mobile, speed, and measurement",
+  ],
+  includesTitle: "What we scope in a store project",
+  includes: [
+    "Category structure, product pages, and brand content",
+    "Payment gateway setup — per your provider and what is quoted",
+    "Shipping zones and carriers — per agreed project rules",
+    "Products, variants, and inventory — per agreed scope",
+    "Product/category SEO foundations, speed, and mobile",
+    "Conversion measurement and links to digital marketing",
+  ],
+  pricingNote:
+    "Brochure starting prices do not include a full store. Store pricing is quoted by scope — no unapproved store price claims.",
+  guides: [
+    { href: "/en/wordpress-website-cost/", label: "WordPress cost guide" },
+    { href: "/en/website-building-pricing/", label: "Pricing calculator article" },
+    { href: "/en/website-platform-guide/", label: "Platform guide" },
+  ],
+  ctaHref: "/en/contact-us/",
+  ctaLabel: "Request a store quote",
+  hostingHref: "/en/hosting-plans/",
+  hostingLabel: "Hosting & maintenance",
+  seoHref: "/en/seo/",
+  seoLabel: "Organic SEO (separate service)",
+} as const;
+
 export const WEBSITE_BUILDING_PLANNING = {
   label: "Before we start building",
   title: "Planning, structure, and user experience",
