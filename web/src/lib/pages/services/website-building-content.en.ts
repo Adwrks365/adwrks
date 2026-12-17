@@ -67,7 +67,7 @@ export const WEBSITE_BUILDING_ECOMMERCE = {
     "Measurement (forms, purchases per setup) and digital marketing connections when needed",
   ],
   pricingNote:
-    "Brochure starting prices do not include a full store. Store pricing is quoted by scope — no unapproved store price claims.",
+    "The cost of building an online store is set after we scope your needs, product count, design, payment options, and required integrations. After scoping, you receive a quote tailored to the project.",
   guides: [
     { href: "/en/wordpress-website-cost/", label: "WordPress cost guide" },
     { href: "/en/website-building-pricing/", label: "Pricing calculator article" },
