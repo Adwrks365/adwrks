@@ -16,24 +16,9 @@ const PATCHES: Record<string, SprintPatch> = {
     postMarker: "elementor-19792",
     block: {
       he: `<section class="adwrks-seo-weekly-2026-12" data-adwrks-content="${SEO_WEEKLY_2026_12_17_MARKER}" data-adwrks-sprint="wb-store-map-he">
-<h2>מחפשים מחיר לחנות אינטרנטית או אתר מכירות?</h2>
-<p>שאילתות כמו «בניית חנות אינטרנטית מחיר» או «כמה עולה לבנות אתר מכירות» דורשות הבחנה בין <strong>קטלוג מוצרים</strong> (הצגה ופניות) לבין <strong>חנות עם סליקה והזמנות מקוונות</strong> — ההיקף והמחיר שונים.</p>
-<ul>
-<li><strong>המאמר הזה</strong> — גורמי מחיר לוורדפרס, תחזוקה ואחסון (כולל אתרים מורכבים יותר, לא רק תדמית).</li>
-<li><strong><a href="/כמה-עולה-לבנות-אתר-מחירון-מחשבון/">מחירון ומחשבון</a></strong> — אומדן ראשוני; «חנות אונליין» בהצעה נפרדת ולא כלולה בסכום המספרי של התדמית.</li>
-<li><strong><a href="/website-building/#online-store">בניית אתרים — חנות אונליין</a></strong> — למי שצריך אפיון חנות, סליקה, מוצרים ותחזוקה בהצעה מותאמת.</li>
-</ul>
-</section>`,
-      en: "",
-    },
-  },
-  "/כמה-עולה-לבנות-אתר-מחירון-מחשבון/": {
-    locales: ["he"],
-    postMarker: "elementor-21189",
-    block: {
-      he: `<section class="adwrks-seo-weekly-2026-12" data-adwrks-content="${SEO_WEEKLY_2026_12_17_MARKER}" data-adwrks-sprint="wb-calc-store-he">
-<h2>חנות אונליין במחשבון</h2>
-<p>בחירת «חנות אונליין / מכירות» מסמנת שהפרויקט דורש <strong>הצעת מחיר לפי היקף</strong> — מוצרים, סליקה, משלוחים ואינטגרציות לא נכללים באומדן המספרי של אתר תדמית. לפירוט מקצועי: <a href="/website-building/#online-store">בניית חנות לעסק</a> · למדריך עלויות וורדפרס: <a href="/כמה-עולה-לבנות-אתר-אינטרנט-בוורדפרס/">מחירון וורדפרס</a>.</p>
+<h2>קטלוג מוצרים או חנות עם רכישה מקוונת?</h2>
+<p><strong>קטלוג</strong> מציג מוצרים ומוביל להשארת פרטים או פנייה. <strong>חנות מלאה</strong> כוללת עגלת קניות, תשלום מקוון וניהול הזמנות — ולכן היקף העבודה והמחיר שונים מתדמית או מקטלוג בלבד.</p>
+<p>המחשבון במחירון נותן אומדן ראשוני לפי סוג אתר; הוא <strong>לא</strong> מחליף הצעת מחיר לחנות. לאחר אפיון קצר אפשר לקבל הצעה מותאמת דרך <a href="/website-building/#online-store">בניית חנות אינטרנטית לעסקים</a> או <a href="/contact-us/">יצירת קשר</a>.</p>
 </section>`,
       en: "",
     },
@@ -51,7 +36,7 @@ function injectSprintBlock(html: string, block: string): string {
   return `${html.slice(0, insertAt)}${block}${html.slice(insertAt)}`;
 }
 
-/** SEO weekly 2026-12-17 — e-commerce price-cluster mapping (no meta/title changes). */
+/** SEO weekly 2026-12-17 — store/catalog clarity on price articles (no meta/title changes). */
 export function applyArticleSeoWeekly20261217Enrichment(
   html: string,
   pagePath: string,

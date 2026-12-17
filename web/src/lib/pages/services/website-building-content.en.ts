@@ -49,9 +49,9 @@ export const WEBSITE_BUILDING_OUTCOMES = {
 export const WEBSITE_BUILDING_ECOMMERCE = {
   sectionId: "online-store",
   label: "Online store & sales site",
-  title: "E-commerce website building for businesses",
+  title: "E-commerce Website Development for Businesses",
   intro:
-    "Store-intent searches need a clear line between a product catalog that drives inquiries and a full shop with cart, payments, and order management. We scope both — typically WordPress/WooCommerce when it fits the project.",
+    "A product catalog showcases items and drives inquiries; a full online store adds cart, checkout, and order management. We build both after scoping — often on WordPress when it fits the project.",
   fitsTitle: "Who is it for?",
   fits: [
     "Businesses selling physical or digital products online",
@@ -61,11 +61,10 @@ export const WEBSITE_BUILDING_ECOMMERCE = {
   includesTitle: "What we scope in a store project",
   includes: [
     "Category structure, product pages, and brand content",
-    "Payment gateway setup — per your provider and what is quoted",
-    "Shipping zones and carriers — per agreed project rules",
+    "Scoping — which payments, shipping, and integrations are needed and what is included in the quote",
     "Products, variants, and inventory — per agreed scope",
-    "Product/category SEO foundations, speed, and mobile",
-    "Conversion measurement and links to digital marketing",
+    "Mobile, load speed, and a clear experience for visitors",
+    "Measurement (forms, purchases per setup) and digital marketing connections when needed",
   ],
   pricingNote:
     "Brochure starting prices do not include a full store. Store pricing is quoted by scope — no unapproved store price claims.",

@@ -12,24 +12,30 @@ const PAGES = [
     path: "/כמה-עולה-לבנות-אתר-אינטרנט-בוורדפרס/",
     expectMarker: "adwrks-seo-weekly-2026-12-17",
     sprintId: "wb-store-map-he",
-    expectSnippet: "מחפשים מחיר לחנות",
+    expectSnippet: "קטלוג מוצרים או חנות",
     expectTitleUnchanged: "כמה עולה לבנות אתר אינטרנט ולתחזק אותו | מחירון 2026",
+    alsoExpectSprintIds: ["wb-price-map-he", "wb-store-map-he"],
+    forbidBodyIncludes: ["שאילתות כמו", "wb-calc-store-he"],
   },
   {
     path: "/כמה-עולה-לבנות-אתר-מחירון-מחשבון/",
-    expectMarker: "adwrks-seo-weekly-2026-12-17",
-    sprintId: "wb-calc-store-he",
-    expectSnippet: "חנות אונליין במחשבון",
+    expectMarker: "adwrks-seo-weekly-2026-12-10",
+    sprintId: "wb-calc-map-he",
+    expectSnippet: "הצעת מחיר נפרדת",
+    expectBodyIncludes: ["#online-store"],
   },
   {
     path: "/website-building/",
     expectBodyIncludes: ["id=\"online-store\"", "בניית חנות אינטרנטית לעסקים"],
+    alsoFetchEn: "/en/website-building/",
+    enExpectBodyIncludes: ["id=\"online-store\"", "E-commerce Website Development for Businesses"],
     expectTitleUnchanged: "בניית אתרים לעסקים ⋆ Adwrks 365",
   },
   {
     path: "/google-ads/",
     expectTitle: "פרסום בגוגל לעסקים | ניהול קמפיינים ⋆ Adwrks 365",
-    expectBodyIncludes: ["Google Ads לעסקים"],
+    expectBodyIncludes: ["מדידת המרות, התאמת מודעות"],
+    forbidBodyIncludes: ["מובילים לאותו עמוד"],
   },
   {
     path: "/שירותי-שיווק-דיגיטלי/",
@@ -74,8 +80,26 @@ async function check(page) {
     const n = (html.match(new RegExp(`data-adwrks-sprint="${page.sprintId}"`, "g")) || []).length;
     if (n !== 1) issues.push(`sprint count ${n}`);
   }
+  for (const id of page.alsoExpectSprintIds ?? []) {
+    const n = (html.match(new RegExp(`data-adwrks-sprint="${id}"`, "g")) || []).length;
+    if (n !== 1) issues.push(`sprint ${id} count ${n}`);
+  }
+  for (const s of page.forbidBodyIncludes ?? []) {
+    if (html.includes(s)) issues.push(`forbidden: ${s}`);
+  }
   if (!html.includes('rel="alternate"') && page.path.startsWith("/")) {
     issues.push("missing hreflang");
+  }
+  if (page.alsoFetchEn) {
+    const enRes = await fetch(`${BASE}${page.alsoFetchEn}`, {
+      headers: { "User-Agent": "AdwrksSeoWeekly20261217QA/1.0" },
+      redirect: "follow",
+    });
+    const enHtml = await enRes.text();
+    if (enRes.status !== 200) issues.push(`en status ${enRes.status}`);
+    for (const s of page.enExpectBodyIncludes ?? []) {
+      if (!enHtml.includes(s)) issues.push(`en missing: ${s}`);
+    }
   }
 
   return { path: page.path, status: res.status, title, ok: issues.length === 0, issues };
