@@ -242,7 +242,7 @@
 
 | שדה | ערך |
 |-----|-----|
-| Commit (לאחר push) | ראה PR |
+| Commit | `a95a7426245de2f3b824bf834171ebb941b6a741` |
 | QA JSON | `migration-audit/seo-weekly-2026-12-28-qa.json` |
 | מקור GSC | `/cursor/stores/self/uploads/https___adwrks.co.il_-Performance-on-Search-2026-12-27 (2).zip` |
 | GenAI 28d | `(1).zip` ב-uploads |
