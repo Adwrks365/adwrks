@@ -1,9 +1,15 @@
 # SEO Weekly Sprint — 28 דצמבר 2026
 
-**ענף:** `feat/seo-weekly-2026-12-28`  
-**Baseline main:** `e772081` (לאחר merge PR #91)  
-**Worktree:** `/agent/repos/adwrks-seo-weekly-2026-12-28`  
-**Production (לא נפרס בספרינט):** https://adwrks.co.il
+**סטטוס:** **נסגר** · **PR #92 merged** · **Production deployed**
+
+| שדה | ערך |
+|-----|-----|
+| Merge commit (`main`) | `33f7630fa9dc7ee2aac86954e0b687a5248f4228` |
+| תוכן אחרון לפני merge | `bb5e62bed4b48721816718608db520ae77d92dc8` (ליטוש ניסוח מול מבקרים) |
+| Production | https://adwrks.co.il |
+| Vercel Production | **SUCCESS** על `33f7630` (27.12.2026 ~12:37 Asia/Jerusalem) |
+| ענף (היסטורי) | `feat/seo-weekly-2026-12-28` (נמחק ב-merge) |
+| Baseline לפני ספרינט | `e772081` (לאחר PR #91) |
 
 **מקור נתונים:** ייצוא GSC מקומי מתאריך 27.12.2026 — קובץ `https___adwrks.co.il_-Performance-on-Search-2026-12-27 (2).zip` (מסנן: **ב-3 החודשים האחרונים** לשאילתות/דפים; **7 / 28 ימים** ל-Generative AI לפי הקובץ הרלוונטי). אין ייצוא Query×Page משולב — מיפוי שאילתה→URL מסומן **השערה** אלא אם סומן אחרת.
 
@@ -274,35 +280,60 @@ EN: `/en/online-store-setup-cost-2027/`, `/en/organic-seo-and-ai-search-2027/`, 
 
 ---
 
-## 16. QA (מקומי)
+## 16. QA
+
+### לפני merge (מקומי)
 
 | בדיקה | תוצאה |
 |--------|--------|
 | `npm run build` (web) | **PASS** |
 | `npm run qa-en-multilingual-seo` | **PASS** |
-| `QA_BASE=http://localhost:3028 node scripts/qa-seo-weekly-2026-12-28.mjs` | **13/13** |
+| `scripts/qa-seo-weekly-2026-12-28.mjs` | **13/13** (כולל איסור ניסוח פנימי Query×Page / השערה בגוף הדף) |
 | דף בית Title / H1 | **ללא שינוי** (agency lock) |
 | Title `/google-ads/` | **ללא שינוי** |
-| hreflang בדפים שנבדקו | **נוכח** |
+
+### Post-deploy (Production, 27.12.2026)
+
+| בדיקה | תוצאה |
+|--------|--------|
+| HTTP 200 על 11 URLs בסעיף §17 | **PASS** |
+| `robots` על מאמר חנות 2027 | `index, follow` (**מאומת**) |
+| `canonical` + `hreflang` | **נוכח** על דגימת מאמר חדש |
+| חסימת אינדוקס טכנית (noindex ב-X-Robots) | **לא** על URLs שנבדקו |
 
 ---
 
-## 17. המלצות לאינדוקס לאחר פריסה (כשתאושר)
+## 17. רשימת אינדוקס ב-GSC (ידני — עדיפות)
 
-עדיפות לבקשת אינדוקס / סריקה ב-GSC **אחרי deploy** (לא בוצע בספרינט):
+לאחר deploy ל-Production — לבקש **URL inspection → Request indexing** (או סריקת Sitemap) לפי סדר עדיפות. קישורים מלאים:
 
-1. `/כמה-עולה-להקים-חנות-אינטרנטית-ב-2027/`
-2. `/קידום-אורגני-ובמנועי-חיפוש-ai-2027/`
-3. `/תקציב-פרסום-בגוגל-לעסקים/`
-4. `/כמה-עולה-לבנות-אתר-מחירון-מחשבון/` (עומק חדש)
-5. `/מחיר-קידום-אתרים/`
-6. `/כמה-עולה-פרסום-בגוגל/`
-7. `/סוכנות-שיווק-דיגיטלי/` (רק אם מדיניות cannibalization מאושרת)
-8. `/שירותי-שיווק-דיגיטלי/` (רשימת מדריכים עודכנה — סריקה עדינה)
+### עברית (עדיפות גבוהה)
+
+1. [כמה עולה להקים חנות אינטרנטית ב-2027](https://adwrks.co.il/%D7%9B%D7%9E%D7%94-%D7%A2%D7%95%D7%9C%D7%94-%D7%9C%D7%94%D7%A7%D7%99%D7%9D-%D7%97%D7%A0%D7%95%D7%AA-%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98%D7%99%D7%AA-%D7%91-2027/) — מאמר חדש  
+2. [קידום אורגני וחיפוש AI 2027](https://adwrks.co.il/%D7%A7%D7%99%D7%93%D7%95%D7%9D-%D7%90%D7%95%D7%A8%D7%92%D7%A0%D7%99-%D7%95%D7%91%D7%9E%D7%A0%D7%95%D7%A2%D7%99-%D7%97%D7%99%D7%A4%D7%95%D7%A9-ai-2027/) — מאמר חדש  
+3. [תקציב פרסום בגוגל לעסקים](https://adwrks.co.il/%D7%AA%D7%A7%D7%A6%D7%99%D7%91-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D-%D7%91%D7%92%D7%95%D7%92%D7%9C-%D7%9C%D7%A2%D7%A1%D7%A7%D7%99%D7%9D/) — מאמר חדש  
+4. [מחירון ומחשבון בניית אתר](https://adwrks.co.il/%D7%9B%D7%9E%D7%94-%D7%A2%D7%95%D7%9C%D7%94-%D7%9C%D7%91%D7%A0%D7%95%D7%AA-%D7%90%D7%AA%D7%A8-%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F/) — עומק + מיפוי חנות  
+5. [מחיר קידום אתרים](https://adwrks.co.il/%D7%9E%D7%97%D7%99%D7%A8-%D7%A7%D7%99%D7%93%D7%95%D7%9D-%D7%90%D7%AA%D7%A8%D7%99%D7%9D/) — עומק  
+6. [כמה עולה פרסום בגוגל](https://adwrks.co.il/%D7%9B%D7%9E%D7%94-%D7%A2%D7%95%D7%9C%D7%94-%D7%A4%D7%A8%D7%A1%D7%95%D7%9D-%D7%91%D7%92%D7%95%D7%92%D7%9C/) — הבחנה תקציב / CPC  
+7. [מדריך סוכנות שיווק דיגיטלי](https://adwrks.co.il/%D7%A1%D7%95%D7%9B%D7%A0%D7%95%D7%AA-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99/) — אופציונלי (cannibalization מול בית)  
+8. [שירותי שיווק דיגיטלי (Hub)](https://adwrks.co.il/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99-%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99/) — רשימת מדריכים עודכנה  
+
+### אנגלית (אחרי HE או במקביל)
+
+9. [Online store setup cost 2027](https://adwrks.co.il/en/online-store-setup-cost-2027/)  
+10. [Organic SEO and AI search 2027](https://adwrks.co.il/en/organic-seo-and-ai-search-2027/)  
+11. [Google Ads budget for businesses](https://adwrks.co.il/en/google-ads-budget-for-businesses/)  
+
+**Sitemap:** https://adwrks.co.il/sitemap-he.xml · https://adwrks.co.il/sitemap-en.xml
 
 ---
 
-## 18. המלצות לשבוע הבא
+## 18. סיכום סגירת ספרינט
+
+- תוכן מסחרי על URLs קיימים + 3 מאמרים חדשים (HE+EN) · ליטוש ניסוח מול מבקרים לפני merge.
+- **לא** נפתח ספרינט שבוע הבא מתוך מסמך זה — המשך מדידה ב-GSC בלבד.
+
+### המלצות מדידה (מחוץ להיקף ספרינט)
 
 1. **ייצוא GSC Query×Page** (28d) — להפוך מיפוי חנות/סוכנות מ«השערה» ל**מאומת**.
 2. מדידת 7d/28d אחרי deploy על clusters §16 baseline.
@@ -334,9 +365,9 @@ EN: `/en/online-store-setup-cost-2027/`, `/en/organic-seo-and-ai-search-2027/`, 
 
 | שדה | ערך |
 |-----|-----|
-| PR | https://github.com/Adwrks365/adwrks/pull/92 |
-| ענף | `feat/seo-weekly-2026-12-28` |
-| Commit | `0d9895f` |
+| PR | https://github.com/Adwrks365/adwrks/pull/92 (**merged**) |
+| Merge SHA (`main`) | `33f7630fa9dc7ee2aac86954e0b687a5248f4228` |
+| Content HEAD pre-merge | `bb5e62bed4b48721816718608db520ae77d92dc8` |
 | QA JSON | `migration-audit/seo-weekly-2026-12-28-qa.json` |
 | Routable paths | 305 (`web/src/generated/routable-path-index.json`) |
 | מקור GSC | `/cursor/stores/self/uploads/https___adwrks.co.il_-Performance-on-Search-2026-12-27 (2).zip` |

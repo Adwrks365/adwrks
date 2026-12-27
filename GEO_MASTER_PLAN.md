@@ -23,18 +23,20 @@ Companion documents:
 
 ---
 
-## 0.15 SEO Weekly Growth Sprint (2026-12-28, PR #92, local only)
+## 0.15 SEO Weekly Growth Sprint (2026-12-28, PR #92) — **CLOSED / DEPLOYED**
 
-**Branch:** `feat/seo-weekly-2026-12-28` · **Report:** `migration-audit/SEO_WEEKLY_2026-12-28.md` · **Deploy:** none (owner approval required).
+**Merge:** `33f7630fa9dc7ee2aac86954e0b687a5248f4228` on `main` · **Report:** `migration-audit/SEO_WEEKLY_2026-12-28.md` · **Production:** https://adwrks.co.il (Vercel **SUCCESS** on merge commit, 27.12.2026).
 
 | Workstream | Status |
 |---|---|
-| GSC commercial intent mapping (9 queries → existing URLs) | **DONE (local)** — enrichment + deepening + internal links |
-| 3 new HE guides + EN pairs (store cost 2027, SEO+AI 2027, Google Ads budget) | **DONE (local)** — `posts.json` / `seo.json` / routable index 305 |
-| Service hub guide lists (WB, SEO, Google Ads, Hub) | **DONE (local)** |
-| Performance drop analysis (comparable 7d WoW, zero-click table) | **DONE (docs)** — from store GSC export 27.12.2026 |
-| QA `scripts/qa-seo-weekly-2026-12-28.mjs` | **DONE (local)** — 13/13 after expansion |
-| Production deploy / GSC indexing requests | **NOT_RUN** — per sprint policy |
+| GSC commercial intent mapping (9 queries → existing URLs) | **VERIFIED IN PRODUCTION** — enrichment + deepening + internal links |
+| 3 new HE guides + EN pairs (store cost 2027, SEO+AI 2027, Google Ads budget) | **VERIFIED IN PRODUCTION** — routable index 305 |
+| Visitor-facing copy polish (no internal SEO voice) | **COMPLETE** — pre-merge `bb5e62b` |
+| Service hub guide lists (WB, SEO, Google Ads, Hub) | **VERIFIED IN PRODUCTION** |
+| Performance drop analysis | **COMPLETE** — report §14 |
+| QA `scripts/qa-seo-weekly-2026-12-28.mjs` | **COMPLETE** — 13/13 pre-merge; HTTP 200 post-deploy on §17 URLs |
+| Manual GSC URL indexing | **OWNER** — prioritized list report §17 (11 URLs) |
+| Sprint status | **CLOSED** — no further tasks in this sprint |
 
 ---
 
