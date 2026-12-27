@@ -76,6 +76,9 @@ export const HUB_PRICING = {
 };
 
 export const HUB_GUIDE_PATHS = [
+  "/en/google-ads-budget-for-businesses/",
+  "/en/online-store-setup-cost-2027/",
+  "/en/organic-seo-and-ai-search-2027/",
   "/en/paid-vs-organic-seo/",
   "/en/seo-2026-ai-answers/",
   "/en/google-ads-cost/",

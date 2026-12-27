@@ -27,6 +27,9 @@ import { applyArticleClusterWave1Linking2026 } from "@/lib/content/article-clust
 import { applyArticleClusterWave2Content2026 } from "@/lib/content/article-cluster-wave2-content-2026";
 import { applyArticleSeoWeekly20261210Enrichment } from "@/lib/content/article-seo-weekly-2026-12-10-enrichment";
 import { applyArticleSeoWeekly20261217Enrichment } from "@/lib/content/article-seo-weekly-2026-12-17-enrichment";
+import { applyArticleSeoWeekly20261228Enrichment } from "@/lib/content/article-seo-weekly-2026-12-28-enrichment";
+import { applyArticleSeoWeekly20261228Deepening } from "@/lib/content/article-seo-weekly-2026-12-28-deepening";
+import { applyArticleSeoWeekly20261228Linking } from "@/lib/content/article-seo-weekly-2026-12-28-linking";
 import { polishContentInternalLinks } from "@/lib/content/content-internal-links-polish";
 import { polishGoogleSeoArticleHtml } from "@/lib/content/post-19428-polish";
 import { polishWordPressCostArticleHtml } from "@/lib/content/post-19792-polish";
@@ -369,10 +372,13 @@ export function prepareArticleBodyHtml(
     html = applyArticleClusterWave2Content2026(html, pagePath, locale);
     html = applyArticleSeoWeekly20261210Enrichment(html, pagePath, locale);
     html = applyArticleSeoWeekly20261217Enrichment(html, pagePath, locale);
+    html = applyArticleSeoWeekly20261228Enrichment(html, pagePath, locale);
     html = applyArticleReadingPolishShared(html, pagePath, locale);
     html = applyPilot2026BodyPolish(html, pagePath, locale);
     html = consolidateDuplicateFaqSections(html, locale);
     html = applyArticleFaqAccordionPresentation(html, locale);
+    html = applyArticleSeoWeekly20261228Deepening(html, pagePath, locale);
+    html = applyArticleSeoWeekly20261228Linking(html, pagePath, locale);
     html = polishGoogleMapsArticleHtml(html);
   }
 

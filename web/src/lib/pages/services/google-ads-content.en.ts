@@ -157,6 +157,7 @@ export const GOOGLE_ADS_FAQ = [
 ] as const;
 
 export const GOOGLE_ADS_GUIDE_PATHS = [
+  "/en/google-ads-budget-for-businesses/",
   "/en/google-ads-cost/",
   "/en/google-ads-10-steps/",
   "/en/roi-calculator-2026/",

@@ -232,6 +232,7 @@ export const WEBSITE_BUILDING_FREE_TOOLS = {
 } as const;
 
 export const WEBSITE_BUILDING_GUIDE_PATHS = [
+  "/en/online-store-setup-cost-2027/",
   "/en/website-building-pricing/",
   "/en/wordpress-website-cost/",
   "/en/website-platform-guide/",

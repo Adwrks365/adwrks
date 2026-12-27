@@ -92,6 +92,9 @@ function enPathForHePath(hePath) {
 
 /** Post translations: id -> { slug, title } */
 const POST_EN = {
+  22854: { slug: "google-ads-budget-for-businesses", title: "How Much Google Ads Budget Does a Business Need?" },
+  22853: { slug: "organic-seo-and-ai-search-2027", title: "Organic SEO and AI-Assisted Search in 2027" },
+  22852: { slug: "online-store-setup-cost-2027", title: "Online Store Setup Cost in 2027 — What Affects Price?" },
   22851: { slug: "choosing-search-phrases-seo", title: "How to Choose Search Phrases for SEO — Practical Guide" },
   22850: { slug: "how-to-check-google-rankings-free", title: "How to Check Your Google Rankings for Free — Practical Guide" },
   21496: { slug: "website-speed-test", title: "Website Speed Test | Check Your Site for Free" },

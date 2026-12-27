@@ -558,6 +558,21 @@ export const ROUTE_PAIRS: RoutePair[] = [
     "he": "/בחירת-ביטויי-חיפוש-לקידום/",
     "en": "/en/choosing-search-phrases-seo/",
     "contentId": "post-22851"
+  },
+  {
+    "he": "/כמה-עולה-להקים-חנות-אינטרנטית-ב-2027/",
+    "en": "/en/online-store-setup-cost-2027/",
+    "contentId": "post-22852"
+  },
+  {
+    "he": "/קידום-אורגני-ובמנועי-חיפוש-ai-2027/",
+    "en": "/en/organic-seo-and-ai-search-2027/",
+    "contentId": "post-22853"
+  },
+  {
+    "he": "/תקציב-פרסום-בגוגל-לעסקים/",
+    "en": "/en/google-ads-budget-for-businesses/",
+    "contentId": "post-22854"
   }
 ];
 

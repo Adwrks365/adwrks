@@ -233,6 +233,7 @@ export const WEBSITE_BUILDING_FREE_TOOLS = {
 } as const;
 
 export const WEBSITE_BUILDING_GUIDE_PATHS = [
+  "/כמה-עולה-להקים-חנות-אינטרנטית-ב-2027/",
   "/כמה-עולה-לבנות-אתר-מחירון-מחשבון/",
   "/כמה-עולה-לבנות-אתר-אינטרנט-בוורדפרס/",
   "/פלטפורמה-בניית-אתר/",
