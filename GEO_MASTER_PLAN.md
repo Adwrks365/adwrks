@@ -2,7 +2,7 @@
 
 Single source of truth for improving how search engines and AI assistants understand, cite, and recommend Adwrks 365.
 
-- Last updated: 2026-10-31
+- Last updated: 2026-12-28
 - Production: https://adwrks.co.il/ (Next.js 16 on Vercel, `web/`)
 - Deploy policy: **no production deploy without separate explicit approval.**
 - Positioning lock: digital marketing agency; homepage H1 stays `סוכנות שיווק דיגיטלי`; Website Building is one service (see `.cursor/rules/adwrks-agency-positioning-lock.mdc`).
@@ -20,6 +20,21 @@ Companion documents:
 - **Growth Sprint 1 (2026-10-31):** `geo-measurement/GEO_GROWTH_SPRINT_1.md` v2 — **Production** commit `62b9d60` (StartingOffer, P-01, FAQ sync, posts GO #1–7/#9).
 - **GEO/AEO final execution (2026-10-31):** `geo-measurement/GEO_AEO_FINAL_EXECUTION_REPORT_2026-10-31.md` · owner checklist `OWNER_ACTIONS_GEO_FINAL.md` · prod audit `web/scripts/qa-geo-production-audit.mjs`.
 - **GEO/AEO project closure (2026-10-31):** `geo-measurement/GEO_AEO_PROJECT_CLOSURE.md` — infrastructure **READY TO CLOSE**; Round 1 + GA4 collect + GBP = owner.
+
+---
+
+## 0.15 SEO Weekly Growth Sprint (2026-12-28, PR #92, local only)
+
+**Branch:** `feat/seo-weekly-2026-12-28` · **Report:** `migration-audit/SEO_WEEKLY_2026-12-28.md` · **Deploy:** none (owner approval required).
+
+| Workstream | Status |
+|---|---|
+| GSC commercial intent mapping (9 queries → existing URLs) | **DONE (local)** — enrichment + deepening + internal links |
+| 3 new HE guides + EN pairs (store cost 2027, SEO+AI 2027, Google Ads budget) | **DONE (local)** — `posts.json` / `seo.json` / routable index 305 |
+| Service hub guide lists (WB, SEO, Google Ads, Hub) | **DONE (local)** |
+| Performance drop analysis (comparable 7d WoW, zero-click table) | **DONE (docs)** — from store GSC export 27.12.2026 |
+| QA `scripts/qa-seo-weekly-2026-12-28.mjs` | **DONE (local)** — 13/13 after expansion |
+| Production deploy / GSC indexing requests | **NOT_RUN** — per sprint policy |
 
 ---
 

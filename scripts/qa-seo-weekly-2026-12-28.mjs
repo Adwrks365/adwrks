@@ -13,27 +13,30 @@ const PAGES = [
     path: "/כמה-עולה-לבנות-אתר-מחירון-מחשבון/",
     sprintId: "wb-store-price-intent-he",
     expectSnippet: "מחיר חנות אינטרנטית או אתר מכירות",
-    alsoExpectSprintIds: ["wb-calc-map-he"],
-    expectBodyIncludes: ["#online-store"],
+    alsoExpectSprintIds: ["wb-calc-map-he", "wb-commercial-deep-he"],
+    expectBodyIncludes: ["#online-store", "מיפוי חיפושים נפוצים"],
   },
   {
     path: "/מחיר-קידום-אתרים/",
     sprintId: "seo-price-service-map-he",
     expectSnippet: "מדריך מחיר מול שירות קידום",
-    expectBodyIncludes: ["/seo/", "/מחירון-שיווק-דיגיטלי/"],
+    alsoExpectSprintIds: ["seo-price-deep-he"],
+    expectBodyIncludes: ["/seo/", "/מחירון-שיווק-דיגיטלי/", "מחיר קידום אתרים — תשובה ישירה"],
   },
   {
     path: "/סוכנות-שיווק-דיגיטלי/",
     sprintId: "agency-guide-primary-he",
     expectSnippet: "מחפשים סוכנות",
-    expectBodyIncludes: ["/שירותי-שיווק-דיגיטלי/"],
+    alsoExpectSprintIds: ["agency-commercial-deep-he"],
+    expectBodyIncludes: ["/שירותי-שיווק-דיגיטלי/", "סוכנות שיווק דיגיטלי — איפה בוחרים"],
     forbidBodyIncludes: ["ייעוץ לבניית אתר"],
   },
   {
     path: "/כמה-עולה-פרסום-בגוגל/",
     sprintId: "gads-cost-vs-mgmt-he",
     expectSnippet: "עלות מדיה מול ניהול קמפיין",
-    expectBodyIncludes: ["/google-ads/"],
+    alsoExpectSprintIds: ["gads-commercial-deep-he"],
+    expectBodyIncludes: ["/google-ads/", "פרסום בגוגל לעסקים ו-Google Ads"],
   },
   {
     path: "/google-ads/",
@@ -47,6 +50,35 @@ const PAGES = [
   {
     path: "/website-building/",
     expectBodyIncludes: ["id=\"online-store\""],
+  },
+  {
+    path: "/כמה-עולה-להקים-חנות-אינטרנטית-ב-2027/",
+    expectSnippet: "בקצרה",
+    expectBodyIncludes: ["adwrks-article-faq-block", "/website-building/", MARKER],
+  },
+  {
+    path: "/קידום-אורגני-ובמנועי-חיפוש-ai-2027/",
+    expectSnippet: "בקצרה",
+    expectBodyIncludes: ["/seo/", "adwrks-article-faq-block", MARKER],
+  },
+  {
+    path: "/תקציב-פרסום-בגוגל-לעסקים/",
+    expectSnippet: "בקצרה",
+    expectBodyIncludes: ["/google-ads/", "adwrks-article-faq-block", MARKER],
+  },
+  {
+    path: "/כמה-עולה-לבנות-אתר-אינטרנט-בוורדפרס/",
+    sprintId: "wp-store-commercial-he",
+    expectSnippet: "מחיר אתר מכירות",
+  },
+  {
+    path: "/שיווק-דיגיטלי-לעסקים/",
+    sprintId: "dm-agency-path-he",
+    expectSnippet: "מחפשים סוכנות שיווק דיגיטלי",
+  },
+  {
+    path: "/קידום-אתרים-בגוגל/",
+    expectBodyIncludes: ["adwrks-seo-weekly-2026-12-28-link"],
   },
 ];
 

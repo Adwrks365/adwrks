@@ -165,6 +165,7 @@ export const SEO_FAQ = [
 ] as const;
 
 export const SEO_GUIDE_PATHS = [
+  "/en/organic-seo-and-ai-search-2027/",
   "/en/seo-2026-ai-answers/",
   "/en/what-is-aeo/",
   "/en/paid-vs-organic-seo/",
