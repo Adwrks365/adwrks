@@ -21,7 +21,7 @@ const PATCHES: Record<string, LinkPatch> = {
     postMarker: "elementor-19428",
     skipIfHrefPresent: SEO_AI_2027,
     paragraph: {
-      he: `<p class="adwrks-seo-weekly-link" data-adwrks-content="${SEO_WEEKLY_2026_12_28_LINK_MARKER}" data-adwrks-link="seo-ai-2027">עדכון ל-2027: <a href="${SEO_AI_2027}">קידום אורגני בגוגל ובמנועי חיפוש מבוססי AI</a> — איך לשלב Search Console (כולל Generative AI) עם שירות <a href="/seo/">SEO מקצועי</a>, בלי הבטחות דירוג.</p>`,
+      he: `<p class="adwrks-seo-weekly-link" data-adwrks-content="${SEO_WEEKLY_2026_12_28_LINK_MARKER}" data-adwrks-link="seo-ai-2027">מדריך מעודכן ל-2027: <a href="${SEO_AI_2027}">קידום אורגני בגוגל ובמנועי חיפוש מבוססי AI</a> — משלים את מדריך 2026 ומקשר ל-<a href="/seo/">שירות SEO</a>.</p>`,
       en: "",
     },
   },
@@ -48,7 +48,7 @@ const PATCHES: Record<string, LinkPatch> = {
     postMarker: "elementor-19792",
     skipIfHrefPresent: STORE_2027,
     paragraph: {
-      he: `<p class="adwrks-seo-weekly-link" data-adwrks-content="${SEO_WEEKLY_2026_12_28_LINK_MARKER}" data-adwrks-link="wp-store-2027">חיפושי «בניית אתר מכירות מחיר» או «בניית חנות אינטרנטית מחיר» — ראו גם <a href="${STORE_2027}">מדריך עלות הקמת חנות 2027</a> (השערת מיפוי לפי כוונה; לא Query×Page גולמי).</p>`,
+      he: `<p class="adwrks-seo-weekly-link" data-adwrks-content="${SEO_WEEKLY_2026_12_28_LINK_MARKER}" data-adwrks-link="wp-store-2027">בונים חנות ולא רק אתר תדמית? ראו <a href="${STORE_2027}">מדריך עלות הקמת חנות 2027</a> לפני אומדן במחשבון.</p>`,
       en: "",
     },
   },

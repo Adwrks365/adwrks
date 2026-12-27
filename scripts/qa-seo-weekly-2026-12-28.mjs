@@ -14,29 +14,32 @@ const PAGES = [
     sprintId: "wb-store-price-intent-he",
     expectSnippet: "מחיר חנות אינטרנטית או אתר מכירות",
     alsoExpectSprintIds: ["wb-calc-map-he", "wb-commercial-deep-he"],
-    expectBodyIncludes: ["#online-store", "מיפוי חיפושים נפוצים"],
+    expectBodyIncludes: ["#online-store", "לאן להמשיך לפי מה שאתם בונים"],
+    forbidBodyIncludes: ["Query×Page", "השערה", "מיפוי חיפושים נפוצים"],
   },
   {
     path: "/מחיר-קידום-אתרים/",
     sprintId: "seo-price-service-map-he",
     expectSnippet: "מדריך מחיר מול שירות קידום",
     alsoExpectSprintIds: ["seo-price-deep-he"],
-    expectBodyIncludes: ["/seo/", "/מחירון-שיווק-דיגיטלי/", "מחיר קידום אתרים — תשובה ישירה"],
+    expectBodyIncludes: ["/seo/", "/מחירון-שיווק-דיגיטלי/", "מחיר קידום אתרים — בקצרה"],
+    forbidBodyIncludes: ["Query×Page"],
   },
   {
     path: "/סוכנות-שיווק-דיגיטלי/",
     sprintId: "agency-guide-primary-he",
     expectSnippet: "מחפשים סוכנות",
     alsoExpectSprintIds: ["agency-commercial-deep-he"],
-    expectBodyIncludes: ["/שירותי-שיווק-דיגיטלי/", "סוכנות שיווק דיגיטלי — איפה בוחרים"],
-    forbidBodyIncludes: ["ייעוץ לבניית אתר"],
+    expectBodyIncludes: ["/שירותי-שיווק-דיגיטלי/", "בוחרים סוכנות שיווק דיגיטלי"],
+    forbidBodyIncludes: ["ייעוץ לבניית אתר", "Query×Page"],
   },
   {
     path: "/כמה-עולה-פרסום-בגוגל/",
     sprintId: "gads-cost-vs-mgmt-he",
     expectSnippet: "עלות מדיה מול ניהול קמפיין",
     alsoExpectSprintIds: ["gads-commercial-deep-he"],
-    expectBodyIncludes: ["/google-ads/", "פרסום בגוגל לעסקים ו-Google Ads"],
+    expectBodyIncludes: ["/google-ads/", "עלות הקליק מול תכנון תקציב"],
+    forbidBodyIncludes: ["Query×Page"],
   },
   {
     path: "/google-ads/",
@@ -115,6 +118,9 @@ async function check(page) {
   }
   for (const s of page.forbidBodyIncludes ?? []) {
     if (html.includes(s)) issues.push(`forbidden: ${s}`);
+  }
+  for (const bad of ["Query×Page", "השערת מיפוי", "מיפוי חיפושים נפוצים"]) {
+    if (html.includes(bad)) issues.push(`forbidden internal: ${bad}`);
   }
   if (!html.includes('rel="alternate"')) issues.push("missing hreflang");
 

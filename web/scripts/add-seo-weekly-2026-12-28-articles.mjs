@@ -127,7 +127,7 @@ const ARTICLES = [
     bodyHe: [
       lead("he", [
         "אין מחיר אחד להקמת חנות — יש אפיון. המדריך מסביר מה שואלים לפני הצעת מחיר ולאן ללכת באתר Adwrks.",
-        "לא כולל מחירי מתחרים או הבטחות דירוג.",
+        "מדריך תכנון בלבד — הצעת מחיר לאחר אפיון.",
       ]),
       hero(HERO_STORE, "הקמת חנות אינטרנטית — גורמי מחיר"),
       ...bodies.storeHeBody,
@@ -136,7 +136,7 @@ const ARTICLES = [
     bodyEn: [
       lead("en", [
         "There is no single store price — scoping comes first. This guide explains what to ask before a quote.",
-        "No competitor price copying or ranking guarantees.",
+        "Planning guide only — a formal quote follows scoping.",
       ]),
       hero(HERO_STORE, "Online store setup — pricing factors"),
       ...bodies.storeEnBody,
@@ -154,7 +154,7 @@ const ARTICLES = [
         "What affects online store setup cost: catalog vs checkout, payments, shipping. Links to calculator and e-commerce service — no binding price.",
       faq: bodies.storeFaqEn,
     },
-    featuredMedia: 22530,
+    featuredMedia: 20759,
   },
   {
     id: 22853,
@@ -243,7 +243,7 @@ const ARTICLES = [
         "How much budget for Google Ads: media vs management, calculators, cost guide, and Google Ads service — no invented CPC.",
       faq: bodies.budgetFaqEn,
     },
-    featuredMedia: 22289,
+    featuredMedia: 21640,
   },
 ];
 

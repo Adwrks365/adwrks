@@ -1,11 +1,11 @@
 /** SEO weekly 2026-12-28 — three new HE+EN article bodies (professional guides). */
 
 export const HERO_STORE =
-  "https://adwrks.co.il/wp-content/uploads/placeholder-215.webp";
+  "https://adwrks.co.il/wp-content/uploads/website-built.webp";
 export const HERO_SEO_AI =
   "https://adwrks.co.il/wp-content/uploads/Aeo-search-e1770634863897.webp";
 export const HERO_GADS_BUDGET =
-  "https://adwrks.co.il/wp-content/uploads/1-3.png";
+  "https://adwrks.co.il/wp-content/uploads/google-budget.webp";
 
 const GSC = "https://search.google.com/search-console/about";
 
@@ -124,7 +124,7 @@ export function buildSeoWeeklyArticleBodies({ h2, h3, prose }) {
     ),
     h2("לאן לפנות באתר Adwrks לפני הצעת מחיר"),
     prose(
-      `<p>אם אתם במסלול «מחיר בניית חנות אינטרנטית» או «עלות הקמת אתר מכירות», מומלץ לעבור בין שלושה נכסים משלימים:</p>
+      `<p>לפני בקשת הצעת מחיר, כדאי לעבור בשלושה שלבים משלימים:</p>
 <ol>
 <li><a href="/כמה-עולה-לבנות-אתר-מחירון-מחשבון/">מחירון ומחשבון</a> — אומדן ראשוני לאתר תדמית; אופציית חנות מפנה להצעה נפרדת.</li>
 <li><a href="/כמה-עולה-לבנות-אתר-אינטרנט-בוורדפרס/">מחירון וורדפרס</a> — גורמי עלות לתשתית, תוספים ותחזוקה.</li>
@@ -132,9 +132,9 @@ export function buildSeoWeeklyArticleBodies({ h2, h3, prose }) {
 </ol>
 <p>לאחר אפיון קצר: <a href="/contact-us/">בקשת הצעת מחיר</a>.</p>`,
     ),
-    h3("מדידה ב-Search Console"),
+    h3("אחרי העלייה לאוויר"),
     prose(
-      `<p>אחרי עלייה לאוויר, עקבו ב-<a href="${GSC}" rel="noopener noreferrer" target="_blank">Google Search Console</a> אילו שאילתות מביאות חשיפות לעמודי מוצר — בלי להניח שכל חיפוש «מחיר» יהפוך לליד מיידי.</p>`,
+      `<p>מומלץ לעקוב ב-<a href="${GSC}" rel="noopener noreferrer" target="_blank">Google Search Console</a> אחרי ביקושים לעמודי מוצר וקטגוריות — יחד עם מדידת פניות ומכירות, לא רק חשיפות.</p>`,
     ),
   ];
 
@@ -164,43 +164,39 @@ export function buildSeoWeeklyArticleBodies({ h2, h3, prose }) {
 
   const seoAiHeBody = [
     prose(
-      `<p><strong>קידום אורגני בגוגל ובמנועי חיפוש מבוססי AI ב-2027</strong> דורש אותה בסיס: אתר מהיר, תוכן מדויק, מבנה ברור ומדידה. מה שמשתנה הוא שגוגל מציג יותר סיכומי AI ותשובות מורחבות — ולכן חשוב להבהיר עובדות, לא «למלא מילות מפתח».</p>`,
+      `<p><strong>קידום אורגני בגוגל ובמנועי חיפוש מבוססי AI ב-2027</strong> מתחיל באותו בסיס כמו תמיד: אתר מהיר, תוכן מדויק ומבנה ברור. המדריך הזה מתמקד במה כדאי לעדכן השנה — במיוחד סיכומי AI בתוצאות — ולא חוזר על כל יסודות ה-SEO.</p>`,
     ),
-    h2("תשובה קצרה: מה עדיין עובד?"),
+    h2("מה חדש לשים דגש עליו ב-2027"),
     prose(
       `<ul>
-<li>כוונת חיפוש ברורה בכל עמוד שירות ומדריך.</li>
-<li>פסקת פתיחה שעונה ישירות על השאלה (סוכנות, מחיר מדריך, שירות SEO).</li>
-<li>קישורים פנימיים בין מאמרים ל-<a href="/seo/">שירות SEO</a> ו-<a href="/בדיקת-אתר/">בדיקת נראות</a>.</li>
-<li>נתונים ב-<a href="${GSC}" rel="noopener noreferrer" target="_blank">Search Console</a> — כולל לשונית Generative AI כשיש נתונים.</li>
+<li>פסקאות פתיחה שמסבירות בבירור למי המדריך מתאים (מחיר, שירות, בחירת סוכנות).</li>
+<li>עובדות שניתן לבדוק (מחירון מאושר, תהליך שירות) במקום ניסוחים כלליים.</li>
+<li>מדידה ב-<a href="${GSC}" rel="noopener noreferrer" target="_blank">Search Console</a>, כולל דוחות Generative AI כשמופיעים נתונים.</li>
+<li>קישור ל-<a href="/seo/">שירות SEO</a> ול-<a href="/בדיקת-אתר/">בדיקת נראות</a> כשמחליטים על ליווי.</li>
 </ul>`,
     ),
-    h2("קשר למאמרים קיימים באתר"),
+    h2("מאמרים קשורים"),
     prose(
-      `<p>להעמקה טכנית: <a href="/seo-2026-ai-answers/">SEO ותשובות AI ב-2026</a>, <a href="/מהו-aeo-האם-יחליף-את-seo/">AEO ו-SEO</a>, <a href="/מחיר-קידום-אתרים/">מדריך מחיר קידום</a> (לא מחירון מחייב). לשירות מנוהל: <a href="/seo/">קידום אתרים אורגני</a>.</p>`,
-    ),
-    h2("מה לא לעשות"),
-    prose(
-      `<p>לא להבטיח מיקום או ציטוט ב-AI; לא להעתיק פסקאות גנריות ממודלים; לא לפרסם מחירי SEO שלא מופיעים במחירון המאושר (ראו <a href="/מחירון-שיווק-דיגיטלי/">מחירון שיווק דיגיטלי</a> — החל מ-2,000 ₪ + מע\"מ ל-SEO).</p>`,
+      `<p>יסודות ודוגמאות מ-2026: <a href="/seo-2026-ai-answers/">SEO ותשובות AI ב-2026</a>. מושגים: <a href="/מהו-aeo-האם-יחליף-את-seo/">AEO ו-SEO</a>. מחירון מחייב: <a href="/מחירון-שיווק-דיגיטלי/">מחירון שיווק דיגיטלי</a> (SEO החל מ-2,000 ₪ + מע\"מ לחודש).</p>`,
     ),
   ];
 
   const seoAiEnBody = [
     prose(
-      `<p><strong>Organic SEO in Google and AI-assisted search in 2027</strong> still rests on a fast site, accurate content, clear structure, and measurement. Google shows more AI summaries — facts and direct answers matter more than keyword stuffing.</p>`,
+      `<p><strong>Organic SEO in Google and AI-assisted search in 2027</strong> builds on the same fundamentals. This guide focuses on what to refresh this year — especially AI summaries in results — and points to older guides for foundations.</p>`,
     ),
-    h2("Short answer: what still works"),
+    h2("Focus areas for 2027"),
     prose(
       `<ul>
-<li>Clear intent on each service and guide page.</li>
-<li>Opening paragraphs that answer the query directly.</li>
-<li>Internal links to <a href="/en/digital-marketing/seo/">SEO services</a> and <a href="/en/website-check/">visibility checks</a>.</li>
-<li><a href="${GSC}" rel="noopener noreferrer" target="_blank">Search Console</a> including Generative AI reports when available.</li>
+<li>Clear opening paragraphs on who each guide is for.</li>
+<li>Verifiable facts (approved pricing, service scope).</li>
+<li><a href="${GSC}" rel="noopener noreferrer" target="_blank">Search Console</a>, including Generative AI when data exists.</li>
+<li><a href="/en/digital-marketing/seo/">SEO services</a> when you want managed work.</li>
 </ul>`,
     ),
-    h2("Related guides on this site"),
+    h2("Related guides"),
     prose(
-      `<p><a href="/en/seo-2026-ai-answers/">SEO &amp; AI answers</a> · <a href="/en/digital-marketing/seo/">SEO service</a> · <a href="/en/seo-pricing-guide/">SEO pricing guide</a> (not a binding price list).</p>`,
+      `<p><a href="/en/seo-2026-ai-answers/">SEO &amp; AI answers (2026)</a> · <a href="/en/seo-pricing-guide/">SEO pricing guide</a> · approved fees on the <a href="/en/digital-marketing-pricing/">pricing page</a>.</p>`,
     ),
   ];
 
@@ -226,9 +222,9 @@ export function buildSeoWeeklyArticleBodies({ h2, h3, prose }) {
 <li><a href="/פרסום-בגוגל-אדס-10-שלבים-פשוטים/">10 שלבים להתחלה</a>.</li>
 </ul>`,
     ),
-    h2("«פרסום בגוגל לעסקים» מול «Google Ads לעסקים»"),
+    h2("תקציב מדיה מול ניהול קמפיין"),
     prose(
-      `<p>שתי הניסוחים מצביעים לרוב על חיפוש ספק לניהול <a href="/google-ads/">פרסום ממומן בגוגל</a>. מאמר זה מתמקד בתקציב המדיה; עמוד השירות מתאר היקף ניהול, מדידה וסוגי קמפיינים — בלי הבטחת מיקום.</p>`,
+      `<p>מאמר זה עוסק ב<strong>תכנון תקציב המדיה</strong>. עלות הקליק וגורמי CPC — ב<a href="/כמה-עולה-פרסום-בגוגל/">מדריך עלות פרסום בגוגל</a>. ניהול מקצועי — ב<a href="/google-ads/">עמוד השירות</a>.</p>`,
     ),
   ];
 
