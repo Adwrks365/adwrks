@@ -336,7 +336,7 @@ EN: `/en/online-store-setup-cost-2027/`, `/en/organic-seo-and-ai-search-2027/`, 
 |-----|-----|
 | PR | https://github.com/Adwrks365/adwrks/pull/92 |
 | ענף | `feat/seo-weekly-2026-12-28` |
-| Commit | *(מתעדכן ב-push — ראו CI)* |
+| Commit | `0d9895f` |
 | QA JSON | `migration-audit/seo-weekly-2026-12-28-qa.json` |
 | Routable paths | 305 (`web/src/generated/routable-path-index.json`) |
 | מקור GSC | `/cursor/stores/self/uploads/https___adwrks.co.il_-Performance-on-Search-2026-12-27 (2).zip` |
